@@ -7,6 +7,9 @@ public VPC/subnet, a 200 GiB encrypted gp3 root volume, and uses the current
 AWS Deep Learning Base GPU AMI for Ubuntu 24.04. No resources are created until
 you run `terraform apply`.
 
+The [setup file](SETUP.md) records the A100 and L4 quota requests, their current
+status, and the exact commands to check approval.
+
 ## Choose the GPU
 
 - `p4d.24xlarge` (default): eight 40 GB A100 GPUs. This is the smallest AWS EC2
@@ -22,11 +25,11 @@ to the lowest-price AZ that offers your instance type just before applying.
 The plan shows the latest published price for that AZ, but an offering does not
 guarantee Spot capacity. Check quota for the selected GPU family as well.
 
-As checked on October 16, 2026, this AWS account has **0 vCPUs** of both
-`All P Spot Instance Requests` (quota `L-7212CCBC`) and `All G and VT Spot
-Instance Requests` (quota `L-3819A6DF`) in `us-east-1`. Request at least
-**96 P Spot vCPUs** for one `p4d.24xlarge`, or **48 G Spot vCPUs** for one
-`g6.12xlarge`, in [AWS Service Quotas](https://console.aws.amazon.com/servicequotas/home/services/ec2/quotas/) before applying. A successful plan does not reserve capacity or raise quotas.
+As checked on October 16, 2026, this AWS account still has **0 applied Spot
+vCPUs** for both P and G GPU families in `us-east-1`. Requests for **96 P Spot
+vCPUs** and **48 G Spot vCPUs** are open; see [SETUP.md](SETUP.md) for their
+status. Wait for approval before applying. A successful plan does not reserve
+capacity or raise quotas.
 
 ## Set up
 
