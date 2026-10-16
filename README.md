@@ -12,3 +12,8 @@ git clone --recurse-submodules https://github.com/AengusMcGuinness/cs243.git
 ```
 
 If you already cloned it, run `git submodule update --init --recursive` to fetch both repositories.
+
+The [`weights/`](weights/README.md) directory holds local model snapshots and
+download instructions. Model files are excluded from Git. The
+[`terraform/`](terraform/README.md) directory provisions a shared Spot GPU EC2
+host with three individual SSH accounts for benchmarking.

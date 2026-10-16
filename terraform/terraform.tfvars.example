@@ -1,0 +1,20 @@
+# Copy this file to terraform.tfvars and replace the example keys and IPs.
+# Public keys are one line each, typically from ~/.ssh/id_ed25519.pub.
+ssh_users = {
+  student1 = "ssh-ed25519 REPLACE_WITH_STUDENT_1_PUBLIC_KEY"
+  student2 = "ssh-ed25519 REPLACE_WITH_STUDENT_2_PUBLIC_KEY"
+  student3 = "ssh-ed25519 REPLACE_WITH_STUDENT_3_PUBLIC_KEY"
+}
+
+ssh_ingress_cidrs = [
+  "203.0.113.1/32",
+  "203.0.113.2/32",
+  "203.0.113.3/32",
+]
+
+# Default: eight A100 40 GB GPUs on p4d.24xlarge.
+# For lower-cost development with four L4 GPUs instead:
+# instance_type = "g6.12xlarge"
+
+# Optionally set after checking the current price in your chosen AZ:
+# spot_max_price = "5.00"
