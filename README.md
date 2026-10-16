@@ -1,0 +1,14 @@
+# CS243
+
+Workspace for comparing two KV cache systems and developing a final class project.
+
+- `kvcache/` contains the [kvcached](https://github.com/AengusMcGuinness/kvcached) repository.
+- `mooncake/` contains the [Mooncake](https://github.com/kvcache-ai/Mooncake) repository.
+
+Both directories are Git submodules. Clone this workspace with:
+
+```sh
+git clone --recurse-submodules https://github.com/AengusMcGuinness/cs243.git
+```
+
+If you already cloned it, run `git submodule update --init --recursive` to fetch both repositories.
