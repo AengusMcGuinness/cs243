@@ -11,10 +11,13 @@ variable "instance_type" {
 }
 
 variable "availability_zone" {
-  description = "Optional AZ override; otherwise uses the first AZ offering the instance type. Spot capacity can still be unavailable."
+  description = "Required AZ for the instance. Check live Spot prices immediately before choosing; capacity can still be unavailable."
   type        = string
-  default     = null
-  nullable    = true
+
+  validation {
+    condition     = can(regex("^[a-z]{2}-[a-z]+-[0-9]+[a-z]$", var.availability_zone))
+    error_message = "Use a standard AWS availability zone such as us-east-1b."
+  }
 }
 
 variable "ssh_users" {

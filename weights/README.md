@@ -13,7 +13,7 @@ hf download meta-llama/Llama-3.2-1B-Instruct \
   --local-dir weights/Llama-3.2-1B-Instruct
 ```
 
-The Qwen snapshot above is downloaded locally. The Meta Llama repository
-requires accepting its license and having Hugging Face access; its download is
-pending. Sign in with `hf auth login` on the machine that downloads it. Do not
-put access tokens in Git, Terraform variables, or EC2 user data.
+Both pinned snapshots above are downloaded locally. The Meta Llama repository
+requires accepting its license and having Hugging Face access. Sign in with
+`hf auth login` on each machine that downloads it. Do not put access tokens in
+Git, Terraform variables, or EC2 user data.

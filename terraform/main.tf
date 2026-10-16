@@ -26,9 +26,17 @@ data "aws_ec2_instance_type_offerings" "gpu" {
   location_type = "availability-zone"
 }
 
-locals {
-  availability_zone = var.availability_zone != null ? var.availability_zone : sort(data.aws_ec2_instance_type_offerings.gpu.locations)[0]
+data "aws_ec2_spot_price" "selected" {
+  instance_type     = var.instance_type
+  availability_zone = var.availability_zone
 
+  filter {
+    name   = "product-description"
+    values = ["Linux/UNIX"]
+  }
+}
+
+locals {
   cloud_config = {
     groups = ["cs243"]
     users = concat(
@@ -61,7 +69,7 @@ resource "aws_vpc" "project" {
 resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.project.id
   cidr_block              = "10.243.1.0/24"
-  availability_zone       = local.availability_zone
+  availability_zone       = var.availability_zone
   map_public_ip_on_launch = true
 
   tags = { Name = "cs243-public" }
@@ -115,7 +123,7 @@ resource "aws_security_group" "ssh" {
 resource "aws_instance" "benchmark" {
   ami                         = data.aws_ssm_parameter.gpu_ami.value
   instance_type               = var.instance_type
-  availability_zone           = local.availability_zone
+  availability_zone           = var.availability_zone
   subnet_id                   = aws_subnet.public.id
   vpc_security_group_ids      = [aws_security_group.ssh.id]
   associate_public_ip_address = true
@@ -150,6 +158,11 @@ resource "aws_instance" "benchmark" {
 
   lifecycle {
     ignore_changes = [ami]
+
+    precondition {
+      condition     = contains(data.aws_ec2_instance_type_offerings.gpu.locations, var.availability_zone)
+      error_message = "The selected instance type is not offered in the chosen availability zone."
+    }
   }
 }
 
@@ -162,7 +175,12 @@ output "public_ip" {
 }
 
 output "availability_zone" {
-  value = local.availability_zone
+  value = var.availability_zone
+}
+
+output "current_spot_price_usd_per_hour" {
+  description = "Latest published Linux/UNIX Spot price in the selected AZ; not a capacity guarantee."
+  value       = data.aws_ec2_spot_price.selected.spot_price
 }
 
 output "ssh_commands" {

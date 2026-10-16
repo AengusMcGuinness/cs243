@@ -17,20 +17,28 @@ you run `terraform apply`.
 - `g6.xlarge`: one 24 GB L4 GPU, useful for setup and single-GPU smoke tests.
 
 Spot prices and capacity vary by AZ and time. With working AWS credentials,
-`./spot-prices.sh` shows recent prices for these types. The EC2 console's Spot
-pricing history is another source. Check quota for the selected GPU family and
-Spot capacity before applying. The first supported AZ is selected unless
-`availability_zone` is set; an offering does not guarantee Spot capacity.
+`./spot-prices.sh` shows recent prices for these types. Set `availability_zone`
+to the lowest-price AZ that offers your instance type just before applying.
+The plan shows the latest published price for that AZ, but an offering does not
+guarantee Spot capacity. Check quota for the selected GPU family as well.
+
+As checked on October 16, 2026, this AWS account has **0 vCPUs** of both
+`All P Spot Instance Requests` (quota `L-7212CCBC`) and `All G and VT Spot
+Instance Requests` (quota `L-3819A6DF`) in `us-east-1`. Request at least
+**96 P Spot vCPUs** for one `p4d.24xlarge`, or **48 G Spot vCPUs** for one
+`g6.12xlarge`, in [AWS Service Quotas](https://console.aws.amazon.com/servicequotas/home/services/ec2/quotas/) before applying. A successful plan does not reserve capacity or raise quotas.
 
 ## Set up
 
-1. Give all three students access to the AWS account and this private GitHub
-   repository as appropriate. Choose who will own the Terraform state: only one
-   person should run `terraform apply` or `terraform destroy` from one checkout.
+1. Choose one IAM identity to own Terraform and its state; only that person
+   should run `terraform apply` or `terraform destroy` from one checkout. Do
+   not share AWS root credentials. Classmates only need their SSH keys and
+   access to this private GitHub repository if they will clone it.
 2. Each student creates an SSH key if needed: `ssh-keygen -t ed25519`. Collect
    **public** key lines from `~/.ssh/id_ed25519.pub`, never private keys.
 3. Copy `terraform.tfvars.example` to `terraform.tfvars`. Replace the three
-   usernames, public keys, and public IP `/32` CIDRs. This file is Git-ignored.
+   usernames, public keys, public IP `/32` CIDRs, and AZ after checking prices.
+   This file is Git-ignored.
 4. From this directory, run:
 
    ```sh

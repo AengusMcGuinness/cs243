@@ -12,6 +12,10 @@ ssh_ingress_cidrs = [
   "203.0.113.3/32",
 ]
 
+# Example only: run ./spot-prices.sh and choose the cheapest AZ with capacity
+# immediately before applying. Prices change.
+availability_zone = "us-east-1b"
+
 # Default: eight A100 40 GB GPUs on p4d.24xlarge.
 # For lower-cost development with four L4 GPUs instead:
 # instance_type = "g6.12xlarge"
