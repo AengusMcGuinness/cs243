@@ -1,0 +1,98 @@
+#!/usr/bin/env bash
+set -uo pipefail
+
+# Two models co-located on one GPU: Llama on :8000, Qwen on :8001.
+# Usage: bash run_multi_remote.sh baseline|kvcached|mooncake|hybrid
+#   baseline/mooncake split the GPU statically (0.42 each); kvcached/hybrid let
+#   both engines draw on one elastic 0.85 pool. Mooncake modes share one master.
+# Phases:
+#   both:   both models serve the same moderate load at once.
+#   skewed: Llama gets a long-context burst while Qwen sits idle, so elastic
+#           sharing can lend Qwen's unused KV memory to Llama.
+mode=${1:?mode required}
+case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
+
+venv=/home/ubuntu/cs243-venv
+out=/home/ubuntu/results/multi/${mode}
+rm -rf "$out"
+mkdir -p "$out"
+pids=()
+monitor_pid=''
+
+cleanup() {
+  if [[ -n $monitor_pid ]]; then kill "$monitor_pid" 2>/dev/null || true; fi
+  for pid in "${pids[@]}"; do kill -- -"$pid" 2>/dev/null || true; done
+  sleep 6
+}
+trap cleanup EXIT INT TERM
+
+if [[ $mode == mooncake || $mode == hybrid ]]; then
+  setsid "$venv/bin/mooncake_master" --port 50063 > "$out/master.log" 2>&1 < /dev/null &
+  pids+=($!)
+  sleep 3
+fi
+
+start_server() {
+  local key=$1 model=$2 port=$3
+  local env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1)
+  local vllm_args=(serve "$model" --host 127.0.0.1 --port "$port" --max-model-len 4096 --dtype bfloat16)
+  if [[ $mode == kvcached || $mode == hybrid ]]; then
+    env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1 KVCACHED_GPU_UTILIZATION=0.85)
+    if [[ $key == qwen ]]; then env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false); fi
+  else
+    vllm_args+=(--gpu-memory-utilization 0.42)
+  fi
+  if [[ $mode == mooncake || $mode == hybrid ]]; then
+    env_args+=(MOONCAKE_CONFIG_PATH=/home/ubuntu/mooncake-multi.json)
+    vllm_args+=(--kv-transfer-config '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}')
+  fi
+  printf '%q ' env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" >> "$out/command.txt"
+  printf '\n' >> "$out/command.txt"
+  setsid env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" > "$out/server-${key}.log" 2>&1 < /dev/null &
+  pids+=($!)
+  local pid=$!
+  for ((i=0; i<600; i++)); do
+    if curl --silent --fail --max-time 2 "http://127.0.0.1:${port}/health" > /dev/null; then return 0; fi
+    if ! kill -0 "$pid" 2>/dev/null; then break; fi
+    sleep 1
+  done
+  echo "STARTUP_FAILED $key" > "$out/status.txt"
+  tail -40 "$out/server-${key}.log"
+  return 1
+}
+
+# Start one at a time: vLLM's static profiler measures free memory at startup.
+start_server llama /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 || exit 1
+start_server qwen /home/ubuntu/weights/Qwen3.5-0.8B 8001 || exit 1
+nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits > "$out/idle_gpu_mib.txt"
+nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader > "$out/idle_apps.txt"
+
+(while true; do
+  printf '%s,' "$(date +%s)"
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits
+  sleep 1
+done) > "$out/gpu_memory_mib.csv" &
+monitor_pid=$!
+
+client() {
+  local model=$1 port=$2 phase=$3 tag=$4; shift 4
+  timeout 1200 "$venv/bin/python" /home/ubuntu/serve_compare.py \
+    --model "$model" --port "$port" --phase "$phase" "$@" \
+    --output "$out/${tag}.json" > "$out/${tag}.log" 2>&1
+}
+
+status=0
+moderate=(--requests 96 --concurrency 8 --input-tokens 512 --output-tokens 64)
+client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique both-llama "${moderate[@]}" &
+a=$!
+client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique both-qwen "${moderate[@]}" &
+b=$!
+wait $a || status=1
+wait $b || status=1
+
+client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
+  --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+
+if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo BENCHMARK_FAILED > "$out/status.txt"; fi
+cat "$out/status.txt"
+exit "$status"
