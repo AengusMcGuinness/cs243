@@ -19,6 +19,11 @@ venv=/home/ubuntu/cs243-venv
 out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/multi/${mode}
 rm -rf "$out"
 mkdir -p "$out"
+printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED_TOKENS=%s\nBENCH_SKIP_SKEWED=%s\nBENCH_IDLE_WAIT_S=%s\n' \
+  "${BENCH_GPU_UTILIZATION:-0.85}" "${BENCH_STATIC_GPU_FRACTION:-0.42}" \
+  "${BENCH_MAX_CACHED_TOKENS:-default}" "${BENCH_SKIP_SKEWED:-0}" \
+  "${BENCH_IDLE_WAIT_S:-0}" \
+  > "$out/experiment.txt"
 pids=()
 monitor_pid=''
 
@@ -43,10 +48,14 @@ start_server() {
   # Qwen client concurrency and identical across all multi-model modes.
   if [[ $key == qwen ]]; then vllm_args+=(--max-num-seqs 64); fi
   if [[ $mode == kvcached || $mode == hybrid ]]; then
-    env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1 KVCACHED_GPU_UTILIZATION=0.85)
+    env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1
+      KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85})
+    if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then
+      env_args+=(KVCACHED_MAX_CACHED_TOKENS=$BENCH_MAX_CACHED_TOKENS)
+    fi
     if [[ $key == qwen ]]; then env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false); fi
   else
-    vllm_args+=(--gpu-memory-utilization 0.42)
+    vllm_args+=(--gpu-memory-utilization "${BENCH_STATIC_GPU_FRACTION:-0.42}")
   fi
   if [[ $mode == mooncake || $mode == hybrid ]]; then
     env_args+=(MOONCAKE_CONFIG_PATH=/home/ubuntu/mooncake-multi.json)
@@ -95,6 +104,10 @@ capture_master_metrics() {
       > "$out/master_metrics_${1}.prom" || true
   fi
 }
+capture_qwen_metrics() {
+  curl --silent --fail --max-time 5 http://127.0.0.1:8001/metrics \
+    > "$out/qwen_metrics_${1}.prom" || true
+}
 capture_master_metrics before
 client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique both-llama "${moderate[@]}" &
 a=$!
@@ -104,17 +117,28 @@ wait $a || status=1
 wait $b || status=1
 
 return_probe=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
+capture_qwen_metrics before_warm
 client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique warm-qwen \
   "${return_probe[@]}" || status=1
 capture_master_metrics after_warm
+capture_qwen_metrics after_warm
 
-client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
-  --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+if [[ ${BENCH_SKIP_SKEWED:-0} == 1 ]]; then
+  echo SKIPPED > "$out/skewed-llama.log"
+  if [[ ${BENCH_IDLE_WAIT_S:-0} != 0 ]]; then
+    sleep "$BENCH_IDLE_WAIT_S"
+  fi
+else
+  client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
+    --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+fi
 capture_master_metrics after_skewed
+capture_qwen_metrics after_skewed
 
 client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique return-qwen \
   "${return_probe[@]}" || status=1
 capture_master_metrics after_return
+capture_qwen_metrics after_return
 
 if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo BENCHMARK_FAILED > "$out/status.txt"; fi
 cat "$out/status.txt"

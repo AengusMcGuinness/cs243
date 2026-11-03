@@ -20,10 +20,12 @@ summary generator for the comparison in
   and a 6 GiB embedded DRAM Store. The checked-out Mooncake source is newer
   (`d750cdda`, post `0.3.14-rc1`); the published wheel was used so the benchmark
   does not claim to measure that source commit.
-- Primary host: one EC2 `g6.2xlarge` L4 (24 GiB VRAM, 30 GiB RAM) Spot instance
-  in `us-east-1b`. Raw data is under [`results/l4/`](results/l4/). Earlier
-  exploratory data on a `g5.xlarge` A10G is under `results/default/`; do not
-  pool timings across the two GPU types.
+- Initial host: one EC2 `g6.2xlarge` L4 (24 GiB VRAM, 30 GiB RAM) Spot
+  instance in `us-east-1b`. Raw data is under [`results/l4/`](results/l4/).
+  The follow-up L4 host in `us-east-1d` has its own
+  [`results/l4_followup/`](results/l4_followup/) directory. Keep these host
+  samples separate when comparing timings. Earlier exploratory data on a
+  `g5.xlarge` A10G is under `results/default/` and is not pooled with L4.
 
 ## Workloads and metrics
 
@@ -45,11 +47,14 @@ Temperature is zero, EOS is ignored, and output length is fixed by
 | `multi/skewed` | 192 Llama | 96 | 3,500 / 64 | Burst on one model while the other is idle |
 | `multi/return-qwen` | 64 Qwen | 4 | 1,536 / 16 | Revisit identical Qwen prompts after Llama may reclaim GPU pages |
 
-The 512-token `shared` phase is **not a Qwen reuse test**: vLLM selected a
-544-token cache block for this hybrid model, so no complete shared block fits.
-Use `shared_long` to assess Qwen prefix reuse. The `shared` phase can hit
-vLLM's local GPU prefix cache; it does not by itself prove that Mooncake served
-a GET. Confirm GET activity in the Mooncake Master log and the pressure case.
+The 512-token `shared` phase is **not a Qwen reuse test**: baseline vLLM
+selected a 544-token cache block for this hybrid model, so no complete shared
+block fits. kvcached aligned its Qwen attention block to 1,024 tokens, which
+changes reuse granularity. Use `shared_long` to compare complete configurations,
+and inspect the saved vLLM prefix-hit counters before attributing a difference
+to a cache layer. A local GPU prefix hit does not prove that Mooncake served a
+GET. Check Master GET counters and vLLM external hit tokens in the pressure
+case; the follow-up Qwen pressure run saves both before/after snapshots.
 
 The single-model default runs set `--gpu-memory-utilization 0.85` for baseline
 and Mooncake, or `KVCACHED_GPU_UTILIZATION=0.85` for kvcached. Pressure runs use
@@ -65,6 +70,15 @@ Qwen's completed prefixes survive a cross-model GPU reclaim; `both` and
 `skewed` by themselves only test co-location and capacity. Startup time includes
 model load and any cold compilation. Results are single runs and exploratory;
 repeat and randomize run order before a general performance ranking.
+
+The first follow-up two-model burst peaked at only 11,836 MiB in kvcached on
+the 23,034 MiB L4. It did not establish physical cross-model page reclaim.
+Use a stronger pressure workload and record actual demotion/eviction counters
+before interpreting return latency as restoration evidence. The follow-up
+repeat order rotates the three main modes through every slot: baseline,
+kvcached, Mooncake; Mooncake, baseline, kvcached; and kvcached, Mooncake,
+baseline. This controls a simple run-order effect, but three trials remain
+exploratory rather than production confidence intervals.
 
 ## Reproduce on a prepared Ubuntu GPU host
 
@@ -91,4 +105,12 @@ interruption can erase its root volume. Generate a table with:
 ```bash
 python3 benchmarks/summarize.py benchmarks/results/l4 > benchmarks/results/l4/SUMMARY.md
 ```
+
+Set `BENCH_OUT_ROOT` to preserve separate trial outputs on the host. For
+example, `BENCH_OUT_ROOT=/home/ubuntu/results_r2 bash
+/home/ubuntu/run_multi_remote.sh mooncake` writes under
+`/home/ubuntu/results_r2/multi/mooncake/`. The single-model runner uses the
+same override. The raw Prometheus files capture vLLM counters before and
+after single-model phases and Mooncake Master counters around two-model
+warm/burst/return phases.
 

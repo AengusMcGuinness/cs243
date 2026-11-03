@@ -27,24 +27,49 @@
   scheduling with eviction. The open hypothesis is a joint *cross-model*
   reclaim decision for completed reusable prefixes, tested against a simple
   combination of the existing mechanisms.
+- A second L4 Spot host completed the missing Qwen default phases in all three
+  modes, a Qwen Mooncake pressure rerun with Master and vLLM counters, and
+  two-model baseline, kvcached, and Mooncake runs repeated three times in
+  balanced order. See [`results/l4_followup/SUMMARY.md`](results/l4_followup/SUMMARY.md)
+  and [`results/l4_followup/REPEATS.md`](results/l4_followup/REPEATS.md).
+- Mooncake Qwen pressure reuse is confirmed: 69,632 vLLM external prefix-hit
+  tokens and 320 Master DRAM hits. In the three two-model trials, median joint
+  concurrent output throughput was 648.4, 646.6, and 599.9 tokens/s for
+  baseline, kvcached, and Mooncake; median Llama unique-burst throughput was
+  276.7, 270.2, and 148.5. All 4,608 requests succeeded.
+- The tested Mooncake setup served both models through separate vLLM instances
+  and one Master. It did not share KV between models. kvcached retained much
+  less GPU memory at idle (5,706 MiB median versus 17,902 for the other two).
+- The kvcached plus Mooncake connector combination started for both models,
+  but under pressure its Store filled and its two-model Llama burst slowed to
+  81.7 output tokens/s. It is a compatibility baseline, not the designed
+  hybrid. Single-model Qwen did record Store hits; Llama did not.
+- A targeted kvcached probe raised the default 16,000-token prefix cap to
+  200,000. Under a 0.65 GPU budget, a 44-second Llama burst reduced Qwen
+  return prefix hits from 65,536 to 7,168 tokens and raised median TTFT from
+  98.0 to 151.4 ms. A matched 44-second idle control retained all hits.
+  See [`results/l4_followup/TARGETED.md`](results/l4_followup/TARGETED.md).
 
-## Remaining experiments
+## Remaining research experiments
 
-1. Confirm that Mooncake's Qwen round-2 gain comes from Store hits: the saved
-   log shows no non-zero external hit rate, so check the Master GET counters.
-2. Run Qwen's 1,024-token `shared_long` phase for baseline and kvcached. The
-   512-token shared phase cannot span Qwen3.5's 544-token hybrid cache block.
-3. Run `run_multi_remote.sh` for baseline, kvcached, and Mooncake to measure
-   two models on one GPU. Mooncake can serve multiple models through separate
-   vLLM instances sharing its Store; kvcached's advantage is elastic physical
-   GPU KV sharing. The script now includes a `warm-qwen → skewed-llama →
-   return-qwen` probe with identical Qwen prompts before and after a Llama
-   burst. Compare hashes, TTFT, and Store GET activity. The feature claim does
-   not imply shared KV across models.
-4. Test `run_one_remote.sh hybrid` and optionally `run_multi_remote.sh hybrid`.
-   kvcached's docs mark Mooncake connectors as untested; this is a compatibility
-   experiment, not the proposed hybrid implementation.
-5. Repeat key cases with randomized order before claiming stable rankings.
+1. Implement the proposed page-lifecycle adapter. The combined flags alone
+   can PUT blocks, but Llama under pressure recorded zero GETs and the
+   two-model Store had 3,663 failed PUT items. Add occupancy-aware Store
+   admission, stable block identity, transfer completion fences, and explicit
+   GPU page reclaim/demotion/restore counters. Do not claim a working hybrid
+   until these paths pass correctness and pressure tests.
+2. Run a direct policy comparison with an actual reclaim event: kvcached with
+   its documented prefix cap, static Mooncake, an independently composed
+   adapter, and the joint cross-model policy. Match GPU and DRAM budgets,
+   include a matched idle-gap control, and compare p95 TTFT and SLO misses per
+   dollar. The targeted 0.65-budget probe identifies a useful treatment and
+   control but does not implement or measure demotion.
+3. Repeat the targeted treatment/control and Qwen shared-long phases before
+   making broad performance claims. The three balanced multi-model trials are
+   stable for this workload, but the targeted probes and combined connector
+   were each run only once or twice. Qwen shared-long also changes cache block
+   size under kvcached, so it is a configuration comparison, not a matched
+   block-granularity experiment.
 
 ## Reproduction and constraints
 
@@ -55,9 +80,16 @@
 - `run_one_remote.sh MODE MODEL SCENARIO` supports `baseline`, `kvcached`,
   `mooncake`, `hybrid`; models `llama`, `qwen`; scenarios `default`, `pressure`.
   `run_multi_remote.sh MODE` serves both snapshots on ports 8000/8001.
-- The host used for this round, `i-0a2028f27079a5495` (g6.2xlarge, us-east-1b,
-  ~$0.81/h Spot), is **terminated**. `i-0d859b411f4481065` (t3.micro) is
-  unrelated; leave it alone.
+- The initial host, `i-0a2028f27079a5495` (g6.2xlarge, us-east-1b), was
+  terminated. The follow-up host, `i-06a593e3dd90d5ecf` (g6.2xlarge,
+  us-east-1d, approximately $0.81/h Spot), was also terminated after the
+  final rsync. `i-0d859b411f4481065` (t3.micro) is unrelated; leave it alone.
+- `BENCH_OUT_ROOT` prevents overwriting repeated runs. The multi-model runner
+  also accepts `BENCH_MAX_CACHED_TOKENS`, `BENCH_GPU_UTILIZATION`,
+  `BENCH_STATIC_GPU_FRACTION`, `BENCH_SKIP_SKEWED`, and `BENCH_IDLE_WAIT_S` for
+  controlled pressure experiments. Instrumented runs save Qwen vLLM prefix
+  counters before/after warm, burst, and return, plus Master counters for
+  Mooncake modes.
 - The account's on-demand G quota is zero, so a new GPU host needs Spot
   capacity, which moves around: g6.xlarge and g5.xlarge were each unavailable
   at some point. Reusable resources are security group `sg-0857bfe27c7ea6798`

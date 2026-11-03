@@ -35,10 +35,11 @@ per dollar compared with (1) elastic GPU sharing that drops cold prefixes and
 (2) tiered prefix caching with static per-engine GPU budgets. A stronger
 baseline is a straightforward kvcached + Mooncake/HiCache combination; beating
 only the separate systems would show integration value, not a new scheduling
-algorithm. The current measurements below establish neither hypothesis: they
-are single-model runs. The two-model benchmark must warm A's prefixes, burst B
-until A loses GPU pages, and then return to A; `both` and one-way `skewed`
-traffic alone cannot test restoration.
+algorithm. The measurements below do not establish either hypothesis. The
+default two-model benchmark did not force physical GPU pressure; a targeted
+lower-budget probe did show that a Llama burst removed Qwen's reusable
+prefixes. A decisive experiment must implement and verify page demotion, then
+measure restoration on return against the existing mechanisms.
 
 ## Answer to the multi-model question
 
@@ -110,13 +111,94 @@ was 163.2, 175.2, and **157.8** ms. Mooncake's first pass was again the slowest:
 155.0 tokens/s, against 191.4 for baseline and 179.9 for kvcached. All output
 hashes matched baseline in both passes. The saved vLLM log does not show a
 non-zero external hit rate for this run, so the Store-hit attribution for Qwen
-is inferred from the round-2 gain and still needs confirming with Master GET
-counters.
+was initially inferred from the round-2 gain. A follow-up run on a second L4
+host confirms it: vLLM counted 69,632 external prefix-hit tokens, and the
+Mooncake Master counted 320 DRAM hits across 64 batch GET requests. Its first
+and second passes reached 155.8 and 253.5 output tokens/s, respectively, with
+identical output hashes. These are a separate host's measurements and should
+not be pooled numerically with the first host's timings.
 
 This is the clearest measured benefit for a DRAM tier, while the default workload shows
 its overhead when offload does not help. The measured kvcached benefit is a
 large reduction in idle GPU allocation at roughly comparable single-model
 throughput. Neither result measures a full multi-model production workload.
+
+### Follow-up on one co-located L4 host
+
+The second L4 host used the same pinned software and snapshots. Full raw data,
+Prometheus snapshots, logs, and phase summaries are in
+[benchmarks/results/l4_followup/](benchmarks/results/l4_followup/). The first
+two-model trial served Llama and Qwen in separate vLLM processes on one GPU.
+Baseline and Mooncake each reserved 0.42 of GPU memory per engine; kvcached
+and the experimental composition used one nominal 0.85 elastic budget. The
+table below is the first trial; [balanced repeat results](benchmarks/results/l4_followup/REPEATS.md)
+summarize three trials per main mode.
+
+| Two-model mode | Idle GPU MiB | Concurrent Llama output tok/s | Concurrent Qwen output tok/s | Llama burst output tok/s | Qwen return TTFT p50 ms |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Baseline | 17,514 | 328.0 | 381.8 | 276.7 | 91.2 |
+| kvcached | **6,190** | 324.0 | 365.1 | 270.2 | 182.8 |
+| Mooncake | 17,512 | 300.0 | 551.5 | 148.5 | 114.4 |
+| Both connectors | **5,706** | 278.0 | 539.7 | 81.7 | 264.8 |
+
+Across the three balanced trials, median joint output throughput during the
+concurrent phase was 648.4 tokens/s for baseline, 646.6 for kvcached, and
+599.9 for Mooncake. Median Llama-burst throughput was 276.7, 270.2, and 148.5
+tokens/s. Each mode's range was narrow across the three runs. kvcached's
+median idle GPU use was 5,706 MiB versus 17,902 MiB for both baseline and
+Mooncake. These are workload-specific comparisons, not a universal ranking.
+
+All requests in these phases succeeded. Qwen warm and return outputs matched
+within every mode, and all two-model output hashes matched across the three
+main modes. The 192-request Llama burst had 3,500 input and 64 output tokens
+per request at client concurrency 96. Its median TTFT was 13.7 s for baseline,
+14.2 s for kvcached, and 24.4 s for Mooncake. The Store added overhead on
+this mostly unique burst. The concurrent per-model throughput figures are
+measured over each client's own wall time; they do not sum to a joint rate.
+
+The default warm-Qwen, skewed-Llama, return-Qwen sequence does **not test the
+proposed demotion policy**. kvcached peaked at 11,836 MiB on the 23,034 MiB
+L4, below physical pressure. Its Qwen return showed no speedup over warm (183
+versus 181 ms median TTFT), explained by its documented default retained-prefix
+cap of 16,000 tokens per model versus 98,304 warm prompt tokens. Baseline and
+Mooncake returned faster; Mooncake made no Store GETs in this sequence, so its
+Qwen prefixes were served locally.
+
+A [targeted probe](benchmarks/results/l4_followup/TARGETED.md) raised the
+kvcached cap to 200,000 tokens. At GPU utilization 0.85, Qwen return TTFT fell
+to 99.5 ms, but GPU peak rose to 19,150 MiB. At a tighter 0.65 budget, a
+44-second Llama burst reduced Qwen's return local prefix hits from 65,536 to
+7,168 tokens and raised TTFT from 98.0 to 151.4 ms. A control with the same
+44-second idle gap retained all 65,536 hits and returned at 98.0 ms. Thus the
+Llama burst caused loss of reusable Qwen prefixes under the configured budget.
+This establishes the performance motivation for cross-model retention, but the
+current telemetry does not show exactly which physical pages were unmapped.
+No GPU-to-DRAM demotion or restoration policy was implemented or measured.
+
+For Qwen's 1,024-token shared-prefix phase on this host, baseline, kvcached,
+and Mooncake reached 728.6, 797.0, and 724.9 output tokens/s. kvcached
+changed Qwen's hybrid attention block size from 544 to 1,024 tokens to align
+with its page, yielding 98,304 local prefix-hit tokens versus 52,224 for
+baseline and Mooncake. The phase therefore compares complete configurations,
+not equal cache granularity. Mooncake made zero Store GETs in this
+ample-memory phase. Some Qwen shared-phase output hashes differed across
+configurations even at temperature zero; the raw per-request hashes are
+retained rather than claiming exact parity for those phases.
+
+### Simple connector composition is not the proposed hybrid
+
+The scripts also enabled kvcached and MooncakeStoreConnector together. Both
+models started and returned correct outputs in the single-model 1 GiB pressure
+runs. Qwen recorded 65,536 external prefix-hit tokens and 256 Master DRAM
+hits, but its second-pass throughput was 216.5 output tokens/s, below Mooncake
+alone on the same host (253.5). Llama recorded zero external hits, 12 failed
+Store allocation items, and 68.7 output tokens/s on its second pass. In the
+two-model combined run, the 3 GiB Store had 3,663 failed PUT items and no
+GETs; the Llama burst fell to 81.7 output tokens/s. The unmodified composition
+can start, but Store capacity and block-layout costs make it a poor
+implementation of the proposed design. The adapter below must account for
+actual occupied KV bytes per block, capacity, and transfer backpressure before
+an offloaded block is treated as retained.
 
 ### Current integration boundary
 
@@ -124,8 +206,8 @@ kvcached's [connector support matrix](kvcache/docs/PD_DISAGGREGATION.md) lists
 `MooncakeConnector` and `MooncakeStoreConnector` as **not covered**. It also
 rejects vLLM's `OffloadingConnector` in its own integration. The proposed
 combination below therefore needs an explicit adapter and correctness tests.
-Merely setting both environment variables is an experiment, not a supported
-implementation.
+Merely setting both environment variables starts in the configurations above,
+but it is not a supported, efficient implementation.
 
 ## Proposed system
 
@@ -260,8 +342,11 @@ reusable long prefixes; give Llama a burst large enough to reclaim Qwen's GPU
 pages; then issue the identical Qwen prompts. Vary burst duration, return gap,
 reuse probability, GPU budget, and Store capacity. Record the bytes demoted,
 dropped, and restored, plus the tier actually hit for each returned prefix.
-The revised [`run_multi_remote.sh`](benchmarks/run_multi_remote.sh) generates a
-first probe of this sequence, but it has **not run** on an AWS host.
+The revised [`run_multi_remote.sh`](benchmarks/run_multi_remote.sh) generated
+the first AWS probe. A lower-budget targeted run then showed burst-associated
+loss of Qwen prefix hits, with a matched idle-gap control. The decisive policy
+experiment still needs page-reclaim telemetry and an implemented demotion and
+restoration adapter.
 
 Compare five configurations under the same model weights and traffic:
 
@@ -291,9 +376,10 @@ The shared-prefix phase can be served by vLLM's *local* prefix cache; by itself
 it does not prove a Mooncake GET. Check Master GET metrics and the reuse phase
 before attributing a latency gain to the Store.
 
-The existing L4 measurements are single runs on a Spot host. They are useful
-for identifying major effects and setup failures, but do not establish a
-statistically significant ranking. The checked-out Mooncake source is newer
+The initial L4 measurements and the combined-connector follow-up are single
+runs on Spot hosts; the main two-model modes have three balanced-order trials.
+They identify major effects and setup failures but do not establish a
+production-wide ranking. The checked-out Mooncake source is newer
 than the available CUDA 13 wheel used on the host; pin the wheel and retest
 after a matching build becomes available.
 
