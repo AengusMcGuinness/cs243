@@ -19,7 +19,7 @@ case "$model_key" in
 esac
 
 venv=/home/ubuntu/cs243-venv
-out=/home/ubuntu/results/${scenario}/${mode}-${model_key}
+out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/${scenario}/${mode}-${model_key}
 rm -rf "$out"
 mkdir -p "$out"
 server_pid=''
@@ -103,6 +103,12 @@ else
 fi
 
 status=0
+curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
+  > "$out/vllm_metrics_before.prom" || true
+if [[ $mode == mooncake || $mode == hybrid ]]; then
+  curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
+    > "$out/master_metrics_before.prom" || true
+fi
 for phase in "${phases[@]}"; do
   timeout 900 "$venv/bin/python" /home/ubuntu/serve_compare.py \
     --model "$model" --port 8000 --phase "$phase" "${client_args[@]}" \
@@ -115,6 +121,12 @@ if [[ $scenario == default && $model_key == qwen ]]; then
     --model "$model" --port 8000 --phase shared \
     --requests 96 --concurrency 8 --input-tokens 1024 --output-tokens 64 \
     --output "$out/shared_long.json" > "$out/shared_long.log" 2>&1 || status=1
+fi
+curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
+  > "$out/vllm_metrics_after.prom" || true
+if [[ $mode == mooncake || $mode == hybrid ]]; then
+  curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
+    > "$out/master_metrics_after.prom" || true
 fi
 if [[ $status == 0 ]]; then
   echo 'OK' > "$out/status.txt"

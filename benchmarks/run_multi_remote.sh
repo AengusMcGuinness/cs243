@@ -16,7 +16,7 @@ mode=${1:?mode required}
 case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
 
 venv=/home/ubuntu/cs243-venv
-out=/home/ubuntu/results/multi/${mode}
+out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/multi/${mode}
 rm -rf "$out"
 mkdir -p "$out"
 pids=()
@@ -89,6 +89,13 @@ client() {
 
 status=0
 moderate=(--requests 96 --concurrency 8 --input-tokens 512 --output-tokens 64)
+capture_master_metrics() {
+  if [[ $mode == mooncake || $mode == hybrid ]]; then
+    curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
+      > "$out/master_metrics_${1}.prom" || true
+  fi
+}
+capture_master_metrics before
 client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique both-llama "${moderate[@]}" &
 a=$!
 client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique both-qwen "${moderate[@]}" &
@@ -99,12 +106,15 @@ wait $b || status=1
 return_probe=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
 client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique warm-qwen \
   "${return_probe[@]}" || status=1
+capture_master_metrics after_warm
 
 client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
   --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+capture_master_metrics after_skewed
 
 client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique return-qwen \
   "${return_probe[@]}" || status=1
+capture_master_metrics after_return
 
 if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo BENCHMARK_FAILED > "$out/status.txt"; fi
 cat "$out/status.txt"
