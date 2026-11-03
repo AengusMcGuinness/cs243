@@ -21,6 +21,12 @@
   passes, for both models. `results/l4/SUMMARY.md` is regenerated.
 - The L4 host was terminated after a final rsync. No benchmark instance is
   running.
+- A literature check narrowed the research claim in the design doc. Aegaeon
+  already swaps active request KV through a shared CPU cache, HiCache with
+  Mooncake already tiers completed prefixes, and PEEK already couples queue
+  scheduling with eviction. The open hypothesis is a joint *cross-model*
+  reclaim decision for completed reusable prefixes, tested against a simple
+  combination of the existing mechanisms.
 
 ## Remaining experiments
 
@@ -31,7 +37,10 @@
 3. Run `run_multi_remote.sh` for baseline, kvcached, and Mooncake to measure
    two models on one GPU. Mooncake can serve multiple models through separate
    vLLM instances sharing its Store; kvcached's advantage is elastic physical
-   GPU KV sharing. The feature claim does not imply shared KV across models.
+   GPU KV sharing. The script now includes a `warm-qwen → skewed-llama →
+   return-qwen` probe with identical Qwen prompts before and after a Llama
+   burst. Compare hashes, TTFT, and Store GET activity. The feature claim does
+   not imply shared KV across models.
 4. Test `run_one_remote.sh hybrid` and optionally `run_multi_remote.sh hybrid`.
    kvcached's docs mark Mooncake connectors as untested; this is a compatibility
    experiment, not the proposed hybrid implementation.

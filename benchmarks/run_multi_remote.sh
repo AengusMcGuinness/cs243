@@ -9,6 +9,9 @@ set -uo pipefail
 #   both:   both models serve the same moderate load at once.
 #   skewed: Llama gets a long-context burst while Qwen sits idle, so elastic
 #           sharing can lend Qwen's unused KV memory to Llama.
+#   warm-qwen/return-qwen: identical long Qwen prompts immediately before and
+#           after the Llama burst, exposing whether its cached prefixes survive
+#           cross-model GPU reclaim or restore from a lower tier.
 mode=${1:?mode required}
 case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
 
@@ -36,6 +39,9 @@ start_server() {
   local key=$1 model=$2 port=$3
   local env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1)
   local vllm_args=(serve "$model" --host 127.0.0.1 --port "$port" --max-model-len 4096 --dtype bfloat16)
+  # Qwen3.5 needs one Mamba block per decode sequence. Keep this above the
+  # Qwen client concurrency and identical across all multi-model modes.
+  if [[ $key == qwen ]]; then vllm_args+=(--max-num-seqs 64); fi
   if [[ $mode == kvcached || $mode == hybrid ]]; then
     env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1 KVCACHED_GPU_UTILIZATION=0.85)
     if [[ $key == qwen ]]; then env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false); fi
@@ -90,8 +96,15 @@ b=$!
 wait $a || status=1
 wait $b || status=1
 
+return_probe=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
+client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique warm-qwen \
+  "${return_probe[@]}" || status=1
+
 client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
   --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+
+client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique return-qwen \
+  "${return_probe[@]}" || status=1
 
 if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo BENCHMARK_FAILED > "$out/status.txt"; fi
 cat "$out/status.txt"

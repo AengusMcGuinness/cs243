@@ -82,7 +82,17 @@
 | Run | Output tok/s | TTFT p50 ms | TTFT p95 ms | E2E p50 ms | Failed |
 |---|---:|---:|---:|---:|---:|
 
+### warm-qwen
+
+| Run | Output tok/s | TTFT p50 ms | TTFT p95 ms | E2E p50 ms | Failed |
+|---|---:|---:|---:|---:|---:|
+
 ### skewed-llama
+
+| Run | Output tok/s | TTFT p50 ms | TTFT p95 ms | E2E p50 ms | Failed |
+|---|---:|---:|---:|---:|---:|
+
+### return-qwen
 
 | Run | Output tok/s | TTFT p50 ms | TTFT p95 ms | E2E p50 ms | Failed |
 |---|---:|---:|---:|---:|---:|

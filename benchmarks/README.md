@@ -41,7 +41,9 @@ Temperature is zero, EOS is ignored, and output length is fixed by
 | `default/shared_long` (Qwen) | 96 | 8 | ~1,024 / 64 | Cross Qwen3.5's 544-token hybrid cache block |
 | `pressure/reuse` | 64, twice | 4 | 1,536 / 16 | Revisit prefixes after a 1 GiB GPU KV limit |
 | `multi/both` | 96 per model | 8 per model | 512 / 64 | Two models serving concurrently |
+| `multi/warm-qwen` | 64 Qwen | 4 | 1,536 / 16 | Populate Qwen prefix cache before Llama burst |
 | `multi/skewed` | 192 Llama | 96 | 3,500 / 64 | Burst on one model while the other is idle |
+| `multi/return-qwen` | 64 Qwen | 4 | 1,536 / 16 | Revisit identical Qwen prompts after Llama may reclaim GPU pages |
 
 The 512-token `shared` phase is **not a Qwen reuse test**: vLLM selected a
 544-token cache block for this hybrid model, so no complete shared block fits.
@@ -56,7 +58,11 @@ for every mode because this hybrid-attention model needs one Mamba cache block
 per decode sequence and kvcached exposed fewer blocks under the 1 GiB cap.
 Inspect the engine log to confirm each mode honors the intended limit.
 Multi-model baseline/Mooncake use static 0.42/0.42
-GPU fractions; kvcached shares one elastic 0.85 budget. Startup time includes
+GPU fractions; kvcached shares one elastic 0.85 budget. All multi-model modes
+set Qwen `--max-num-seqs 64`, above its maximum client concurrency of 8. The
+`warm-qwen → skewed-llama → return-qwen` sequence is needed to test whether
+Qwen's completed prefixes survive a cross-model GPU reclaim; `both` and
+`skewed` by themselves only test co-location and capacity. Startup time includes
 model load and any cold compilation. Results are single runs and exploratory;
 repeat and randomize run order before a general performance ranking.
 

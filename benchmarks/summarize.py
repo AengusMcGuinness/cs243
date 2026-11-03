@@ -87,7 +87,7 @@ for mode in MODES:
         lines.append(f"| {mode} | {text(run / 'status.txt') or '?'} | "
                      f"{text(run / 'idle_gpu_mib.txt') or '—'} | {fmt(peak_mib(run), 0)} |")
 lines.append("")
-for tag in ["both-llama", "both-qwen", "skewed-llama"]:
+for tag in ["both-llama", "both-qwen", "warm-qwen", "skewed-llama", "return-qwen"]:
     lines.append(f"### {tag}\n\n{HEADER}")
     for mode in MODES:
         run = root / "multi" / mode
