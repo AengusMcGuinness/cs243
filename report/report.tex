@@ -19,74 +19,118 @@
 \graphicspath{{figures/}}
 
 \title{Elastic GPU Memory and Tiered KV Caching:\\Measurements and Research Directions}
-\author{Aengus McGuinness\\CS243}
+\author{Aengus McGuinness \quad Christine Tian\\CS243}
 \date{November 2026}
 
 \begin{document}
 \maketitle
 
 \begin{abstract}
-\noindent We measured kvcached and Mooncake with vLLM on one NVIDIA L4 GPU, using two
-small models, and compared each with unmodified vLLM. The two systems solve different
-problems. kvcached returned 68--84\% of idle GPU memory at little throughput cost, while
-Mooncake made repeated prompts faster once the GPU cache was too small to hold them.
-Neither gives both benefits. Each also has a cost: kvcached's memory savings shrink when
-it keeps more cached prefixes, and Mooncake's eager writes cut a no-reuse burst's
-throughput by 46\%. A burst on one model removed the equivalent of 57 of another model's
-64 cached prompt prefixes, which raised that model's return latency by 54\%. Enabling the
-two systems together, with no adapter, performed worse than either alone. From these results
-we propose six directions. The central one is to move prefixes to CPU memory when
-another model reclaims their GPU pages, instead of discarding them. Our measurements
-suggest this could recover 30--60~ms of first-token latency for these small models, but
-that estimate is untested because no such mechanism exists yet.
+\noindent When several language models share one GPU, they compete for the memory that holds
+their KV caches. We studied two systems that manage this memory in different ways: kvcached,
+which lets co-located models grow and shrink their GPU memory, and Mooncake, which keeps KV
+blocks in CPU memory so they can be reused after the GPU runs out. We ran both with vLLM on one
+NVIDIA L4 GPU and two small models. kvcached gave back 68--84\% of idle GPU memory at little
+throughput cost, and Mooncake made repeated prompts faster when the GPU cache was too small to
+hold them, but neither provided both benefits. When two models shared kvcached's memory, a
+burst on one model cost the other most of its cached prompts. Eviction counters we added to
+kvcached show that this loss was not the cross-model reclaim described by Prism: without a
+control plane, kvcached never takes memory from one model to give to another, and the idle
+model instead evicted its own cache when it could not find free memory. When we triggered
+reclaim explicitly, the idle model lost its entire cache during the burst, and its first-token
+latency on return rose from \SI{98.6}{ms} to \SI{176.5}{ms}. Enabling Mooncake as well did not
+help: its store had already discarded Qwen's copies, and the busy model ran four times slower.
+We propose moving those blocks to
+CPU memory instead of discarding them. We have not built this yet; the reclaim experiment
+measures the loss it would need to recover.
 \end{abstract}
 
 \section{Introduction}
 
-Serving several LLMs on one GPU makes memory the contested resource. Model weights stay
-resident, while the KV cache grows and shrinks with traffic. KV blocks that outlive their
-request can also speed up later requests that share a prefix, so cache memory has value
-even when nothing is running.
+A serving system that hosts many models on few GPUs has to decide how to divide GPU memory.
+Each model's weights must stay resident, but the rest of the memory, which holds the KV cache,
+is needed only in proportion to traffic. The KV cache stores the attention keys and values for
+every token a model has processed. A request needs its own KV blocks while it runs, and once it
+finishes, those blocks are still useful: a later request that starts with the same text, such as
+a shared system prompt or a repeated document, can reuse them and skip recomputing that prefix.
+Cached memory therefore has value even when a model is idle, which makes the question of how to
+share it harder than simply giving memory to whichever model is busy.
 
-kvcached and Mooncake address different parts of this problem. kvcached, the balloon
-driver from Prism~\cite{prism}, makes GPU KV memory elastic across co-located engines.
-Mooncake~\cite{mooncake} keeps KV blocks in a store outside the GPU so they can be reused.
-We asked three questions:
-\begin{enumerate}
-  \item What does each system actually gain and cost on the same hardware?
-  \item Can Mooncake serve multiple models, and what does kvcached add if so?
-  \item What should be built next?
-\end{enumerate}
+Two recent systems approach this from different directions. kvcached, the memory driver from
+Prism~\cite{prism}, makes each engine's GPU KV memory elastic, so memory that one model is not
+using can be used by another. Mooncake~\cite{mooncake} keeps KV blocks in a store in CPU memory,
+so a prefix evicted from the GPU can be loaded back instead of recomputed. One system decides how
+much GPU memory each model gets, and the other decides what happens to blocks that no longer fit.
+A combination of the two is attractive: when one model's burst takes GPU memory from another,
+the second model's cached prefixes could move to CPU memory rather than being discarded. Neither
+system does this today, and we have not built it. This report measures the two systems as they
+are, identifies when and why cached prefixes are lost, and proposes how to build the combination.
 
-\paragraph{On multiple models.} Mooncake can serve multiple models. In our two-model runs,
-two vLLM engines shared one Master, and vLLM's store keys include the model name, so each
-model's entries stay separate. KV from one model cannot be reused by another. What Mooncake
-does not do in this configuration is share \emph{GPU} KV memory between engines, since each
-vLLM engine still reserves a static slice. kvcached adds exactly that, but it has no store
-beyond the GPU. The systems are therefore complementary, not competing.
+We set out to answer three questions. What does each system gain and cost on the same
+hardware? Can Mooncake serve several models, and what does kvcached add if it can? And what
+would a combined system need? Section~\ref{sec:background} explains the mechanisms we rely on,
+Section~\ref{sec:method} describes our setup, and Section~\ref{sec:results} reports the
+measurements and explains them. Section~\ref{sec:directions} proposes what to build next.
+
+Our measurements also corrected an assumption we made early on. Prism's cross-model memory
+sharing has two parts: kvcached, which makes memory elastic, and a control plane, which decides
+when to shrink one model's share for another. The open-source kvcached provides the first part
+and the tools for the second, but not the policy. Our first two-model experiments therefore never
+reclaimed memory between models at all, and the cache loss we observed had a different cause
+(Section~\ref{sec:burst}). We then added the missing control step by hand to measure what
+cross-model reclaim actually costs (Section~\ref{sec:reclaim}).
+
+\section{Background}
+\label{sec:background}
+
+\paragraph{Paged KV caches and prefix reuse.} vLLM stores each request's KV cache in fixed-size
+blocks drawn from a pool that it allocates at startup. When a request finishes, vLLM keeps its
+full blocks indexed by a hash of the tokens they cover. A new request whose prompt begins with
+the same tokens can take those blocks instead of recomputing them, which mainly reduces time to
+first token (TTFT). Reuse happens only in whole blocks, so a shared prefix shorter than one block
+is not reused at all. The pool's size is fixed when the engine starts, which is why two engines
+on one GPU normally each reserve a static share.
+
+\paragraph{kvcached.} kvcached replaces that fixed pool with an elastic one. Each engine reserves
+a large range of GPU virtual addresses, but kvcached attaches physical memory to it only as
+blocks are allocated, in \SI{2}{MiB} pages, using the CUDA virtual memory API. When blocks are
+freed and a page empties, the page can be detached and given to another engine on the same GPU.
+Each engine has a memory limit stored in shared memory, and the \texttt{kvctl} tool can change it
+while the engine runs. When a limit is lowered, kvcached evicts cached prefix blocks until enough
+pages are empty to meet it. Cached prefixes are also bounded by a token limit, \num{16000} by
+default, beyond which the oldest are evicted. In Prism, a separate control plane watches traffic
+and adjusts these limits, for example shrinking idle models when another model needs memory.
+The open-source repository includes \texttt{kvctl} and a basic router with sleep and wake support,
+but not that scheduling policy.
+
+\paragraph{Mooncake.} Mooncake runs a Master process that manages a store of KV blocks in CPU
+memory, which can be extended to SSD or other hosts. vLLM's Mooncake connector writes each
+computed block to the store and, when a prompt's prefix is not in the GPU cache, checks the store
+before recomputing. Several vLLM engines can share one Master, and store keys include the model
+name, so each model's blocks stay separate; KV from one model cannot be used by another. Each
+engine still reserves its own static share of GPU memory.
 
 \section{Method}
+\label{sec:method}
 
-\paragraph{Hardware.} We used two AWS \texttt{g6.2xlarge} Spot hosts, each with one NVIDIA
-L4 (\num{23034}~MiB reported VRAM). We call them the first and follow-up hosts. Timings are
-not pooled across hosts. Two earlier A10G runs are excluded.
+We used AWS \texttt{g6.2xlarge} Spot hosts, each with one NVIDIA L4 GPU (\num{23034}~MiB of
+reported memory) and \SI{32}{GiB} of CPU memory. Results from different hosts are reported
+separately and never pooled. The software was vLLM 0.30.0 with PyTorch 2.13.0+cu130,
+kvcached 0.1.6 at commit \texttt{04ccd1da}, and Mooncake's CUDA 13 wheel
+(\texttt{mooncake-transfer-engine-cuda13} 0.3.13.post1) using its store connector over TCP on a
+single host. The models were Llama-3.2-1B-Instruct and Qwen3.5-0.8B, from pinned snapshots, in
+bfloat16 with a maximum length of \num{4096} tokens.
 
-\paragraph{Software.} vLLM 0.30.0; PyTorch 2.13.0+cu130; kvcached 0.1.6 at commit
-\texttt{04ccd1da}; and Mooncake's CUDA 13 wheel,
-\texttt{mooncake-transfer-engine-cuda13} 0.3.13.post1, using its store connector over TCP
-on one host. The models were Llama-3.2-1B-Instruct and Qwen3.5-0.8B, from pinned snapshots,
-at bfloat16 with a \num{4096}-token maximum length.
-
-\paragraph{Client.} A client on the GPU host sent streaming completion requests at
-temperature zero with end-of-sequence ignored, and recorded time to first token (TTFT),
-end-to-end latency, tokens and failures per request. Throughput is completed output tokens
-divided by wall time. Output hashes were saved so that correctness could be compared.
-
-\paragraph{Memory settings.} One-model runs without a limit used 0.85 of GPU memory.
-Pressure runs set a \SI{1}{GiB} GPU KV limit, and Qwen pressure runs also set
-\texttt{--max-num-seqs 64} in every mode. Two-model baseline and Mooncake runs gave each
-engine a static 0.42 fraction; kvcached shared one 0.85 budget. Mooncake's store was
-\SI{6}{GiB} in total. Table~\ref{tab:workloads} lists the workloads.
+A client on the same host sent streaming completion requests at temperature zero, with the
+end-of-sequence token ignored so every request produced a fixed number of tokens. For each
+request it recorded TTFT, end-to-end latency, token counts, failures and a hash of the output,
+which let us check that systems produced the same text. Throughput is completed output tokens
+divided by wall-clock time. Table~\ref{tab:workloads} lists the workloads. Single-model runs
+gave vLLM 0.85 of GPU memory unless a KV limit was set. Pressure runs limited the GPU KV cache to
+\SI{1}{GiB}, so that most prompts could not stay cached, and Qwen pressure runs also set
+\texttt{--max-num-seqs 64} in every mode. In two-model runs, baseline vLLM and Mooncake gave each
+engine a static 0.42 share, while kvcached let both draw on one shared budget. Mooncake's store
+held \SI{6}{GiB} in total.
 
 \begin{table}[H]
 \centering\small
@@ -107,12 +151,19 @@ Llama burst & 192 & 96 & \num{3500} / 64 \\
 \end{tabular}
 \end{table}
 
-\section{Results and interpretation}
+None of the experiments before Section~\ref{sec:reclaim} used a control plane, so co-located
+kvcached engines simply competed for free pages. For the experiments in
+Sections~\ref{sec:burst} and~\ref{sec:reclaim}, we added counters to kvcached that log every
+cached-prefix block it evicts, together with the reason: \emph{shrink}, when a lowered limit
+reclaims pages; \emph{shortage}, when an engine cannot allocate blocks for new requests;
+\emph{cap}, when the retained-prefix token limit is exceeded; and \emph{engine}, when vLLM
+itself requests the eviction. The counters do not change which blocks are evicted.
 
-Each subsection reports what we measured and then what we take it to mean. Interpretations
-are inferences unless stated otherwise.
+\section{Results}
+\label{sec:results}
 
-\subsection{One model: kvcached saves memory, and Mooncake's cost varies by model}
+\subsection{With one model, kvcached saves memory and Mooncake's cost depends on the model}
+\label{sec:single}
 
 \begin{table}[H]
 \centering\small
@@ -135,17 +186,23 @@ Qwen & Distinct: output tokens/s & 723.5 & 687.4 & 723.0 \\
 \end{tabular}
 \end{table}
 
-kvcached matched baseline on Llama and was about 5\% lower on Qwen, a gap that repeated on
-the follow-up host (\num{689.4} vs \num{723.9} tokens/s). It held 80--84\% less GPU memory
-at idle. Mooncake was about 12\% lower on Llama distinct prompts and matched baseline on
-Qwen (Table~\ref{tab:default}).
+With a single model and plenty of memory, the main difference between the systems is how much
+memory they hold. Baseline vLLM and Mooncake reserve their whole KV pool at startup, so they held
+about \SI{18}{GiB} even when no request was running. kvcached attaches pages only as blocks are
+used, so it held 80--84\% less at idle (Table~\ref{tab:default}). This saving costs Llama nothing
+in throughput. Qwen ran about 5\% slower under kvcached, and the gap repeated on the follow-up host
+(\num{689.4} against \num{723.9} tokens/s). Qwen differs from Llama in two ways that could explain
+this: it used kvcached's non-contiguous memory layout, which its hybrid attention requires, and
+kvcached gave it a larger block (Section~\ref{sec:blocks}). These runs cannot separate the two.
 
-kvcached's Qwen cost may come from its non-contiguous layout or its larger block, since
-Llama used the contiguous layout and paid nothing. Both differ for Qwen, so these runs
-cannot separate the two. On shared prefixes, local GPU prefix hits made all three systems
-nearly identical on Llama, so Mooncake's store has little to add when GPU memory is ample.
+Mooncake cost about 12\% of Llama's throughput on distinct prompts but matched baseline on Qwen.
+Mooncake writes every computed block to its store, so some cost is expected, but these runs do not
+show why it differed between the two models. With shared prefixes, all three systems were nearly
+identical on Llama, because the prefix stayed in the GPU cache and Mooncake's store was never
+needed. A store in CPU memory only helps once the GPU cache can no longer hold what will be reused.
 
-\subsection{Under memory pressure, Mooncake's store pays off, at a price}
+\subsection{Under memory pressure, Mooncake's store pays off at a price}
+\label{sec:pressure}
 
 \begin{figure}[H]
 \centering
@@ -155,26 +212,29 @@ nearly identical on Llama, so Mooncake's store has little to add when GPU memory
 \label{fig:pressure}
 \end{figure}
 
-With a \SI{1}{GiB} KV limit, only Mooncake improved on the second pass (Figure~\ref{fig:pressure}).
-It was also slowest on the first pass. A follow-up Qwen run confirmed that the gain came from
-the store: \num{69632} external prefix-hit tokens in vLLM and 320 DRAM hits in the Master,
-with \num{155.8} and \num{253.5} tokens/s on the two passes.
+To create that situation, we limited the GPU KV cache to \SI{1}{GiB} and sent the same 64 long
+prompts twice. Too few prompts fit in the GPU cache to survive until the second pass, so baseline
+and kvcached had to recompute them. Mooncake was the only system that got faster on the second
+pass (Figure~\ref{fig:pressure}), and a follow-up Qwen run confirmed that the speedup came from
+its store: vLLM counted \num{69632} prefix tokens loaded from outside the GPU, the Master counted
+320 hits in CPU memory, and throughput rose from \num{155.8} to \num{253.5} tokens/s.
 
-The price matters as much as the gain. Mooncake's first pass took 40\% longer than baseline
-on Llama and 24\% longer on Qwen. Over the two measured passes it was still behind overall:
-\SI{15.10}{s} vs \SI{14.27}{s} on Llama and \SI{11.12}{s} vs \SI{10.69}{s} on Qwen. If later
-passes matched the second, Mooncake would pull ahead after about 1.4--1.5 repeats, which means
-during the third pass. That extrapolation is ours and was not measured. In this workload,
-eagerly writing every block is worthwhile only if a typical prompt returns more than once.
+The same writes that make the second pass fast make the first pass slow. Mooncake's first pass
+took 40\% longer than baseline on Llama and 24\% longer on Qwen, so over both passes it was still
+behind (\SI{15.10}{s} against \SI{14.27}{s} on Llama and \SI{11.12}{s} against \SI{10.69}{s} on
+Qwen). If later passes matched the second, Mooncake would pull ahead during the third, but we did
+not measure that. Writing every block is worthwhile only when a typical prompt returns more than
+once, which suggests writing blocks only when they are about to be evicted (Section~\ref{sec:directions}).
 
-\subsection{Two models: memory savings are real, but elasticity did not speed up the burst}
+\subsection{With two models, kvcached saves memory but does not speed up a burst}
+\label{sec:twomodel}
 
 \begin{figure}[H]
 \centering
 \includegraphics[width=\linewidth]{two_model}
 \caption{Two models on one GPU. Bars are medians of three rotated-order trials, and dots are
-individual trials. The hatched ``Both'' bar is one run with kvcached and Mooncake enabled
-together, without an adapter. All \num{4608} main-mode requests succeeded, and outputs matched
+individual trials. The hatched ``Both'' bar is one run with kvcached and Mooncake both enabled
+and nothing connecting them. All \num{4608} main-mode requests succeeded, and outputs matched
 across systems and trials.}
 \label{fig:twomodel}
 \end{figure}
@@ -188,26 +248,29 @@ limit, it ends at \num{15502}~MiB, against \num{17664}~MiB for baseline.}
 \label{fig:trace}
 \end{figure}
 
-Median idle GPU memory was \num{5706}~MiB for kvcached and \num{17902}~MiB for the others, a
-68\% saving. Joint throughput was nearly equal for baseline and kvcached (Figure~\ref{fig:twomodel}).
-Mooncake's was 7.5\% lower, and its Llama burst ran at 54\% of baseline's throughput, with a
-TTFT p95 of \SI{52.4}{s} against \SI{18.0}{s}. The Master recorded no store hits in these
-trials, so Mooncake paid for writes that were never read back in this sequence.
+We then served both models on one GPU and ran a fixed sequence: both models under moderate load,
+a warm-up phase for Qwen, a long-prompt burst on Llama while Qwen sat idle, and a return phase that
+sent Qwen its warm-up prompts again. kvcached's idle memory saving carried over, with a median of
+\num{5706}~MiB against \num{17902}~MiB for the other two systems, and joint throughput was nearly
+the same as baseline's (Figure~\ref{fig:twomodel}). Mooncake's joint throughput was 7.5\% lower,
+and its Llama burst ran at 54\% of baseline's throughput with a TTFT p95 of \SI{52.4}{s} against
+\SI{18.0}{s}. The Master recorded no store hits in these trials, so Mooncake paid to write blocks
+that were never read back.
 
-We draw two conclusions. First, \textbf{this burst was not limited by KV memory}. kvcached
-peaked at about \num{11500}~MiB against a nominal budget of about \num{19600}~MiB
-(Figure~\ref{fig:trace}), which left roughly \SI{8}{GB} unused, yet it was no faster than
-baseline's static slice. Compute or scheduler limits probably set the pace. So we did
-\emph{not} observe the burst-throughput benefit one might expect from elastic memory, because
-these small models never made memory the bottleneck. The measured benefit is memory given
-back, which could host other work, though we did not test that.
+We expected kvcached to speed up the Llama burst, since Llama could borrow memory that the idle
+Qwen was not using. It did not, and the memory trace shows why: kvcached peaked at about
+\num{11500}~MiB against a budget of about \num{19600}~MiB (Figure~\ref{fig:trace}), so Llama never
+ran short of memory under either system. With models this small, the burst was limited by compute
+or scheduling, not by KV memory. The benefit kvcached provided here was memory given back, which
+another workload could have used.
 
-Second, \textbf{static partitions protected Qwen}. Baseline's Qwen return was the fastest of
-all, at \SI{89.6}{ms}. Its slice cannot be taken by Llama, and it retains Qwen's prefixes.
-Isolation is a real advantage of the design elasticity replaces, and an elastic system should
-aim to match it.
+Static shares had an advantage of their own. Baseline's Qwen return was the fastest of all three
+systems at \SI{89.6}{ms}, because Llama could not touch Qwen's share and Qwen's prefixes stayed
+cached. An elastic system gives up that isolation, so it needs some way to protect a model's
+valuable cache while lending its unused memory.
 
-\subsection{Retained prefixes spend the memory that kvcached saves}
+\subsection{Retained prefixes use the memory that kvcached saves}
+\label{sec:tradeoff}
 
 \begin{figure}[H]
 \centering
@@ -218,19 +281,21 @@ lower left, which would mean a fast return with low peak memory.}
 \label{fig:tradeoff}
 \end{figure}
 
-kvcached's return latency in Figure~\ref{fig:twomodel} is largely a configuration effect. Its
-default \num{16000}-token limit cannot hold the \num{98304} tokens of the warm phase. Raising
-the limit to \num{200000} tokens cut return TTFT by 46\% (\SI{182.8}{ms} to \SI{99.5}{ms}), but
-raised peak memory by 62\% (\num{11836}~MiB to \num{19150}~MiB), which is above baseline's
-\num{18186}~MiB (Figure~\ref{fig:tradeoff}).
+kvcached's slower Qwen return in Figure~\ref{fig:twomodel} comes mostly from its default
+retained-prefix limit of \num{16000} tokens, which cannot hold the \num{98304} tokens of Qwen's
+warm-up phase. Raising the limit to \num{200000} tokens cut return TTFT by 46\%, from
+\SI{182.8}{ms} to \SI{99.5}{ms}, but raised peak memory by 62\%, from \num{11836}~MiB to
+\num{19150}~MiB, above baseline's \num{18186}~MiB (Figure~\ref{fig:tradeoff}).
 
-This is the key trade-off in our data: \textbf{kvcached's low footprint and prefix retention
-draw on the same memory}. The headline idle savings hold only while little is cached. At the
-end of the \num{200000}-token run, kvcached held 88\% of baseline's memory
-(Figure~\ref{fig:trace}). A fixed token limit is a blunt way to set this balance, since it
-treats a token of any model and any reuse likelihood as equally valuable.
+This is the central trade-off in our data. kvcached saves memory by not holding blocks it does not
+need, but cached prefixes are exactly blocks it holds on purpose. The more it retains, the closer
+its footprint comes to a static reservation: at the end of the \num{200000}-token run it held 88\%
+of baseline's memory (Figure~\ref{fig:trace}). A fixed token limit sets this balance bluntly,
+because it treats every cached token as equally valuable regardless of which model it belongs to
+or how likely it is to be reused.
 
 \subsection{A burst on one model costs another model its prefixes}
+\label{sec:burst}
 
 \begin{figure}[H]
 \centering
@@ -240,58 +305,134 @@ identical prompts. Each bar is one run, and \num{98304} tokens were queried in e
 \label{fig:retention}
 \end{figure}
 
-At a 0.65 budget, a \SI{44}{s} Llama burst reduced Qwen's return hits from \num{65536} to
-\num{7168} tokens, raised its TTFT from about \SI{98}{ms} to \SI{151.4}{ms} (54\%), and lowered
-its throughput by 32\% (Figure~\ref{fig:retention}). A matched \SI{44}{s} idle gap lost nothing,
-which rules out elapsed time. An uninstrumented repeat of the burst returned at \SI{151.8}{ms}.
+To force the two models to compete for memory, we lowered kvcached's shared budget to 0.65 of the
+GPU and kept the \num{200000}-token limit, so that Qwen's warm-up prompts could all stay cached but
+Llama's burst would fill the remaining memory. The burst reduced Qwen's return hits from
+\num{65536} to \num{7168} tokens, raised its TTFT from about \SI{98}{ms} to \SI{151.4}{ms}, and
+lowered its throughput by 32\% (Figure~\ref{fig:retention}). A control run that replaced the burst
+with \SI{44}{s} of idle time, the burst's duration, lost no hits, so the loss was caused by the
+burst and not by elapsed time. Each Qwen block holds \num{1024} tokens here, so \num{65536} hits is
+one block for each of the 64 prompts, and \num{7168} is seven. The burst run's peak memory was
+\num{14674}~MiB, 98\% of the budget, against \num{10962}~MiB in the control.
 
-The block arithmetic gives a concrete reading. Qwen's block is \num{1024} tokens here, so
-\num{65536} hits is one block for each of 64 prompts, and \num{7168} is the equivalent of 7
-prompts. Peak memory in the burst run reached \num{14674}~MiB, or 98\% of the roughly
-\num{14972}~MiB budget, against \num{10962}~MiB in the controls. The likely story is that
-the burst pushed the shared pool to its budget and Qwen's cached pages were reclaimed. The counters
-cannot show which pages were unmapped, so that last step remains an inference.
+Our first explanation was that Llama's burst reclaimed Qwen's pages. The eviction counters show
+otherwise. We ran the burst and the idle control three times each in rotated order, and in every burst
+run Qwen recorded no \emph{shrink} evictions and no evictions of any kind while Llama's burst was
+running. All of its evictions were \emph{shortage} evictions during its own return phase
+(220 blocks, median), and the idle controls recorded none. Llama took memory that was
+free, and it kept that memory after the burst, including its own cached prefixes. When Qwen's
+return requests arrived, too little memory was free for their new blocks, so Qwen evicted its own
+cached prefixes, oldest first. The return prompts arrive in the same order as the warm-up prompts,
+so the oldest cached prefixes were the ones the next requests needed. Qwen therefore evicted most
+of its cache just ahead of using it, and only the equivalent of seven prompts survived.
 
-\subsection{A retained prefix in DRAM is much closer to a GPU hit than to a miss}
+This is a cross-model effect, since the burst caused it, but it is not cross-model reclaim. Nothing
+lowered either engine's limit, so kvcached never took memory from one engine to give to the other.
+The memory that would have saved Qwen's cache was Llama's idle cached prefixes, which no part of
+the system was able to reclaim.
 
-Table~\ref{tab:ladder} lines up four Qwen outcomes from the follow-up host. The configurations
-differ, so these are approximate, but they suggest what demotion could be worth: reading from
-DRAM costs about \SI{24}{ms} more than a GPU hit and saves about \SI{60}{ms} against the default
-kvcached return.
+\subsection{Forced reclaim removes the idle model's entire cache}
+\label{sec:reclaim}
+
+\begin{table}[H]
+\centering\small
+\caption{Qwen on return after each treatment, at a 0.65 kvcached budget and a
+\num{200000}-token limit (medians of three rotated-order runs per row; \num{98304} tokens queried
+in each). Prefix-hit tokens count both GPU hits and blocks loaded from Mooncake's store. The last
+row also enables Mooncake, with nothing connecting it to kvcached.}
+\label{tab:reclaim}
+\begin{tabular}{lS[table-format=5.0]S[table-format=3.1]S[table-format=3.0]l}
+\toprule
+Treatment & {Prefix-hit tokens} & {TTFT p50 (ms)} & {Llama tok/s} & Qwen evictions \\
+\midrule
+\SI{44}{s} idle, no burst & 65536 & 98.6 & {--} & none \\
+Llama burst & 7168 & 150.6 & 273 & shortage (return) \\
+Llama burst, Qwen limit lowered & 0 & 176.5 & 279 & shrink (burst) \\
+\quad with Mooncake also enabled & 0 & 223.9 & 70 & shrink (burst) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+To measure the reclaim that Prism's control plane would perform, we acted as the control plane
+ourselves. Two seconds into Llama's burst, we used \texttt{kvctl} to lower Qwen's limit to
+\SI{256}{MiB}, which gives Llama the memory of an idle model, and we restored the limit before
+Qwen's return phase. In every run, Qwen evicted all of its cached prefixes within a second of
+the limit change (236 blocks in every run), all of them \emph{shrink} evictions, and its
+memory use fell from \SI{3.0}{GiB} to \SI{0.25}{GiB}. Llama's memory use grew into the freed
+space, from \SI{1.7}{GiB} before the limit change to \SI{6.1}{GiB} by the end of the burst. Restoring Qwen's limit did not bring its cache back, so Qwen reused nothing on return and
+its TTFT rose to \SI{176.5}{ms}, against \SI{98.6}{ms} in the idle control
+(Table~\ref{tab:reclaim}).
+
+This is the event our proposal targets, and it happens at a single point in kvcached's code: where
+it evicts cached prefixes to meet a lowered limit. Today those blocks are simply discarded. If they
+were copied to CPU memory at that point and loaded back on Qwen's return, the return would approach
+the idle control's latency plus the cost of the transfer. The Mooncake pressure run gives a rough idea of that cost: a prefix
+read from CPU memory returned at \SI{122.9}{ms}, against \SI{98.0}{ms} for a GPU hit
+(Table~\ref{tab:ladder}). In this workload Llama did not run faster with the extra memory, as in
+Section~\ref{sec:twomodel}, so the experiment measures what reclaim costs the idle model but not what
+it gains the busy one.
+
+We also asked whether simply enabling Mooncake alongside kvcached would already preserve Qwen's
+cache, since Mooncake writes every block to its store when it is computed. It did not. We repeated
+the reclaim experiment three times with both systems enabled, and Qwen still evicted all 236 blocks
+during the burst. On return, vLLM asked Mooncake for all \num{98304} prompt tokens and found none
+of them, so Qwen recomputed everything, and its TTFT rose to \SI{223.9}{ms}, worse than with kvcached
+alone. Llama's burst also slowed to 70 tokens/s, a quarter of its speed without Mooncake. Mooncake's
+counters suggest why the copies were gone. The store was already 86--87\% full (\SI{5.5}{GB} of
+\SI{6.4}{GB}) after Qwen's warm-up phase, because it held every block both models had computed. During
+Llama's burst it evicted about \num{17500} more entries to make room for Llama's writes, and those
+most likely included Qwen's copies, though the counters do not record which model's entries were
+evicted. A matching idle run with both systems enabled kept Qwen's cache on the GPU and returned at
+\SI{103.8}{ms}. Copying every block as it is computed therefore costs the busy model heavily and still
+does not protect the idle model's cache, which is why we propose copying blocks at the moment kvcached
+evicts them.
+
+\subsection{A prefix in CPU memory is much closer to a GPU hit than to a miss}
 
 \begin{table}[H]
 \centering\small
 \caption{Qwen first-token latency by where the prefix was found (follow-up host, \num{1536}-token
-prompts). Configurations differ, and the rows are not a controlled comparison.}
+prompts). The configurations differ, so the rows are not a controlled comparison.}
 \label{tab:ladder}
 \begin{tabular}{lS[table-format=3.1]l}
 \toprule
 Outcome & {TTFT p50 (ms)} & Source run \\
 \midrule
 Prefix on GPU & 98.0 & kvcached, \num{200000}-token limit, idle control \\
-Prefix restored from DRAM & 122.9 & Mooncake, \SI{1}{GiB} limit, pass 2 \\
+Prefix restored from CPU memory & 122.9 & Mooncake, \SI{1}{GiB} limit, pass 2 \\
 Most prefixes lost to burst & 151.4 & kvcached, \num{200000}-token limit, 0.65 budget \\
 Prefix limit too small to retain them & 182.8 & kvcached default \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\subsection{Cache block size strongly affects reuse}
+Table~\ref{tab:ladder} puts four Qwen outcomes side by side. Because they come from different
+configurations, they show the scale of the differences rather than precise gains. Loading a prefix
+from CPU memory cost about \SI{25}{ms} more than finding it on the GPU, while losing it cost
+50--85~ms. Recomputing a \num{1536}-token prefix is far more expensive than copying its KV blocks
+back, so retaining evicted prefixes in CPU memory should recover most of the loss. The gap should be
+larger for bigger models and longer prompts, where recomputation costs more.
 
-vLLM selects a 544-token Qwen block; kvcached raises it to \num{1024} tokens to fit its
-\SI{2}{MiB} page. With a roughly \num{1024}-token shared prefix, kvcached reached \num{797.0}
-tokens/s and \SI{91.8}{ms} TTFT, against \num{728.6} and \SI{123.9}{ms} for baseline. Prefix-hit
-totals were \num{98304} and \num{52224} tokens, which is exactly 96 requests times one block of
-\num{1024} or 544 tokens. Baseline could reuse only about half of the shared prefix. So this
-kvcached win comes from block alignment with this prompt length, not from elasticity. A different
-prefix length could reverse it. With the 512-token prefix, baseline Qwen reused no complete block
-at all.
+\subsection{Block size strongly affects reuse}
+\label{sec:blocks}
 
-\subsection{The two systems do not work well together without an adapter}
+vLLM chooses a 544-token block for Qwen, and kvcached raises it to \num{1024} tokens so that blocks
+fit its \SI{2}{MiB} pages. With a shared prefix of about \num{1024} tokens, kvcached reached
+\num{797.0} tokens/s and \SI{91.8}{ms} TTFT, against \num{728.6} tokens/s and \SI{123.9}{ms} for
+baseline. The prefix-hit counts explain the difference: \num{98304} and \num{52224} tokens are
+exactly 96 requests times one block of \num{1024} or 544 tokens. Because reuse happens only in whole
+blocks, baseline could reuse just over half of each shared prefix, while kvcached's larger block
+covered all of it. This win comes from how the block size happened to match the prompt, not from
+elasticity, and a different prefix length could reverse it. With the 512-token prefix, baseline
+Qwen could not reuse a single complete block.
+
+\subsection{Enabling both systems at once performs poorly}
+\label{sec:both}
 
 \begin{table}[H]
 \centering\small
-\caption{kvcached and Mooncake enabled together, with no adapter (follow-up host, one run each).}
+\caption{kvcached and Mooncake both enabled, with nothing connecting them (follow-up host, one run
+each).}
 \label{tab:both}
 \begin{tabular}{lccc}
 \toprule
@@ -304,132 +445,102 @@ Two models, Llama burst & 81.7 & 0 & \num{3663} \\
 \end{tabular}
 \end{table}
 
-Both models started, and outputs matched baseline in the phases compared, but the results were
-poor (Table~\ref{tab:both}). The Llama burst fell to 30\% of baseline's throughput. Two
-observations may explain part of this:
-\begin{itemize}
-  \item \textbf{Layout.} Qwen, which used kvcached's non-contiguous layout, recorded store hits.
-    Llama, on the default contiguous layout, recorded none. kvcached's own documentation requires
-    the non-contiguous layout for its NIXL connector, because that connector registers per-layer
-    regions. A similar mismatch with Mooncake's connector is plausible.
-  \item \textbf{Object size.} Store objects per hit were \SI{12.0}{MiB} with both systems and
-    \SI{6.375}{MiB} with Mooncake alone, a ratio of 1.88, which equals \num{1024}/544. kvcached's
-    larger block therefore enlarges each store object, which may help explain why the store
-    reached \SI{5.16}{GB} of \SI{6.00}{GB} and rejected writes, whereas Mooncake alone had no
-    failures on the same two-model sequence.
-\end{itemize}
+vLLM allows both systems to be enabled at once, but they then run independently: Mooncake writes
+every block to its store, and kvcached evicts blocks without knowing whether the store holds a copy.
+Both models started and their outputs matched baseline in the phases we compared. The performance
+was poor, however
+(Table~\ref{tab:both}): the Llama burst ran at 30\% of baseline's throughput. Two observations may
+explain part of this. First, Qwen, which used kvcached's non-contiguous layout, recorded store hits,
+while Llama, on the default contiguous layout, recorded none. kvcached's documentation requires the
+non-contiguous layout for its NIXL connector, because that connector registers each layer's memory
+separately, and Mooncake's connector may have the same requirement. Second, each store object was
+\SI{12.0}{MiB} with both systems against \SI{6.375}{MiB} with Mooncake alone. The ratio, 1.88, equals
+\num{1024}/544, so kvcached's larger block made every stored object larger. That may be why the store
+filled to \SI{5.16}{GB} of its \SI{6.00}{GB} and began rejecting writes, while Mooncake alone had no
+failed writes on the same sequence.
 
-\section{Conclusions}
+\section{Discussion}
 
-\begin{enumerate}
-  \item \textbf{The two systems are complementary.} kvcached gives memory back; Mooncake
-    avoids recomputation when memory is short. Neither replaces the other.
-  \item \textbf{Each benefit is conditional.} kvcached's savings shrink as it retains prefixes.
-    Mooncake's speedup needs real reuse and otherwise costs up to 46\% of burst throughput.
-  \item \textbf{Cross-model prefix loss is real and measurable.} One burst removed the
-    equivalent of 57 of 64 cached prefixes and added 54\% to return latency.
-  \item \textbf{Keeping prefixes in DRAM looks worthwhile, but this is unproven.}
-    Table~\ref{tab:ladder} suggests a gain of about 30--60~ms for these models. For larger models and longer
-    contexts, where prefill costs more, we would expect a larger gain.
-  \item \textbf{Simply combining the two is not enough.} A useful hybrid needs real integration
-    work, including block layout, store capacity, and write control.
-\end{enumerate}
+Taken together, the measurements show that kvcached and Mooncake solve different halves of the
+problem. kvcached decides how much GPU memory each model holds and gives memory back when a model is
+idle. Mooncake decides what happens to blocks that no longer fit on the GPU, and it avoids
+recomputation when they are reused. Each benefit depends on the workload: kvcached's saving shrinks
+as it retains more prefixes, and Mooncake's store costs up to 46\% of a burst's throughput when
+nothing is reused.
 
-These conclusions rest on small models, synthetic workloads and few repetitions, and should be
-read as well-supported leads, not settled results.
+The two-model experiments show why the systems need to be combined deliberately. Sharing memory
+elastically means one model's burst can cost another model its cache, and our counters show two ways
+this happens. Without a control plane, the idle model evicts its own cache when it returns and finds
+no free memory, because the busy model kept everything it took. With a control plane that reclaims
+an idle model's memory, the idle model loses its cache at the moment of reclaim. In both cases, the
+blocks that were discarded were the ones the next requests needed. Simply enabling both systems does
+not fix this. Nothing connects kvcached's eviction to Mooncake's store, so the store filled with
+blocks that were never reused.
 
-\section{Proposed new directions}
+These results rest on two small models, synthetic workloads and few repetitions, so we treat them as
+well-supported leads rather than settled results.
 
-Table~\ref{tab:directions} summarizes the proposals in the order we would pursue them.
+\section{Proposed directions}
+\label{sec:directions}
 
-\begin{table}[H]
-\centering\small
-\caption{Proposed directions. Effort figures are rough estimates.}
-\label{tab:directions}
-\begin{tabularx}{\linewidth}{lXXl}
-\toprule
-\# & Direction & Evidence & Effort \\
-\midrule
-1 & Diagnose why the composition fails & Llama: 0 hits; Qwen: hits & Hours \\
-2 & Offload on eviction, not eagerly & 46\% burst cost with no store hits & Days--weeks \\
-3 & Demote prefixes on cross-model reclaim & 57 of 64 prefixes lost & Weeks \\
-4 & Value-based retention with per-model floors & Limit trade-off; baseline isolation & Weeks \\
-5 & Treat block geometry as a tunable & 544 vs \num{1024} hit counts & Days \\
-6 & Test where memory is the bottleneck & Burst left about \SI{8}{GB} unused & Days, more cost \\
-\bottomrule
-\end{tabularx}
-\end{table}
+\paragraph{Retain prefixes in CPU memory when reclaim evicts them.} This is our central proposal,
+and it is the next thing we plan to build; the eviction counters mark where it would go in kvcached.
+When a lowered limit forces kvcached to evict cached prefixes, it would copy them to CPU memory first
+and restore them when their model's requests return, instead of discarding them. The experiment in
+Section~\ref{sec:reclaim} provides the test: the same burst and limit change, with and without
+retention, against the idle control. A useful result would bring Qwen's return close to the idle
+control, and we would expect it to land near the \SI{123}{ms} measured for Mooncake's store. The
+mechanism needs to copy blocks before their pages are detached, keep a page attached until its copy
+finishes, and tell vLLM that a prefix is loading rather than missing. Once it works, a policy can
+decide which blocks are worth keeping, using how likely each is to be reused and what recomputing it
+would cost, and it can decide which model to shrink at the same time. Comparing that policy with a
+version that retains every evicted block separates the value of the integration from the value of
+the policy. Prior work narrows the claim: Aegaeon~\cite{aegaeon} swaps the state of in-flight requests
+through CPU memory, MuxServe~\cite{muxserve} shares KV space across models, and PEEK~\cite{peek}
+couples scheduling with eviction. As far as we can tell, none evaluates retaining completed prefixes
+when another model reclaims GPU memory, but this needs a careful check before any novelty claim.
 
-\paragraph{1. Diagnose the composition.} Rerun Llama with both systems and kvcached's
-non-contiguous layout (\texttt{KVCACHED\_CONTIGUOUS\_LAYOUT=false}). If store hits appear, layout explains the Llama
-failure. Repeat the two-model run with a larger store to separate capacity from layout. This is
-cheap, needs only an hour or so on the existing setup, and determines how much of an adapter is really required.
+\paragraph{Reclaim idle cached prefixes from other models.} The burst experiment in
+Section~\ref{sec:burst} points to a cheaper fix for the case without a control plane. When Qwen ran
+short of memory on return, Llama was holding idle cached prefixes in the shared budget. Evicting or
+demoting those, rather than Qwen's prefixes that were about to be reused, would require kvcached to
+weigh cached blocks across models when one engine runs short. This is the same joint decision as the
+central proposal, applied without an explicit limit change.
 
-\paragraph{2. Offload on eviction, with admission control.} Today's connector pays to write blocks
-that may never return. Writing a block only when it is about to be evicted, and only if it is likely
-to return, should remove most of the cost when memory is plentiful. \emph{Test:} repeat the Llama burst
-and pressure passes. Success would mean burst throughput near baseline with most of the second-pass gain
-kept. Also measure RDMA, since our TCP results may overstate write cost. SGLang's HiCache~\cite{hicache}
-and LMCache~\cite{lmcache} already provide tiering mechanisms, so this direction should first
-check what they already offer.
+\paragraph{Write blocks to the store only on eviction.} Mooncake's connector writes every block as
+it is computed, which cost 46\% of a burst's throughput when nothing was reused
+(Section~\ref{sec:twomodel}) and 75\% of the burst's throughput when combined with kvcached, while
+the store still lost the blocks that mattered (Section~\ref{sec:reclaim}). Writing a block only when it is about to be evicted, and only if it is
+likely to return, should remove most of that cost while keeping most of the second-pass gain in
+Section~\ref{sec:pressure}. SGLang's HiCache~\cite{hicache} and LMCache~\cite{lmcache} already provide
+tiering mechanisms, so this should start by checking what they offer.
 
-\paragraph{3. Demote on cross-model reclaim.} This is our central proposal. When another model's
-burst forces reclaim, kvcached would hand completed prefix blocks to the store instead of discarding
-them, and restore them on return. A joint policy would choose \emph{which model shrinks} and
-\emph{what happens to its blocks} together, using return likelihood, reuse, transfer time and
-recomputation cost. \emph{Test:} repeat the burst and idle-gap experiment, then compare:
-\begin{itemize}
-  \item kvcached with drop-on-reclaim;
-  \item static Mooncake;
-  \item an adapter that demotes without a joint policy;
-  \item the adapter with the joint policy.
-\end{itemize}
-Compare p95 TTFT and SLO misses per dollar, plus token parity and counts of pages demoted, dropped and
-restored. Our prediction is a Qwen return near \SI{120}{ms}, against \SI{151}{ms} when dropped. The third and fourth
-configurations separate the value of integration from the value of the policy. If the policy adds
-nothing, this is an integration study and not a new scheduling result.
-
-Prior work limits the claim. Aegaeon~\cite{aegaeon} swaps in-flight request state through a shared CPU cache,
-MuxServe~\cite{muxserve} unifies KV space across models, and PEEK~\cite{peek} couples scheduling with eviction.
-As we read them, none evaluates demoting completed prefixes in response to another model's GPU reclaim,
-but that reading needs a careful check before any novelty claim.
-
-\paragraph{4. Value-based retention with floors.} Replace the fixed token limit with an estimate of
-latency saved per MiB retained, per model, so memory goes where it saves the most. Add a per-model
-floor to approach the isolation that static slices gave Qwen. \emph{Test:} sweep budget and traffic mix,
-and look for configurations that move toward the lower left of Figure~\ref{fig:tradeoff}, which no tested
-configuration reached.
-
-\paragraph{5. Block geometry as a tunable.} Run block size and layout as a factorial experiment on Qwen.
-This would separate the 5\% throughput cost of kvcached from its layout and block-size causes, and
-show how reuse varies with prefix length. A longer-term idea is to reuse partial blocks, so a large block
-does not waste a shared prefix slightly shorter than itself.
-
-\paragraph{6. Test where memory is the bottleneck.} Our models are about 1B parameters and never
-filled the GPU. Rerun with larger models, longer contexts and a production-like trace, such as
-the Mooncake trace~\cite{mooncake}. We expect elasticity to affect burst throughput and retention to
-save more latency there. If neither happens, the case for both mechanisms weakens at this scale, which
-would also be useful to know.
+\paragraph{Smaller follow-ups.} Rerunning Llama with both systems and the non-contiguous layout would
+show whether layout explains its missing store hits, which takes about an hour on the existing setup.
+A factorial experiment on Qwen's block size and layout would separate the two causes of kvcached's
+5\% Qwen throughput cost and show how reuse varies with prefix length. Finally, our models never made
+memory the bottleneck, so a run with larger models, longer contexts and a production-like trace, such
+as the Mooncake trace~\cite{mooncake}, is needed to test whether elasticity speeds up bursts and
+whether retention saves more latency at scale.
 
 \section{Limitations}
 
-\begin{itemize}
-  \item Single-model runs, the retention probes and the combined runs have one or two runs per configuration;
-    two-model results have three trials. We report no confidence intervals.
-  \item Workloads are synthetic, with two small models on one GPU. Results may not carry over to large
-    models or production traffic.
-  \item Mooncake ran over TCP on one host. RDMA, multi-host transfer and SSD tiers were not tested.
-    The wheel (0.3.13.post1) is older than the source checked out in the repository (\texttt{d750cdda}).
-  \item In the Qwen shared-prefix phases on the follow-up host, a few outputs differed from baseline at
-    temperature zero (2 of 96 with the 512-token prefix; 3--4 of 96 with the \num{1024}-token prefix). Exact parity
-    is not claimed there.
-  \item Table~\ref{tab:ladder} compares different configurations, and the 30--60~ms estimate depends on it. No
-    demotion path has been built, so no restoration gain has been measured.
-\end{itemize}
+Most configurations were run once or twice. The two-model comparison and the burst, idle and reclaim
+experiments in Sections~\ref{sec:burst} and~\ref{sec:reclaim} were each run three times in rotated
+order, and we report medians without confidence intervals. The idle control with both systems enabled
+was run once. The workloads are synthetic, with two
+small models on one GPU, and may not reflect larger models or production traffic. Mooncake ran over
+TCP on one host, so we did not test RDMA, multiple hosts or SSD tiers, and its wheel (0.3.13.post1) is
+older than the source checked out in the repository (\texttt{d750cdda}). In the Qwen shared-prefix
+phases on the follow-up host, a few outputs differed from baseline at temperature zero (2 of 96 with
+the 512-token prefix and 3--4 of 96 with the \num{1024}-token prefix), so we do not claim exact output
+parity there. No run used Prism's control plane, and the reclaim experiment stands in for it with a
+single, hand-timed limit change. No retention mechanism has been built, so the gains discussed in
+Sections~\ref{sec:reclaim} and~\ref{sec:directions} are estimates from different configurations.
 
 {\sloppy
 \paragraph{Data availability.} Raw records, logs, memory traces and counter snapshots are in
-\texttt{benchmarks/results/} on the project's \texttt{kv-benchmarks} branch. To rebuild every figure
+\texttt{benchmarks/results/} on the project's \texttt{cpu-offload} branch. To rebuild the figures
 from those files, run \texttt{report/make\_figures.py}.\par}
 
 \begin{thebibliography}{9}
