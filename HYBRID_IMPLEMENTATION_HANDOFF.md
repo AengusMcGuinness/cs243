@@ -2,6 +2,201 @@
 
 User requested this checkpoint before restarting with network access enabled.
 
+## Latest verified status — November 4, after GPU shutdown
+
+This section supersedes the older operational snapshots below.
+
+- The L4 `g6.xlarge` host `i-023d91a2bda21a775` entered `shutting-down`
+  with `Client.InstanceInitiatedShutdown`; a subsequent EC2 lookup returned
+  no instance. No replacement GPU has been launched. Its timer deadline was
+  21:03:44 UTC. Preserve the S3 bucket and saved results.
+- Baseline and corrected native composition both completed all 128 Llama
+  pressure requests, with full-set exact output-hash parity in both passes.
+  Compact non-contiguous layout recovered **6,144 DRAM hits**, with zero
+  Store allocation failures. Return throughput was 175.2 vs 144.2 tokens/s,
+  but p95 TTFT was worse, 168.5 vs 143.0 ms. This is one correctness probe
+  per configuration, not a repeated hybrid performance result.
+- Both raw runs are recovered locally under
+  `benchmarks/results/hybrid_l4_g6x/smoke01/` and in the canonical S3 archive
+  `runs/hybrid_l4_g6x/smoke01.tar.gz`. `SMOKE_SUMMARY.json` records comparison
+  and parity. The separate `smoke01-failed.tar.gz` is a redundant archive
+  made during a mistaken teardown diagnosis; the baseline workload succeeded.
+- Native mapping instrumentation built on the pinned kvcached source and
+  passed real CUDA readback: 3 maps, 3 unmaps; reserve release did not count
+  as physical unmap. SSM command `ea80fb0f-e179-409d-ad41-74449150ca91`
+  returned Success / exit 0. Local submodule source remains unchanged.
+- Independent adapter command `d4834fa2-df3a-4fb6-8114-60feb0e3bda1`
+  was submitted after the shutdown deadline. Its final status is Failed,
+  response code -1, with no stdout/stderr and no smoke02 archive. There is
+  **no adapter GPU correctness or performance result**. Relaunch is needed.
+- Both local and remote model fingerprints matched; model access is resolved.
+  Latest runtime archive: `artifacts/runtime-b901122f0fa56e02.tar.gz.hex`.
+- `report/report.tex` includes these GPU checks and their limits; its 10-page
+  PDF was rebuilt with two successful LaTeX passes. The current CPU suite has
+  **33 passing tests**. This revision, implementation, and results are being
+  checkpointed on `hybrid-kv-cache`, following parent checkpoint `ce66650`.
+  Saved origin refs are `kv-benchmarks=11a01e2`, `main=254a3bb`; live remote
+  heads could not be verified (shell network failure; app private-repo access
+  unavailable). Do not claim these changes have been published to GitHub.
+- Remaining: actual adapter restore/fallback validation, Qwen state boundary
+  correctness, joint vs independent policy with physical cross-model reclaim,
+  calibrated costs, repeated burst/idle and shared-prefix cases, larger-model
+  or realistic traffic evaluation, and measured novelty assessment.
+
+## ACTIVE GPU HOST — latest continuation, 2026-11-04
+
+This section supersedes all earlier statements that no GPU was launched or
+that model folders are empty. Preserve this state across restarts.
+
+- Active benchmark instance: **`i-023d91a2bda21a775`**, `g6.xlarge`, one L4,
+  `us-east-1b`, public IP `3.83.110.222`. Use the AWS MCP connector and SSM Run
+  Command; shell networking is still restricted. Leave the unrelated t3.micro
+  alone. `g6.2xlarge` Spot attempts failed capacity in a/b/c/d/f; the smaller
+  host succeeded. It has 15,363 MiB host RAM and 23,034 MiB GPU RAM, so verify
+  headroom before attempting a two-model comparison.
+- It launched at `2026-11-04T19:02:39Z`. `cs243-expiry.timer` is confirmed to
+  fire at **`2026-11-04T21:03:44Z`**, shutting down the instance; EC2 is set to
+  terminate on instance-initiated shutdown. Root EBS is encrypted, 100 GiB,
+  delete-on-termination. Compute bid cap is $0.95/h; actual price still needs
+  recording. Terminate the host explicitly after results are saved if done
+  before the timer. Do not leave it running unintentionally.
+- New task-owned resources: private encrypted S3 bucket
+  `cs243-hybrid-060795944533-us-east-1`, IAM role/profile
+  `cs243-hybrid-ssm-20261104` under `/cs243/`. The role has
+  AmazonSSMManagedInstanceCore, GetObject for `artifacts/*`, and PutObject for
+  `runs/*`. Resource details are in
+  `benchmarks/results/hybrid_setup/active_resources.json`.
+- Bootstrap is complete: vLLM 0.30.0, pinned kvcached source/0.1.6, Mooncake
+  CUDA13 0.3.13.post1, and NVIDIA driver 595.112.07/CUDA 13.2.
+  `/home/ubuntu/cs243-bootstrap-ready` exists. Root bootstrap log:
+  `/var/log/cs243-bootstrap.log`.
+- Both local model snapshots arrived through the user's rsync, passed full
+  structural checks, and were fingerprinted. The GPU host fetched the same
+  pinned revisions and produced **identical fingerprints**. Llama: 146 tensors,
+  2,471,645,608 safetensors bytes,
+  `fcf59a05526337db392461bd73638d8414b529ad6505e6bbfe1862e966efeddd`.
+  Qwen: 488 tensors, 1,746,942,600 bytes,
+  `c0b50fdc000273ecc475807d1c14c25dff3bbd2d30b256b621cd3563c1024288`.
+  Remote paths are `/home/ubuntu/weights/{Llama-3.2-1B-Instruct,Qwen3.5-0.8B}`.
+  A local HF login was encrypted to an ephemeral host public key for the
+  download; the remote download script deleted token and private-key files
+  afterward. No plaintext credential was put in tool output, user data, Git,
+  or S3. Download SSM command `e0d04254-9ddb-4361-9aeb-4e00b152db03` succeeded.
+- **A Llama pressure baseline is running** via SSM command
+  **`c304df80-7299-4276-a8f1-5e21f7aeeb94`**. Inspect its invocation before
+  starting another GPU workload. Output root:
+  `/home/ubuntu/results/hybrid_l4_g6x/smoke01/pressure/baseline-llama`.
+  Settings: 1 GiB KV, SHA256, block size 16, synchronous scheduler, 200k prefix
+  cap for relevant modes. It was compiling kernels at the latest check.
+  On success the command uploads `runs/hybrid_l4_g6x/smoke01.tar.gz` to the
+  artifact bucket. Failure paths may need a separate results upload.
+- Deployed runtime archive for this baseline:
+  `artifacts/runtime-142b9180d6c4ddcb.tar.gz.hex`. Newer local changes below
+  are NOT deployed yet; avoid overwriting source during a live workload.
+- Added snapshot verification and five tests. Latest full CPU suite before
+  native metric work: **32 passed**. Added final adapter-write drain and bounded
+  process-group cleanup to runners, plus an explicit
+  `BENCH_LLAMA_CONTIGUOUS_LAYOUT` override for the corrected composition probe.
+- Added `benchmarks/patch_native_metrics.py` and
+  `benchmarks/native_mapping_smoke.py`, plus optional connector telemetry for
+  confirmed map/unmap counters. The patch was context/idempotence checked on
+  temporary copies of the pinned C++ source, but is **not built or GPU-tested**.
+  Apply/rebuild only between workloads, then run the real CUDA smoke test.
+  It counts complete acknowledged physical page-bundle mappings/unmappings;
+  returning a mapped page to a reserve must not count as an unmap.
+- Next: obtain baseline output; run corrected native composition with
+  `BENCH_LLAMA_CONTIGUOUS_LAYOUT=false`, then adapter pressure correctness.
+  Inspect startup/API errors before claiming a working adapter. Preserve all
+  GPU raw data and keep it separate from the older g6.2xlarge measurements.
+
+## Continued work and latest access check — 2026-11-04
+
+- Added `benchmarks/evaluate_hybrid.py` for seeded three-trial plans, pressure
+  correctness, targeted burst/matched idle controls, and Qwen shared-long cases.
+  It preserves raw failures, computes p95/SLO/cost metrics, checks full-set
+  parity, and requires explicit measured geometry/budget/reclaim evidence.
+- Added `benchmarks/resource_monitor.py` and wired it into both runners for
+  process-tree PSS/RSS and whole-GPU samples. Burst gaps now retain fractional
+  seconds. See `benchmarks/EVALUATION.md` for execution and limitations.
+- Added eight evaluation/measurement tests and made the connector identity
+  test independent of hostname DNS. Latest result: **27 passed** with
+  `/tmp/cs243-test-venv/bin/python -m pytest -q tests/test_hybrid.py tests/test_evaluation.py`.
+- AWS connector access succeeds in this session. Fresh CloudTrail queries
+  confirmed both recorded successful TerminateInstances calls; evidence is in
+  `benchmarks/results/hybrid_setup/aws_termination_check.json` when available.
+  The us-east-1 active-instance query found only the unrelated t3.micro. No
+  instance was launched and no AWS resources were changed.
+- A Hugging Face credential file is now present. Attempts to download both
+  pinned snapshots with `hf download` failed `Temporary failure in name
+  resolution`; no safetensors/config files were downloaded. Do not describe
+  that failure as an authentication or license rejection. GPU evaluation is
+  still unrun. Shell networking remains restricted even though AWS MCP works.
+- Remaining campaign work includes runtime calibration, pending-write drain
+  before final snapshots, safe interruption/cleanup/restart handling, actual
+  geometry/budget evidence capture, real trace or larger-model evaluation, and
+  GPU integration/correctness testing. Do not equate a generated schedule with
+  a completed evaluation. The full-suite plan has not started any servers.
+
+## Resumed session — 2026-11-04
+
+This section supersedes the earlier access and verification notes below.
+
+- Authenticated GitHub access works through `gh api` and HTTPS Git with
+  `-c credential.helper= -c 'credential.helper=!gh auth git-credential'`.
+  The private repository was read successfully. The GitHub connector still
+  returns 404 for it. The configured SSH transport fails on the system SSH
+  config's owner/permissions; use HTTPS without changing keys or SSH policy.
+- AWS MCP `GetCallerIdentity` succeeds for account `060795944533`, matching
+  the local AWS login-session configuration. In `us-east-1`, CloudTrail records
+  successful `TerminateInstances` calls for `i-0a2028f27079a5495` at
+  `2026-11-03T15:23:01Z` (event `aebc36b7-4c6a-4ba6-b8a6-e6fbb1ee8533`)
+  and `i-06a593e3dd90d5ecf` at `2026-11-03T21:17:59Z`
+  (event `3b697bed-0961-4479-a021-90d1af03e9d0`). Responses entered
+  `shutting-down`; current instance lookups return no reservations for either
+  ID. No AWS resources were changed or launched in this resumed session.
+- Both pinned submodules and Mooncake's pybind11 submodule are initialized.
+  Their AGENTS instructions were read. A read-only vLLM v0.30.0 source checkout
+  is at `/tmp/cs243-vllm-030`, commit
+  `ced6857afa0ea7b2e3f0846a62e1394e90f15607`.
+- Fixed a concrete Store-key mismatch: workers retain UniformType specs while
+  vLLM collapses them for the scheduler. The scheduler now adopts complete
+  worker storage identity through vLLM's existing handshake. Missing or
+  incompatible handshakes fail before lookup.
+- Engine attachment now resolves the current scheduler connector rather than
+  capturing a prior connector. Idle callbacks stop publishing after shutdown;
+  the watcher is joined. The prototype requires EngineCoreProc's input loop.
+- Null restore destinations reject the complete load before GPU writes.
+  Qwen's sparse align-mode state remains **unvalidated**; the synthetic
+  multi-group tensor test does not prove Qwen boundary reuse.
+- Controller plans account for pending donor commands and Store demand;
+  expired/stale commands may retry the same unchanged page version. Native
+  pool/operation snapshots are saved in `native_samples` and exported by
+  `hybrid_metrics.py`. Resident telemetry includes mapped reserved pages.
+  Native manager page releases are not physical unmaps; cumulative native
+  map/unmap counters remain unavailable through the audited operation API.
+- `/tmp/cs243-test-venv/bin/python -m pytest -q tests/test_hybrid.py`:
+  **19 passed**, using PyTorch `2.15.0+cpu`, pytest 9.2.0, and stubbed vLLM
+  interfaces for the connector tests. Python compilation, shell syntax, and
+  whitespace checks pass. This is not validation of the pinned GPU runtime.
+- Design/report source now describes the experimental implementation, corrects
+  the aggregate 6 GiB Store interpretation, and removes projected hybrid
+  latency gains from the conclusions. `report/report.pdf` was rebuilt with
+  two pdflatex passes (10 pages). Missing siunitx/enumitem packages were
+  installed only under `/tmp/cs243-texmf`; set
+  `TEXINPUTS=/tmp/cs243-texmf/tex//:` to rebuild in this session. Historical raw
+  results are unchanged.
+- Both model directories are empty in this checkout. There is no token file
+  at the usual local Hugging Face locations, and the pinned Llama config URL
+  returns HTTP 401. An asynchronous user question asks for snapshot paths or
+  existing authorized Hugging Face setup, **not tokens**. No working NVIDIA
+  driver is available locally. GPU validation remains blocked on model access
+  and a prepared remote GPU host. Do not claim GPU parity or performance.
+
+Continue with a matched-geometry, synchronous Llama pressure/GET correctness
+run once model access is available, followed by Qwen boundary-state validation.
+Full campaign orchestration, calibrated costs, SLO/cost validity gates, and
+cumulative physical-map/unmap instrumentation remain unfinished.
+
 ## Checkout
 
 - Repository: `/home/aengus/243/cs243`.

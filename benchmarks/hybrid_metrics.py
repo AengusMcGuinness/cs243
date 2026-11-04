@@ -5,25 +5,53 @@ import argparse
 import json
 from pathlib import Path
 import sqlite3
+import time
 
 
 def snapshot(path):
     db = sqlite3.connect(f"file:{Path(path).resolve()}?mode=ro", uri=True, timeout=2)
     try:
+        db.execute("BEGIN")
         result = {"settings": db.execute("SELECT capacity,namespace FROM settings").fetchone(),
                   "occupied_and_reserved_bytes": db.execute("SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0],
                   "objects_by_state": dict(db.execute("SELECT state,COUNT(*) FROM objects GROUP BY state")),
                   "counters": {f"{model}.{name}": value for model, name, value in db.execute("SELECT model,name,value FROM counters")},
                   "models": list(db.execute("SELECT model,resident,updated FROM models")),
                   "commands_by_state": dict(db.execute("SELECT state,COUNT(*) FROM commands GROUP BY state"))}
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_samples'").fetchone():
+            result["native_samples"] = {model: {"updated": updated, **json.loads(raw)}
+                                        for model, updated, raw in db.execute(
+                                            "SELECT model,updated,snapshot FROM native_samples")}
         return result
     finally:
         db.close()
+
+
+def wait_until_idle(path, timeout_s, stable_s=.5):
+    deadline = time.monotonic() + timeout_s
+    idle_since = None
+    while True:
+        result = snapshot(path)
+        staged = sum(value for name, value in result["counters"].items()
+                     if name.endswith(".staging_bytes"))
+        busy = staged > 0 or result["objects_by_state"].get("pending", 0) > 0
+        now = time.monotonic()
+        if busy:
+            idle_since = None
+        elif idle_since is None:
+            idle_since = now
+        if idle_since is not None and now - idle_since >= stable_s:
+            return result
+        if now >= deadline:
+            raise TimeoutError("adapter writes did not drain before final metrics")
+        time.sleep(min(.1, deadline - now))
 
 
 if __name__ == "__main__":
     p = argparse.ArgumentParser()
     p.add_argument("catalog")
     p.add_argument("output", type=Path)
+    p.add_argument("--wait-idle", type=float, default=0, metavar="SECONDS")
     a = p.parse_args()
-    a.output.write_text(json.dumps(snapshot(a.catalog), indent=2) + "\n")
+    result = wait_until_idle(a.catalog, a.wait_idle) if a.wait_idle > 0 else snapshot(a.catalog)
+    a.output.write_text(json.dumps(result, indent=2) + "\n")

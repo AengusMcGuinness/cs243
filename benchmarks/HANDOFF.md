@@ -1,5 +1,37 @@
 # kvcached vs Mooncake: collaborator handoff (2026-11-03)
 
+## Latest verified update — November 4, after GPU shutdown
+
+The newer checkpoint at
+[`../HYBRID_IMPLEMENTATION_HANDOFF.md`](../HYBRID_IMPLEMENTATION_HANDOFF.md)
+supersedes the older continuation notes below. Both models are downloaded and
+fingerprinted. A new L4 `g6.xlarge` baseline and compact-layout native composition
+passed all 128 requests each, with exact output parity; composition recovered
+6,144 DRAM hits with zero Store allocation failures. Raw output and summary are
+in [`results/hybrid_l4_g6x/`](results/hybrid_l4_g6x/). Native physical map/unmap
+instrumentation also passed a real CUDA smoke test. The GPU host shut down;
+the adapter command produced no result. Adapter GPU correctness and the joint
+policy evaluation remain outstanding. The latest report source includes the
+new checks; implementation, results, and report are checkpointed on `hybrid-kv-cache`.
+
+## Continuation update — 2026-11-04
+
+The latest implementation/access checkpoint is
+[`../HYBRID_IMPLEMENTATION_HANDOFF.md`](../HYBRID_IMPLEMENTATION_HANDOFF.md).
+GitHub private-repo access works through authenticated HTTPS; AWS identity and
+the prior hosts' termination requests have been verified. Both pinned
+submodules are initialized. The experimental adapter now has 19 passing CPU
+tests, fixes worker/scheduler key identity and engine binding, and captures
+native pool/operation samples with mapped reserved bytes. It has **not** run
+on a GPU. The local model directories are empty; existing snapshot paths or
+authorized Hugging Face access are needed before the Llama smoke test.
+
+The historical two-model composition used **6 GiB aggregate Store capacity**
+(two 3 GiB contributions), not 3 GiB. The pinned connector's stride-sized
+transfers amplify the interleaved Llama dense payload by 16 in the recorded
+layout; source review and CPU reproduction support this diagnosis, but a live
+GET correction remains unmeasured. Preserve all raw historical results.
+
 ## What is complete
 
 - Reanalyzed the pinned submodules and both local weight snapshots. See

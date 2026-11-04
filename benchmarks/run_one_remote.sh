@@ -29,14 +29,24 @@ bench_prepare 1 "$model" || exit 1
 server_pid=''
 master_pid=''
 monitor_pid=''
+resource_monitor_pid=''
 
 cleanup() {
   if [[ -n $monitor_pid ]]; then kill "$monitor_pid" 2>/dev/null || true; fi
+  if [[ -n $resource_monitor_pid ]]; then kill "$resource_monitor_pid" 2>/dev/null || true; fi
   if [[ -n $server_pid ]]; then kill -- -"$server_pid" 2>/dev/null || true; fi
   if [[ -n $master_pid ]]; then kill -- -"$master_pid" 2>/dev/null || true; fi
   sleep 5
+  for pid in "$server_pid" "$master_pid"; do
+    if [[ -n $pid ]]; then
+      kill -KILL -- -"$pid" 2>/dev/null || true
+      wait "$pid" 2>/dev/null || true
+    fi
+  done
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONHASHSEED=0)
 vllm_args=(
@@ -57,6 +67,8 @@ if [[ $mode == kvcached || $mode == hybrid || $mode == composition || $mode == i
   if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then env_args+=(KVCACHED_MAX_CACHED_TOKENS="$BENCH_MAX_CACHED_TOKENS"); fi
   if [[ $model_key == qwen ]]; then
     env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false)
+  else
+    env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=${BENCH_LLAMA_CONTIGUOUS_LAYOUT:-true})
   fi
 elif [[ $scenario == default ]]; then
   vllm_args+=(--gpu-memory-utilization 0.85)
@@ -101,6 +113,11 @@ nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits > "$out/idle_gp
   sleep 1
 done) > "$out/gpu_memory_mib.csv" &
 monitor_pid=$!
+resource_roots=("$server_pid")
+if [[ -n $master_pid ]]; then resource_roots+=("$master_pid"); fi
+"$venv/bin/python" "$tools_dir/resource_monitor.py" --roots "${resource_roots[@]}" \
+  --output "$out/resources.jsonl" > "$out/resource_monitor.log" 2>&1 &
+resource_monitor_pid=$!
 
 if [[ $scenario == pressure ]]; then
   phases=(reuse)

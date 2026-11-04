@@ -29,13 +29,21 @@ printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED
   > "$out/experiment.txt"
 pids=()
 monitor_pid=''
+resource_monitor_pid=''
 
 cleanup() {
   if [[ -n $monitor_pid ]]; then kill "$monitor_pid" 2>/dev/null || true; fi
+  if [[ -n $resource_monitor_pid ]]; then kill "$resource_monitor_pid" 2>/dev/null || true; fi
   for pid in "${pids[@]}"; do kill -- -"$pid" 2>/dev/null || true; done
   sleep 6
+  for pid in "${pids[@]}"; do
+    kill -KILL -- -"$pid" 2>/dev/null || true
+    wait "$pid" 2>/dev/null || true
+  done
 }
-trap cleanup EXIT INT TERM
+trap cleanup EXIT
+trap 'exit 130' INT
+trap 'exit 143' TERM
 
 if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
   setsid "$venv/bin/mooncake_master" --port 50063 > "$out/master.log" 2>&1 < /dev/null &
@@ -56,7 +64,11 @@ start_server() {
     if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then
       env_args+=(KVCACHED_MAX_CACHED_TOKENS=$BENCH_MAX_CACHED_TOKENS)
     fi
-    if [[ $key == qwen ]]; then env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false); fi
+    if [[ $key == qwen ]]; then
+      env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false)
+    else
+      env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=${BENCH_LLAMA_CONTIGUOUS_LAYOUT:-true})
+    fi
   else
     vllm_args+=(--gpu-memory-utilization "${BENCH_STATIC_GPU_FRACTION:-0.42}")
   fi
@@ -96,6 +108,9 @@ nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader > "$out/id
   sleep 1
 done) > "$out/gpu_memory_mib.csv" &
 monitor_pid=$!
+"$venv/bin/python" "$tools_dir/resource_monitor.py" --roots "${pids[@]}" \
+  --output "$out/resources.jsonl" > "$out/resource_monitor.log" 2>&1 &
+resource_monitor_pid=$!
 
 client() {
   local model=$1 port=$2 phase=$3 tag=$4; shift 4
@@ -138,10 +153,11 @@ if [[ ${BENCH_SKIP_SKEWED:-0} == 1 ]]; then
     sleep "$BENCH_IDLE_WAIT_S"
   fi
 else
-  burst_started=$SECONDS
+  burst_started=$EPOCHREALTIME
   client "$llama_model" 8000 unique skewed-llama \
     --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
-  echo "$((SECONDS - burst_started))" > "$out/skewed_duration_s.txt"
+  "$venv/bin/python" -c 'import sys; print(float(sys.argv[2])-float(sys.argv[1]))' \
+    "$burst_started" "$EPOCHREALTIME" > "$out/skewed_duration_s.txt"
 fi
 capture_master_metrics after_skewed
 capture_qwen_metrics after_skewed

@@ -1,6 +1,9 @@
 # Cross-model KV cache reclaim with retained prefixes
 
-Status: design proposal, not an implemented system. Benchmark evidence is in
+Status (2026-11-04): an experimental adapter and controller exist, with CPU
+regression tests; the hybrid has **not** been executed or validated on a GPU.
+The measurements below describe the earlier systems and flag composition.
+Benchmark evidence is in
 [`benchmarks/results/`](benchmarks/results/) and the reproducible client and launch
 scripts are in [`benchmarks/`](benchmarks/).
 
@@ -193,12 +196,53 @@ runs. Qwen recorded 65,536 external prefix-hit tokens and 256 Master DRAM
 hits, but its second-pass throughput was 216.5 output tokens/s, below Mooncake
 alone on the same host (253.5). Llama recorded zero external hits, 12 failed
 Store allocation items, and 68.7 output tokens/s on its second pass. In the
-two-model combined run, the 3 GiB Store had 3,663 failed PUT items and no
+two-model combined run, the **6 GiB aggregate Store** (two 3 GiB engine
+contributions) had 3,663 failed PUT items and no
 GETs; the Llama burst fell to 81.7 output tokens/s. The unmodified composition
 can start, but Store capacity and block-layout costs make it a poor
 implementation of the proposed design. The adapter below must account for
 actual occupied KV bytes per block, capacity, and transfer backpressure before
 an offloaded block is treated as retained.
+
+Source review explains a concrete write-amplification mechanism. The Llama
+pressure log reports `pools=16 page_bytes=32768`; dense KV data per logical
+block is therefore 524,288 bytes. The pinned vLLM 0.30.0
+[`RankLocalStoreLayout.register_kv_caches`](https://github.com/vllm-project/vllm/blob/ced6857afa0ea7b2e3f0846a62e1394e90f15607/vllm/distributed/kv_transfer/kv_connector/v1/mooncake/store/data.py)
+fallback uses each layer view's block stride as its transfer length. That
+stride spans the interleaved layers, producing 8,388,608 transferred bytes
+per key, or 16 times the dense payload. A CPU layout reproduction supports
+this explanation; it does **not** show that a corrected live run recovers GET
+hits or improves latency. Raw historical results remain unchanged.
+
+### Experimental implementation checkpoint
+
+`hybrid_cache/` provides checksummed dense multi-group bundles, acknowledged
+Store publication, shared admission accounting, bounded asynchronous PUTs,
+timed-out read pins, and whole-page independent/joint plans. The scheduler
+uses a worker handshake for storage identity: vLLM collapses worker-side
+uniform spec wrappers when constructing its scheduler config, so hashing each
+side's spec representation independently would produce different Store keys.
+Snapshots use an ordered worker RPC and owned CPU buffers before GPU blocks
+are freed. The prototype requires a single local worker, synchronous
+scheduling, the EngineCoreProc input loop, and equal prefix-cacheable group
+block sizes. It rejects null restore destinations rather than writing into
+the shared null block. Qwen's sparse recurrent-state boundaries remain a
+live integration question, not a validated feature.
+
+Controller telemetry now includes native pool and operation snapshots. Its
+resident-byte total includes mapped reserved pages. Logical evictions,
+manager page releases, and physical unmaps are distinct: the pinned native
+operation API does not expose cumulative physical map/unmap counters, and
+the saved samples explicitly mark that limitation. Outstanding plans count
+toward the current shortage; stale commands may retry the same page version.
+These plans are not physical allocation leases.
+
+Nineteen CPU tests pass, including real CPU tensor restore/corruption tests
+with stubbed vLLM interfaces. CUDA fences, native Mooncake behavior, exact
+greedy model parity, Qwen boundary-state reuse, and policy performance remain
+unmeasured. The 10/2/1 ms policy costs are uncalibrated placeholders. Both
+model snapshot folders are empty in this checkout; the gated Llama download
+requires existing authorized Hugging Face access or a supplied snapshot path.
 
 ### Current integration boundary
 
@@ -345,8 +389,8 @@ dropped, and restored, plus the tier actually hit for each returned prefix.
 The revised [`run_multi_remote.sh`](benchmarks/run_multi_remote.sh) generated
 the first AWS probe. A lower-budget targeted run then showed burst-associated
 loss of Qwen prefix hits, with a matched idle-gap control. The decisive policy
-experiment still needs page-reclaim telemetry and an implemented demotion and
-restoration adapter.
+experiment still needs live page-reclaim telemetry and GPU validation of the
+experimental demotion and restoration adapter.
 
 Compare five configurations under the same model weights and traffic:
 

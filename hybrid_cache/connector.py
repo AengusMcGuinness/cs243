@@ -20,10 +20,13 @@ import time
 
 import torch
 from vllm.distributed.kv_transfer.kv_connector.v1.base import (
-    KVConnectorBase_V1, KVConnectorMetadata, KVConnectorRole, SupportsHMA,
+    KVConnectorBase_V1, KVConnectorHandshakeMetadata, KVConnectorMetadata,
+    KVConnectorRole, SupportsHMA,
 )
 from vllm.v1.kv_cache_interface import group_kernel_blocks
-from vllm.v1.core.kv_cache_utils import resolve_kv_cache_block_sizes
+from vllm.v1.core.kv_cache_utils import (
+    generate_scheduler_kv_cache_config, resolve_kv_cache_block_sizes,
+)
 
 from .core import Candidate, Catalog, Tier, block_key, digest, pack, unpack
 from .control import Control
@@ -42,6 +45,17 @@ class Load:
 @dataclass
 class Metadata(KVConnectorMetadata):
     loads: list[Load] = field(default_factory=list)
+
+
+@dataclass(frozen=True)
+class Handshake(KVConnectorHandshakeMetadata):
+    identity: str
+    model: str
+    namespace: str
+    block_size: int
+    hash_size: int
+    page_bytes: int
+    group_ids: tuple[int, ...]
 
 
 def worker_snapshot(worker, bundles, page_keys):
@@ -82,14 +96,17 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         geometry = cache_geometry(kv_cache_config)
         self.page_bytes = geometry.page_bytes
         self.page_size = get_page_size_for_block(self.page_bytes, PAGE_SIZE)
-        sizes = {g.kv_cache_spec.block_size for g in self.groups}
+        # Workers retain UniformTypeKVCacheSpecs; the scheduler receives a
+        # representative spec. Apply vLLM's conversion for validation only.
+        scheduler_groups = generate_scheduler_kv_cache_config([kv_cache_config]).kv_cache_groups
+        sizes = {g.kv_cache_spec.block_size for g in scheduler_groups}
         if len(sizes) != 1:
             raise ValueError("atomic restore currently requires equal group block sizes")
         self.block_size = sizes.pop()
         _, self.hash_size = resolve_kv_cache_block_sizes(kv_cache_config, vllm_config)
         if self.block_size % self.hash_size:
             raise ValueError("physical blocks must contain whole prefix hash blocks")
-        for group in self.groups:
+        for group in scheduler_groups:
             mode = getattr(group.kv_cache_spec, "mamba_cache_mode", "align")
             if mode != "align":
                 raise ValueError("Mamba state requires align mode")
@@ -103,6 +120,11 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                                 "hash": vllm_config.cache_config.prefix_caching_hash_algo,
                                 "hash_seed": os.getenv("PYTHONHASHSEED", "vllm-none-hash"),
                                 "tp": 1, "pp": 1, "format": 1})
+        # Only the worker knows the complete per-layer storage description.
+        # EngineCore exchanges its handshake after cache registration, before
+        # requests arrive. Hashing the scheduler's collapsed specs loses hits.
+        if role == KVConnectorRole.SCHEDULER:
+            self.identity = None
         self.pending = []
         self.matches = {}
         self.received, self.errors = set(), set()
@@ -129,21 +151,46 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             _worker = self
 
     def key(self, prefix_hash):
+        if self.identity is None:
+            raise RuntimeError("hybrid worker identity handshake is missing")
         return block_key(self.config["namespace"], self.identity, bytes(prefix_hash))
+
+    def get_handshake_metadata(self):
+        if self.role != KVConnectorRole.WORKER:
+            return None
+        return Handshake(self.identity, self.model, self.config["namespace"],
+                         self.block_size, self.hash_size, self.page_bytes, self.group_ids)
+
+    def set_xfer_handshake_metadata(self, metadata):
+        if set(metadata) != {0} or not isinstance(metadata[0], Handshake):
+            raise ValueError("expected one local hybrid worker handshake")
+        worker = metadata[0]
+        expected = (self.model, self.config["namespace"], self.block_size,
+                    self.hash_size, self.page_bytes, self.group_ids)
+        actual = (worker.model, worker.namespace, worker.block_size,
+                  worker.hash_size, worker.page_bytes, worker.group_ids)
+        if actual != expected or len(worker.identity) != 64:
+            raise ValueError("hybrid scheduler/worker configuration mismatch")
+        self.identity = worker.identity
 
     def _install_engine_hook(self):
         from vllm.v1.engine.core import EngineCore
         original = getattr(EngineCore, "_kvcached_install_ordered_unmap", None)
         if original is None:
             raise RuntimeError("the audited kvcached ordered-release hook is missing")
-        connector = self
+        if getattr(original, "_hybrid_hook", False):
+            return
 
         @wraps(original)
         def attach(engine):
             original(engine)
+            connector = engine.scheduler.connector
+            if not isinstance(connector, HybridConnector):
+                return
             if connector.state is not None:
                 raise RuntimeError("hybrid connector attached to multiple engines")
             connector.state = EngineState(connector, engine)
+        attach._hybrid_hook = True
         EngineCore._kvcached_install_ordered_unmap = attach
 
     def bind_gpu_block_pool(self, gpu_block_pool):
@@ -167,6 +214,8 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
     def _views(self, block_ids):
         if len(block_ids) != len(self.groups):
             raise ValueError("missing cache groups")
+        if any(type(bid) is not int or bid <= 0 for bid in block_ids):
+            raise ValueError("a complete bundle requires non-null block destinations")
         return [(label, tensor[block_ids[group]]) for group in self.group_ids
                 for label, tensor in self.tensors[group]]
 
@@ -298,6 +347,7 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         global _worker
         if self.state:
             self.state.stop.set()
+            self.state.watch_thread.join(timeout=1)
             self.control.finish(self.model)
         if self.tier:
             self.tier.close()
@@ -310,6 +360,8 @@ class EngineState:
         self.connector, self.engine = connector, engine
         if getattr(engine, "batch_queue", None) is not None:
             raise RuntimeError("queued model batches are not supported by the snapshot RPC path")
+        if not hasattr(engine, "input_queue") or not isinstance(getattr(engine, "_idle_state_callbacks", None), list):
+            raise RuntimeError("hybrid idle reclaim requires the EngineCoreProc input loop")
         self.pool, self.manager = connector.pool, connector.pool.kv_cache_manager
         self.catalog, self.control, self.model = connector.catalog, connector.control, connector.model
         self.seen = {}
@@ -368,7 +420,24 @@ class EngineState:
                                    age, version=token))
         live_pages = {int(p.page) for p in pages}
         self.seen = {p: data for p, data in self.seen.items() if p in live_pages}
-        self.control.publish(self.model, int(self.manager.get_mapped_memory_size()), pages)
+        native = {"pool": self.manager.observability_snapshot_dict(integration="hybrid"),
+                  "operations": self.manager.operation_snapshot_dict(integration="hybrid"),
+                  "physical_map_unmap_counters_available": False}
+        get_mapping_counters = getattr(self.manager.page_allocator, "get_mapping_counters", None)
+        if get_mapping_counters is not None:
+            maps, unmaps = get_mapping_counters()
+            native["physical_map_unmap_counters_available"] = True
+            native["physical_mapping_counters"] = {
+                "mapped_page_bundles_total": maps,
+                "unmapped_page_bundles_total": unmaps,
+                "mapped_bytes_total": maps * bundle_bytes,
+                "unmapped_bytes_total": unmaps * bundle_bytes,
+                "page_bundle_bytes": bundle_bytes,
+            }
+        resident = native["pool"]["total_mapped_bytes"]
+        if resident is None:
+            raise RuntimeError("native allocator cannot report total mapped KV bytes")
+        self.control.publish(self.model, resident, pages, native=native)
 
     def allocate(self, num_blocks):
         self.tick(force=True)
@@ -441,8 +510,9 @@ class EngineState:
 
         def apply(engine):
             try:
-                self.tick(force=True)
-                _release_retired_pages_if_idle(engine, self.manager)
+                if not self.stop.is_set():
+                    self.tick(force=True)
+                    _release_retired_pages_if_idle(engine, self.manager)
             finally:
                 self._callback_pending = False
 
@@ -455,4 +525,5 @@ class EngineState:
                     self.engine._idle_state_callbacks.append(apply)
                     self.engine.input_queue.put_nowait((EngineCoreRequestType.WAKEUP, None))
 
-        threading.Thread(target=watch, name="hybrid-reclaim-watch", daemon=True).start()
+        self.watch_thread = threading.Thread(target=watch, name="hybrid-reclaim-watch", daemon=True)
+        self.watch_thread.start()

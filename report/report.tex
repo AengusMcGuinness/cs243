@@ -36,9 +36,10 @@ throughput by 46\%. A burst on one model removed the equivalent of 57 of another
 64 cached prompt prefixes, which raised that model's return latency by 54\%. Enabling the
 two systems together, with no adapter, performed worse than either alone. From these results
 we propose six directions. The central one is to move prefixes to CPU memory when
-another model reclaims their GPU pages, instead of discarding them. Our measurements
-suggest this could recover 30--60~ms of first-token latency for these small models, but
-that estimate is untested because no such mechanism exists yet.
+another model reclaims their GPU pages, instead of discarding them. An experimental
+adapter now has CPU regression coverage. A corrected native composition has recovered
+Llama Store hits on a GPU, but no adapter restoration-latency or joint-policy benefit
+has been measured.
 \end{abstract}
 
 \section{Introduction}
@@ -309,15 +310,55 @@ poor (Table~\ref{tab:both}). The Llama burst fell to 30\% of baseline's throughp
 observations may explain part of this:
 \begin{itemize}
   \item \textbf{Layout.} Qwen, which used kvcached's non-contiguous layout, recorded store hits.
-    Llama, on the default contiguous layout, recorded none. kvcached's own documentation requires
-    the non-contiguous layout for its NIXL connector, because that connector registers per-layer
-    regions. A similar mismatch with Mooncake's connector is plausible.
+    Llama, on the default contiguous layout, recorded none. The pinned vLLM connector's
+    per-layer fallback uses the block stride as the transfer length. For the recorded
+    16 interleaved Llama pools, this transfers \num{8388608} bytes per key instead of
+    the dense \num{524288} bytes: a factor of 16. Source review and a CPU layout
+    reproduction support write amplification as a cause of churn. The compact-layout
+    GPU control below recovers GET hits, supporting this diagnosis.
   \item \textbf{Object size.} Store objects per hit were \SI{12.0}{MiB} with both systems and
     \SI{6.375}{MiB} with Mooncake alone, a ratio of 1.88, which equals \num{1024}/544. kvcached's
     larger block therefore enlarges each store object, which may help explain why the store
-    reached \SI{5.16}{GB} of \SI{6.00}{GB} and rejected writes, whereas Mooncake alone had no
+    reached \SI{5.16}{GiB} of \SI{6.00}{GiB} and rejected writes, whereas Mooncake alone had no
     failures on the same two-model sequence.
 \end{itemize}
+The multi-model Master reports \num{6442450944} capacity bytes: two
+\SI{3}{GiB} engine contributions, or \SI{6}{GiB} in total.
+
+\subsection{Corrected composition and implementation status, November 4}
+
+A new single-model control used an L4 on a \texttt{g6.xlarge} (16~GiB host RAM),
+separate from the historical \texttt{g6.2xlarge} runs (32~GiB). Baseline and native
+composition used 1~GiB GPU KV capacity, 16-token blocks, synchronous scheduling,
+and two passes of 64 requests at concurrency four, with 1,537 actual input tokens
+and 16 output tokens per request. The composition used compact non-contiguous
+Llama layout and a 6~GiB Store. Both runs completed all 128 requests, with exact
+greedy output-hash parity across configurations and passes.
+
+The corrected composition recorded \num{6144} Master DRAM hits and zero Store
+allocation failures. On the return pass it achieved 175.2 output tokens/s versus
+baseline's 144.2, but p95 TTFT was worse: 168.5 versus 143.0~ms. Its first-pass
+throughput was 101.2 versus 144.3 tokens/s. This is one correctness probe per
+configuration, not repeated evidence of a latency gain. It validates the corrected
+native composition; capacity-aware eviction through the new adapter remains untested.
+
+The repository now includes an experimental dense-snapshot adapter, a shared Store
+admission catalog, and independent and joint whole-page policies. Review against the
+pinned vLLM 0.30.0 source found that workers retain uniform per-layer spec wrappers
+while the scheduler receives representative specs. A worker handshake now supplies
+the same storage identity to both sides, avoiding different Store keys for identical KV.
+The adapter also rejects null restore destinations and binds reclaim hooks to the current
+engine. An instrumentation patch to the pinned native allocator separately counts
+acknowledged physical mappings and unmappings. A real CUDA readback test completed
+three map/unmap cycles and verified that returning a mapped page to a reserve does
+not increment the unmap count. This does not establish cross-model reclaim correctness.
+
+The CPU suite includes tensor restore and corruption rejection with stubbed engine
+interfaces, campaign checks, and snapshot validation. The adapter requires one local worker, synchronous scheduling,
+the process input loop, and equal prefix-cacheable group block sizes. It has not been
+executed with CUDA or native Mooncake. Qwen recurrent-state boundary behavior, exact
+greedy output parity, pressure GETs, and policy performance remain unvalidated. The
+10/2/1~ms policy cost defaults are uncalibrated. These tests establish no hybrid speedup.
 
 \section{Conclusions}
 
@@ -328,9 +369,9 @@ observations may explain part of this:
     Mooncake's speedup needs real reuse and otherwise costs up to 46\% of burst throughput.
   \item \textbf{Cross-model prefix loss is real and measurable.} One burst removed the
     equivalent of 57 of 64 cached prefixes and added 54\% to return latency.
-  \item \textbf{Keeping prefixes in DRAM looks worthwhile, but this is unproven.}
-    Table~\ref{tab:ladder} suggests a gain of about 30--60~ms for these models. For larger models and longer
-    contexts, where prefill costs more, we would expect a larger gain.
+  \item \textbf{The integrated retention policy remains unmeasured.}
+    Table~\ref{tab:ladder} compares different configurations; it does not measure
+    restoration latency or establish a hybrid gain.
   \item \textbf{Simply combining the two is not enough.} A useful hybrid needs real integration
     work, including block layout, store capacity, and write control.
 \end{enumerate}
@@ -360,10 +401,11 @@ Table~\ref{tab:directions} summarizes the proposals in the order we would pursue
 \end{tabularx}
 \end{table}
 
-\paragraph{1. Diagnose the composition.} Rerun Llama with both systems and kvcached's
-non-contiguous layout (\texttt{KVCACHED\_CONTIGUOUS\_LAYOUT=false}). If store hits appear, layout explains the Llama
-failure. Repeat the two-model run with a larger store to separate capacity from layout. This is
-cheap, needs only an hour or so on the existing setup, and determines how much of an adapter is really required.
+\paragraph{1. Validate the layout diagnosis.} Compare the dense-snapshot adapter with
+the original Llama composition under matched geometry, synchronous scheduling, and
+GPU and Store budgets. Require successful GETs and exact greedy output parity after
+eviction. A non-contiguous-layout control can help isolate stride effects. Separate
+aggregate Store capacity from admission headroom and per-engine staging budgets.
 
 \paragraph{2. Offload on eviction, with admission control.} Today's connector pays to write blocks
 that may never return. Writing a block only when it is about to be evicted, and only if it is likely
@@ -385,7 +427,8 @@ recomputation cost. \emph{Test:} repeat the burst and idle-gap experiment, then 
   \item the adapter with the joint policy.
 \end{itemize}
 Compare p95 TTFT and SLO misses per dollar, plus token parity and counts of pages demoted, dropped and
-restored. Our prediction is a Qwen return near \SI{120}{ms}, against \SI{151}{ms} when dropped. The third and fourth
+restored. The observed \SI{151}{ms} drop-on-reclaim return is a treatment reference,
+not a predicted restoration result. The third and fourth
 configurations separate the value of integration from the value of the policy. If the policy adds
 nothing, this is an integration study and not a new scheduling result.
 
@@ -423,14 +466,18 @@ would also be useful to know.
   \item In the Qwen shared-prefix phases on the follow-up host, a few outputs differed from baseline at
     temperature zero (2 of 96 with the 512-token prefix; 3--4 of 96 with the \num{1024}-token prefix). Exact parity
     is not claimed there.
-  \item Table~\ref{tab:ladder} compares different configurations, and the 30--60~ms estimate depends on it. No
-    demotion path has been built, so no restoration gain has been measured.
+  \item Table~\ref{tab:ladder} compares different configurations. The experimental demotion path
+    has CPU tests only. The new GPU composition probe and native mapping check do not
+    measure adapter restoration or a joint-policy gain.
 \end{itemize}
 
 {\sloppy
 \paragraph{Data availability.} Raw records, logs, memory traces and counter snapshots are in
-\texttt{benchmarks/results/} on the project's \texttt{kv-benchmarks} branch. To rebuild every figure
-from those files, run \texttt{report/make\_figures.py}.\par}
+\texttt{benchmarks/results/}. Historical results are committed on \texttt{kv-benchmarks};
+the November~4 composition probe, implementation, and updated report are on
+\texttt{hybrid-kv-cache}, with new raw results under
+\texttt{hybrid\_l4\_g6x/smoke01/}. To rebuild the historical figures, run
+\texttt{report/make\_figures.py}.\par}
 
 \begin{thebibliography}{9}
 \bibitem{prism} S.~Yu et al.

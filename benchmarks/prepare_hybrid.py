@@ -4,23 +4,111 @@
 import argparse
 import hashlib
 import json
+import math
 from pathlib import Path
+import struct
 import uuid
+
+
+def validate_snapshot(path):
+    """Check complete tensor payloads/shards without importing a model runtime.
+
+    Structural checks detect truncated transfers. The full fingerprint below
+    also rejects files changed while hashing; it is not an upstream checksum
+    unless compared against the source snapshot's manifest.
+    """
+    root = Path(path).resolve()
+    config_path = root / "config.json"
+    if not config_path.is_file():
+        raise ValueError(f"missing model config: {config_path}")
+    config = json.loads(config_path.read_text())
+    if not isinstance(config, dict) or not config.get("model_type"):
+        raise ValueError(f"invalid model config: {config_path}")
+    if not (root / "tokenizer_config.json").is_file() or not any(
+            (root / name).is_file() for name in ("tokenizer.json", "tokenizer.model")):
+        raise ValueError(f"tokenizer files are incomplete: {root}")
+    index_path = root / "model.safetensors.index.json"
+    weight_map = None
+    if index_path.is_file():
+        weight_map = json.loads(index_path.read_text()).get("weight_map")
+        if not isinstance(weight_map, dict) or not weight_map:
+            raise ValueError("weight index has no tensor-to-shard map")
+        names = set(weight_map.values())
+        if any(not isinstance(name, str) or Path(name).name != name
+               or not name.endswith(".safetensors") for name in names):
+            raise ValueError("weight index contains an unsupported shard path")
+        weights = [root / name for name in sorted(names)]
+    else:
+        weights = sorted(root.glob("*.safetensors"))
+        if len(weights) != 1:
+            raise ValueError("expected one safetensors file or a complete shard index")
+    dtype_bits = {"BOOL": 8, "U8": 8, "I8": 8, "U16": 16, "I16": 16,
+                  "U32": 32, "I32": 32, "U64": 64, "I64": 64,
+                  "BF16": 16, "F16": 16, "F32": 32, "F64": 64,
+                  "F8_E4M3": 8, "F8_E5M2": 8, "F8_E8M0": 8}
+    found, total_bytes = {}, 0
+    for file in weights:
+        if not file.is_file():
+            raise ValueError(f"missing weight shard: {file.name}")
+        size = file.stat().st_size
+        with file.open("rb") as source:
+            prefix = source.read(8)
+            if len(prefix) != 8:
+                raise ValueError(f"truncated safetensors prefix: {file.name}")
+            header_size, = struct.unpack("<Q", prefix)
+            if not 2 <= header_size <= min(100_000_000, size - 8):
+                raise ValueError(f"incomplete safetensors header: {file.name}")
+            header = json.loads(source.read(header_size))
+        if not isinstance(header, dict):
+            raise ValueError(f"invalid safetensors header: {file.name}")
+        ranges = []
+        for name, tensor in header.items():
+            if name == "__metadata__":
+                continue
+            if name in found or not isinstance(tensor, dict):
+                raise ValueError("duplicate or malformed tensor entry")
+            offsets, shape, dtype = tensor.get("data_offsets"), tensor.get("shape"), tensor.get("dtype")
+            if (not isinstance(offsets, list) or len(offsets) != 2
+                    or any(type(n) is not int or n < 0 for n in offsets)
+                    or offsets[1] < offsets[0] or dtype not in dtype_bits
+                    or not isinstance(shape, list) or any(type(n) is not int or n < 0 for n in shape)):
+                raise ValueError(f"invalid tensor geometry: {name}")
+            expected = (math.prod(shape) * dtype_bits[dtype] + 7) // 8
+            if offsets[1] - offsets[0] != expected:
+                raise ValueError(f"tensor byte size disagrees with shape: {name}")
+            ranges.append(tuple(offsets))
+            found[name] = file.name
+        cursor = 0
+        for start, end in sorted(ranges):
+            if start != cursor:
+                raise ValueError(f"tensor payload has holes or overlaps: {file.name}")
+            cursor = end
+        if not ranges or size != 8 + header_size + cursor:
+            raise ValueError(f"truncated or extra safetensors payload: {file.name}")
+        total_bytes += size
+    if weight_map is not None and found != weight_map:
+        raise ValueError("weight index disagrees with the tensors in its shards")
+    return {"model_type": config["model_type"], "shards": [file.name for file in weights],
+            "tensor_count": len(found), "weight_bytes": total_bytes}
 
 
 def fingerprint(path):
     root = Path(path).resolve()
+    validate_snapshot(root)
     weights = sorted(root.glob("*.safetensors"))
     config = [p for p in root.glob("*") if p.is_file() and p.suffix in {".json", ".jinja", ".model", ".txt"}]
-    if not weights or not (root / "config.json").is_file():
-        raise ValueError(f"not a safetensors model snapshot: {root}")
+    files = sorted(set(weights + config))
+    before = {file: (file.stat().st_size, file.stat().st_mtime_ns, file.stat().st_ino) for file in files}
     digest = hashlib.sha256()
-    for file in sorted(set(weights + config)):
+    for file in files:
         digest.update(file.name.encode() + b"\0")
         with file.open("rb") as source:
             while chunk := source.read(8 * 1024 * 1024):
                 digest.update(chunk)
         digest.update(b"\0")
+    after = {file: (file.stat().st_size, file.stat().st_mtime_ns, file.stat().st_ino) for file in files}
+    if before != after:
+        raise ValueError("snapshot changed while fingerprinting; wait for rsync to finish")
     return digest.hexdigest()
 
 
@@ -42,6 +130,8 @@ def main():
     args.out.mkdir(parents=True, exist_ok=True)
     if (args.out / "hybrid-config.json").exists():
         p.error("refusing to reuse a run catalog/namespace")
+    # Validate and hash before publishing configuration for a partially copied model.
+    hashes = {str(Path(model).resolve()): fingerprint(model) for model in args.model}
     mooncake = {"metadata_server": "P2PHANDSHAKE", "master_server_address": "127.0.0.1:50063",
                 "global_segment_size": args.store_bytes // args.engines,
                 "local_buffer_size": args.staging_bytes, "protocol": "tcp", "device_name": ""}
@@ -56,7 +146,6 @@ def main():
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,
               "costs_are_calibrated": False, "mooncake": mooncake}
     (args.out / "hybrid-config.json").write_text(json.dumps(config, indent=2) + "\n")
-    hashes = {str(Path(model).resolve()): fingerprint(model) for model in args.model}
     (args.out / "model-fingerprints.json").write_text(json.dumps(hashes, indent=2) + "\n")
 
 

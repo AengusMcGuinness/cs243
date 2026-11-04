@@ -49,6 +49,8 @@ bench_connector_args() {
 
 bench_capture_adapter() {
   if [[ -f $out/hybrid.sqlite ]]; then
-    "$venv/bin/python" "$tools_dir/hybrid_metrics.py" "$out/hybrid.sqlite" "$out/hybrid_metrics_${1}.json" || return 1
+    local args=()
+    if [[ $1 == after || $1 == after_return ]]; then args+=(--wait-idle 30); fi
+    "$venv/bin/python" "$tools_dir/hybrid_metrics.py" "$out/hybrid.sqlite" "$out/hybrid_metrics_${1}.json" "${args[@]}" || return 1
   fi
 }

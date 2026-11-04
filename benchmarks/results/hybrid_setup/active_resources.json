@@ -1,0 +1,47 @@
+{
+  "region": "us-east-1",
+  "instance_id": "i-023d91a2bda21a775",
+  "instance_type": "g6.xlarge",
+  "availability_zone": "us-east-1b",
+  "spot_request_id": "sir-14hfq75k",
+  "instance_profile": "cs243-hybrid-ssm-20261104",
+  "role_arn": "arn:aws:iam::060795944533:role/cs243/cs243-hybrid-ssm-20261104",
+  "artifact_bucket": "cs243-hybrid-060795944533-us-east-1",
+  "runtime_archive_key": "artifacts/runtime-b901122f0fa56e02.tar.gz.hex",
+  "automatic_shutdown": "systemd cs243-expiry timer after 2 hours; instance-initiated shutdown terminates instance",
+  "spot_compute_bid_cap_usd_per_hour": "0.95",
+  "root_volume_gib": 100,
+  "root_volume_delete_on_termination": true,
+  "status": "No instance returned by fresh EC2 lookup after instance-initiated shutdown; no active benchmark GPU confirmed",
+  "failed_g6_2xlarge_zones": [
+    "us-east-1a",
+    "us-east-1b",
+    "us-east-1c",
+    "us-east-1d",
+    "us-east-1f"
+  ],
+  "public_ip": "3.83.110.222",
+  "launch_time_utc": "2026-11-04T19:02:39Z",
+  "auto_termination_time_utc": "2026-11-04T21:03:44Z",
+  "baseline_command_id": "c304df80-7299-4276-a8f1-5e21f7aeeb94",
+  "checked_at_utc": "2026-11-04T23:55:45.129834+00:00",
+  "baseline_status": "Success: all 128 requests, exact output parity",
+  "composition_status": "Success: all 128 requests; 6144 DRAM hits; zero allocation failures",
+  "native_mapping_status": {
+    "real_cuda_readback": true,
+    "maps": 3,
+    "unmaps": 3,
+    "reserve_release_is_not_unmap": true
+  },
+  "independent_adapter_command": {
+    "id": "d4834fa2-df3a-4fb6-8114-60feb0e3bda1",
+    "status": "Failed",
+    "response_code": -1,
+    "stdout": "",
+    "stderr": "",
+    "interpretation": "No adapter result; command submitted after scheduled host shutdown deadline"
+  },
+  "saved_result_archive_keys": [
+    "runs/hybrid_l4_g6x/smoke01.tar.gz"
+  ]
+}

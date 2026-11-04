@@ -18,6 +18,8 @@ class Control:
                     gpu_bytes INTEGER, policy TEXT, floor_bytes INTEGER);
                 CREATE TABLE IF NOT EXISTS models (model TEXT PRIMARY KEY, resident INTEGER,
                     updated REAL, pages TEXT);
+                CREATE TABLE IF NOT EXISTS native_samples (model TEXT PRIMARY KEY,
+                    updated REAL, snapshot TEXT);
                 CREATE TABLE IF NOT EXISTS commands (id INTEGER PRIMARY KEY,
                     model TEXT, page TEXT, version TEXT, action TEXT, created REAL,
                     state TEXT DEFAULT 'pending', UNIQUE(model,page,version));
@@ -28,13 +30,17 @@ class Control:
                     gpu_bytes, policy, floor_bytes):
                 raise ValueError("engines disagree on control configuration")
 
-    def publish(self, model: str, resident: int, pages: list[Candidate]):
+    def publish(self, model: str, resident: int, pages: list[Candidate], *, native: dict | None = None):
         if any(p.model != model for p in pages):
             raise ValueError("candidate belongs to a different model")
         with self.catalog.transaction() as db:
             db.execute("INSERT INTO models VALUES (?,?,?,?) ON CONFLICT(model) DO UPDATE SET "
                        "resident=excluded.resident,updated=excluded.updated,pages=excluded.pages",
                        (model, resident, time.time(), json.dumps([asdict(p) for p in pages])))
+            if native is not None:
+                db.execute("INSERT INTO native_samples VALUES (?,?,?) ON CONFLICT(model) DO UPDATE SET "
+                           "updated=excluded.updated,snapshot=excluded.snapshot",
+                           (model, time.time(), json.dumps(native)))
 
     def plan(self, additional_bytes: int) -> int:
         """Queue a globally ranked plan. This does not grant an allocation lease.
@@ -44,24 +50,43 @@ class Control:
         Stale telemetry is excluded and all commands are revalidated at execution.
         """
         with self.catalog.transaction() as db:
+            now = time.time()
+            db.execute("UPDATE commands SET state='stale' WHERE state='pending' AND created<?", (now - 2,))
             models = list(db.execute("SELECT model,resident,updated,pages FROM models"))
             # Missing/stale engine data must not imply free memory.
-            if not models or any(time.time() - updated > 3 for _, _, updated, _ in models):
+            if not models or any(now - updated > 3 for _, _, updated, _ in models):
                 return 0
             need = sum(resident for _, resident, _, _ in models) + additional_bytes - self.gpu_bytes
             if need <= 0:
                 return 0
             pages = [Candidate(**p) for _, _, _, raw in models for p in json.loads(raw)]
+            by_version = {(p.model, p.page, p.version): p for p in pages}
+            pending = []
+            for model, page, version, action in db.execute(
+                    "SELECT model,page,version,action FROM commands WHERE state='pending'"):
+                candidate = by_version.get((model, page, version))
+                if candidate is not None:
+                    pending.append((candidate, action))
+            # A queued page is already part of the plan. Do not queue another
+            # donor for the same shortage while its engine is waking up.
+            need -= sum(p.gpu_bytes for p, _ in pending)
+            pending_keys = {(p.model, p.page, p.version) for p, _ in pending}
+            pages = [p for p in pages if (p.model, p.page, p.version) not in pending_keys]
             used = db.execute("SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0]
             floors = {model: max(0, resident - self.floor_bytes) for model, resident, _, _ in models}
-            decisions = choose(pages, need, max(0, self.catalog.capacity - used), self.policy,
+            for p, _ in pending:
+                floors[p.model] = max(0, floors[p.model] - p.gpu_bytes)
+            planned_store = sum(p.store_bytes for p, action in pending if action == "demote")
+            decisions = choose(pages, need, max(0, self.catalog.capacity - used - planned_store), self.policy,
                                min_residence_s=0.2, model_reclaim_limits=floors)
             queued = 0
             for decision in decisions:
                 p = decision.candidate
                 queued += db.execute(
-                    "INSERT OR IGNORE INTO commands(model,page,version,action,created) VALUES (?,?,?,?,?)",
-                    (p.model, p.page, p.version, decision.action, time.time())).rowcount
+                    "INSERT INTO commands(model,page,version,action,created) VALUES (?,?,?,?,?) "
+                    "ON CONFLICT(model,page,version) DO UPDATE SET action=excluded.action,"
+                    "created=excluded.created,state='pending' WHERE commands.state='stale'",
+                    (p.model, p.page, p.version, decision.action, now)).rowcount
             return queued
 
     def commands(self, model: str):
