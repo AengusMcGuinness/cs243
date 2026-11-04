@@ -21,16 +21,16 @@ variable "availability_zone" {
 }
 
 variable "ssh_users" {
-  description = "Exactly three Unix usernames mapped to their individual SSH public keys."
+  description = "One to three Unix usernames mapped to their individual SSH public keys."
   type        = map(string)
 
   validation {
-    condition = length(var.ssh_users) == 3 && alltrue([
+    condition = length(var.ssh_users) >= 1 && length(var.ssh_users) <= 3 && alltrue([
       for name, key in var.ssh_users :
       can(regex("^[a-z_][a-z0-9_-]{0,30}$", name)) &&
       can(regex("^(ssh-ed25519|ecdsa-sha2-nistp256|ssh-rsa) [A-Za-z0-9+/]+={0,2}( .*)?$", trimspace(key)))
     ])
-    error_message = "Supply exactly three safe Unix usernames and three valid SSH public keys."
+    error_message = "Supply one to three safe Unix usernames, each with a valid SSH public key."
   }
 }
 
