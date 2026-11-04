@@ -13,12 +13,15 @@ set -uo pipefail
 #           after the Llama burst, exposing whether its cached prefixes survive
 #           cross-model GPU reclaim or restore from a lower tier.
 mode=${1:?mode required}
-case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
+case "$mode" in baseline|kvcached|mooncake|hybrid|composition|independent|joint) ;; *) exit 2 ;; esac
 
 venv=/home/ubuntu/cs243-venv
 out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/multi/${mode}
-rm -rf "$out"
+[[ ! -e $out ]] || { echo "Refusing to overwrite $out" >&2; exit 2; }
 mkdir -p "$out"
+source "$(dirname -- "${BASH_SOURCE[0]}")/run_config.sh"
+bench_engines=2
+bench_prepare 2 "$llama_model" "$qwen_model" || exit 1
 printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED_TOKENS=%s\nBENCH_SKIP_SKEWED=%s\nBENCH_IDLE_WAIT_S=%s\n' \
   "${BENCH_GPU_UTILIZATION:-0.85}" "${BENCH_STATIC_GPU_FRACTION:-0.42}" \
   "${BENCH_MAX_CACHED_TOKENS:-default}" "${BENCH_SKIP_SKEWED:-0}" \
@@ -34,7 +37,7 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-if [[ $mode == mooncake || $mode == hybrid ]]; then
+if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
   setsid "$venv/bin/mooncake_master" --port 50063 > "$out/master.log" 2>&1 < /dev/null &
   pids+=($!)
   sleep 3
@@ -42,12 +45,12 @@ fi
 
 start_server() {
   local key=$1 model=$2 port=$3
-  local env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1)
-  local vllm_args=(serve "$model" --host 127.0.0.1 --port "$port" --max-model-len 4096 --dtype bfloat16)
+  local env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONHASHSEED=0)
+  local vllm_args=(serve "$model" --host 127.0.0.1 --port "$port" --max-model-len "$max_model_len" --dtype bfloat16 --prefix-caching-hash-algo sha256)
   # Qwen3.5 needs one Mamba block per decode sequence. Keep this above the
   # Qwen client concurrency and identical across all multi-model modes.
   if [[ $key == qwen ]]; then vllm_args+=(--max-num-seqs 64); fi
-  if [[ $mode == kvcached || $mode == hybrid ]]; then
+  if [[ $mode == kvcached || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
     env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1
       KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85})
     if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then
@@ -57,10 +60,15 @@ start_server() {
   else
     vllm_args+=(--gpu-memory-utilization "${BENCH_STATIC_GPU_FRACTION:-0.42}")
   fi
-  if [[ $mode == mooncake || $mode == hybrid ]]; then
-    env_args+=(MOONCAKE_CONFIG_PATH=/home/ubuntu/mooncake-multi.json)
-    vllm_args+=(--kv-transfer-config '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}')
+  if [[ -n ${BENCH_GPU_KV_BYTES:-} ]]; then
+    local capacity=$BENCH_GPU_KV_BYTES
+    if [[ $mode == baseline || $mode == mooncake ]]; then capacity=$((capacity / 2)); fi
+    vllm_args+=(--kv-cache-memory-bytes "$capacity")
   fi
+  if [[ ${BENCH_MATCH_BLOCKS:-0} == 1 ]]; then
+    if [[ $key == qwen ]]; then vllm_args+=(--block-size 1024); else vllm_args+=(--block-size 16); fi
+  fi
+  bench_connector_args "$model" || return 1
   printf '%q ' env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" >> "$out/command.txt"
   printf '\n' >> "$out/command.txt"
   setsid env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" > "$out/server-${key}.log" 2>&1 < /dev/null &
@@ -77,8 +85,8 @@ start_server() {
 }
 
 # Start one at a time: vLLM's static profiler measures free memory at startup.
-start_server llama /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 || exit 1
-start_server qwen /home/ubuntu/weights/Qwen3.5-0.8B 8001 || exit 1
+start_server llama "$llama_model" 8000 || exit 1
+start_server qwen "$qwen_model" 8001 || exit 1
 nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits > "$out/idle_gpu_mib.txt"
 nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader > "$out/idle_apps.txt"
 
@@ -91,7 +99,7 @@ monitor_pid=$!
 
 client() {
   local model=$1 port=$2 phase=$3 tag=$4; shift 4
-  timeout 1200 "$venv/bin/python" /home/ubuntu/serve_compare.py \
+  timeout 1200 "$venv/bin/python" "$tools_dir/serve_compare.py" \
     --model "$model" --port "$port" --phase "$phase" "$@" \
     --output "$out/${tag}.json" > "$out/${tag}.log" 2>&1
 }
@@ -99,7 +107,8 @@ client() {
 status=0
 moderate=(--requests 96 --concurrency 8 --input-tokens 512 --output-tokens 64)
 capture_master_metrics() {
-  if [[ $mode == mooncake || $mode == hybrid ]]; then
+  bench_capture_adapter "$1" || status=1
+  if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
     curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
       > "$out/master_metrics_${1}.prom" || true
   fi
@@ -109,16 +118,16 @@ capture_qwen_metrics() {
     > "$out/qwen_metrics_${1}.prom" || true
 }
 capture_master_metrics before
-client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique both-llama "${moderate[@]}" &
+client "$llama_model" 8000 unique both-llama "${moderate[@]}" &
 a=$!
-client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique both-qwen "${moderate[@]}" &
+client "$qwen_model" 8001 unique both-qwen "${moderate[@]}" &
 b=$!
 wait $a || status=1
 wait $b || status=1
 
 return_probe=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
 capture_qwen_metrics before_warm
-client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique warm-qwen \
+client "$qwen_model" 8001 unique warm-qwen \
   "${return_probe[@]}" || status=1
 capture_master_metrics after_warm
 capture_qwen_metrics after_warm
@@ -129,13 +138,15 @@ if [[ ${BENCH_SKIP_SKEWED:-0} == 1 ]]; then
     sleep "$BENCH_IDLE_WAIT_S"
   fi
 else
-  client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
+  burst_started=$SECONDS
+  client "$llama_model" 8000 unique skewed-llama \
     --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+  echo "$((SECONDS - burst_started))" > "$out/skewed_duration_s.txt"
 fi
 capture_master_metrics after_skewed
 capture_qwen_metrics after_skewed
 
-client /home/ubuntu/weights/Qwen3.5-0.8B 8001 unique return-qwen \
+client "$qwen_model" 8001 unique return-qwen \
   "${return_probe[@]}" || status=1
 capture_master_metrics after_return
 capture_qwen_metrics after_return

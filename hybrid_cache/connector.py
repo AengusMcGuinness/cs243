@@ -1,0 +1,458 @@
+"""Experimental vLLM 0.30.0 / kvcached 04ccd1da single-GPU connector.
+
+Dense, owned snapshots deliberately trade copy overhead for simple transfer
+safety. No native Mooncake transfer ever sees a recyclable VMM address.
+Unsupported geometry fails at startup rather than advertising partial hits.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from functools import wraps
+from importlib.metadata import version
+import json
+import math
+import os
+from pathlib import Path
+import socket
+import threading
+import time
+
+import torch
+from vllm.distributed.kv_transfer.kv_connector.v1.base import (
+    KVConnectorBase_V1, KVConnectorMetadata, KVConnectorRole, SupportsHMA,
+)
+from vllm.v1.kv_cache_interface import group_kernel_blocks
+from vllm.v1.core.kv_cache_utils import resolve_kv_cache_block_sizes
+
+from .core import Candidate, Catalog, Tier, block_key, digest, pack, unpack
+from .control import Control
+
+_worker = None
+
+
+@dataclass
+class Load:
+    request_id: str
+    keys: list[str]
+    block_ids: tuple[list[int], ...]
+    start: int
+
+
+@dataclass
+class Metadata(KVConnectorMetadata):
+    loads: list[Load] = field(default_factory=list)
+
+
+def worker_snapshot(worker, bundles, page_keys):
+    """Called through ordered collective_rpc before the engine frees blocks."""
+    if _worker is None:
+        raise RuntimeError("hybrid worker connector is not registered")
+    return _worker.snapshot(bundles, page_keys)
+
+
+class HybridConnector(KVConnectorBase_V1, SupportsHMA):
+    def __init__(self, vllm_config, role, kv_cache_config=None):
+        if version("vllm") != "0.30.0":
+            raise RuntimeError("HybridConnector requires the audited vLLM 0.30.0 API")
+        if version("kvcached") != "0.1.6":
+            raise RuntimeError("HybridConnector requires kvcached 0.1.6 at 04ccd1da")
+        super().__init__(vllm_config, role, kv_cache_config)
+        if vllm_config.parallel_config.world_size != 1:
+            raise ValueError("hybrid prototype supports one local GPU worker per engine")
+        if vllm_config.scheduler_config.async_scheduling is not False:
+            raise ValueError("hybrid snapshot RPCs require --no-async-scheduling")
+        if os.environ.get("ENABLE_KVCACHED", "").lower() not in {"1", "true"}:
+            raise ValueError("HybridConnector requires kvcached")
+        if vllm_config.kv_transfer_config.kv_load_failure_policy != "recompute":
+            raise ValueError("set kv_load_failure_policy=recompute for safe misses")
+        if not vllm_config.cache_config.prefix_caching_hash_algo.startswith("sha256"):
+            raise ValueError("a stable SHA-256 prefix hash algorithm is required")
+        self.config = json.loads(Path(os.environ["HYBRID_CONFIG_PATH"]).read_text())
+        c = self.config
+        self.catalog = Catalog(c["catalog"], c["store_admission_bytes"], c["namespace"])
+        self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0))
+        self.model = os.environ["HYBRID_MODEL_FINGERPRINT"]
+        self.group_ids = tuple(kv_cache_config.prefix_cacheable_group_ids)
+        if self.group_ids != tuple(range(len(kv_cache_config.kv_cache_groups))):
+            raise ValueError("all cache groups must be prefix-cacheable in this prototype")
+        self.groups = kv_cache_config.kv_cache_groups
+        from kvcached.integration.vllm.model_runner_v2 import cache_geometry
+        from kvcached.utils import PAGE_SIZE, get_page_size_for_block
+        geometry = cache_geometry(kv_cache_config)
+        self.page_bytes = geometry.page_bytes
+        self.page_size = get_page_size_for_block(self.page_bytes, PAGE_SIZE)
+        sizes = {g.kv_cache_spec.block_size for g in self.groups}
+        if len(sizes) != 1:
+            raise ValueError("atomic restore currently requires equal group block sizes")
+        self.block_size = sizes.pop()
+        _, self.hash_size = resolve_kv_cache_block_sizes(kv_cache_config, vllm_config)
+        if self.block_size % self.hash_size:
+            raise ValueError("physical blocks must contain whole prefix hash blocks")
+        for group in self.groups:
+            mode = getattr(group.kv_cache_spec, "mamba_cache_mode", "align")
+            if mode != "align":
+                raise ValueError("Mamba state requires align mode")
+        geometry = [(type(g.kv_cache_spec).__name__, repr(g.kv_cache_spec), g.layer_names) for g in self.groups]
+        self.identity = digest({"snapshot": self.model, "geometry": geometry,
+                                "model": vllm_config.model_config.hf_config.to_dict(),
+                                "dtype": str(vllm_config.cache_config.cache_dtype),
+                                "compute_dtype": str(vllm_config.model_config.dtype),
+                                "attention": str(vllm_config.attention_config),
+                                "layout": str(vllm_config.cache_config.get_resolved_kv_cache_layout()),
+                                "hash": vllm_config.cache_config.prefix_caching_hash_algo,
+                                "hash_seed": os.getenv("PYTHONHASHSEED", "vllm-none-hash"),
+                                "tp": 1, "pp": 1, "format": 1})
+        self.pending = []
+        self.matches = {}
+        self.received, self.errors = set(), set()
+        self.tensors = {}
+        self.tier = None
+        self.state = None
+        if role == KVConnectorRole.SCHEDULER:
+            self._install_engine_hook()
+        else:
+            global _worker
+            if _worker is not None:
+                raise RuntimeError("only one hybrid connector per worker is supported")
+            from mooncake.store import MooncakeDistributedStore
+            store = MooncakeDistributedStore()
+            mc = c["mooncake"]
+            status = store.setup(socket.gethostbyname(socket.gethostname()),
+                                 mc["metadata_server"], mc["global_segment_size"],
+                                 mc["local_buffer_size"], "tcp", "",
+                                 mc["master_server_address"])
+            if status != 0:
+                raise RuntimeError(f"Mooncake setup failed: {status}")
+            self.tier = Tier(store, self.catalog, self.model, c["staging_bytes_per_engine"],
+                             c.get("get_timeout_s", 1))
+            _worker = self
+
+    def key(self, prefix_hash):
+        return block_key(self.config["namespace"], self.identity, bytes(prefix_hash))
+
+    def _install_engine_hook(self):
+        from vllm.v1.engine.core import EngineCore
+        original = getattr(EngineCore, "_kvcached_install_ordered_unmap", None)
+        if original is None:
+            raise RuntimeError("the audited kvcached ordered-release hook is missing")
+        connector = self
+
+        @wraps(original)
+        def attach(engine):
+            original(engine)
+            if connector.state is not None:
+                raise RuntimeError("hybrid connector attached to multiple engines")
+            connector.state = EngineState(connector, engine)
+        EngineCore._kvcached_install_ordered_unmap = attach
+
+    def bind_gpu_block_pool(self, gpu_block_pool):
+        self.pool = gpu_block_pool
+        if not hasattr(gpu_block_pool, "_evict_block_ids"):
+            raise RuntimeError("expected kvcached ElasticBlockPool")
+
+    def register_kv_caches(self, kv_caches):
+        for group_id, group in enumerate(self.groups):
+            entries = []
+            for name in sorted(group.layer_names):
+                value = kv_caches[name]
+                for index, tensor in enumerate(value if isinstance(value, list) else [value]):
+                    view = group_kernel_blocks(tensor, self._kv_cache_config.num_blocks)
+                    # Full shape and dtype travel in the label, not a stride-based
+                    # byte length. Dense snapshots omit interleaved neighboring layers.
+                    label = json.dumps([group_id, name, index, list(view.shape[1:]), str(view.dtype)])
+                    entries.append((label, view))
+            self.tensors[group_id] = entries
+
+    def _views(self, block_ids):
+        if len(block_ids) != len(self.groups):
+            raise ValueError("missing cache groups")
+        return [(label, tensor[block_ids[group]]) for group in self.group_ids
+                for label, tensor in self.tensors[group]]
+
+    def snapshot(self, bundles, page_keys):
+        # This RPC is ordered after all earlier model work. References remain
+        # held on the scheduler thread until the owned host copy has completed.
+        torch.cuda.synchronize()
+        payloads = {}
+        staged = 0
+        assert self.tier is not None
+        available = self.tier.available_staging_bytes()
+        for key, block_ids in bundles.items():
+            views = self._views(block_ids)
+            size = sum(v.numel() * v.element_size() for _, v in views)
+            if staged + size + 65536 > available:
+                continue
+            buffers = [(label, view.contiguous().reshape(-1).view(torch.uint8).cpu().numpy().tobytes())
+                       for label, view in views]
+            payloads[key] = pack(key, buffers)
+            staged += len(payloads[key])
+        torch.cuda.synchronize()
+        self.tier.submit(payloads, page_keys)
+        # Snapshot lifetime is independent of the GPU slot generation now.
+        return True
+
+    def get_num_new_matched_tokens(self, request, num_computed_tokens):
+        # No Store operation for a full local hit. Only acknowledged catalog
+        # entries are candidates; a racing native eviction is a recompute miss.
+        end = (request.num_tokens - 1) // self.block_size
+        if num_computed_tokens % self.block_size:
+            return 0, False
+        start = num_computed_tokens // self.block_size
+        keys = [self.key(request.block_hashes[(i + 1) * self.block_size // self.hash_size - 1])
+                for i in range(start, end)]
+        ready = self.catalog.contains(keys) if keys else set()
+        length = 0
+        for key in keys:
+            if key not in ready:
+                break
+            length += 1
+        keys = keys[:length]
+        self.matches[request.request_id] = (keys, start)
+        tokens = max(0, (start + length) * self.block_size - num_computed_tokens) if length else 0
+        return tokens, bool(tokens)
+
+    def update_state_after_alloc(self, request, blocks, num_external_tokens):
+        if num_external_tokens:
+            keys, start = self.matches[request.request_id]
+            bids = blocks.get_block_ids(group_ids=self.group_ids)
+            self.pending.append(Load(request.request_id, keys, bids, start))
+
+    def build_connector_meta(self, scheduler_output):
+        if self.state:
+            self.state.tick()
+        result = Metadata(self.pending)
+        self.pending = []
+        return result
+
+    def start_load_kv(self, forward_context, **kwargs):
+        metadata = self._get_connector_metadata()
+        if not isinstance(metadata, Metadata):
+            raise TypeError("invalid hybrid metadata")
+        assert self.tier is not None
+        for load in metadata.loads:
+            staged = []
+            total = 0
+            try:
+                for i, key in enumerate(load.keys, load.start):
+                    views = self._views([ids[i] for ids in load.block_ids])
+                    expected = [(label, v.numel() * v.element_size()) for label, v in views]
+                    value = self.tier.get(key)
+                    if value is None:
+                        self.tier.invalidate(key)
+                        raise ValueError("Store miss or timeout")
+                    try:
+                        buffers = unpack(key, value, expected)
+                    except ValueError:
+                        self.tier.invalidate(key)
+                        raise
+                    total += sum(len(data) for data in buffers)
+                    if total > self.config["staging_bytes_per_engine"]:
+                        raise ValueError("restore exceeds host staging budget")
+                    staged.extend((view, data) for (_, view), data in zip(views, buffers, strict=True))
+                # Validate the entire requested prefix and all state groups
+                # before copying anything into GPU tensors.
+                for view, data in staged:
+                    source = torch.frombuffer(bytearray(data), dtype=torch.uint8).view(view.dtype).reshape(view.shape)
+                    view.copy_(source, non_blocking=False)
+                torch.cuda.synchronize()
+                pages = {int(bid) * self.page_bytes // self.page_size
+                         for g, ids in enumerate(load.block_ids)
+                         for bid in ids[load.start:load.start + len(load.keys)] if bid}
+                self.catalog.count(self.model, blocks_restored_total=len(load.keys),
+                                   pages_restored_total=len(pages),
+                                   restore_page_bundles_touched_total=len(pages),
+                                   bytes_restored_total=sum(len(data) for _, data in staged))
+            except Exception:
+                # Returning every destination block allows vLLM's recompute
+                # policy to invalidate the entire multi-group load.
+                self.errors.update(bid for ids in load.block_ids for bid in ids if bid)
+                self.catalog.count(self.model, recomputations_total=1)
+            self.received.add(load.request_id)
+
+    def get_finished(self, finished_req_ids):
+        received, self.received = self.received, set()
+        return set(), received
+
+    def get_block_ids_with_load_errors(self):
+        errors, self.errors = self.errors, set()
+        return errors
+
+    def request_finished(self, request, block_ids):
+        return self.request_finished_all_groups(request, (block_ids,))
+
+    def request_finished_all_groups(self, request, block_ids):
+        self.matches.pop(request.request_id, None)
+        return False, None
+
+    def wait_for_layer_load(self, layer_name):
+        pass
+
+    def save_kv_layer(self, layer_name, kv_layer, attn_metadata, **kwargs):
+        pass
+
+    def wait_for_save(self):
+        pass
+
+    def shutdown(self):
+        global _worker
+        if self.state:
+            self.state.stop.set()
+            self.control.finish(self.model)
+        if self.tier:
+            self.tier.close()
+            self.tier = None
+            _worker = None
+
+
+class EngineState:
+    def __init__(self, connector, engine):
+        self.connector, self.engine = connector, engine
+        if getattr(engine, "batch_queue", None) is not None:
+            raise RuntimeError("queued model batches are not supported by the snapshot RPC path")
+        self.pool, self.manager = connector.pool, connector.pool.kv_cache_manager
+        self.catalog, self.control, self.model = connector.catalog, connector.control, connector.model
+        self.seen = {}
+        self.last_tick = 0
+        self.forced_action = None
+        self.stop = threading.Event()
+        self.original_evict = self.pool._evict_block_ids
+        self.original_allocate = self.pool.get_new_blocks
+        self.pool._evict_block_ids = self.evict
+        self.pool.get_new_blocks = self.allocate
+        if not hasattr(self.pool, "_page_eviction") or self.pool._page_eviction is None:
+            raise RuntimeError("hybrid requires the kvcached whole-page eviction index")
+        self._start_idle_watch()
+
+    def page(self, page_id):
+        ids = list(self.pool._page_eviction.pages.get(page_id, {}))
+        if (not ids or any(self.pool.kv_block_pool[bid].ref_cnt != 0 for bid in ids)
+                or self.manager.get_page_occupancy([page_id]).get(page_id) != len(ids)):
+            return None
+        version = digest([(bid, self.pool._block_id_to_key[bid].hex(),
+                           self.pool._page_eviction.pages[page_id][bid]) for bid in ids])
+        return ids, version
+
+    def tick(self, force=False):
+        if not force and time.monotonic() - self.last_tick < 0.2:
+            return
+        self.last_tick = time.monotonic()
+        for command_id, raw_page, expected, action, created in self.control.commands(self.model):
+            current = self.page(int(raw_page))
+            if current is None or current[1] != expected or time.time() - created > 2:
+                self.control.ack(command_id, "stale")
+                continue
+            self.forced_action = action
+            try:
+                self.evict(current[0])
+                self.control.ack(command_id, "executed")
+            finally:
+                self.forced_action = None
+        pages = []
+        now = time.monotonic()
+        bundle_bytes = self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
+        for page_id in list(self.pool._page_eviction.pages):
+            current = self.page(page_id)
+            if current is None:
+                continue
+            ids, token = current
+            previous = self.seen.get(page_id)
+            since = previous[1] if previous and previous[0] == token else now
+            self.seen[page_id] = (token, since)
+            age = now - since
+            c = self.connector.config
+            probability = math.exp(-age / c.get("return_horizon_s", 60))
+            pages.append(Candidate(self.model, str(page_id), bundle_bytes, bundle_bytes,
+                                   probability, c.get("prefill_ms_per_page", 10),
+                                   c.get("restore_ms_per_page", 2), c.get("demote_ms_per_page", 1),
+                                   age, version=token))
+        live_pages = {int(p.page) for p in pages}
+        self.seen = {p: data for p, data in self.seen.items() if p in live_pages}
+        self.control.publish(self.model, int(self.manager.get_mapped_memory_size()), pages)
+
+    def allocate(self, num_blocks):
+        self.tick(force=True)
+        free = self.manager.num_avail_blocks + len(self.manager.reserved_blocks)
+        extra_blocks = max(0, num_blocks - free)
+        pages = math.ceil(extra_blocks * self.manager.block_mem_size / self.manager.page_size)
+        self.control.plan(pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers)
+        self.tick(force=True)
+        # Physical allocation/preemption remains kvcached's authority, including
+        # a donor that is too busy to respond within this scheduler step.
+        return self.original_allocate(num_blocks)
+
+    def evict(self, block_ids):
+        # The engine thread is the sole owner of logical block generations.
+        if any(bid not in self.pool._evictable_blocks or self.pool.kv_block_pool[bid].ref_cnt
+               for bid in block_ids):
+            raise RuntimeError("attempt to reclaim active or stale prefix blocks")
+        all_bundles = {}
+        key_by_bid = {}
+        for bid in block_ids:
+            composite = self.pool._block_id_to_key.get(bid)
+            if composite is None:
+                continue
+            prefix_hash = composite[:-4]
+            block_ids_by_group = []
+            for group_id in self.connector.group_ids:
+                blocks = self.pool._cached_blocks.get(prefix_hash + group_id.to_bytes(4, "big"), {})
+                block = next((b for b in blocks.values() if b.ref_cnt == 0 and
+                              b.block_id in self.pool._evictable_blocks), None)
+                if block is None:
+                    break
+                block_ids_by_group.append(block.block_id)
+            if len(block_ids_by_group) != len(self.connector.groups):
+                continue
+            key = self.connector.key(prefix_hash)
+            all_bundles[key] = block_ids_by_group
+            key_by_bid[bid] = key
+        # Page counters describe whole physical page bundles. Partial retention
+        # gets its own counter and is never counted as a fully demoted page.
+        pages = {}
+        chosen = set(block_ids)
+        for bid in block_ids:
+            page_id = self.pool._page_eviction.page_id(bid)
+            current = self.page(page_id)
+            if current and set(current[0]) <= chosen:
+                pages[str(page_id)] = [key_by_bid.get(b, f"missing:{b}") for b in current[0]]
+        action = self.forced_action
+        if action is None and self.connector.config["policy"] == "joint":
+            c = self.connector.config
+            action = ("demote" if c.get("prefill_ms_per_page", 10) - c.get("restore_ms_per_page", 2)
+                      > c.get("demote_ms_per_page", 1) else "drop")
+        if all_bundles and action != "drop":
+            # Only RPC/transport failures propagate: freeing after an unconfirmed
+            # worker RPC would leave GPU lifetime safety uncertain. Store misses
+            # and admission failures are handled inside the owned-buffer tier.
+            replies = self.engine.model_executor.collective_rpc(worker_snapshot, args=(all_bundles, pages))
+            if replies != [True]:
+                raise RuntimeError(f"hybrid snapshot fence failed: {replies}")
+        else:
+            self.catalog.count(self.model, pages_dropped_total=len(pages))
+        result = self.original_evict(block_ids)
+        self.catalog.count(self.model, blocks_evicted_total=len(block_ids), page_bundles_evicted_total=len(pages))
+        # Native release counters are captured separately in observability logs;
+        # no claim that a logical eviction immediately unmapped a CUDA page.
+        return result
+
+    def _start_idle_watch(self):
+        from vllm.v1.engine import EngineCoreRequestType
+        from kvcached.integration.vllm.patches import _release_retired_pages_if_idle
+
+        def apply(engine):
+            try:
+                self.tick(force=True)
+                _release_retired_pages_if_idle(engine, self.manager)
+            finally:
+                self._callback_pending = False
+
+        self._callback_pending = False
+
+        def watch():
+            while not self.stop.wait(0.2):
+                if not self._callback_pending:
+                    self._callback_pending = True
+                    self.engine._idle_state_callbacks.append(apply)
+                    self.engine.input_queue.put_nowait((EngineCoreRequestType.WAKEUP, None))
+
+        threading.Thread(target=watch, name="hybrid-reclaim-watch", daemon=True).start()

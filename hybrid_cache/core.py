@@ -1,0 +1,368 @@
+"""CPU-testable identity, capacity accounting, transfers, and reclaim policy.
+
+The catalog is shared by all engines on a host. Pending writes consume budget;
+only acknowledged writes are hits. A failed deletion retains its reservation.
+Use a fresh catalog and namespace for each experiment, including repetitions.
+"""
+
+from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager
+from dataclasses import dataclass
+import hashlib
+import json
+import math
+from pathlib import Path
+import sqlite3
+import struct
+import threading
+import time
+import uuid
+
+
+def digest(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
+                                     allow_nan=False).encode()).hexdigest()
+
+
+def block_key(namespace: str, identity: str, prefix_hash: bytes) -> str:
+    if not namespace or len(identity) != 64 or not prefix_hash:
+        raise ValueError("namespace, SHA-256 model identity, and prefix hash required")
+    return "hybrid-v1/" + digest([namespace, identity, prefix_hash.hex()])
+
+
+def pack(key: str, buffers: list[tuple[str, bytes]]) -> bytes:
+    labels = [label for label, _ in buffers]
+    if not buffers or len(set(labels)) != len(labels):
+        raise ValueError("a nonempty bundle must have unique buffer labels")
+    body = b"".join(data for _, data in buffers)
+    header = json.dumps({"schema": 1, "key": key,
+                         "buffers": [[label, len(data)] for label, data in buffers],
+                         "sha256": hashlib.sha256(body).hexdigest()},
+                        separators=(",", ":")).encode()
+    return struct.pack(">I", len(header)) + header + body
+
+
+def unpack(key: str, payload: bytes, expected: list[tuple[str, int]]) -> list[bytes]:
+    if len(payload) < 4:
+        raise ValueError("truncated bundle")
+    size, = struct.unpack(">I", payload[:4])
+    if size > 1024 * 1024 or size > len(payload) - 4:
+        raise ValueError("invalid bundle header length")
+    header = json.loads(payload[4:4 + size])
+    body = payload[4 + size:]
+    if (header.get("schema") != 1 or header.get("key") != key
+            or header.get("buffers") != [[label, n] for label, n in expected]
+            or len(body) != sum(n for _, n in expected)
+            or hashlib.sha256(body).hexdigest() != header.get("sha256")):
+        raise ValueError("bundle identity, groups, layout, length, or checksum mismatch")
+    result, offset = [], 0
+    for _, n in expected:
+        result.append(body[offset:offset + n])
+        offset += n
+    return result
+
+
+class Catalog:
+    def __init__(self, path: str | Path, capacity: int, namespace: str):
+        if capacity <= 0 or not namespace:
+            raise ValueError("positive Store budget and namespace required")
+        self.path, self.capacity, self.namespace = str(path), capacity, namespace
+        Path(path).parent.mkdir(parents=True, exist_ok=True)
+        with self.transaction() as db:
+            db.executescript("""
+                CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, capacity INTEGER, namespace TEXT);
+                CREATE TABLE IF NOT EXISTS objects (
+                    key TEXT PRIMARY KEY, owner TEXT, size INTEGER, state TEXT,
+                    ticket TEXT, touched REAL, readers INTEGER DEFAULT 0);
+                CREATE TABLE IF NOT EXISTS counters (model TEXT, name TEXT, value REAL,
+                    PRIMARY KEY(model, name));
+            """)
+            db.execute("INSERT OR IGNORE INTO settings VALUES (1, ?, ?)", (capacity, namespace))
+            if db.execute("SELECT capacity, namespace FROM settings").fetchone() != (capacity, namespace):
+                raise ValueError("engines disagree on Store budget or run namespace")
+
+    @contextmanager
+    def transaction(self):
+        db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
+        try:
+            db.execute("BEGIN IMMEDIATE")
+            yield db
+            if db.in_transaction:
+                db.execute("COMMIT")
+        except BaseException:
+            if db.in_transaction:
+                db.execute("ROLLBACK")
+            raise
+        finally:
+            db.close()
+
+    def count(self, model: str, **values):
+        with self.transaction() as db:
+            for name, value in values.items():
+                db.execute("INSERT INTO counters VALUES (?, ?, ?) ON CONFLICT(model,name) "
+                           "DO UPDATE SET value=value+excluded.value", (model, name, value))
+
+    def snapshot(self):
+        with self.transaction() as db:
+            return {"capacity_bytes": self.capacity,
+                    "occupied_and_reserved_bytes": db.execute(
+                        "SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0],
+                    "objects_by_state": dict(db.execute(
+                        "SELECT state, COUNT(*) FROM objects GROUP BY state")),
+                    "counters": {f"{model}.{name}": value for model, name, value in
+                                 db.execute("SELECT model,name,value FROM counters")}}
+
+    def reserve(self, key: str, owner: str, size: int) -> str | None:
+        if size <= 0 or size > self.capacity:
+            return None
+        with self.transaction() as db:
+            if db.execute("SELECT 1 FROM objects WHERE key=?", (key,)).fetchone():
+                return None
+            used = db.execute("SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0]
+            if used + size > self.capacity:
+                return None
+            ticket = uuid.uuid4().hex
+            db.execute("INSERT INTO objects VALUES (?,?,?,'pending',?,?,0)",
+                       (key, owner, size, ticket, time.time()))
+            return ticket
+
+    def publish(self, key: str, ticket: str) -> bool:
+        with self.transaction() as db:
+            return db.execute("UPDATE objects SET state='ready',touched=? "
+                              "WHERE key=? AND ticket=? AND state='pending'",
+                              (time.time(), key, ticket)).rowcount == 1
+
+    def retire(self, key: str) -> tuple[str, str] | None:
+        with self.transaction() as db:
+            row = db.execute("SELECT key,ticket FROM objects WHERE key=? AND readers=0", (key,)).fetchone()
+            if row:
+                db.execute("UPDATE objects SET state='deleting' WHERE key=?", (key,))
+            return row
+
+    def contains(self, keys: list[str]) -> set[str]:
+        with self.transaction() as db:
+            return {key for key in keys if db.execute(
+                "SELECT 1 FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()}
+
+    def pin(self, key: str) -> bool:
+        with self.transaction() as db:
+            return db.execute("UPDATE objects SET readers=readers+1,touched=? "
+                              "WHERE key=? AND state='ready'", (time.time(), key)).rowcount == 1
+
+    def unpin(self, key: str):
+        with self.transaction() as db:
+            db.execute("UPDATE objects SET readers=readers-1 WHERE key=? AND readers>0", (key,))
+
+    def deletion_candidate(self) -> tuple[str, str] | None:
+        with self.transaction() as db:
+            row = db.execute("SELECT key,ticket FROM objects WHERE state='ready' AND readers=0 "
+                             "ORDER BY touched,key LIMIT 1").fetchone()
+            if row:
+                db.execute("UPDATE objects SET state='deleting' WHERE key=?", (row[0],))
+            return row
+
+    def forget(self, key: str, ticket: str):
+        with self.transaction() as db:
+            db.execute("DELETE FROM objects WHERE key=? AND ticket=? AND readers=0", (key, ticket))
+
+
+def status_ok(status) -> bool:
+    # bool is an int subclass: False must never count as native status 0.
+    return status is None or (type(status) is int and status == 0) or status is True
+
+
+class Tier:
+    """Bounded owned-buffer transfers. Background tasks never hold GPU addresses.
+
+    Timed-out GETs keep their catalog read pin until the native call finishes.
+    Failed native writes/deletes retain reservations until removal is acknowledged.
+    """
+    def __init__(self, store, catalog: Catalog, model: str, staging_bytes: int,
+                 timeout_s: float = 1, workers: int = 2):
+        if staging_bytes <= 0 or timeout_s <= 0:
+            raise ValueError("positive staging budget and timeout required")
+        self.store, self.catalog, self.model = store, catalog, model
+        self.staging_bytes, self.timeout_s = staging_bytes, timeout_s
+        self._staged = 0
+        self._reads = 0
+        self._lock = threading.Lock()
+        self._io_lock = threading.Lock()
+        self.executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="hybrid-store")
+
+    def available_staging_bytes(self):
+        with self._lock:
+            return max(0, self.staging_bytes - self._staged)
+
+    def _delete(self, key, ticket):
+        try:
+            with self._io_lock:
+                ok = status_ok(self.store.remove(key))
+            if ok:
+                self.catalog.forget(key, ticket)
+            else:
+                self.catalog.count(self.model, delete_failures_total=1)
+            return ok
+        except Exception:
+            self.catalog.count(self.model, delete_failures_total=1)
+            return False
+
+    def submit(self, payloads: dict[str, bytes], page_keys: dict[str, list[str]]):
+        size = sum(map(len, payloads.values()))
+        with self._lock:
+            if self._staged + size > self.staging_bytes:
+                self.catalog.count(self.model, staging_rejections_total=1,
+                                   pages_dropped_total=len(page_keys))
+                return None
+            self._staged += size
+        self.catalog.count(self.model, staging_bytes=size)
+
+        def write():
+            retained = set()
+            try:
+                for key, payload in payloads.items():
+                    if key in self.catalog.contains([key]):
+                        retained.add(key)
+                        continue
+                    ticket = self.catalog.reserve(key, self.model, len(payload))
+                    # Remove at most one victim per object: avoid unbounded work
+                    # and capacity thrashing when a block exceeds the budget.
+                    if ticket is None and len(payload) <= self.catalog.capacity:
+                        victim = self.catalog.deletion_candidate()
+                        if victim and self._delete(*victim):
+                            ticket = self.catalog.reserve(key, self.model, len(payload))
+                    if ticket is None:
+                        self.catalog.count(self.model, admission_rejections_total=1)
+                        continue
+                    try:
+                        with self._io_lock:
+                            ok = status_ok(self.store.put(key, payload))
+                        if ok and self.catalog.publish(key, ticket):
+                            retained.add(key)
+                            self.catalog.count(self.model, blocks_demoted_total=1,
+                                               bytes_demoted_total=len(payload))
+                        else:
+                            self.catalog.count(self.model, put_failures_total=1)
+                            self._delete(key, ticket)
+                    except Exception:
+                        self.catalog.count(self.model, put_failures_total=1)
+                        self._delete(key, ticket)
+                for keys in page_keys.values():
+                    n = len(set(keys) & retained)
+                    name = ("pages_demoted_total" if keys and n == len(set(keys)) else
+                            "pages_partially_retained_total" if n else "pages_dropped_total")
+                    self.catalog.count(self.model, **{name: 1})
+                return retained
+            finally:
+                with self._lock:
+                    self._staged -= size
+                self.catalog.count(self.model, staging_bytes=-size)
+        return self.executor.submit(write)
+
+    def get(self, key: str) -> bytes | None:
+        # Bound queued timed-out reads as well as active native operations.
+        with self._lock:
+            if self._reads >= 2:
+                return None
+            self._reads += 1
+        if not self.catalog.pin(key):
+            with self._lock:
+                self._reads -= 1
+            return None
+
+        def read():
+            try:
+                with self._io_lock:
+                    value = self.store.get(key)
+                if not isinstance(value, bytes) or not value:
+                    self.catalog.count(self.model, store_misses_total=1)
+                return value if isinstance(value, bytes) and value else None
+            finally:
+                self.catalog.unpin(key)
+                with self._lock:
+                    self._reads -= 1
+        future = self.executor.submit(read)
+        try:
+            return future.result(timeout=self.timeout_s)
+        except Exception:
+            self.catalog.count(self.model, get_failures_total=1)
+            return None
+
+    def invalidate(self, key):
+        victim = self.catalog.retire(key)
+        if victim:
+            self.executor.submit(self._delete, *victim)
+
+    def close(self):
+        self.executor.shutdown(wait=True)
+        self.store.close()
+
+
+@dataclass(frozen=True)
+class Candidate:
+    model: str
+    page: str
+    gpu_bytes: int
+    store_bytes: int
+    probability: float
+    prefill_ms: float
+    restore_ms: float
+    demote_ms: float
+    age_s: float
+    pinned: bool = False
+    version: str = ""
+
+    def __post_init__(self):
+        values = (self.probability, self.prefill_ms, self.restore_ms, self.demote_ms, self.age_s)
+        if (self.gpu_bytes <= 0 or self.store_bytes < 0
+                or any(not math.isfinite(v) or v < 0 for v in values)
+                or self.probability > 1):
+            raise ValueError("invalid candidate costs or geometry")
+
+
+@dataclass(frozen=True)
+class Decision:
+    candidate: Candidate
+    action: str
+
+
+def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int,
+           policy: str, min_residence_s: float = 0,
+           model_reclaim_limits: dict[str, int] | None = None) -> list[Decision]:
+    """Select donor model and block fate in one ranking of whole freeable pages.
+
+    Independent uses oldest model/page first and demotes every affordable page.
+    Joint minimizes expected latency loss per released GPU byte. A model floor
+    caps reclaim; active pages never enter either plan. This is a heuristic,
+    not an optimal knapsack solver or a learned return predictor.
+    """
+    if policy not in {"independent", "joint"}:
+        raise ValueError("unknown policy")
+    remaining = dict(model_reclaim_limits or {})
+    candidates = [c for c in candidates if not c.pinned and c.age_s >= min_residence_s]
+    decisions, released = [], 0
+    while candidates and released < needed_bytes:
+        ranked = []
+        for c in candidates:
+            if c.gpu_bytes > remaining.get(c.model, math.inf):
+                continue
+            worth_saving = c.probability * (c.prefill_ms - c.restore_ms) > c.demote_ms
+            action = "demote" if (c.store_bytes <= store_free_bytes and
+                                  (policy == "independent" or worth_saving)) else "drop"
+            loss = c.probability * (c.restore_ms if action == "demote" else c.prefill_ms)
+            if action == "demote":
+                loss += c.demote_ms
+            score = loss / c.gpu_bytes if policy == "joint" else -c.age_s
+            ranked.append((score, c.model, c.page, c, action))
+        if not ranked:
+            break
+        _, _, _, c, action = min(ranked, key=lambda x: x[:3])
+        decisions.append(Decision(c, action))
+        candidates.remove(c)
+        released += c.gpu_bytes
+        if c.model in remaining:
+            remaining[c.model] -= c.gpu_bytes
+        if action == "demote":
+            store_free_bytes -= c.store_bytes
+    return decisions

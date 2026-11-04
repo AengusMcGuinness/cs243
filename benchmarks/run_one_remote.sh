@@ -10,7 +10,7 @@ set -uo pipefail
 mode=${1:?mode required}
 model_key=${2:?model key required}
 scenario=${3:-default}
-case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
+case "$mode" in baseline|kvcached|mooncake|hybrid|composition|independent|joint) ;; *) exit 2 ;; esac
 case "$scenario" in default|pressure) ;; *) exit 2 ;; esac
 case "$model_key" in
   llama) model=/home/ubuntu/weights/Llama-3.2-1B-Instruct ;;
@@ -20,8 +20,12 @@ esac
 
 venv=/home/ubuntu/cs243-venv
 out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/${scenario}/${mode}-${model_key}
-rm -rf "$out"
+[[ ! -e $out ]] || { echo "Refusing to overwrite $out" >&2; exit 2; }
 mkdir -p "$out"
+source "$(dirname -- "${BASH_SOURCE[0]}")/run_config.sh"
+if [[ $model_key == llama ]]; then model=$llama_model; else model=$qwen_model; fi
+bench_engines=1
+bench_prepare 1 "$model" || exit 1
 server_pid=''
 master_pid=''
 monitor_pid=''
@@ -34,13 +38,13 @@ cleanup() {
 }
 trap cleanup EXIT INT TERM
 
-env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1)
+env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONHASHSEED=0)
 vllm_args=(
-  serve "$model" --host 127.0.0.1 --port 8000 --max-model-len 4096
-  --dtype bfloat16
+  serve "$model" --host 127.0.0.1 --port 8000 --max-model-len "$max_model_len"
+  --dtype bfloat16 --prefix-caching-hash-algo sha256
 )
 if [[ $scenario == pressure ]]; then
-  vllm_args+=(--kv-cache-memory-bytes 1G)
+  if [[ -z ${BENCH_GPU_KV_BYTES:-} ]]; then vllm_args+=(--kv-cache-memory-bytes 1G); fi
   # Qwen3.5 has Mamba cache blocks alongside attention KV. With a 1 GiB KV
   # cap, baseline reports 160 Mamba blocks while kvcached reports 85; vLLM's
   # default 256 max sequences aborts. Use 64 in every mode, above concurrency 4.
@@ -48,17 +52,21 @@ if [[ $scenario == pressure ]]; then
     vllm_args+=(--max-num-seqs 64)
   fi
 fi
-if [[ $mode == kvcached || $mode == hybrid ]]; then
-  env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1 KVCACHED_GPU_UTILIZATION=0.85)
+if [[ $mode == kvcached || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
+  env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1 KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85})
+  if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then env_args+=(KVCACHED_MAX_CACHED_TOKENS="$BENCH_MAX_CACHED_TOKENS"); fi
   if [[ $model_key == qwen ]]; then
     env_args+=(KVCACHED_CONTIGUOUS_LAYOUT=false)
   fi
 elif [[ $scenario == default ]]; then
   vllm_args+=(--gpu-memory-utilization 0.85)
 fi
-if [[ $mode == mooncake || $mode == hybrid ]]; then
-  env_args+=(MOONCAKE_CONFIG_PATH=/home/ubuntu/mooncake-local.json)
-  vllm_args+=(--kv-transfer-config '{"kv_connector":"MooncakeStoreConnector","kv_role":"kv_both"}')
+if [[ -n ${BENCH_GPU_KV_BYTES:-} ]]; then vllm_args+=(--kv-cache-memory-bytes "$BENCH_GPU_KV_BYTES"); fi
+if [[ ${BENCH_MATCH_BLOCKS:-0} == 1 ]]; then
+  if [[ $model_key == qwen ]]; then vllm_args+=(--block-size 1024); else vllm_args+=(--block-size 16); fi
+fi
+bench_connector_args "$model" || exit 1
+if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
   setsid "$venv/bin/mooncake_master" --port 50063 > "$out/master.log" 2>&1 < /dev/null &
   master_pid=$!
   sleep 3
@@ -105,26 +113,28 @@ fi
 status=0
 curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
   > "$out/vllm_metrics_before.prom" || true
-if [[ $mode == mooncake || $mode == hybrid ]]; then
+bench_capture_adapter before || status=1
+if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
   curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
     > "$out/master_metrics_before.prom" || true
 fi
 for phase in "${phases[@]}"; do
-  timeout 900 "$venv/bin/python" /home/ubuntu/serve_compare.py \
+  timeout 900 "$venv/bin/python" "$tools_dir/serve_compare.py" \
     --model "$model" --port 8000 --phase "$phase" "${client_args[@]}" \
     --output "$out/${phase}.json" > "$out/${phase}.log" 2>&1 || status=1
 done
 if [[ $scenario == default && $model_key == qwen ]]; then
   # vLLM uses a 544-token hybrid cache block for this snapshot; the 512-token
   # shared phase above cannot reuse a whole block. This phase crosses it.
-  timeout 900 "$venv/bin/python" /home/ubuntu/serve_compare.py \
+  timeout 900 "$venv/bin/python" "$tools_dir/serve_compare.py" \
     --model "$model" --port 8000 --phase shared \
     --requests 96 --concurrency 8 --input-tokens 1024 --output-tokens 64 \
     --output "$out/shared_long.json" > "$out/shared_long.log" 2>&1 || status=1
 fi
 curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
   > "$out/vllm_metrics_after.prom" || true
-if [[ $mode == mooncake || $mode == hybrid ]]; then
+bench_capture_adapter after || status=1
+if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
   curl --silent --fail --max-time 5 http://127.0.0.1:9003/metrics \
     > "$out/master_metrics_after.prom" || true
 fi
