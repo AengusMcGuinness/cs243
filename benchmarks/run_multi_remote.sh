@@ -12,6 +12,10 @@ set -uo pipefail
 #   warm-qwen/return-qwen: identical long Qwen prompts immediately before and
 #           after the Llama burst, exposing whether its cached prefixes survive
 #           cross-model GPU reclaim or restore from a lower tier.
+# kvcached never lowers one engine's limit for another by itself. Set
+# BENCH_RECLAIM_QWEN_LIMIT (e.g. 256M) to act as the control plane: kvctl
+# lowers each Qwen pool to that limit BENCH_RECLAIM_DELAY_S seconds into the
+# Llama burst and restores the original limits before return-qwen.
 mode=${1:?mode required}
 case "$mode" in baseline|kvcached|mooncake|hybrid) ;; *) exit 2 ;; esac
 
@@ -19,10 +23,11 @@ venv=/home/ubuntu/cs243-venv
 out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/multi/${mode}
 rm -rf "$out"
 mkdir -p "$out"
-printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED_TOKENS=%s\nBENCH_SKIP_SKEWED=%s\nBENCH_IDLE_WAIT_S=%s\n' \
+printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED_TOKENS=%s\nBENCH_SKIP_SKEWED=%s\nBENCH_IDLE_WAIT_S=%s\nBENCH_RECLAIM_QWEN_LIMIT=%s\nBENCH_RECLAIM_DELAY_S=%s\n' \
   "${BENCH_GPU_UTILIZATION:-0.85}" "${BENCH_STATIC_GPU_FRACTION:-0.42}" \
   "${BENCH_MAX_CACHED_TOKENS:-default}" "${BENCH_SKIP_SKEWED:-0}" \
-  "${BENCH_IDLE_WAIT_S:-0}" \
+  "${BENCH_IDLE_WAIT_S:-0}" "${BENCH_RECLAIM_QWEN_LIMIT:-none}" \
+  "${BENCH_RECLAIM_DELAY_S:-2}" \
   > "$out/experiment.txt"
 pids=()
 monitor_pid=''
@@ -48,8 +53,10 @@ start_server() {
   # Qwen client concurrency and identical across all multi-model modes.
   if [[ $key == qwen ]]; then vllm_args+=(--max-num-seqs 64); fi
   if [[ $mode == kvcached || $mode == hybrid ]]; then
+    # A fixed IPC name lets kvctl find this engine's pools (kvcached_<key>*).
     env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1
-      KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85})
+      KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85}
+      KVCACHED_IPC_NAME=kvcached_${key})
     if [[ -n ${BENCH_MAX_CACHED_TOKENS:-} ]]; then
       env_args+=(KVCACHED_MAX_CACHED_TOKENS=$BENCH_MAX_CACHED_TOKENS)
     fi
@@ -128,6 +135,30 @@ if [[ ${BENCH_SKIP_SKEWED:-0} == 1 ]]; then
   if [[ ${BENCH_IDLE_WAIT_S:-0} != 0 ]]; then
     sleep "$BENCH_IDLE_WAIT_S"
   fi
+elif [[ -n ${BENCH_RECLAIM_QWEN_LIMIT:-} ]]; then
+  kvctl() { "$venv/bin/kvctl" "$@"; }
+  client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
+    --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 &
+  a=$!
+  sleep "${BENCH_RECLAIM_DELAY_S:-2}"
+  kvctl list --json > "$out/kvctl_before_reclaim.json"
+  # Each Qwen KV cache group has its own pool: kvcached_qwen, kvcached_qwen_g1, ...
+  mapfile -t qwen_pools < <("$venv/bin/python" -c 'import json,sys
+for p in json.load(open(sys.argv[1])):
+    if p["ipc"].startswith("kvcached_qwen"): print(p["ipc"], p["limit_bytes"])' \
+    "$out/kvctl_before_reclaim.json")
+  for pool in "${qwen_pools[@]}"; do
+    kvctl limit "${pool%% *}" "$BENCH_RECLAIM_QWEN_LIMIT" >> "$out/kvctl.log" 2>&1
+  done
+  date +%s > "$out/reclaim_at.txt"
+  sleep 5
+  kvctl list --json > "$out/kvctl_after_reclaim.json"
+  wait $a || status=1
+  for pool in "${qwen_pools[@]}"; do
+    kvctl limit "${pool%% *}" "${pool##* }" >> "$out/kvctl.log" 2>&1
+  done
+  date +%s > "$out/restore_at.txt"
+  kvctl list --json > "$out/kvctl_after_restore.json"
 else
   client /home/ubuntu/weights/Llama-3.2-1B-Instruct 8000 unique skewed-llama \
     --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
