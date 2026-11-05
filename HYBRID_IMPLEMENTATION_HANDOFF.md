@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 21:37 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 21:49 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 **Latest completed larger-model result:** all 60 policy cases are finished:
@@ -19,6 +19,21 @@ independent85.85s/7918.6ms/643; joint36.97s/5008.7ms/1378.
 Full-run good/$771/431/675 respectively. Joint repeats99.3% prefill and keeps
 zero ready Qwen Store objects after burst. All1296requests have baseline parity.
 The report includes completed32Ktable and explicitly leaves L4 recovery pending.
+
+**Latest progress:** all6Horizon cases pass on-host and local replay;
+HORIZON_REVALIDATION.json and INTERIM_RETENTION_SUMMARY.json hold36/42locally
+recovered matrix cases. The summary correctly marks fullcomparison invalid
+until all42exist. Horizon3-trial medians: burst22.783s, returnp952875.8ms,
+returnprefill28.35%, common-rate workloadgood/$4266 vs originaljoint4070 and
+static5384. Higherlaunchcost applies0.668factor to replacement rows. Horizon
+preservesmoreusefulDRAM butstillfarworsethanstatic; nofinalcombinedclaim yet.
+At21:49UTC3combinedcasesexist andr2idle isrunning:9/12new,39/42total, plus
+all6freshcontrols. Threeindividualruns remain; expectedrawcompletion~21:55UTC.
+Quota still16. Alllegacy/headroom/horizonremotevalidation metadata recovered
+asubuntu to S3metadata/horizon-reports.tar.gz and canonical localmatrix.
+Afterfinalarchive: route members perlayout below, verify original30primary
+request/resource/manifest bytes, replay42+6, regeneratefullsummary/table/plot,
+updatecentralreportandfurtherwork, terminate/verifyrootdeleted/all-regionaudit.
 
 **Resumed matrix progress:** at21:37UTC3/12newcases were archived (r2idle
 running), so33/42L4matrixcases exist plus all6freshcontrols. FirstH600burst
