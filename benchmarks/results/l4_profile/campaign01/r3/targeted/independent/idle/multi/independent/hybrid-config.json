@@ -1,0 +1,49 @@
+{
+  "namespace": "12aa2c63226c4cfa94f6472d26cc8aa0",
+  "catalog": "/home/ubuntu/results/campaign01/r3/targeted/independent/idle/multi/independent/hybrid.sqlite",
+  "policy": "independent",
+  "restore_mode": "packed",
+  "hard_gpu_budget": true,
+  "gpu_kv_bytes": 4294967296,
+  "store_segment_bytes_total": 6442450944,
+  "store_admission_bytes": 5153960755,
+  "model_store_floor_bytes": 2576980377,
+  "staging_bytes_per_engine": 2147483648,
+  "get_timeout_s": 5,
+  "model_floor_bytes": 0,
+  "return_horizon_s": 60,
+  "prefill_ms_per_page": 10,
+  "restore_ms_per_page": 2,
+  "demote_ms_per_page": 1,
+  "costs_are_calibrated": true,
+  "model_costs": {
+    "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+      "prefill_ms_per_page": 68.90232347553061,
+      "restore_ms_per_page": 37.15597351075746,
+      "demote_ms_per_page": 126.99747281409883,
+      "calibration_input_tokens": 8192,
+      "calibration_trials": 3,
+      "calibration_source": "benchmarks/results/l4_profile/large01/llama3b/sweep/independent-llama/sweep.json",
+      "page_bundle_bytes": 58720256,
+      "demote_cost_semantics": "synchronous reset boundary; async write drain excluded"
+    },
+    "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+      "prefill_ms_per_page": 258.63325357340995,
+      "restore_ms_per_page": 51.3879070058465,
+      "demote_ms_per_page": 178.01283531899267,
+      "calibration_input_tokens": 8192,
+      "calibration_trials": 3,
+      "calibration_source": "benchmarks/results/l4_profile/large01/qwen3b/sweep/independent-qwen/sweep.json",
+      "page_bundle_bytes": 75497472,
+      "demote_cost_semantics": "synchronous reset boundary; async write drain excluded"
+    }
+  },
+  "mooncake": {
+    "metadata_server": "P2PHANDSHAKE",
+    "master_server_address": "127.0.0.1:50063",
+    "global_segment_size": 3221225472,
+    "local_buffer_size": 2147483648,
+    "protocol": "tcp",
+    "device_name": ""
+  }
+}
