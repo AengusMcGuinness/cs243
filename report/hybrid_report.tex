@@ -9,7 +9,7 @@
 \usepackage[hidelinks]{hyperref}
 \sisetup{detect-weight=true,group-separator={,},group-minimum-digits=4}
 \setlist{nosep,leftmargin=*}
-\title{Hybrid KV Cache: Implementation and L4 Results}
+\title{Hybrid KV Cache: Implementation, L4 and L40S Results}
 \author{Aengus McGuinness\\CS243}
 \date{November 5, 2026}
 \begin{document}
@@ -25,9 +25,11 @@ Recovery preserves those 30 cases and adds separate replacement-host controls.
 The larger-model setup passes all 68 CPU tests and native L40S CUDA/fault
 checks. Its preflight caught a wrong context limit for the static KV budget;
 corrected stage limits and a 256-MiB 32K headroom adjustment are recorded before
-any comparison. The paired preflight and all 42 larger-model length trials now pass; the
-larger original-settings comparison also passes all 18 cases; remaining policy
-ablations and the 32K comparison are in progress. The 16-vCPU Spot quota is applied and 24 is requested.
+any comparison. The paired preflight, all 42 larger-model length trials, and
+the complete 42-case larger-model 8K policy matrix now pass on-host checks and
+independent local replay. Neither admission credit nor the longer horizon
+improves this trace. The 18-case 32K comparison is running; L4 recovery follows.
+The 16-vCPU Spot quota is applied and 24 is requested.
 Results and cleanup statements below distinguish the earlier completed campaign.
 
 \begin{abstract}
@@ -44,8 +46,9 @@ staging causes substantial variation. In the completed 18-case L4 policy
 comparison, joint control reduces the independent implementation's burst time
 from 43.65 to 21.52\,s, but static vLLM returns Qwen at 91.6\,ms p95 versus
 2,911.9\,ms for joint control and has the best measured SLO-good requests per
-dollar. Admission/horizon ablations and larger-model co-location repetitions
-remain in progress. The main remaining costs are owned CPU staging, validation,
+dollar. All 42 larger-model 8K cases also pass: admission/horizon changes leave
+joint return p95 near 1.3\,s versus 79\,ms for static allocation. The L4 horizon
+and larger-model 32K comparisons remain in progress. The main remaining costs are owned CPU staging, validation,
 and demotion; choosing a larger model or GPU alone does not remove them.
 \end{abstract}
 
@@ -326,38 +329,47 @@ per-block catalog leases or PCIe transfer alone.
 The measured reset costs are also significant. For both models, the calibrated
 one-future-use cost model makes demotion unprofitable even at return probability
 one: the measured demote cost exceeds the saved prefill minus restore cost.
-A longer horizon can still change donor-page/model ranking, so all planned
-ablations remain necessary.
+A longer horizon can still change donor-page/model ranking, so the completed
+8K matrix includes that sensitivity test even though no DRAM demotion is
+profitable under these coefficients.
 
-The original-settings larger-model comparison is now complete: all 18 cases
-pass both on-host validation and independent local replay. Table~\ref{tab:l40s-legacy}
-shows its three-trial medians. Static allocation has the highest observed
-SLO-good requests per dollar in both workload-window and full-run normalization.
-Joint control repeats a median 99\% of Qwen return prefill; independent repeats
-96.5\%. This is consistent with the measured demotion costs, not a lack of
-available host DRAM.
+The complete 42-case 8K matrix passes both on-host validation and independent
+local replay: matched actual geometry and budgets, measured cross-model reclaim,
+unchanged idle residency with complete GPU prefix hits, and full baseline output
+parity. Each of seven settings has three burst trials and three matched idle
+controls; the static baseline is measured once and explicitly shared. Variant
+order is blocked and only mode order within each trial is randomized.
 
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{lrrr}
-\toprule
-Mode & Llama burst (s) & Qwen return p95 (ms) & SLO-good requests/\$ \\
-\midrule
-Static & 13.45 & 79.2 & 3,258 \\
-Independent & 34.66 & 3,352.0 & 1,403 \\
-Joint & 13.23 & 1,312.9 & 2,820 \\
-\bottomrule
-\end{tabular}
-\caption{Completed L40S original-settings comparison: three burst/idle pairs
-per mode, six Qwen 8K warm/return prompts, 6\,GiB GPU KV, and 12\,GiB Store.
-The 1-second TTFT SLO includes all workload phases. Cost uses the common
-\$2.0957/hour host/EBS/IPv4 rate over the sampled workload window; provisioning
-and S3 costs are excluded. Full-run values are 1,082/707/1,009 respectively.}
-\label{tab:l40s-legacy}
-\end{table}
+\input{report/figures/hybrid_l40s_8k_retention_table.tex}
 
-The remaining 24 admission/horizon cases and separate 18-case 32K comparison
-are in progress. The latter uses 8.25\,GiB aggregate GPU KV,
+Neither admission credit nor the 600-second horizon improves the measured
+return latency. All four joint settings repeat a median 99\% of Qwen return
+prefill and retain no ready Qwen Store objects after the burst. Independent
+admission credit increases restored return blocks from a median 76 to 124,
+but still repeats 94.9\% of prefill and has a 3.37-second return p95. Static
+allocation has the highest observed SLO-good requests per dollar in both
+workload-window and full-run normalization. The best observed joint full-run
+value is 1,047 versus static's 1,082; three trials do not establish statistical
+equivalence or a general ranking.
+
+Residual GPU allocation and ready Store bytes do not establish a usable full
+prefix. None of the independent runs has a complete Store-only contiguous
+prefix immediately after the burst, but that audit excludes GPU blocks and
+cannot identify the exact GPU/Store union or prefix holes. Source inspection
+also shows that the engine reuses its own cached slots before requesting
+global growth; some requests therefore bypass cross-model donor planning.
+Measuring GPU block identities and return-time eviction is needed to separate
+missing prefixes, self-eviction, and that allocation choice.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{hybrid_l40s_8k_retention.pdf}
+\caption{Completed larger-model 8K matrix. Error bars are the three-trial
+minimum and maximum. GPU allocation and ready DRAM objects can overlap and
+must not be added to infer unique cached prefixes.}
+\end{figure}
+
+The separate 18-case 32K comparison is in progress. It uses 8.25\,GiB aggregate GPU KV,
 including 256\,MiB of extra native-page/null-block headroom, and 12\,GiB Store;
 all policies receive the same budget. These are controlled KV caps for reclaim
 experiments, not measurements of the largest cache the L40S can physically fit.
@@ -389,9 +401,10 @@ runs must also budget temporary GPU restore buffers, not just weights and KV.
 \end{enumerate}
 
 \section{Further work suggested by the measurements}
-The earlier follow-up---profiling, restore optimization, working-set repair,
-break-even measurement, larger-model testing, and repeated calibrated policy
-comparisons---is complete. The next research changes are more specific:
+Profiling, restore optimization, working-set repair, break-even measurement,
+and the complete larger-model 8K matrix are complete. The L4 horizon recovery
+and larger-model 32K comparisons are still running. The next research changes
+suggested by the completed measurements are:
 \begin{enumerate}
 \item \textbf{Calibrate retention for the actual return trace.} Replace the fixed
 60\,s recency proxy with measured return probabilities, and measure costs at the
@@ -401,8 +414,13 @@ to be dropped after only about 9.1\,s, despite their scheduled return.
 \item \textbf{Account for reclaimable Store capacity during admission.} Existing-data
 floors do not reserve headroom. The new planner credits safely evictable whole
 objects above other models' floors, including reader pins and queued demotions.
-Its GPU evaluation is in progress. A full Store previously caused drops before
+Its complete larger-model 8K evaluation shows no workload-level benefit;
+the L4 horizon comparison remains pending. A full Store previously caused drops before
 the lower-level eviction path got a chance to help.
+\item \textbf{Audit usable prefixes and local cache replacement.} Record the GPU
+and Store block identities together, and measure whether reusing local cached
+slots is cheaper than reclaiming another model's idle pages. Allocated bytes
+alone obscure prefix holes and return-time eviction.
 \item \textbf{Move packing off the eviction RPC.} PUTs are already asynchronous,
 but owned D2H copies and packing still block reclaim. After an owned CPU copy is
 fenced, packing/checksum work can run in the background while keeping its staging
