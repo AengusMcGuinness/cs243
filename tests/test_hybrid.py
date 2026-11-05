@@ -534,6 +534,24 @@ def test_worker_identity_reaches_scheduler_after_spec_collapse(connector_module,
         worker.shutdown()
 
 
+def test_finished_prefix_audit_uses_prompt_and_physical_block_boundaries(connector_module, tmp_path):
+    m = connector_module
+    connector = m.HybridConnector.__new__(m.HybridConnector)
+    connector.config = {"audit_prefixes": True, "namespace": "run"}
+    connector.catalog = Catalog(tmp_path / "audit.sqlite", 1000, "run")
+    connector.model, connector.identity = "model", "0" * 64
+    connector.block_size, connector.hash_size = 32, 16
+    connector.matches = {"request": ([], 0)}
+    request = types.SimpleNamespace(request_id="request", prompt_token_ids=list(range(65)),
+                                    block_hashes=[b"half", b"first", b"half-2", b"second", b"output"])
+    assert connector.request_finished_all_groups(request, ()) == (False, None)
+    with connector.catalog.transaction() as db:
+        owner, prompt, tokens, size, keys = db.execute("SELECT * FROM prefix_manifests").fetchone()
+    assert (owner, prompt, tokens, size) == ("model", digest(list(range(65))), 65, 32)
+    assert json.loads(keys) == [connector.key(b"first"), connector.key(b"second")]
+    assert not connector.matches
+
+
 def test_engine_hook_attaches_current_connector_once(connector_module, monkeypatch):
     m = connector_module
     engine_class = sys.modules["vllm.v1.engine.core"].EngineCore

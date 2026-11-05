@@ -3,13 +3,17 @@
 The user resumed and authorized AWS sign-in again. No new GPU has been launched
 yet; browser authorization is pending. The completed prepared-host runner now
 wires physical validation and final parity/resource/SLO evaluation before marking
-success. Plan checks seal 42 cases; the full CPU suite passes **64 tests**.
+success. Plan checks seal 42 cases; the full CPU suite passes **65 tests**.
 The optional prefix-manifest audit measures acknowledged Store blocks and the
 contiguous saved prefix immediately after a burst, without warming GPU data.
 Protocol and hardware/budget assumptions: `benchmarks/RETENTION_EXPERIMENTS.md`.
 Llama 8B downloaded and validated (fingerprint
 `ab8cd53b370c70874c8c75b3a5a0b12147a65a5810c82c969217d9096a548eff`);
-Qwen 7B download is in progress. GPU performance remains unmeasured.
+Qwen 7B is also fully downloaded and validated (fingerprint
+`8ede38c760e2b1d0b0fd5f5b1d18b2f845bbddbfe2dba03ceda2402abf6814b0`).
+Larger single-model sweeps can set `BENCH_GET_TIMEOUT_S=30` to accommodate
+full 32K restores without silently hitting the old five-second deadline.
+GPU performance remains unmeasured.
 
 ---
 

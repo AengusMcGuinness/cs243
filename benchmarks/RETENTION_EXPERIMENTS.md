@@ -63,8 +63,11 @@ Pinned snapshots:
 
 First validate complete snapshots and record fingerprints, then run native CUDA
 checks and single-model cold/local/DRAM length sweeps with three trials per
-length. Use 8 GiB staging for Llama's approximately 4 GiB 32K KV prefix. Derive
-new model-specific 8K costs from these L40S measurements, rather than applying
+length. Use 8 GiB staging for Llama's approximately 4 GiB 32K KV prefix.
+Use `BENCH_GET_TIMEOUT_S=30` for these long-prefix sweeps so a five-second
+deadline cannot turn a slow full restore into an unlabelled recomputation.
+Every trial must still show complete restoration and zero recomputations.
+Derive new model-specific 8K costs from these L40S measurements, rather than applying
 L4/3B costs to larger models.
 
 A candidate paired budget is 6 GiB GPU KV plus 12 GiB Store, with a 45,000 MiB

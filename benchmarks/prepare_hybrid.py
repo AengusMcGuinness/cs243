@@ -152,6 +152,8 @@ def main():
         p.error("budgets and engine count must be positive")
     if not math.isfinite(args.return_horizon_s) or args.return_horizon_s <= 0:
         p.error("return horizon must be finite and positive")
+    if not math.isfinite(args.get_timeout_s) or args.get_timeout_s <= 0:
+        p.error("GET timeout must be finite and positive")
     if args.store_bytes % args.engines:
         p.error("Store budget must divide evenly across engine contributions")
     admission = args.store_bytes * 4 // 5
