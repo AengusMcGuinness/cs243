@@ -1,7 +1,12 @@
 # Retention follow-up protocol
 
-Status: resumed preparation. No follow-up GPU result is available yet. The
-existing report and campaign01 evidence describe the original policy.
+Status, November 5: the first L4 completed 30 of 42 cases, all independently
+revalidated. A root-owned diagnostic output interrupted final validation;
+measurements were archived and the host terminated. Recovery preserves the
+original source/flags and adds six separate replacement-host baseline controls.
+L40S setup is running on a replacement host after a unit-test timeout stopped
+its first setup. No larger-model performance result is available yet. See
+`results/retention_20261105/` and the current implementation handoff for evidence.
 
 The follow-up separates Store admission from the return-probability heuristic:
 
@@ -48,6 +53,14 @@ python benchmarks/run_retention_experiments.py run \
 
 Use `plan` instead of `run` to seal all 42 cases without starting servers.
 
+The recovery retains all 30 successful manifests and runs only the missing
+horizon/combined cases. The host boundary coincides with those variants, so
+report it as a confound even if the six fresh static controls reproduce the
+first host. Do not pool the extra controls into the original three-trial matrix.
+All validators must run as the benchmark owner; `assess_run` writes per-case
+validation files even when called from a diagnostic. CPU unit tests may use
+tmpfs; the measured performance catalog remains on the normal host filesystem.
+
 ## L40S larger-model comparison
 
 Use one `g6e.4xlarge` (16 vCPUs, 128 GiB host RAM, 48 GB L40S), subject to
@@ -82,8 +95,10 @@ counts, concurrency and the 1,000 ms TTFT SLO fixed across modes on this host.
 If preflight requires a budget change, record it before any compared trial.
 
 The larger-host follow-up also includes a separately sealed 32K trace, using
-the same two models with 8 GiB GPU KV and 12 GiB Store. Two Qwen 32,736-token
-prefixes fit a static 4-GiB share. Warm/return concurrency is one to bound the
+the same two models with 8.25 GiB GPU KV and 12 GiB Store. Two Qwen 32,736-token
+prefixes fit a static 4.125-GiB share. The extra 256 MiB lets two full Llama
+requests coexist with Qwen's minimum mapped native page, and applies equally
+to every policy before any trial. Warm/return concurrency is one to bound the
 temporary GPU restore slab; eight Llama 32K burst requests run at concurrency
 two. Use independently measured 32K costs, the longer horizon, and reclaimable
 Store admission for three modes, three trials, and burst/idle pairs (18 cases).
@@ -92,6 +107,14 @@ covers the client concurrency and limits graph memory. Keep that cap identical
 across modes. A baseline preflight must verify weights, KV and temporary memory
 fit before comparisons. The 8K and 32K traces have different budgets/workloads;
 compare policies within each trace.
+
+Set the paired 8K engine maximum context to 16,416, and the single-model sweep
+maximum to 32,768. For paired 32K, use 32,768: the adjusted
+4.125-GiB static share also holds vLLM's null block. The largest paired
+request is 32,736 input plus 16 output tokens. Advertising 32,768 with a
+3-GiB static share is invalid even when the actual workload uses only 8K.
+The deployment wrapper checks these capacities from model configs before
+starting each serving stage, then still requires actual worker inspection.
 
 ## Evidence and cleanup
 
@@ -110,3 +133,8 @@ each completed case and partial final results to the private project S3 bucket.
 After local retrieval, terminate the host and verify its root volume is gone.
 Leave unrelated account resources alone. Commit and push code/report/results
 checkpoints during execution; weights and credentials stay outside Git.
+
+Use `vllm:prompt_tokens_by_source_total` deltas to distinguish actual prefill,
+GPU hits, and external KV transfer on return. The connector's recomputation
+counter counts load-failure fallback, not ordinary cache misses; zero there
+does not prove a prefix was restored or that prefill was avoided.

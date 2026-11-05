@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 17:43 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 18:00 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
@@ -20,23 +20,36 @@ The original L4 `i-03f36da9eb2d1cb19` is terminated; root volume
 `cs243-hybrid-060795944533-us-east-1`. A role-readable recovery copy is under
 `artifacts/retention/l4-resume-input-20261105T165258Z.tar.gz`.
 
-**Active replacement L40S:** `i-040267f2ab7a0b6f9`, g6e.4xlarge,
-us-east-1c, launched 17:41:58 UTC, 16 vCPUs / 128 GiB RAM. Root volume
-`vol-0a47fcb5557b62784` is encrypted and delete-on-termination. Setup and
-campaign services start automatically from userdata as ubuntu. Four-hour
-boot/absolute shutdown and ten-minute idle guards apply. Final success/failure
-archives under `runs/retention-20261105/l40s-attempt02/final.tar.gz` and
-terminates. All deployment files are under `l40s/attempt02/`. Runtime SHA256:
-`7defd02cf59e37d3420b8b65195b213e5dfe2664559c2419d271ab747ecd0763`.
-The only runtime change since the first L40S setup is the event-ordered test's
-five-second deadline (all 68 tests pass locally). Production policy is unchanged.
+**Prior L40S attempt:** attempt 2 (`i-040267f2ab7a0b6f9`) passed
+all 68 CPU tests and native L40S CUDA/fault checks, then correctly failed
+preflight: the wrapper advertised 32K max context to Llama with a 3-GiB static
+KV share (which can serve at most 24,560 tokens). No performance case ran.
+It archived to `runs/retention-20261105/l40s-attempt02/final.tar.gz` and
+triggered shutdown at 17:51 UTC. Force termination and Spot request cancellation
+(`sir-bxp7mkpg`) were issued. Termination and disk deletion are now confirmed.
+Attempt 1 is already terminated/deleted. Evidence is under `l40s/attempt02/`.
 
-The first L40S `i-011f8c48d78648bd7` and its disk `vol-0ff2093a598595431`
-are confirmed terminated/deleted. Both larger model snapshots passed validation,
-but setup stopped with 67 tests passing and one 200-ms GET timeout assertion
-failing. It archived and triggered shutdown at 17:29:41 UTC before any benchmark.
-After the OS powered down, EC2 termination was forced and its stale Spot request
-cancelled to release the quota. See `l40s/attempt01/FAILURE.json` and raw evidence.
+**Active attempt 3:** `i-0e532b22eb5dec654`, g6e.4xlarge, us-east-1c,
+launched 18:00:02 UTC. Bootstrap and campaign start automatically. Its wrapper
+uses max context 16,416 for paired 8K tests and 32,768 for single-model sweeps
+and the paired 32K trace. The 32K trace now has 8.25 GiB aggregate GPU KV
+(4.125-GiB static shares), leaving room for vLLM's null block and the donor
+model's minimum mapped native page when two long Llama requests are active.
+The original nominal 8-GiB budget cannot hold both full Llama requests plus
+that donor page. This changes before any compared trial. Actual request
+lengths and concurrency are unchanged. See the recorded capacity arithmetic. CPU checks
+against pinned model configs reject the original bad case and accept every
+corrected stage; `check_context_budget` repeats this check before GPU serving.
+See `l40s/attempt03/PREFLIGHT_CAPACITY_CHECK.json`. The cache-policy source and
+runtime archive remain unchanged from attempt 2:
+`7defd02cf59e37d3420b8b65195b213e5dfe2664559c2419d271ab747ecd0763`.
+
+The third wrapper gives a failed campaign a five-minute diagnostic window
+AFTER saving its archive, then automatically terminates unless actively
+recovered. Its systemd campaign unit must therefore omit immediate OnFailure
+shutdown; bootstrap failure still terminates immediately. Successful completion
+terminates immediately. Absolute four-hour and ten-minute idle safeguards remain.
+Never leave a diagnostic-window node running without its expiry timer.
 
 L40S pipeline: paired memory preflight, 42 regular length-sweep trials, separate
 8K/32K calibrated costs, four instrumented diagnostic trials, 42 8K retention

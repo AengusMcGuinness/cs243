@@ -16,7 +16,8 @@
 \maketitle
 
 \paragraph{Additional follow-up in progress (November 5).}
-The new retention implementation passes 68 local CPU tests. The first L4 host
+The new retention implementation passes 68 CPU tests locally and on L40S,
+including native CUDA mapping, restore, and fault checks. The first L4 host
 passed its 65-test runtime suite and native mapping, restore, and fault checks,
 then completed 30 of 42 admission/horizon cases. All 30 pass independent
 physical-budget, reclaim, idle-control, and full baseline-output parity gates.
@@ -29,7 +30,8 @@ the completed cases; the horizon comparison remains pending. Both larger
 model snapshots passed validation on L40S, but its first setup stopped on a
 200-ms unit-test timeout before performance measurement. The test retains its
 event-order assertion with a five-second deadline; production code is unchanged.
-The 16-vCPU Spot quota is applied and a 24-vCPU request remains open.
+The replacement L40S passed setup and is checking paired-model headroom before
+performance sweeps. The 16-vCPU Spot quota is applied and a 24-vCPU request remains open.
 Results and cleanup statements below describe the earlier completed campaign.
 
 \begin{abstract}
@@ -218,6 +220,41 @@ the later 16-vCPU G/VT Spot quota increase is now applied.
 
 \InputIfFileExists{report/hybrid_campaign_results.tex}{}{\input{hybrid_campaign_results.tex}}
 
+\section{Retention follow-up: partial measurements}
+The new L4 run has 30 valid cases: all three burst/idle repetitions of the
+original modes and the admission-only changes. The longer-horizon variants
+remain unmeasured. Table~\ref{tab:retention-partial} therefore reports a
+completed subset, not the final 42-case comparison. Variant order is blocked;
+mode order is randomized within each repetition.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Mode & Llama burst (s) & Qwen return p95 (ms) & Return prefill \\
+\midrule
+Static & 22.36 & 91.4 & 0.20\% \\
+Independent, original admission & 42.76 & 3,266.2 & 95.25\% \\
+Joint, original admission & 21.65 & 2,978.4 & 84.44\% \\
+Independent, new admission & 42.19 & 3,797.3 & 94.99\% \\
+Joint, new admission & 21.62 & 3,113.3 & 84.44\% \\
+\bottomrule
+\end{tabular}
+\caption{Three-trial medians from the completed follow-up subset. Return
+prefill is the fraction of actual prompt tokens reported as local computation
+by vLLM, rather than GPU hits or external KV transfer.}\label{tab:retention-partial}
+\end{table}
+
+Crediting safely replaceable Store objects alone did not improve return latency
+in these trials. Original joint runs had zero ready Store blocks from all six
+warmed 8K prompts immediately after the burst, despite later external transfers
+during return. A GET count or zero load-failure recomputations cannot establish
+that useful warm data survived. The measured token-source counters directly
+show that most return prefill was repeated. The remaining variants test the
+600-second recency sensitivity, with unchanged transfer code. Their replacement
+host introduces a confound; six fresh static controls are kept separate from
+the matrix to quantify that variation.
+
 \section{Conclusions}
 \begin{enumerate}
 \item The adapter is correct for the audited configurations. Dense owned snapshots,
@@ -284,6 +321,9 @@ increase is applied; it was not needed to finish this earlier campaign on the
 8-vCPU host. A new 24-vCPU request is open.
 The campaign archives every completed case and shuts down after final validation;
 the benchmark instance is confirmed terminated and its root volume deleted.
-An audit of all 17 enabled AWS regions finds no remaining benchmark instances;
-see \texttt{resource-audit-final.json} in \texttt{l4\_profile/}.
+The earlier 05:12 UTC audit of all 17 enabled AWS regions found no remaining
+benchmark instances; see \texttt{resource-audit-final.json} in
+\texttt{l4\_profile/}. The follow-up has since launched new disposable hosts;
+its active resource state and safety deadlines are recorded in the implementation
+handoff and \texttt{retention\_20261105/}. A final cleanup audit is still required.
 \end{document}

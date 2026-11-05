@@ -1,0 +1,102 @@
+{
+  "assumptions": "Dense BF16 GQA, TP=1, 16-token blocks, one reserved null block; actual worker inspection still required.",
+  "checks": [
+    {
+      "stage": "invalid-original-8k",
+      "model": "Llama-3.1-8B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 8192,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 131072,
+      "static_or_single_kv_bytes": 3221225472,
+      "required_bytes_including_null_block": 4297064448,
+      "fits": false
+    },
+    {
+      "stage": "invalid-original-8k",
+      "model": "Qwen2.5-7B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 8192,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 57344,
+      "static_or_single_kv_bytes": 3221225472,
+      "required_bytes_including_null_block": 1879965696,
+      "fits": true
+    },
+    {
+      "stage": "paired-8k",
+      "model": "Llama-3.1-8B-Instruct",
+      "max_model_len": 16416,
+      "prompt_tokens": 8192,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 131072,
+      "static_or_single_kv_bytes": 3221225472,
+      "required_bytes_including_null_block": 2153775104,
+      "fits": true
+    },
+    {
+      "stage": "paired-8k",
+      "model": "Qwen2.5-7B-Instruct",
+      "max_model_len": 16416,
+      "prompt_tokens": 8192,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 57344,
+      "static_or_single_kv_bytes": 3221225472,
+      "required_bytes_including_null_block": 942276608,
+      "fits": true
+    },
+    {
+      "stage": "single-sweep",
+      "model": "Llama-3.1-8B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 32736,
+      "output_tokens": 8,
+      "bf16_kv_bytes_per_token": 131072,
+      "static_or_single_kv_bytes": 8589934592,
+      "required_bytes_including_null_block": 4297064448,
+      "fits": true
+    },
+    {
+      "stage": "single-sweep",
+      "model": "Qwen2.5-7B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 32736,
+      "output_tokens": 8,
+      "bf16_kv_bytes_per_token": 57344,
+      "static_or_single_kv_bytes": 8589934592,
+      "required_bytes_including_null_block": 1879965696,
+      "fits": true
+    },
+    {
+      "stage": "paired-32k",
+      "model": "Llama-3.1-8B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 32736,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 131072,
+      "static_or_single_kv_bytes": 4429185024,
+      "required_bytes_including_null_block": 4297064448,
+      "fits": true
+    },
+    {
+      "stage": "paired-32k",
+      "model": "Qwen2.5-7B-Instruct",
+      "max_model_len": 32768,
+      "prompt_tokens": 32736,
+      "output_tokens": 16,
+      "bf16_kv_bytes_per_token": 57344,
+      "static_or_single_kv_bytes": 4429185024,
+      "required_bytes_including_null_block": 1879965696,
+      "fits": true
+    }
+  ],
+  "native_concurrency_budget": {
+    "trace": "paired-32k",
+    "aggregate_gpu_kv_bytes": 8858370048,
+    "llama_two_full_requests_rounded_native_bytes": 8589934592,
+    "qwen_one_minimum_native_page_bytes": 117440512,
+    "combined_minimum": 8707375104,
+    "fits": true,
+    "assumption": "Pinned native allocator uses a 2-MiB page per layer and each of two KV buffers. Confirm geometry on host."
+  }
+}
