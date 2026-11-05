@@ -356,8 +356,9 @@ Residual GPU allocation and ready Store bytes do not establish a usable full
 prefix. None of the independent runs has a complete Store-only contiguous
 prefix immediately after the burst, but that audit excludes GPU blocks and
 cannot identify the exact GPU/Store union or prefix holes. Source inspection
-also shows that the engine reuses its own cached slots before requesting
-global growth; some requests therefore bypass cross-model donor planning.
+also shows that, after free shared growth capacity is exhausted, the engine
+counts its own reusable cached slots before planning global reclaim. Some
+requests therefore bypass cross-model donor planning.
 Measuring GPU block identities and return-time eviction is needed to separate
 missing prefixes, self-eviction, and that allocation choice.
 
