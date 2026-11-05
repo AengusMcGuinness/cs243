@@ -59,8 +59,8 @@ if [[ $scenario == pressure || $scenario == sweep ]]; then
   # Qwen3.5 has Mamba cache blocks alongside attention KV. With a 1 GiB KV
   # cap, baseline reports 160 Mamba blocks while kvcached reports 85; vLLM's
   # default 256 max sequences aborts. Use 64 in every mode, above concurrency 4.
-  if [[ $model_key == qwen ]]; then
-    vllm_args+=(--max-num-seqs 64)
+  if [[ $model_key == qwen || -n ${BENCH_MAX_NUM_SEQS:-} ]]; then
+    vllm_args+=(--max-num-seqs "${BENCH_MAX_NUM_SEQS:-64}")
   fi
 fi
 if [[ $mode == kvcached || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
@@ -105,6 +105,7 @@ if [[ $ready != 1 ]]; then
   tail -40 "$out/server.log"
   exit 1
 fi
+bench_capture_geometry 8000 "$model_key" || exit 1
 echo "$(date +%s.%N) - $launched" | bc > "$out/startup_s.txt"
 nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits > "$out/idle_gpu_mib.txt"
 

@@ -112,6 +112,21 @@ def fingerprint(path):
     return digest.hexdigest()
 
 
+def measured_costs(path, model_hashes):
+    if path is None:
+        return {}
+    costs = json.loads(path.read_text())
+    required = ("prefill_ms_per_page", "restore_ms_per_page", "demote_ms_per_page")
+    for model in model_hashes:
+        row = costs.get(model)
+        if (not isinstance(row, dict) or any(k not in row or isinstance(row[k], bool)
+                or not isinstance(row[k], (float, int)) or not math.isfinite(row[k]) or row[k] < 0
+                for k in required) or row.get("calibration_trials", 0) < 3
+                or row.get("page_bundle_bytes", 0) <= 0):
+            raise ValueError(f"missing or invalid measured costs for model {model}")
+    return costs
+
+
 def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
@@ -142,6 +157,7 @@ def main():
         p.error("refusing to reuse a run catalog/namespace")
     # Validate and hash before publishing configuration for a partially copied model.
     hashes = {str(Path(model).resolve()): fingerprint(model) for model in args.model}
+    costs = measured_costs(args.costs, hashes.values())
     mooncake = {"metadata_server": "P2PHANDSHAKE", "master_server_address": "127.0.0.1:50063",
                 "global_segment_size": args.store_bytes // args.engines,
                 "local_buffer_size": args.staging_bytes, "protocol": "tcp", "device_name": ""}
@@ -157,7 +173,7 @@ def main():
               "model_floor_bytes": args.model_floor_bytes, "return_horizon_s": 60,
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,
               "costs_are_calibrated": bool(args.costs),
-              "model_costs": json.loads(args.costs.read_text()) if args.costs else {}, "mooncake": mooncake}
+              "model_costs": costs, "mooncake": mooncake}
     (args.out / "hybrid-config.json").write_text(json.dumps(config, indent=2) + "\n")
     (args.out / "model-fingerprints.json").write_text(json.dumps(hashes, indent=2) + "\n")
 

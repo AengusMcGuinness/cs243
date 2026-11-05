@@ -1,0 +1,366 @@
+{
+  "Llama 1B": {
+    "source": "benchmarks/results/l4_profile/sweep04/sweep/independent-llama/sweep.json",
+    "cases": 18,
+    "full_prefix_restores": true,
+    "exact_output_parity": true,
+    "summary": [
+      {
+        "input_tokens": 512,
+        "trials": 3,
+        "cold": {
+          "median_ms": 27.56252700010009,
+          "min_ms": 27.437298000222654,
+          "max_ms": 28.246456000033504
+        },
+        "restore": {
+          "median_ms": 40.99888100017779,
+          "min_ms": 39.96052000002237,
+          "max_ms": 56.91053300006388
+        },
+        "local": {
+          "median_ms": 18.30828200036194,
+          "min_ms": 17.68298800016055,
+          "max_ms": 18.97267100002864
+        },
+        "restore_speedup": 0.6722751042883479
+      },
+      {
+        "input_tokens": 1024,
+        "trials": 3,
+        "cold": {
+          "median_ms": 44.54608400010329,
+          "min_ms": 43.82789600003889,
+          "max_ms": 44.77838899993003
+        },
+        "restore": {
+          "median_ms": 55.60324299995045,
+          "min_ms": 53.912674999992305,
+          "max_ms": 80.30813899995337
+        },
+        "local": {
+          "median_ms": 19.131440999899496,
+          "min_ms": 18.17819200005033,
+          "max_ms": 19.317395000143733
+        },
+        "restore_speedup": 0.8011418326830863
+      },
+      {
+        "input_tokens": 2048,
+        "trials": 3,
+        "cold": {
+          "median_ms": 85.46459700028208,
+          "min_ms": 85.22868499994729,
+          "max_ms": 85.58545500000037
+        },
+        "restore": {
+          "median_ms": 125.19077399974776,
+          "min_ms": 84.2319039998074,
+          "max_ms": 137.57099000031303
+        },
+        "local": {
+          "median_ms": 20.09984699998313,
+          "min_ms": 19.946149000134028,
+          "max_ms": 20.22150899983899
+        },
+        "restore_speedup": 0.6826748830585094
+      },
+      {
+        "input_tokens": 4096,
+        "trials": 3,
+        "cold": {
+          "median_ms": 189.7800419997111,
+          "min_ms": 189.76489100032268,
+          "max_ms": 189.84214700003577
+        },
+        "restore": {
+          "median_ms": 152.43900399991617,
+          "min_ms": 149.73981100001765,
+          "max_ms": 246.2954190000346
+        },
+        "local": {
+          "median_ms": 23.197646999960853,
+          "min_ms": 22.58967899979325,
+          "max_ms": 23.62032699966221
+        },
+        "restore_speedup": 1.2449572420442703
+      },
+      {
+        "input_tokens": 8192,
+        "trials": 3,
+        "cold": {
+          "median_ms": 428.09158399995795,
+          "min_ms": 427.8256880002118,
+          "max_ms": 431.0895439998603
+        },
+        "restore": {
+          "median_ms": 295.5606139998963,
+          "min_ms": 278.5012080003071,
+          "max_ms": 471.2220060000618
+        },
+        "local": {
+          "median_ms": 27.12062099999457,
+          "min_ms": 26.09111199990366,
+          "max_ms": 27.430813000137277
+        },
+        "restore_speedup": 1.4484053819163745
+      },
+      {
+        "input_tokens": 16384,
+        "trials": 3,
+        "cold": {
+          "median_ms": 1049.2095160002464,
+          "min_ms": 1036.3603240002703,
+          "max_ms": 1053.5345050002434
+        },
+        "restore": {
+          "median_ms": 658.760218000225,
+          "min_ms": 653.4167549998529,
+          "max_ms": 1030.451525999979
+        },
+        "local": {
+          "median_ms": 36.52850300022692,
+          "min_ms": 36.153085000023566,
+          "max_ms": 37.101032999999006
+        },
+        "restore_speedup": 1.5927032132955667
+      }
+    ]
+  },
+  "Llama 3B": {
+    "source": "benchmarks/results/l4_profile/large01/llama3b/sweep/independent-llama/sweep.json",
+    "cases": 15,
+    "full_prefix_restores": true,
+    "exact_output_parity": true,
+    "summary": [
+      {
+        "input_tokens": 1024,
+        "trials": 3,
+        "cold": {
+          "median_ms": 113.86665499958326,
+          "min_ms": 113.3881159998964,
+          "max_ms": 131.1388909998641
+        },
+        "restore": {
+          "median_ms": 99.24422599988247,
+          "min_ms": 93.76462999989599,
+          "max_ms": 250.21466699990924
+        },
+        "local": {
+          "median_ms": 34.975177999967855,
+          "min_ms": 34.90711500035104,
+          "max_ms": 35.4187580001053
+        },
+        "restore_speedup": 1.147337831016165
+      },
+      {
+        "input_tokens": 2048,
+        "trials": 3,
+        "cold": {
+          "median_ms": 241.05964300042615,
+          "min_ms": 239.4463440000436,
+          "max_ms": 329.5624279999174
+        },
+        "restore": {
+          "median_ms": 175.77076199995645,
+          "min_ms": 145.5144950000431,
+          "max_ms": 341.33428900031504
+        },
+        "local": {
+          "median_ms": 37.44825399962792,
+          "min_ms": 37.27961899994625,
+          "max_ms": 37.731280000116385
+        },
+        "restore_speedup": 1.3714433518840061
+      },
+      {
+        "input_tokens": 4096,
+        "trials": 3,
+        "cold": {
+          "median_ms": 514.7360360001585,
+          "min_ms": 511.77070499988986,
+          "max_ms": 516.4759849999427
+        },
+        "restore": {
+          "median_ms": 300.0957840004048,
+          "min_ms": 253.3379030001015,
+          "max_ms": 682.9807960002654
+        },
+        "local": {
+          "median_ms": 41.006583999660506,
+          "min_ms": 40.46647199993458,
+          "max_ms": 41.248737999922014
+        },
+        "restore_speedup": 1.7152391451106295
+      },
+      {
+        "input_tokens": 8192,
+        "trials": 3,
+        "cold": {
+          "median_ms": 1150.1340899999377,
+          "min_ms": 1146.8830030003119,
+          "max_ms": 1278.2508999998754
+        },
+        "restore": {
+          "median_ms": 640.8637730000919,
+          "min_ms": 525.5384189999859,
+          "max_ms": 1412.3855299999377
+        },
+        "local": {
+          "median_ms": 47.677181999915774,
+          "min_ms": 47.5293210001837,
+          "max_ms": 49.85011200005829
+        },
+        "restore_speedup": 1.7946623579856695
+      },
+      {
+        "input_tokens": 16384,
+        "trials": 3,
+        "cold": {
+          "median_ms": 2808.044351999797,
+          "min_ms": 2738.8125950001267,
+          "max_ms": 2844.9729510002726
+        },
+        "restore": {
+          "median_ms": 1443.325052000091,
+          "min_ms": 1323.1382369999665,
+          "max_ms": 2861.2025259999427
+        },
+        "local": {
+          "median_ms": 63.0433000001176,
+          "min_ms": 60.408328999983496,
+          "max_ms": 73.19489600013185
+        },
+        "restore_speedup": 1.9455384274724137
+      }
+    ]
+  },
+  "Qwen 3B": {
+    "source": "benchmarks/results/l4_profile/large01/qwen3b/sweep/independent-qwen/sweep.json",
+    "cases": 18,
+    "full_prefix_restores": true,
+    "exact_output_parity": true,
+    "summary": [
+      {
+        "input_tokens": 1024,
+        "trials": 3,
+        "cold": {
+          "median_ms": 118.52652700008548,
+          "min_ms": 117.4582260000534,
+          "max_ms": 119.61790200030009
+        },
+        "restore": {
+          "median_ms": 71.56102399994779,
+          "min_ms": 66.69675200009806,
+          "max_ms": 121.77373399981661
+        },
+        "local": {
+          "median_ms": 35.57108999984848,
+          "min_ms": 35.28515200014226,
+          "max_ms": 36.29095699989193
+        },
+        "restore_speedup": 1.6563000412091917
+      },
+      {
+        "input_tokens": 2048,
+        "trials": 3,
+        "cold": {
+          "median_ms": 231.83837199985646,
+          "min_ms": 230.53725999989183,
+          "max_ms": 258.96190699995714
+        },
+        "restore": {
+          "median_ms": 91.77233800028262,
+          "min_ms": 91.56918899998345,
+          "max_ms": 184.61903900015386
+        },
+        "local": {
+          "median_ms": 37.24829500015403,
+          "min_ms": 36.63634499980617,
+          "max_ms": 38.70217100029549
+        },
+        "restore_speedup": 2.5262336892751116
+      },
+      {
+        "input_tokens": 4096,
+        "trials": 3,
+        "cold": {
+          "median_ms": 489.9546370002099,
+          "min_ms": 487.19864399981816,
+          "max_ms": 491.19562299983954
+        },
+        "restore": {
+          "median_ms": 184.3586539998796,
+          "min_ms": 142.90911400030382,
+          "max_ms": 342.65671599996494
+        },
+        "local": {
+          "median_ms": 41.58175700013089,
+          "min_ms": 40.70502300010048,
+          "max_ms": 42.02658500025791
+        },
+        "restore_speedup": 2.65761669642332
+      },
+      {
+        "input_tokens": 8192,
+        "trials": 3,
+        "cold": {
+          "median_ms": 1081.322605999958,
+          "min_ms": 1080.643563999729,
+          "max_ms": 1085.4703119998703
+        },
+        "restore": {
+          "median_ms": 254.4661609999821,
+          "min_ms": 253.9603239997632,
+          "max_ms": 658.2486530001006
+        },
+        "local": {
+          "median_ms": 49.229257999741094,
+          "min_ms": 48.81016399986038,
+          "max_ms": 52.54918099990391
+        },
+        "restore_speedup": 4.249376819890932
+      },
+      {
+        "input_tokens": 16384,
+        "trials": 3,
+        "cold": {
+          "median_ms": 2547.6363739999215,
+          "min_ms": 2537.3033529999702,
+          "max_ms": 2576.1615540000093
+        },
+        "restore": {
+          "median_ms": 718.2183129998521,
+          "min_ms": 579.6990569997433,
+          "max_ms": 1364.2820320001192
+        },
+        "local": {
+          "median_ms": 62.05360900003143,
+          "min_ms": 61.6390949999186,
+          "max_ms": 67.03003999973589
+        },
+        "restore_speedup": 3.547161535548936
+      },
+      {
+        "input_tokens": 32736,
+        "trials": 3,
+        "cold": {
+          "median_ms": 6619.590954000159,
+          "min_ms": 6564.355669000179,
+          "max_ms": 6642.016839000007
+        },
+        "restore": {
+          "median_ms": 1434.277741999722,
+          "min_ms": 1244.7755700000016,
+          "max_ms": 2587.3156650000055
+        },
+        "local": {
+          "median_ms": 118.80892199997106,
+          "min_ms": 88.90353200013124,
+          "max_ms": 143.99525700036975
+        },
+        "restore_speedup": 4.615278310580827
+      }
+    ]
+  }
+}

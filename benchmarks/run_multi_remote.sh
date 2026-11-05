@@ -57,7 +57,7 @@ start_server() {
   local vllm_args=(serve "$model" --host 127.0.0.1 --port "$port" --max-model-len "$max_model_len" --dtype bfloat16 --prefix-caching-hash-algo sha256)
   # Qwen3.5 needs one Mamba block per decode sequence. Keep this above the
   # Qwen client concurrency and identical across all multi-model modes.
-  if [[ $key == qwen ]]; then vllm_args+=(--max-num-seqs 64); fi
+  if [[ $key == qwen || -n ${BENCH_MAX_NUM_SEQS:-} ]]; then vllm_args+=(--max-num-seqs "${BENCH_MAX_NUM_SEQS:-64}"); fi
   if [[ $mode == kvcached || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
     env_args+=(ENABLE_KVCACHED=true KVCACHED_AUTOPATCH=1
       KVCACHED_GPU_UTILIZATION=${BENCH_GPU_UTILIZATION:-0.85})
@@ -99,6 +99,8 @@ start_server() {
 # Start one at a time: vLLM's static profiler measures free memory at startup.
 start_server llama "$llama_model" 8000 || exit 1
 start_server qwen "$qwen_model" 8001 || exit 1
+bench_capture_geometry 8000 llama || exit 1
+bench_capture_geometry 8001 qwen || exit 1
 nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits > "$out/idle_gpu_mib.txt"
 nvidia-smi --query-compute-apps=pid,used_memory --format=csv,noheader > "$out/idle_apps.txt"
 
@@ -120,7 +122,8 @@ client() {
 }
 
 status=0
-moderate=(--requests 96 --concurrency 8 --input-tokens 512 --output-tokens 64)
+moderate=(--requests "${BENCH_MODERATE_REQUESTS:-96}" --concurrency "${BENCH_MODERATE_CONCURRENCY:-8}"
+  --input-tokens "${BENCH_MODERATE_INPUT_TOKENS:-512}" --output-tokens "${BENCH_MODERATE_OUTPUT_TOKENS:-64}")
 capture_master_metrics() {
   bench_capture_adapter "$1" || status=1
   if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then

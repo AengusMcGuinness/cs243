@@ -7,6 +7,7 @@ instance-lifetime costs must also be retained by the experiment owner.
 """
 
 import argparse
+import hashlib
 from dataclasses import asdict, dataclass
 import json
 import math
@@ -241,6 +242,9 @@ def execute(case, args):
                 "estimated_host_cost_usd": (ended - started) * args.hourly_cost / 3600,
                 "environment": {k: v for k, v in env.items() if k.startswith("BENCH_")}}
     write_json(directory / "manifest.json", manifest)
+    checkpoint = env.get("BENCH_CASE_CHECKPOINT")
+    if checkpoint:
+        subprocess.run([*json.loads(checkpoint), str(directory.resolve())], check=True)
     return completed.returncode
 
 
@@ -251,6 +255,7 @@ def main():
     p.add_argument("--runners", type=Path, default=Path(__file__).resolve().parent)
     p.add_argument("--suite", choices=["correctness", "targeted", "shared", "all"], default="all")
     p.add_argument("--repetitions", type=int, default=3)
+    p.add_argument("--modes", nargs="+", choices=MODES, default=list(MODES))
     p.add_argument("--seed", type=int, default=243)
     p.add_argument("--gpu-kv-bytes", type=int, required=True)
     p.add_argument("--gpu-total-limit-mib", type=int, required=True)
@@ -264,9 +269,15 @@ def main():
                                     args.hourly_cost, args.ttft_slo_ms) <= 0
             or not 0 < args.gpu_utilization <= 1):
         p.error("use at least three trials, positive budgets/cost/SLO, and utilization in (0,1]")
-    planned = cases(args.repetitions, args.seed, args.suite)
+    planned = [case for case in cases(args.repetitions, args.seed, args.suite) if case.mode in args.modes]
     configuration = {k: str(v) if isinstance(v, Path) else v for k, v in vars(args).items() if k != "action"}
-    plan = {"seed": args.seed, "configuration": configuration, "cases": [asdict(c) for c in planned]}
+    source_paths = [*args.runners.glob("*.py"), *args.runners.glob("*.sh"),
+                    *(args.runners.parent / "hybrid_cache").glob("*.py"),
+                    *args.runners.glob("calibration/*.json")]
+    runtime = {str(path.relative_to(args.runners.parent)): hashlib.sha256(path.read_bytes()).hexdigest()
+               for path in sorted(source_paths)}
+    plan = {"seed": args.seed, "configuration": configuration, "runtime_sha256": runtime,
+            "cases": [asdict(c) for c in planned]}
     plan_path = args.output / "plan.json"
     if plan_path.exists() and read_json(plan_path) != plan:
         p.error("existing output has a different experiment plan")
@@ -279,6 +290,10 @@ def main():
             print(f"Prepared {len(planned)} cases at {plan_path}; no servers or AWS resources started.")
             return
         for case in planned:
+            previous = args.output / case.name / "manifest.json"
+            if previous.is_file() and read_json(previous).get("exit_code") == 0:
+                print(f"Retaining completed {case.name}", flush=True)
+                continue
             print(f"Running {case.name}", flush=True)
             if execute(case, args):
                 print("Stopping on failure; retain the failed run and diagnose before resuming.", flush=True)

@@ -704,3 +704,60 @@ def test_failed_batch_validation_waits_for_other_native_reads(catalog):
         gate.set()
         tier.close()
     assert "slow" not in store.data
+
+
+def test_acknowledged_snapshots_skip_redundant_gpu_gather(connector_module, tmp_path, monkeypatch):
+    m = connector_module
+    torch = pytest.importorskip('torch')
+    monkeypatch.setattr(torch.cuda, 'synchronize', lambda: None)
+    connector = object.__new__(m.HybridConnector)
+    connector.model = 'model'
+    connector.catalog = Catalog(tmp_path / 'snapshot.sqlite', 1024, 'run')
+    connector.tier = Tier(Store(), connector.catalog, 'model', 131072)
+    connector._views = lambda ids: [('tensor', torch.tensor([1, 2], dtype=torch.int32))]
+    try:
+        connector.snapshot({'key': [1]}, {'page': ['key']})
+        connector.tier.close()
+        connector.tier = Tier(connector.tier.store, connector.catalog, 'model', 131072)
+        assert connector.catalog.contains(['key']) == {'key'}
+        connector._views = lambda ids: (_ for _ in ()).throw(AssertionError('redundant GPU read'))
+        assert connector.snapshot({'key': [1]}, {'page': ['key']}) is True
+    finally:
+        connector.tier.close()
+    assert connector.catalog.snapshot()['counters']['model.blocks_demoted_total'] == 1
+
+
+def test_zero_growth_lease_caps_native_allocator_before_reusing_cache(connector_module, catalog, monkeypatch):
+    class Exhausted(Exception):
+        pass
+    monkeypatch.setattr(sys.modules['kvcached.utils'], 'KVCachePoolExhausted', Exhausted, raising=False)
+    state = object.__new__(connector_module.EngineState)
+    state.hard_budget, state.model = True, 'model'
+    state.pool = types.SimpleNamespace(_evictable_blocks=dict.fromkeys(range(32)))
+    limits = []
+    state.manager = types.SimpleNamespace(num_avail_blocks=0, reserved_blocks=[],
+        block_mem_size=2, page_size=64, num_layers=1, num_kv_buffers=1,
+        page_allocator=types.SimpleNamespace(get_num_reserved_pages=lambda: 0),
+        observability_snapshot_dict=lambda **kw: {'total_mapped_bytes': 64},
+        memory_limit_state=lambda: {'revision': -1},
+        set_memory_limit=lambda size, **kw: limits.append(size))
+    state.control = Control(catalog, 64, 'independent')
+    state.tick = lambda **kw: state.control.publish('model', 64, [])
+    def allocate(n):
+        assert limits[-1] == 64  # cannot use unrelated spare driver memory
+        return list(range(n))
+    state.original_allocate = allocate
+    assert state.allocate(16) == list(range(16))
+    assert limits == [64]
+    with catalog.transaction() as db:
+        assert not db.execute('SELECT * FROM growth_leases').fetchall()
+
+
+def test_scheduler_can_request_growth_beyond_previous_native_cap(connector_module):
+    state = object.__new__(connector_module.EngineState)
+    state.manager = types.SimpleNamespace(_get_num_alloced_blocks=lambda: 40, reserved_blocks=[])
+    state.pool = types.SimpleNamespace(kv_block_pool=[None] * 64,
+                                       _evictable_blocks=dict.fromkeys(range(20)))
+    # 24 unused logical slots plus 20 reusable cached slots. This is optimistic
+    # scheduler preflight; allocate still needs the shared byte lease.
+    assert state.num_free() == 44

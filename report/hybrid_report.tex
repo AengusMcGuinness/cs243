@@ -3,6 +3,8 @@
 \usepackage[T1]{fontenc}
 \usepackage{lmodern}
 \usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{report/figures/}{figures/}}
 \usepackage{booktabs,tabularx,siunitx,enumitem}
 \usepackage[hidelinks]{hyperref}
 \sisetup{detect-weight=true,group-separator={,},group-minimum-digits=4}
@@ -14,7 +16,7 @@
 \maketitle
 
 \begin{abstract}
-We built an adapter that connects kvcached's elastic GPU KV allocation to Mooncake's DRAM prefix store inside vLLM 0.30.0. When kvcached frees a GPU page, the adapter copies its completed prefixes to DRAM. When a request reuses one of those prefixes, the adapter restores it to the GPU instead of recomputing it. A shared controller decides which model gives up GPU memory and whether its prefixes are kept or dropped. On one NVIDIA L4, the adapter is \emph{correct}: every clean and fault-injected run reproduced baseline outputs exactly. Cross-model reclaim also works: a Llama burst shrank an idle Qwen engine from 2.0\,GB to 12.6\,MB of mapped KV, and all 64 of Qwen's saved prefixes were restored on return. The adapter is \emph{not yet faster}. With these small models and 1.5k-token prompts, restoring from DRAM is slower than recomputing prefill. Return-pass p95 TTFT is 5--15$\times$ the baseline, and in the two-model workload, restoring was slower than recomputing. These original single-trial probes do not establish a joint-policy advantage. Subsequent profiling found catalog bookkeeping to be the main restore bottleneck; request-level leases and packed transfers improved measured restore throughput from 167 to 661\,MB/s.
+We built an adapter that connects kvcached's elastic GPU KV allocation to Mooncake's DRAM prefix store inside vLLM 0.30.0. When kvcached frees a GPU page, the adapter copies its completed prefixes to DRAM. When a request reuses one of those prefixes, the adapter restores it to the GPU instead of recomputing it. A shared controller decides which model gives up GPU memory and whether its prefixes are kept or dropped. On one NVIDIA L4, the adapter is \emph{correct}: every clean and fault-injected run reproduced baseline outputs exactly. Cross-model reclaim also works: a Llama burst shrank an idle Qwen engine from 2.0\,GB to 12.6\,MB of mapped KV, and all 64 of Qwen's saved prefixes were restored on return. The original 1.5k-token pressure probes were slower than baseline. After optimizing restore, controlled long-prefix trials show lower return latency: Qwen 3B at approximately 32k tokens restores in 1.43\,s versus 6.62\,s to recompute (three-trial medians). Synchronous demotion remains costly, so this does not establish an amortized workload benefit. These original single-trial probes do not establish a joint-policy advantage. Subsequent profiling found catalog bookkeeping to be the main restore bottleneck; request-level leases and packed transfers improved measured restore throughput from 167 to 661\,MB/s.
 \end{abstract}
 
 \section{What was built}
@@ -128,19 +130,59 @@ Packed restore also passes real CUDA multi-group, corruption, missing-object,
 null-destination, model-isolation and neighboring-block checks. Evidence is in
 \texttt{benchmarks/results/l4\_profile/}.
 
-A controlled length sweep and repeated calibrated policy trials are in progress.
-The follow-up controller adds atomic physical-growth leases with native page
-preallocation disabled; its measured budget audit must pass before results are
-called matched. The warmed return set is reduced so a fresh idle control can
-retain it locally. Pinned Llama-3.2-3B and Qwen2.5-3B snapshots have been
-structurally validated for the larger-model experiment. A Spot quota request
-for 16 G/VT vCPUs is open (the applied quota is 8); work continues on the
-8-vCPU L4 host.
+\subsection{Controlled length and model sweeps}
+We completed three trials at every tested length: 18 Llama 1B cases, 15 Llama
+3B cases, and 18 Qwen2.5 3B cases. Every full 16-token prefix block was restored,
+with zero recomputations and exact cold/local/restore output parity in all 51
+cases. Each trial uses fresh prompt tokens, measures a cold request and GPU hit,
+then resets only GPU prefix state, waits for Store publication, and times the
+identical prompt's return. Reset and write-drain costs are outside return TTFT.
+
+\begin{figure}[h]
+\centering
+\includegraphics[width=\linewidth]{hybrid_break_even.pdf}
+\caption{Three-trial median TTFT; blue bands show the full restore range,
+including first-use allocation cost. Demotion is outside the timed request.
+The first sampled median break-even is 4K for Llama 1B and at or below 1K for
+both 3B models. These are isolated request measurements.}
+\end{figure}
+
+\begin{table}[h]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Model & Prefix & Recompute (ms) & Restore (ms) & Median speedup \\
+\midrule
+Llama 1B & 4K & 190 & 152 & 1.24$\times$ \\
+Llama 1B & 16K & 1,049 & 659 & 1.59$\times$ \\
+Llama 3B & 8K & 1,150 & 641 & 1.79$\times$ \\
+Llama 3B & 16K & 2,808 & 1,443 & 1.95$\times$ \\
+Qwen 3B & 8K & 1,081 & 254 & 4.25$\times$ \\
+Qwen 3B & 32K & 6,620 & 1,434 & 4.62$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Controlled return-latency medians. Model revisions and all request
+records are retained in \texttt{l4\_profile/large01/} and \texttt{sweep04/}.}
+\end{table}
+
+Model geometry matters as much as parameter count. Llama 3B stores 112\,KiB of
+BF16 KV per token; Qwen2.5 3B stores 36\,KiB. Thus Qwen has about one third the
+KV traffic at similar parameter count. Their combined BF16 weights occupy
+12.6\,GB and fit the 24\,GB L4. This is a useful larger-model pairing without
+changing GPU type. Two 8B BF16 models would need about 32\,GB for weights alone.
+
+The repaired small-model idle control warms 16 prefixes and returns all of them
+without Store restores; its mapped KV peak is 1.59\,GB under a 2\,GiB target.
+A follow-up native-capped allocation lease and actual worker-geometry inspection
+are being validated under pressure before the repeated policy experiment.
+Model-specific costs are calibrated from the three 8K trials, including
+synchronous demotion cost. The Spot quota request for 16 G/VT vCPUs remains
+open; the existing 8-vCPU host completed these sweeps.
 
 \section{Conclusions}
 \begin{enumerate}
 \item The integration is real and correct. Elastic GPU reclaim, DRAM retention, and validated restore compose inside vLLM, preserve outputs exactly, and survive Store loss and corruption.
-\item The original hypothesis, that retaining displaced prefixes in DRAM beats dropping them, is \emph{not supported at this scale}. With 1B-class models and 1.5k-token prompts, recompute is cheaper than the current restore path.
+\item The original 1.5k-token pressure probes do not support a workload benefit. Optimized controlled long-prefix restores now beat recomputation, including on the 1B model. The cost of demotion must still be recovered before claiming a net workload win.
 \item There is no evidence yet for or against the joint policy. It would need calibrated costs and a regime where restoring actually helps.
 \end{enumerate}
 

@@ -71,8 +71,10 @@ def main():
             row['local'] = request(a.host, a.port, a.model, prompt, 8, trial)
             demote_start = time.perf_counter()
             reset(a.host, a.port)
+            row['demote_reset_s'] = time.perf_counter() - demote_start
             if a.catalog:
                 wait_until_idle(a.catalog, 120)
+            row['drain_stability_s'] = .5 if a.catalog else 0
             row['demote_and_drain_s'] = time.perf_counter() - demote_start
             after_demote = counters(a.catalog)
             row['demote_counters'] = delta(before, after_demote)

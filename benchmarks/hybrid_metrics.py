@@ -18,6 +18,7 @@ def snapshot(path):
                   "counters": {f"{model}.{name}": value for model, name, value in db.execute("SELECT model,name,value FROM counters")},
                   "models": list(db.execute("SELECT model,resident,updated FROM models")),
                   "commands_by_state": dict(db.execute("SELECT state,COUNT(*) FROM commands GROUP BY state"))}
+        result["active_read_pins"] = db.execute("SELECT COALESCE(SUM(readers),0) FROM objects").fetchone()[0]
         result["objects_by_owner"] = list(db.execute(
             "SELECT owner,state,COUNT(*),SUM(size) FROM objects GROUP BY owner,state"))
         if "model_floor_bytes" in {row[1] for row in db.execute("PRAGMA table_info(settings)")}:
@@ -42,7 +43,10 @@ def wait_until_idle(path, timeout_s, stable_s=.5):
         result = snapshot(path)
         staged = sum(value for name, value in result["counters"].items()
                      if name.endswith(".staging_bytes"))
-        busy = staged > 0 or result["objects_by_state"].get("pending", 0) > 0
+        busy = (staged > 0 or result["objects_by_state"].get("pending", 0) > 0
+                or result.get("active_read_pins", 0) > 0
+                or result.get("commands_by_state", {}).get("pending", 0) > 0
+                or bool(result.get("growth_leases")))
         now = time.monotonic()
         if busy:
             idle_since = None

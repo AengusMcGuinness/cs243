@@ -37,6 +37,10 @@ bench_connector_args() {
   if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then
     env_args+=(KVCACHED_PAGE_PREALLOC_ENABLED=false KVCACHED_MIN_RESERVED_PAGES=0 KVCACHED_MAX_RESERVED_PAGES=0)
   fi
+  if [[ ${BENCH_INSPECT:-0} == 1 ]]; then
+    env_args+=(VLLM_SERVER_DEV_MODE=1 PYTHONPATH="$repo_root${PYTHONPATH:+:$PYTHONPATH}")
+    vllm_args+=(--worker-extension-cls hybrid_cache.inspection.CacheInspectionExtension)
+  fi
   if [[ ${BENCH_PROFILE:-0} == 1 ]]; then
     env_args+=(HYBRID_PROFILE_DIR="$out/profile")
   fi
@@ -62,7 +66,15 @@ bench_connector_args() {
 bench_capture_adapter() {
   if [[ -f $out/hybrid.sqlite ]]; then
     local args=()
-    if [[ $1 == after || $1 == after_return ]]; then args+=(--wait-idle 30); fi
+    if [[ $1 == after || $1 == after_return || $1 == after_warm || $1 == after_skewed ]]; then args+=(--wait-idle 30); fi
     "$venv/bin/python" "$tools_dir/hybrid_metrics.py" "$out/hybrid.sqlite" "$out/hybrid_metrics_${1}.json" "${args[@]}" || return 1
+  fi
+}
+
+bench_capture_geometry() {
+  if [[ ${BENCH_INSPECT:-0} == 1 ]]; then
+    curl --silent --show-error --fail --max-time 30 -X POST \
+      -H 'Content-Type: application/json' -d '{"method":"hybrid_cache_geometry"}' \
+      "http://127.0.0.1:$1/collective_rpc" > "$out/geometry-$2.json" || return 1
   fi
 }

@@ -240,9 +240,13 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         payloads = {}
         staged = 0
         assert self.tier is not None
+        with profile.span("snapshot_catalog_lookup", blocks=len(bundles)):
+            retained = self.catalog.contains(list(bundles))
         available = self.tier.available_staging_bytes()
         selected = []
         for key, block_ids in bundles.items():
+            if key in retained:
+                continue
             views = self._views(block_ids)
             size = sum(v.numel() * v.element_size() for _, v in views)
             if staged + size + 65536 > available:
@@ -262,7 +266,7 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             with profile.span("snapshot_pack", blocks=len(buffers)):
                 payloads = {key: pack(key, parts) for key, parts in buffers.items()}
         torch.cuda.synchronize()
-        self.tier.submit(payloads, page_keys)
+        self.tier.submit(payloads, page_keys, already_retained=retained)
         # Snapshot lifetime is independent of the GPU slot generation now.
         return True
 
@@ -420,6 +424,11 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                     target[offset:offset + len(data)] = np.frombuffer(data, dtype=np.uint8)
                     offset += len(data)
                 regions.append((group, tensor, begin, offset, parts[0][0].shape))
+        indices = {}
+        with profile.span("index_metadata", trace_id=load.request_id):
+            for group in self.group_ids:
+                ids = load.block_ids[group][load.start:load.start + len(load.keys)]
+                indices[group] = torch.tensor(ids, dtype=torch.long, device=device)
         if profile.enabled:
             start, transferred, scattered = (torch.cuda.Event(enable_timing=True) for _ in range(3))
             start.record()
@@ -427,12 +436,7 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             values = host.to(device, non_blocking=device.type == "cuda")
         if profile.enabled:
             transferred.record()
-        indices = {}
         for group, tensor, begin, end, shape in regions:
-            if group not in indices:
-                with profile.span("index_metadata", trace_id=load.request_id):
-                    ids = load.block_ids[group][load.start:load.start + len(load.keys)]
-                    indices[group] = torch.tensor(ids, dtype=torch.long, device=device)
             source = values[begin:end].view(tensor.dtype).reshape((len(load.keys), *shape))
             with profile.span("scatter_submit", trace_id=load.request_id):
                 tensor.index_copy_(0, indices[group], source)
@@ -486,6 +490,10 @@ class EngineState:
         if not hasattr(engine, "input_queue") or not isinstance(getattr(engine, "_idle_state_callbacks", None), list):
             raise RuntimeError("hybrid idle reclaim requires the EngineCoreProc input loop")
         self.pool, self.manager = connector.pool, connector.pool.kv_cache_manager
+        calibrated_page = connector.config.get("page_bundle_bytes")
+        actual_page = self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
+        if calibrated_page is not None and calibrated_page != actual_page:
+            raise ValueError("calibrated costs use a different native page geometry")
         self.hard_budget = connector.config.get("hard_gpu_budget", False)
         if self.hard_budget:
             from kvcached.utils import PAGE_PREALLOC_ENABLED, MIN_RESERVED_PAGES, MAX_RESERVED_PAGES
@@ -498,8 +506,11 @@ class EngineState:
         self.stop = threading.Event()
         self.original_evict = self.pool._evict_block_ids
         self.original_allocate = self.pool.get_new_blocks
+        self.original_num_free = self.pool.get_num_free_blocks
         self.pool._evict_block_ids = self.evict
         self.pool.get_new_blocks = self.allocate
+        if self.hard_budget:
+            self.pool.get_num_free_blocks = self.num_free
         if not hasattr(self.pool, "_page_eviction") or self.pool._page_eviction is None:
             raise RuntimeError("hybrid requires the kvcached whole-page eviction index")
         self._start_idle_watch()
@@ -572,6 +583,16 @@ class EngineState:
             raise RuntimeError("native allocator cannot report total mapped KV bytes")
         self.control.publish(self.model, resident, pages, native=native)
 
+    def num_free(self):
+        # Scheduler preflight describes logical slots, not an allocation lease.
+        # A cap left at the preceding allocation must not stop the scheduler
+        # from asking the controller for growth or cross-model reclaim. The
+        # allocation path below acquires the actual byte lease and caps native
+        # mappings before admission, including races with another engine.
+        allocated = self.manager._get_num_alloced_blocks()
+        return max(0, len(self.pool.kv_block_pool) - allocated
+                   + len(self.manager.reserved_blocks) + len(self.pool._evictable_blocks))
+
     def growth_bytes(self, num_blocks):
         free = self.manager.num_avail_blocks + len(self.manager.reserved_blocks)
         if self.hard_budget:
@@ -597,6 +618,13 @@ class EngineState:
             if not self.control.acquire_growth(self.model, additional):
                 raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
             try:
+                # available_size() normally includes unmapped driver memory.
+                # Bound the native allocator too, so a zero-growth lease reuses
+                # local cached slots instead of silently mapping spare GPU RAM.
+                native = self.manager.observability_snapshot_dict(integration="hybrid")
+                revision = self.manager.memory_limit_state()["revision"] + 1
+                self.manager.set_memory_limit(native["total_mapped_bytes"] + additional,
+                                              revision=revision)
                 return self.original_allocate(num_blocks)
             finally:
                 # Publish actual mappings and release the lease in one catalog

@@ -42,3 +42,60 @@ actual budget checks, exact parity; report updates; terminate host; commit/push.
 Current controller's GPU target is soft. Do not claim matching actual GPU KV
 budgets without enforcing or measuring it. Do not set validation flags from
 requested settings alone. Full timings non-additive, no cherry-picked parity.
+
+## Update 03:35 UTC
+
+Pushed 0ab394b and e8d7ec9 (report TeX/PDF now contains profiling results).
+52+ CPU tests; latest suite 54 passed. Packed CUDA smoke passes on L4.
+Original 167 MB/s -> request leases/packed 470 -> threaded checksum/read 661.
+All three profiles exact 128-request cold/return parity. Full traces in S3.
+1B controlled sweep complete (sweep04): 18/18 clean full-block restores.
+Median first sampled break-even 4K (152 vs190ms); 16K 659 vs1049ms.
+All larger weights verified matching original fingerprints on EC2.
+Active SSM ba0555c3-cbeb-440a-9a43-2ad13ae2b607 (large01): larger sweeps done,
+finishing old hard-budget small-model idle probe. Archive runs/large01-results.tar.gz.
+Separate completed-sweeps archive being uploaded runs/large01-sweeps.tar.gz.
+Llama3B 8K warm restore ~526ms vs1147ms cold, first-use slower. Qwen3B
+32K ~1245ms restore vs6620ms recompute. Need use actual three-trial medians.
+
+Important hard-budget fix in LOCAL source not yet deployed: native allocator
+available_size includes free driver memory, so subtracting reusable cached
+slots can under-reserve growth unless the native allocator is capped too.
+Now set_memory_limit(resident+lease) before original_allocate. Do not claim
+matching until a pressured real-GPU budget audit passes. 54 CPU tests passed
+including zero-growth lease -> native cap before cache reuse.
+
+Local follow-up source also adds worker geometry inspection (BENCH_INSPECT=1),
+measured-cost validation, snapshot skip for already-acknowledged Store objects,
+and drains commands/read pins/leases at warm and post-burst boundaries.
+Next deploy this source only after large01 finishes; run hard idle + pressured
+probe with geometry inspection, calibrate costs from both 3B 8K sweep medians.
+Then repeated randomized targeted campaign, baseline/independent/joint, >=3
+trials, matched idle gaps, long warm set fitting static half and elastic pool.
+Suggested larger campaign GPU KV 4GiB, Store6GiB, warm6 x8192 Qwen tokens,
+burst16-24 x8192 Llama tokens concurrency4, moderate32 each512; maxseq32.
+Use evaluate_hybrid --suite targeted --modes baseline independent joint.
+Actual native max aggregate KV <=4GiB must be verified, not inferred.
+Full five-mode native-composition comparisons do not yet enforce the common
+KV cap; do not silently mark them budget-matched.
+
+## Update 03:40 UTC
+
+large01 finished: all 15 Llama3B and18 Qwen3B sweep cases restored every full
+16-token block, exact cold/local/restore parity. Archives downloaded and
+retained under results/l4_profile/large01. 1B sweep04 also retained.
+Small-model idle-hard control clean:16warm/16return, zero Store restores on
+return; resident peak1.590GB (<2GiB). That did not pressure the hard limit.
+Measured 3B 8K costs exported benchmarks/calibration/l4-3b-8k.json. Llama
+prefill/restore/demote68.90/37.16/127.00ms per56MiB page; Qwen
+258.63/51.39/178.01ms per72MiB page. Demotion cost is synchronous reset,
+excluding asynchronous Store write drain. Model geometry validated at startup.
+New native cap+worker inspection source deployed for BUDGET01: active SSM
+6a719558-c3fa-4cc4-bf03-06150e5177f1, archive runs/budget01-results.tar.gz.
+Two BF16 3B models,4GiB hardKV,6GiB Store,2GiB staging/engine, warm6x8192
+Qwen/concurrency2; Llama burst16x8192/concurrency4. BENCH_INSPECT=1 and
+BENCH_HARD_GPU_BUDGET=1, measured costs. Check native peak<=4GiB and
+source-matched geometry. Pendingquota16stillCASE_OPENED.
+After successful probe: freeze runtime, randomized3trials baseline/independent/
+joint with matched idle gaps, then validateactualgeometry/budget/parity/reclaim.
+Need per-case S3 checkpointhook/driver resume for reliability if campaignlong.

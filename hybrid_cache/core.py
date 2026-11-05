@@ -276,7 +276,7 @@ class Tier:
             self.catalog.count(self.model, delete_failures_total=1)
             return False
 
-    def submit(self, payloads: dict[str, bytes], page_keys: dict[str, list[str]]):
+    def submit(self, payloads: dict[str, bytes], page_keys: dict[str, list[str]], *, already_retained=()):
         size = sum(map(len, payloads.values()))
         with self._lock:
             if self._staged + size > self.staging_bytes:
@@ -287,7 +287,7 @@ class Tier:
         self.catalog.count(self.model, staging_bytes=size)
 
         def write():
-            retained = set()
+            retained = set(already_retained)
             try:
                 for key, payload in payloads.items():
                     if key in self.catalog.contains([key]):

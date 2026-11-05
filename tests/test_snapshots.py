@@ -62,3 +62,17 @@ def test_oversized_header_and_wrong_tensor_geometry_are_rejected(snapshot):
     file.write_bytes(struct.pack("<Q", len(header)) + header + b"abcd")
     with pytest.raises(ValueError, match="byte size"):
         validate_snapshot(snapshot)
+
+
+def test_measured_costs_require_every_model_and_valid_units(tmp_path):
+    from benchmarks.prepare_hybrid import measured_costs
+    path = tmp_path / 'costs.json'
+    row = dict(prefill_ms_per_page=10, restore_ms_per_page=2, demote_ms_per_page=1,
+               calibration_trials=3, page_bundle_bytes=1024)
+    path.write_text(json.dumps({'model-a': row}))
+    assert measured_costs(path, ['model-a'])['model-a'] == row
+    with pytest.raises(ValueError):
+        measured_costs(path, ['model-a', 'model-b'])
+    path.write_text(json.dumps({'model-a': dict(row, restore_ms_per_page=-1)}))
+    with pytest.raises(ValueError):
+        measured_costs(path, ['model-a'])
