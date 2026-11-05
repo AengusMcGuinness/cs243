@@ -8,6 +8,11 @@ results, limitations, and further research suggested by the measurements.
 All planned experiments are complete, and benchmark instances and root disks
 are removed. Historical probes and controlled comparisons are labeled separately.
 
+For the class submission, read the **[four-page ICML midterm report](report/midterm_report.pdf)**
+([LaTeX source](report/midterm_report.tex)). It summarizes the research question,
+implemented design, matched L4 evaluation, and remaining research plan.
+Rebuild its figure and PDF with `bash report/build_midterm.sh`.
+
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation
 records are in [hybrid results](benchmarks/results/hybrid_l4_adapter/).

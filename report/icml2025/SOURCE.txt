@@ -1,0 +1,23 @@
+ICML formatting files
+
+Downloaded unchanged from the template linked by the CS2430 Fall 2026 syllabus:
+https://github.com/minlan-yu/cs243-site/tree/fall2026
+https://media.icml.cc/Conferences/ICML2025/Styles/icml2025.zip
+Archive SHA256: 9fe6c79d886fb20bacdbdcf53c4370d6604f5546b5f8383ae39e9d2c219e65d2
+Retrieved: 2026-11-05.
+
+The main style, bibliography style, and bundled algorithm/algorithmic/fancyhdr
+files are unmodified. The report selects the authored option and overrides
+only the publication notice to identify the course project, not an ICML paper.
+
+The required forloop package is from:
+https://mirrors.ctan.org/macros/latex/contrib/forloop.zip
+Archive SHA256: da991d5eef9d4c3b1b4ae1f8b8777218afc52040c2c6e169b7668e886f36a3b2
+Its generated forloop.sty is accompanied by its unchanged complete dtx/ins
+source and README/license notice under forloop-source/.
+
+Build from the repository root: bash report/build_midterm.sh
+This regenerates the figure from committed measurements and compiles the PDF.
+Requires Python 3 with Matplotlib, pdfLaTeX/BibTeX, pdfinfo (Poppler), and
+ripgrep. The build rejects overflow/undefined citations and PDFs outside
+the course's 2--4 page range.
