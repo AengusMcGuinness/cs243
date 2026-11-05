@@ -4,8 +4,9 @@ Status, November 5: the first L4 completed 30 of 42 cases, all independently
 revalidated. A root-owned diagnostic output interrupted final validation;
 measurements were archived and the host terminated. Recovery preserves the
 original source/flags and adds six separate replacement-host baseline controls.
-L40S setup is running on a replacement host after a unit-test timeout stopped
-its first setup. No larger-model performance result is available yet. See
+L40S setup, paired-model fit, all 42 regular length trials and four separate
+profile trials now pass. Its 42-case 8K policy matrix is running; the first
+six cases pass full local revalidation. The 18-case 32K matrix follows. See
 `results/retention_20261105/` and the current implementation handoff for evidence.
 
 The follow-up separates Store admission from the return-probability heuristic:

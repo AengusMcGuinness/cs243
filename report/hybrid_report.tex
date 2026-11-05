@@ -90,7 +90,7 @@ Qwen & Adapter (joint) & 77.5 & 690.7 & 55.6 & 1,043.9 \\
 \caption{Clean pressure probes (\texttt{adapter03}, baseline from \texttt{adapter02}). The adapter restored 5,040 Llama blocks (2.64\,GB) and 64 Qwen bundles (2.06\,GB), with no GET failures or recomputations. One run per row.}
 \end{table}
 
-The adapter costs time in both passes. In the first pass, the synchronous snapshot taken before each page is freed cuts throughput by 38--52\%. In the return pass, restoring is \emph{slower than the adapter's own first pass}, which computed prefill from scratch. Each return request moves about 32\,MB (Qwen) or 41\,MB (Llama) through serialization, TCP, checksumming, and a GPU copy. We divided the bytes restored by the extra return-pass wall time over baseline (15.7\,s for Llama, 12.1\,s for Qwen). Both models give about \textbf{170\,MB/s} of effective restore throughput. The later direct-read and H2D microbenchmarks are much faster than this path, so software overhead dominates. The AWS L4 snapshot reports a current PCIe Gen 4 x8 link; the earlier 25\,GB/s full-width assumption was too high for the tested path. At 170\,MB/s, restoring a 1.5k-token prefix takes longer than the baseline's whole time to first token (140--210\,ms p95), so recomputing wins.
+The adapter costs time in both passes. In the first pass, the synchronous snapshot taken before each page is freed cuts throughput by 38--52\%. In the return pass, restoring is \emph{slower than the adapter's own first pass}, which computed prefill from scratch. Each return request moves about 32\,MB (Qwen) or 41\,MB (Llama) through serialization, native Store access, checksumming, and a GPU copy. We divided the bytes restored by the extra return-pass wall time over baseline (15.7\,s for Llama, 12.1\,s for Qwen). Both models give about \textbf{170\,MB/s} of effective restore throughput. The later direct-read and H2D microbenchmarks are much faster than this path, so software overhead dominates. The AWS L4 snapshot reports a current PCIe Gen 4 x8 link; the earlier 25\,GB/s full-width assumption was too high for the tested path. At 170\,MB/s, restoring a 1.5k-token prefix takes longer than the baseline's whole time to first token (140--210\,ms p95), so recomputing wins.
 
 \subsection{Two-model reclaim: mechanism works, no latency gain}
 The workload runs four phases on one GPU: both models serve together (96 each), Qwen warms up (64 requests), Llama runs a skewed burst of unique long prompts (192 requests), and then Qwen returns with its warm prompts (64). Each burst run completed 512 requests; the idle control omitted the burst and completed 320.
@@ -155,8 +155,9 @@ Direct microbenchmarks reached 3.62\,GB/s for sequential native reads of 96
 48\,MiB H2D copy. Both recorded AWS L4 and L40S snapshots report a current
 PCIe Gen 4 x8 link, despite a device maximum of x16. The measured copy rate,
 rather than the full-width specification, is the relevant empirical reference. Native \texttt{get\_batch} was slower (1.52\,GB/s), so the
-implementation does not use it. The native library enables a local memcpy
-path on this host; the profile did not justify changing the network transport.
+implementation does not use it. The single-client native microbenchmark enables a local memcpy path; it does
+not establish cross-client or multi-host TCP bandwidth. These profile results
+did not justify changing the network transport.
 Packed restore also passes real CUDA multi-group, corruption, missing-object,
 null-destination, model-isolation and neighboring-block checks. Evidence is in
 \texttt{benchmarks/results/l4\_profile/}.
