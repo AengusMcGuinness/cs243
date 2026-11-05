@@ -26,7 +26,8 @@ The larger-model setup passes all 68 CPU tests and native L40S CUDA/fault
 checks. Its preflight caught a wrong context limit for the static KV budget;
 corrected stage limits and a 256-MiB 32K headroom adjustment are recorded before
 any comparison. The paired preflight and all 42 larger-model length trials now pass; the
-larger two-model policy comparisons are in progress. The 16-vCPU Spot quota is applied and 24 is requested.
+larger original-settings comparison also passes all 18 cases; remaining policy
+ablations and the 32K comparison are in progress. The 16-vCPU Spot quota is applied and 24 is requested.
 Results and cleanup statements below distinguish the earlier completed campaign.
 
 \begin{abstract}
@@ -326,8 +327,37 @@ The measured reset costs are also significant. For both models, the calibrated
 one-future-use cost model makes demotion unprofitable even at return probability
 one: the measured demote cost exceeds the saved prefill minus restore cost.
 A longer horizon can still change donor-page/model ranking, so all planned
-ablations remain necessary. The 42-case 8K comparison and the separate 18-case
-32K comparison are in progress. The latter uses 8.25\,GiB aggregate GPU KV,
+ablations remain necessary.
+
+The original-settings larger-model comparison is now complete: all 18 cases
+pass both on-host validation and independent local replay. Table~\ref{tab:l40s-legacy}
+shows its three-trial medians. Static allocation has the highest observed
+SLO-good requests per dollar in both workload-window and full-run normalization.
+Joint control repeats a median 99\% of Qwen return prefill; independent repeats
+96.5\%. This is consistent with the measured demotion costs, not a lack of
+available host DRAM.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Mode & Llama burst (s) & Qwen return p95 (ms) & SLO-good requests/\$ \\
+\midrule
+Static & 13.45 & 79.2 & 3,258 \\
+Independent & 34.66 & 3,352.0 & 1,403 \\
+Joint & 13.23 & 1,312.9 & 2,820 \\
+\bottomrule
+\end{tabular}
+\caption{Completed L40S original-settings comparison: three burst/idle pairs
+per mode, six Qwen 8K warm/return prompts, 6\,GiB GPU KV, and 12\,GiB Store.
+The 1-second TTFT SLO includes all workload phases. Cost uses the common
+\$2.0957/hour host/EBS/IPv4 rate over the sampled workload window; provisioning
+and S3 costs are excluded. Full-run values are 1,082/707/1,009 respectively.}
+\label{tab:l40s-legacy}
+\end{table}
+
+The remaining 24 admission/horizon cases and separate 18-case 32K comparison
+are in progress. The latter uses 8.25\,GiB aggregate GPU KV,
 including 256\,MiB of extra native-page/null-block headroom, and 12\,GiB Store;
 all policies receive the same budget. These are controlled KV caps for reclaim
 experiments, not measurements of the largest cache the L40S can physically fit.
@@ -338,7 +368,9 @@ Raw trials and derived summaries are under
 \begin{enumerate}
 \item The adapter is correct for the audited configurations. Dense owned snapshots,
 checksums, complete-group validation, read pins, completion fences, and native
-physical-growth leases preserve outputs and bound memory. Clean idle controls
+physical-growth leases preserve outputs and enforce the aggregate mapped-KV cap.
+Temporary transfer slabs and model/runtime memory are outside that cap; whole-GPU
+telemetry is sampled at 1\,Hz and can miss short transient peaks. Clean idle controls
 now fit their share and return entirely through local GPU prefix hits.
 \item Restore bandwidth was a software problem. Per-block catalog transactions
 were the main measured bottleneck; request-level leases and packed transfers

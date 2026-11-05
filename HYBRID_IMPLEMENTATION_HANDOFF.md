@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 18:41 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 19:11 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
@@ -66,6 +66,19 @@ and six separate fresh static controls will quantify replacement-host variation.
 Bootstrap runs CPU correctness tests in tmpfs; performance cases use the normal
 disk-backed catalog. The three recovery scripts are uploaded under
 `artifacts/retention/l4-resume-*`. No recovery instance has been launched yet.
+
+The larger-model **legacy cohort now completes all 18 cases**, with on-host
+actual/evaluation gates true and independent local replay 18/18 valid. All raw
+18 cases and the exact remote validation reports were recovered; the latter
+were checkpointed as ubuntu to S3 metadata/legacy-reports.json. See
+LEGACY_SUMMARY.json and LEGACY_LOCAL_REVALIDATION.json. Three-trial medians:
+static burst 13.45s / return79.2ms / workload-good-per-$3258; independent
+34.66s /3352ms /1403; joint13.23s /1312.9ms /2820. Full-run good/$ is
+1082/707/1009. Joint repeats 99% of prompt tokens, independent96.5%.
+The expanded 42-case matrix is still incomplete (24 admission/horizon cases
+remain after legacy); the 18 separate32K cases and L4 recovery still follow.
+At 19:04:42 UTC the runner began headroom r1 independent burst. Do not confuse
+legacy performance_claim_ready=True with a policy performance win.
 
 L40S isolated evidence is now complete: all **42 regular full-prefix trials**
 and **four separate profile trials** pass inspected payload/parity gates.
