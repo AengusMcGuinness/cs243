@@ -70,6 +70,13 @@ class Catalog:
             raise ValueError("positive Store budget and namespace required")
         self.path, self.capacity, self.namespace = str(path), capacity, namespace
         Path(path).parent.mkdir(parents=True, exist_ok=True)
+        # This is a best-effort cache index, shared by scheduler and transfer
+        # processes. WAL avoids an EBS fsync for every block/counter update and
+        # lets telemetry readers proceed while another engine publishes KV.
+        # Keep one connection open: otherwise closing the last short-lived
+        # transaction connection checkpoints/deletes the WAL on every update.
+        self._wal_anchor = sqlite3.connect(self.path, timeout=5, check_same_thread=False)
+        self._wal_anchor.execute("PRAGMA journal_mode=WAL")
         with self.transaction() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, capacity INTEGER, namespace TEXT);
@@ -87,6 +94,7 @@ class Catalog:
     def transaction(self):
         db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
         try:
+            db.execute("PRAGMA synchronous=NORMAL")
             db.execute("BEGIN IMMEDIATE")
             yield db
             if db.in_transaction:
@@ -103,6 +111,11 @@ class Catalog:
             for name, value in values.items():
                 db.execute("INSERT INTO counters VALUES (?, ?, ?) ON CONFLICT(model,name) "
                            "DO UPDATE SET value=value+excluded.value", (model, name, value))
+
+    def __del__(self):
+        anchor = getattr(self, "_wal_anchor", None)
+        if anchor is not None:
+            anchor.close()
 
     def snapshot(self):
         with self.transaction() as db:
@@ -136,15 +149,21 @@ class Catalog:
 
     def retire(self, key: str) -> tuple[str, str] | None:
         with self.transaction() as db:
-            row = db.execute("SELECT key,ticket FROM objects WHERE key=? AND readers=0", (key,)).fetchone()
+            # Hide a bad/expired object immediately, even while a timed-out
+            # native read still owns it. Deletion waits for the last pin.
+            row = db.execute("SELECT key,ticket,readers FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()
             if row:
                 db.execute("UPDATE objects SET state='deleting' WHERE key=?", (key,))
-            return row
+            return row[:2] if row and row[2] == 0 else None
 
     def contains(self, keys: list[str]) -> set[str]:
         with self.transaction() as db:
             return {key for key in keys if db.execute(
                 "SELECT 1 FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()}
+
+    def has_reservation(self, key: str) -> bool:
+        with self.transaction() as db:
+            return db.execute("SELECT 1 FROM objects WHERE key=?", (key,)).fetchone() is not None
 
     def pin(self, key: str) -> bool:
         with self.transaction() as db:
@@ -154,6 +173,8 @@ class Catalog:
     def unpin(self, key: str):
         with self.transaction() as db:
             db.execute("UPDATE objects SET readers=readers-1 WHERE key=? AND readers>0", (key,))
+            return db.execute("SELECT key,ticket FROM objects WHERE key=? "
+                              "AND state='deleting' AND readers=0", (key,)).fetchone()
 
     def deletion_candidate(self) -> tuple[str, str] | None:
         with self.transaction() as db:
@@ -188,8 +209,10 @@ class Tier:
         self._staged = 0
         self._reads = 0
         self._lock = threading.Lock()
-        self._io_lock = threading.Lock()
         self.executor = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="hybrid-store")
+        # Native Mooncake supports concurrent operations. Demand reads must not
+        # sit behind queued best-effort PUTs or their client-side mutex.
+        self.read_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="hybrid-restore")
 
     def available_staging_bytes(self):
         with self._lock:
@@ -197,8 +220,10 @@ class Tier:
 
     def _delete(self, key, ticket):
         try:
-            with self._io_lock:
-                ok = status_ok(self.store.remove(key))
+            # This namespace is owned exclusively by the catalog. Its reader
+            # pins and completed PUTs govern lifetime; Mooncake's independent
+            # time lease can otherwise reject safe eviction.
+            ok = status_ok(self.store.remove(key, force=True))
             if ok:
                 self.catalog.forget(key, ticket)
             else:
@@ -226,6 +251,11 @@ class Tier:
                         retained.add(key)
                         continue
                     ticket = self.catalog.reserve(key, self.model, len(payload))
+                    if ticket is None and self.catalog.has_reservation(key):
+                        # Another writer already owns this key (or it awaits
+                        # deletion). Evicting an unrelated victim cannot make
+                        # that reservation succeed.
+                        continue
                     # Remove at most one victim per object: avoid unbounded work
                     # and capacity thrashing when a block exceeds the budget.
                     if ticket is None and len(payload) <= self.catalog.capacity:
@@ -236,8 +266,7 @@ class Tier:
                         self.catalog.count(self.model, admission_rejections_total=1)
                         continue
                     try:
-                        with self._io_lock:
-                            ok = status_ok(self.store.put(key, payload))
+                        ok = status_ok(self.store.put(key, payload))
                         if ok and self.catalog.publish(key, ticket):
                             retained.add(key)
                             self.catalog.count(self.model, blocks_demoted_total=1,
@@ -273,16 +302,17 @@ class Tier:
 
         def read():
             try:
-                with self._io_lock:
-                    value = self.store.get(key)
+                value = self.store.get(key)
                 if not isinstance(value, bytes) or not value:
                     self.catalog.count(self.model, store_misses_total=1)
                 return value if isinstance(value, bytes) and value else None
             finally:
-                self.catalog.unpin(key)
+                deferred_delete = self.catalog.unpin(key)
+                if deferred_delete is not None:
+                    self.executor.submit(self._delete, *deferred_delete)
                 with self._lock:
                     self._reads -= 1
-        future = self.executor.submit(read)
+        future = self.read_executor.submit(read)
         try:
             return future.result(timeout=self.timeout_s)
         except Exception:
@@ -295,6 +325,7 @@ class Tier:
             self.executor.submit(self._delete, *victim)
 
     def close(self):
+        self.read_executor.shutdown(wait=True)
         self.executor.shutdown(wait=True)
         self.store.close()
 

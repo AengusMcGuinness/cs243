@@ -1,0 +1,33 @@
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+{
+  "summary_round1": {
+    "requested": 64,
+    "succeeded": 64,
+    "failed": 0,
+    "wall_s": 11.290516951999962,
+    "requests_per_s": 5.668473841551008,
+    "output_tokens_per_s": 90.69558146481613,
+    "mean_input_tokens": 1537,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 206.1375839999755,
+    "ttft_p95_ms": 448.17111105007825,
+    "e2e_p50_ms": 675.4484329999855,
+    "e2e_p95_ms": 1109.9646980499926
+  }
+}
+{
+  "summary": {
+    "requested": 64,
+    "succeeded": 64,
+    "failed": 0,
+    "wall_s": 47.594292324000094,
+    "requests_per_s": 1.3446990568599566,
+    "output_tokens_per_s": 21.515184909759306,
+    "mean_input_tokens": 1537,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 330.3306829999997,
+    "ttft_p95_ms": 3905.680649699942,
+    "e2e_p50_ms": 1074.3186115000185,
+    "e2e_p95_ms": 9511.99331775
+  }
+}

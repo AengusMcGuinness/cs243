@@ -11,6 +11,7 @@ from dataclasses import dataclass, field
 from functools import wraps
 from importlib.metadata import version
 import json
+import logging
 import math
 import os
 from pathlib import Path
@@ -32,6 +33,7 @@ from .core import Candidate, Catalog, Tier, block_key, digest, pack, unpack
 from .control import Control
 
 _worker = None
+logger = logging.getLogger(__name__)
 
 
 @dataclass
@@ -66,6 +68,12 @@ def worker_snapshot(worker, bundles, page_keys):
 
 
 class HybridConnector(KVConnectorBase_V1, SupportsHMA):
+    @property
+    def requires_kv_delivery(self):
+        # Completed prefixes are a best-effort cache. Preempting an active
+        # request does not owe KV to a remote consumer.
+        return False
+
     def __init__(self, vllm_config, role, kv_cache_config=None):
         if version("vllm") != "0.30.0":
             raise RuntimeError("HybridConnector requires the audited vLLM 0.30.0 API")
@@ -227,15 +235,24 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         staged = 0
         assert self.tier is not None
         available = self.tier.available_staging_bytes()
+        selected = []
         for key, block_ids in bundles.items():
             views = self._views(block_ids)
             size = sum(v.numel() * v.element_size() for _, v in views)
             if staged + size + 65536 > available:
                 continue
-            buffers = [(label, view.contiguous().reshape(-1).view(torch.uint8).cpu().numpy().tobytes())
-                       for label, view in views]
-            payloads[key] = pack(key, buffers)
-            staged += len(payloads[key])
+            selected.append((key, views))
+            staged += size + 65536
+        # One host transfer per tensor across the selected blocks, rather than
+        # a synchronizing .cpu() for every block/layer pair. Stack gathers only
+        # the occupied views; neighboring interleaved layers never enter a PUT.
+        buffers = {key: [] for key, _ in selected}
+        if selected:
+            for i, (label, _) in enumerate(selected[0][1]):
+                host = torch.stack([views[i][1] for _, views in selected]).cpu()
+                for j, (key, _) in enumerate(selected):
+                    buffers[key].append((label, host[j].reshape(-1).view(torch.uint8).numpy().tobytes()))
+            payloads = {key: pack(key, parts) for key, parts in buffers.items()}
         torch.cuda.synchronize()
         self.tier.submit(payloads, page_keys)
         # Snapshot lifetime is independent of the GPU slot generation now.
@@ -301,9 +318,16 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                     staged.extend((view, data) for (_, view), data in zip(views, buffers, strict=True))
                 # Validate the entire requested prefix and all state groups
                 # before copying anything into GPU tensors.
-                for view, data in staged:
-                    source = torch.frombuffer(bytearray(data), dtype=torch.uint8).view(view.dtype).reshape(view.shape)
-                    view.copy_(source, non_blocking=False)
+                entries = [(group, label, tensor) for group in self.group_ids
+                           for label, tensor in self.tensors[group]]
+                for j, (group, _, tensor) in enumerate(entries):
+                    parts = staged[j::len(entries)]
+                    source = torch.stack([
+                        torch.frombuffer(bytearray(data), dtype=torch.uint8)
+                        .view(view.dtype).reshape(view.shape) for view, data in parts])
+                    ids = load.block_ids[group][load.start:load.start + len(load.keys)]
+                    indices = torch.tensor(ids, dtype=torch.long, device=tensor.device)
+                    tensor.index_copy_(0, indices, source.to(tensor.device))
                 torch.cuda.synchronize()
                 pages = {int(bid) * self.page_bytes // self.page_size
                          for g, ids in enumerate(load.block_ids)
@@ -317,6 +341,8 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                 # policy to invalidate the entire multi-group load.
                 self.errors.update(bid for ids in load.block_ids for bid in ids if bid)
                 self.catalog.count(self.model, recomputations_total=1)
+                logger.warning("Hybrid restore failed for %s; recomputing prefix",
+                               load.request_id, exc_info=True)
             self.received.add(load.request_id)
 
     def get_finished(self, finished_req_ids):
@@ -397,6 +423,11 @@ class EngineState:
             self.forced_action = action
             try:
                 self.evict(current[0])
+                # Native free() can retain a page in its mapped reserve. A
+                # donor command must return that memory to the GPU driver so
+                # another engine can claim it. The synchronous-only contract
+                # and snapshot RPC fence make this trim safe for prior work.
+                self.manager.trim()
                 self.control.ack(command_id, "executed")
             finally:
                 self.forced_action = None
@@ -444,6 +475,8 @@ class EngineState:
         free = self.manager.num_avail_blocks + len(self.manager.reserved_blocks)
         extra_blocks = max(0, num_blocks - free)
         pages = math.ceil(extra_blocks * self.manager.block_mem_size / self.manager.page_size)
+        # Reusing the native mapped reserve does not grow resident bytes.
+        pages = max(0, pages - self.manager.page_allocator.get_num_reserved_pages())
         self.control.plan(pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers)
         self.tick(force=True)
         # Physical allocation/preemption remains kvcached's authority, including
@@ -464,8 +497,13 @@ class EngineState:
             prefix_hash = composite[:-4]
             block_ids_by_group = []
             for group_id in self.connector.group_ids:
-                blocks = self.pool._cached_blocks.get(prefix_hash + group_id.to_bytes(4, "big"), {})
-                block = next((b for b in blocks.values() if b.ref_cnt == 0 and
+                # The pinned native mixin stores hashes in vLLM's index; its
+                # legacy _cached_blocks dictionary stays empty. Include native
+                # aliases, which recurrent boundary states can also carry.
+                key = prefix_hash + group_id.to_bytes(4, "big")
+                blocks = self.pool.cached_block_hash_to_block._cache.get(key)
+                choices = blocks.values() if isinstance(blocks, dict) else (() if blocks is None else (blocks,))
+                block = next((b for b in choices if b.ref_cnt == 0 and
                               b.block_id in self.pool._evictable_blocks), None)
                 if block is None:
                     break

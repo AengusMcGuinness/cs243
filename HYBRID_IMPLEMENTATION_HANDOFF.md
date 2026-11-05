@@ -2,6 +2,52 @@
 
 User requested this checkpoint before restarting with network access enabled.
 
+## Latest continuation — L4 adapter validation, November 4 (UTC November 5)
+
+This section supersedes the historical snapshots below. The user requested a
+commit and push of partial progress while GPU tests continue.
+
+- Active task-owned GPU: `i-00c3f489539c99ad6`, one NVIDIA L4 on `g6.2xlarge`,
+  `us-east-1c`, launched `2026-11-05T00:35:54Z`. The four-hour termination timer
+  is active (deadline approximately `04:37:16Z`). Leave the unrelated t3.micro
+  alone. Spot price at launch was $0.8861/h; compute bid cap is $0.95/h.
+- Models were transferred through private S3 artifacts and match both recorded
+  fingerprints. Reused the existing task IAM profile, bucket, AMI, and SG.
+  Shell networking and authenticated GitHub HTTPS access work.
+- Fixed native hash-index lookup, actual donor reserve trimming, reserve growth
+  accounting, batched dense GPU copies, demand-read starvation, WAL checkpoint
+  churn, timeout invalidation/read-pin lifetime, lease-safe native deletion, and
+  duplicate pending PUT admission. The CPU suite has **41 passing tests**.
+- Real CUDA/Mooncake smoke passes multi-group restore, neighboring-block
+  isolation, missing/corrupt/null-group rejection, and model key isolation.
+- Latest Llama independent and Qwen joint pressure probes completed 128 requests
+  each with exact full-set baseline output hashes in both passes. They restored
+  5,040 Llama blocks and 64 Qwen multi-group bundles, respectively, without
+  transfer failures/recomputations in these clean probes. Confirmed native
+  physical unmap counters are captured separately from logical eviction.
+- Serving-level native-object removal (3,577 objects) and corruption (3,579)
+  probes completed and preserved all cold/return output hashes. Full-set baseline
+  comparisons are in the validation summary under the new results directory.
+- **Performance remains worse than baseline.** Llama return p95 TTFT is 2,301 ms
+  versus 149 ms baseline; Qwen is 1,044 versus 199 ms. These are one-off probes,
+  not a balanced policy study. Policy costs remain uncalibrated placeholders.
+- Raw text results are in `benchmarks/results/hybrid_l4_adapter/`. Full SQLite
+  databases/WAL files are retained locally and in S3 archives, excluded from Git.
+  Canonical bucket: `cs243-hybrid-060795944533-us-east-1`; completed archives:
+  `runs/adapter02-results.tar.gz`, `runs/adapter03-results.tar.gz`, and
+  `runs/adapter04-faults.tar.gz`.
+- Exact deployed runtime SHA-256:
+  `fdfa234511dba9cba713fbe3ddd074efb645004092bd80d1d73e9aff9d989eed`.
+  Immutable S3 artifact: `artifacts/adapter-runtime-<sha256>.tar.gz`.
+- Current SSM workflow: `cd25f932-b034-44f7-89b7-e762985edf3c`. Fault probes
+  are complete; two-model joint warm/burst/return is running, followed by the
+  independent control. Results upload to `runs/adapter04-results.tar.gz` on exit.
+  Inspect status and raw metrics before claiming cross-model reclaim/parity.
+- Next: finish those runs, check Qwen physical unmaps and DRAM restores across
+  the Llama burst, preserve results, update summaries, and terminate this GPU.
+  Broader repeated/calibrated performance evaluation and Conductor/SSD remain
+  later stages. The older report PDFs still describe the previous checkpoint.
+
 ## Latest verified status — November 4, after GPU shutdown
 
 This section supersedes the older operational snapshots below.

@@ -1,8 +1,14 @@
 # Cross-model KV cache reclaim with retained prefixes
 
-Status (2026-11-04): an experimental adapter and controller exist, with CPU
-regression tests; the hybrid has **not** been executed or validated on a GPU.
-The measurements below describe the earlier systems and flag composition.
+Status (2026-11-04): the single-host DRAM adapter now runs on an AWS NVIDIA L4.
+Llama and Qwen pressure probes restored native Mooncake objects and matched
+baseline output hashes for every request in both passes. Real CUDA tests also
+check multi-group copy isolation and missing/corrupt/null-group fallback. The
+current adapter is substantially slower than baseline on these small-model
+probes; these results establish correctness, not a performance benefit.
+Latest evidence is in
+[`benchmarks/results/hybrid_l4_adapter/`](benchmarks/results/hybrid_l4_adapter/).
+The older measurements below describe the earlier systems and flag composition.
 Benchmark evidence is in
 [`benchmarks/results/`](benchmarks/results/) and the reproducible client and launch
 scripts are in [`benchmarks/`](benchmarks/).
@@ -237,12 +243,24 @@ the saved samples explicitly mark that limitation. Outstanding plans count
 toward the current shortage; stale commands may retry the same page version.
 These plans are not physical allocation leases.
 
-Nineteen CPU tests pass, including real CPU tensor restore/corruption tests
-with stubbed vLLM interfaces. CUDA fences, native Mooncake behavior, exact
-greedy model parity, Qwen boundary-state reuse, and policy performance remain
-unmeasured. The 10/2/1 ms policy costs are uncalibrated placeholders. Both
-model snapshot folders are empty in this checkout; the gated Llama download
-requires existing authorized Hugging Face access or a supplied snapshot path.
+Forty-one CPU tests pass, including real CPU tensor restore/corruption tests
+with stubbed vLLM interfaces. The native vLLM hash index is used for eviction
+snapshots; the pinned native mixin leaves its legacy dictionary empty. CUDA
+snapshots and restores batch copies across blocks. Demand reads have a separate
+executor; catalog pins protect native lifetime while invalidation immediately
+hides failed objects. A persistent WAL connection avoids checkpointing every
+small catalog transaction. Donor commands trim the native mapped reserve before
+acknowledgment, and reserve reuse does not count as projected GPU growth.
+
+On a fresh `g6.2xlarge` L4, Llama restored 5,040 logical blocks and Qwen restored
+64 complete multi-group bundles under 1 GiB KV pressure. Each completed 128
+requests, with exact full-set hash parity against same-host baselines. Neither
+latest run recorded transfer failures or recomputations. Llama's return p95 TTFT
+was 2,301 ms versus baseline's 149 ms; Qwen's was 1,044 versus 199 ms. Dense
+owned-buffer transfers are working but expensive at these model sizes. The
+10/2/1 ms policy costs remain uncalibrated placeholders; no joint-policy
+performance benefit is established. Both pinned model snapshots are present
+and fingerprinted. See the [runtime guide](hybrid_cache/README.md).
 
 ### Current integration boundary
 

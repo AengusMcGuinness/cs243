@@ -1,18 +1,19 @@
 # Hybrid evaluation campaign
 
-The new adapter has CPU tests but no measured GPU results yet. A corrected native
-composition and native physical map/unmap smoke test passed on an L4; see
-`results/hybrid_l4_g6x/`. These checks do not validate the adapter or joint policy.
-The host has shut down. Run the campaign on a replacement prepared GPU host.
-Historical raw results remain separate.
+The adapter now has 41 passing CPU tests and real L4 correctness probes for both
+models, with acknowledged native Store restores and exact full-set output parity.
+CUDA multi-group corruption/miss/null-destination checks also pass. See
+`results/hybrid_l4_adapter/`. These small-model probes are slower than baseline;
+they establish integration correctness, not a latency or joint-policy benefit.
+The older native composition results remain in `results/hybrid_l4_g6x/`.
 
 ## Model downloads
 
 Use the exact revisions in [weights/README.md](../weights/README.md). Both local
 snapshots are complete, structurally validated, and fingerprinted. The GPU host
 downloaded the same revisions and produced matching fingerprints. Evidence is
-in `results/hybrid_setup/model_verification.json`. Shell networking remains
-restricted; AWS operations succeeded through the AWS MCP connector.
+in `results/hybrid_setup/model_verification.json`. In the latest continuation,
+shell networking and authenticated GitHub reads work; AWS uses the AWS MCP connector.
 
 After downloads, run `prepare_hybrid.py` through the runners to fingerprint all
 weight shards and tokenizer/config files. Do not substitute revisions silently.
@@ -95,7 +96,8 @@ run directory with evidence references and these verified fields:
 
 Set fields only when their evidence exists. `cross_model_reclaim_verified` is
 required for adapter burst treatments. Native manager page releases do not by
-themselves prove a physical CUDA unmap; this instrumentation remains unfinished.
+themselves prove a physical CUDA unmap. The optional native mapping patch now
+exposes separate confirmed counters; the CUDA smoke test checks their meaning.
 The evaluator leaves a run invalid while evidence is absent. An `OK` status or
 a lower return latency alone is insufficient.
 

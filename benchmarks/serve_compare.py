@@ -12,6 +12,8 @@ import http.client
 import json
 import math
 import statistics
+import subprocess
+import sys
 import time
 from pathlib import Path
 
@@ -130,7 +132,10 @@ def main():
     parser.add_argument("--input-tokens", type=int, default=256)
     parser.add_argument("--output-tokens", type=int, default=32)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--hybrid-failure", choices=["missing", "corrupt"])
     args = parser.parse_args()
+    if args.hybrid_failure and args.phase != "reuse":
+        parser.error("hybrid failure injection requires the two-pass reuse phase")
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
     prompts = make_prompts(tokenizer, args.requests, args.input_tokens, args.phase)
@@ -149,6 +154,9 @@ def main():
         result["requests" if round_no == rounds - 1 else f"requests_round{round_no + 1}"] = rows
         print(json.dumps({key: summary}, indent=2))
         failed = failed or not summary["succeeded"] or summary["failed"]
+        if round_no == 0 and args.hybrid_failure:
+            subprocess.run([sys.executable, str(Path(__file__).with_name("inject_store_failure.py")),
+                            "--run-dir", str(args.output.parent), "--mode", args.hybrid_failure], check=True)
     if args.phase == "reuse":
         first = {r["index"]: r.get("output_sha256") for r in result["requests_round1"] if r["ok"]}
         second = {r["index"]: r.get("output_sha256") for r in result["requests"] if r["ok"]}

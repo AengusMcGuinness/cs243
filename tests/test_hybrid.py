@@ -7,6 +7,7 @@ import json
 from pathlib import Path
 import sys
 import threading
+import time
 import types
 
 import pytest
@@ -33,7 +34,7 @@ class Store:
         self.before_get()
         return self.data.get(key)
 
-    def remove(self, key):
+    def remove(self, key, force=False):
         if self.remove_status == 0:
             self.data.pop(key, None)
         return self.remove_status
@@ -111,6 +112,14 @@ def test_pending_and_stale_completion_are_not_hits(catalog):
     assert not catalog.contains(["a"])
 
 
+def test_only_one_invalidator_owns_native_deletion(catalog):
+    ticket = catalog.reserve("a", "model", 100)
+    assert catalog.publish("a", ticket)
+    assert catalog.retire("a") == ("a", ticket)
+    assert catalog.retire("a") is None
+    assert catalog.deletion_candidate() is None
+
+
 def test_native_failure_never_advertises_a_hit(catalog):
     store = Store()
     store.put_status = -200
@@ -181,6 +190,27 @@ def test_staging_backpressure_drops_without_freeing_inflight_buffer(catalog):
         tier.close()
 
 
+def test_duplicate_pending_put_does_not_evict_an_unrelated_object(catalog):
+    store = Store()
+    tier = Tier(store, catalog, "model", 2048)
+    release, started = threading.Event(), threading.Event()
+    try:
+        tier.submit({"victim": b"cached"}, {}).result()
+        def blocked():
+            started.set()
+            assert release.wait(3)
+        store.before_put = blocked
+        first = tier.submit({"pending": b"value"}, {})
+        assert started.wait(1)
+        assert tier.submit({"pending": b"value"}, {}).result() == set()
+        assert catalog.contains(["victim"]) == {"victim"}
+        release.set()
+        assert first.result() == {"pending"}
+    finally:
+        release.set()
+        tier.close()
+
+
 def test_get_timeout_keeps_reader_pin_until_native_completion(catalog):
     release, started = threading.Event(), threading.Event()
     store = Store()
@@ -199,6 +229,52 @@ def test_get_timeout_keeps_reader_pin_until_native_completion(catalog):
         release.set()
         tier.close()
     assert catalog.deletion_candidate()[0] == "a"
+
+
+def test_demand_get_does_not_wait_for_background_put(catalog):
+    store = Store()
+    tier = Tier(store, catalog, "model", 512, timeout_s=.2, workers=1)
+    release, started = threading.Event(), threading.Event()
+    try:
+        tier.submit({"ready": b"cached"}, {}).result()
+        def blocked():
+            started.set()
+            assert release.wait(3)
+        store.before_put = blocked
+        future = tier.submit({"pending": b"new"}, {})
+        assert started.wait(1)
+        assert tier.get("ready") == b"cached"
+        assert catalog.contains(["pending"]) == set()
+        release.set()
+        assert future.result() == {"pending"}
+    finally:
+        release.set()
+        tier.close()
+
+
+def test_timeout_invalidation_hides_hit_but_retains_native_reader_pin(catalog):
+    release, started = threading.Event(), threading.Event()
+    store = Store()
+    tier = Tier(store, catalog, "model", 512, timeout_s=.02)
+    try:
+        tier.submit({"a": b"value"}, {}).result()
+        def blocked():
+            started.set()
+            assert release.wait(3)
+        store.before_get = blocked
+        assert tier.get("a") is None
+        assert started.is_set()
+        tier.invalidate("a")
+        assert catalog.contains(["a"]) == set()
+        assert not catalog.pin("a")
+        assert catalog.deletion_candidate() is None
+        assert store.data["a"] == b"value"
+        assert catalog.snapshot()["occupied_and_reserved_bytes"] == 5
+    finally:
+        release.set()
+        tier.close()
+    assert "a" not in store.data
+    assert catalog.snapshot()["occupied_and_reserved_bytes"] == 0
 
 
 def candidate(model, page, probability, age=10, pinned=False):
@@ -386,6 +462,74 @@ def test_engine_hook_attaches_current_connector_once(connector_module, monkeypat
             assert connector.state == (connector, engine)
 
 
+@pytest.mark.parametrize("duplicate", [False, True])
+def test_eviction_snapshots_native_hash_index(connector_module, catalog, duplicate):
+    m, ns = connector_module, types.SimpleNamespace
+    prefix = b"p" * 32
+    keys = [prefix + group.to_bytes(4, "big") for group in range(2)]
+    blocks = [ns(block_id=1, ref_cnt=0), ns(block_id=2, ref_cnt=0)]
+    pinned = ns(block_id=3, ref_cnt=1)
+    index = {keys[0]: blocks[0], keys[1]: ({3: pinned, 2: blocks[1]} if duplicate else blocks[1])}
+    state = object.__new__(m.EngineState)
+    state.pool = ns(_cached_blocks={}, cached_block_hash_to_block=ns(_cache=index),
+                    _block_id_to_key={1: keys[0], 2: keys[1]},
+                    _evictable_blocks={b.block_id: b for b in blocks},
+                    kv_block_pool=[None, *blocks, pinned],
+                    _page_eviction=ns(page_id=lambda bid: bid))
+    snapshots = []
+    def rpc(fn, args):
+        snapshots.append(args)
+        return [True]
+    state.engine = ns(model_executor=ns(collective_rpc=rpc))
+    state.connector = ns(group_ids=(0, 1), groups=[None, None], key=lambda h: h.hex(),
+                         config={"policy": "independent"})
+    state.model, state.catalog, state.forced_action = "model", catalog, None
+    state.page = lambda pid: ([pid], "version")
+    state.original_evict = lambda ids: len(ids)
+    assert state.evict([1, 2]) == 2
+    assert snapshots == [({prefix.hex(): [1, 2]}, {"1": [prefix.hex()], "2": [prefix.hex()]})]
+    # A group with only a live request's block cannot form a saved bundle.
+    index[keys[1]] = pinned
+    snapshots.clear()
+    state.evict([1])
+    assert snapshots == []
+
+
+def test_allocation_reuses_mapped_reserve_before_planning_donors(connector_module):
+    state = object.__new__(connector_module.EngineState)
+    state.tick = lambda **kw: None
+    planned = []
+    state.control = types.SimpleNamespace(plan=planned.append)
+    state.manager = types.SimpleNamespace(num_avail_blocks=0, reserved_blocks=[],
+        block_mem_size=32768, page_size=2097152, num_layers=16, num_kv_buffers=1,
+        page_allocator=types.SimpleNamespace(get_num_reserved_pages=lambda: 1))
+    state.original_allocate = lambda n: n
+    assert state.allocate(64) == 64
+    assert planned == [0]
+    state.allocate(65)
+    assert planned == [0, 33554432]
+
+
+def test_reclaim_unmaps_reserve_before_acknowledging_donor(connector_module, catalog):
+    state = object.__new__(connector_module.EngineState)
+    calls = []
+    state.model, state.catalog = "model", catalog
+    state.control = types.SimpleNamespace(
+        commands=lambda _: [(1, "7", "v", "demote", time.time())],
+        ack=lambda *args: calls.append(("ack", *args)), publish=lambda *a, **kw: None)
+    state.page = lambda _: ([1, 2], "v")
+    state.evict = lambda bids: calls.append(("evict", bids))
+    state.manager = types.SimpleNamespace(trim=lambda: calls.append(("trim",)),
+        page_size=2097152, num_layers=16, num_kv_buffers=1,
+        observability_snapshot_dict=lambda **kw: {"total_mapped_bytes": 0},
+        operation_snapshot_dict=lambda **kw: {}, page_allocator=object())
+    state.connector = types.SimpleNamespace(config={})
+    state.pool = types.SimpleNamespace(_page_eviction=types.SimpleNamespace(pages={}))
+    state.seen = {}
+    state.tick(force=True)
+    assert calls == [("evict", [1, 2]), ("trim",), ("ack", 1, "executed")]
+
+
 def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, tmp_path, monkeypatch):
     m = connector_module
     torch = pytest.importorskip("torch")
@@ -405,7 +549,7 @@ def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, 
                          1: [(f"state{i}", recurrent[:, i]) for i in range(2)]}
     original_attn, original_state = attention.clone(), recurrent.clone()
     try:
-        connector.snapshot({"key": [1, 1]}, {"page": ["key"]})
+        connector.snapshot({"key": [1, 1], "second": [3, 3]}, {"page": ["key", "second"]})
         # Drain writes before the simulated remote lookup.
         store = connector.tier.store
         connector.tier.close()
@@ -420,16 +564,21 @@ def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, 
         assert torch.equal(recurrent[2], original_state[1])
         assert torch.equal(attention[[0, 1, 3]], original_attn[[0, 1, 3]])
         assert torch.equal(recurrent[[0, 1, 3]], original_state[[0, 1, 3]])
+        metadata.loads = [m.Load("batch", ["key", "second"], ([2, 1], [2, 1]), 0)]
+        connector.start_load_kv(None)
+        assert not connector.get_block_ids_with_load_errors()
+        assert torch.equal(attention[[2, 1]], original_attn[[1, 3]])
+        assert torch.equal(recurrent[[2, 1]], original_state[[1, 3]])
         before = attention.clone(), recurrent.clone()
         metadata.loads = [m.Load("null-state", ["key"], ([2], [0]), 0)]
         connector.start_load_kv(None)
         assert connector.get_block_ids_with_load_errors() == {2}
         assert torch.equal(attention, before[0]) and torch.equal(recurrent, before[1])
         # Corruption must reject the whole multi-group bundle before any copy.
-        metadata.loads = [m.Load("corrupt", ["key"], ([2], [2]), 0)]
-        store.data["key"] = store.data["key"][:-1] + b"x"
+        metadata.loads = [m.Load("corrupt", ["key", "second"], ([2, 1], [2, 1]), 0)]
+        store.data["second"] = store.data["second"][:-1] + b"x"
         connector.start_load_kv(None)
-        assert connector.get_block_ids_with_load_errors() == {2}
+        assert connector.get_block_ids_with_load_errors() == {1, 2}
         assert torch.equal(attention, before[0]) and torch.equal(recurrent, before[1])
     finally:
         connector.tier.close()
