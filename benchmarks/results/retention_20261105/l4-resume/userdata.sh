@@ -3,6 +3,7 @@ set -euo pipefail
 exec > >(tee -a /var/log/cs243-retention-bootstrap.log) 2>&1
 # A boot-time backstop exists even if network access or dependency setup fails.
 /sbin/shutdown -h +240
+deadline=$(date -u -d '+3 hours 50 minutes' '+%Y-%m-%d %H:%M:%S UTC')
 export DEBIAN_FRONTEND=noninteractive
 apt-get update -q
 apt-get install -y -q python3-venv python3-dev build-essential ninja-build git bc pkg-config
@@ -32,7 +33,6 @@ CS243_RECOVER
 chown -R ubuntu:ubuntu /home/ubuntu/cs243 /home/ubuntu/cs243-venv /home/ubuntu/results /home/ubuntu/bootstrap_retention.sh /home/ubuntu/run_retention_campaign.sh /home/ubuntu/cs243-case-checkpoint
 chmod 755 /home/ubuntu/cs243-case-checkpoint
 sed -i 's/^systemctl stop cs243-expiry.timer$/systemctl stop cs243-expiry.timer || true/' /home/ubuntu/cs243/benchmarks/install_remote_safety.sh
-deadline=$(date -u -d '+3 hours 50 minutes' '+%Y-%m-%d %H:%M:%S UTC')
 bash /home/ubuntu/cs243/benchmarks/install_remote_safety.sh cs243-hybrid-060795944533-us-east-1 "$deadline"
 python3 - <<'CS243_JOURNAL'
 from pathlib import Path
