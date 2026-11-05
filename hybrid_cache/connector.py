@@ -20,6 +20,7 @@ import threading
 import time
 
 import torch
+import numpy as np
 from vllm.distributed.kv_transfer.kv_connector.v1.base import (
     KVConnectorBase_V1, KVConnectorHandshakeMetadata, KVConnectorMetadata,
     KVConnectorRole, SupportsHMA,
@@ -31,6 +32,7 @@ from vllm.v1.core.kv_cache_utils import (
 
 from .core import Candidate, Catalog, Tier, block_key, digest, pack, unpack
 from .control import Control
+from .profiling import recorder
 
 _worker = None
 logger = logging.getLogger(__name__)
@@ -231,7 +233,9 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
     def snapshot(self, bundles, page_keys):
         # This RPC is ordered after all earlier model work. References remain
         # held on the scheduler thread until the owned host copy has completed.
-        torch.cuda.synchronize()
+        profile = recorder()
+        with profile.span("snapshot_fence"):
+            torch.cuda.synchronize()
         payloads = {}
         staged = 0
         assert self.tier is not None
@@ -250,10 +254,12 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         buffers = {key: [] for key, _ in selected}
         if selected:
             for i, (label, _) in enumerate(selected[0][1]):
-                host = torch.stack([views[i][1] for _, views in selected]).cpu()
+                with profile.span("snapshot_gather_d2h"):
+                    host = torch.stack([views[i][1] for _, views in selected]).cpu()
                 for j, (key, _) in enumerate(selected):
                     buffers[key].append((label, host[j].reshape(-1).view(torch.uint8).numpy().tobytes()))
-            payloads = {key: pack(key, parts) for key, parts in buffers.items()}
+            with profile.span("snapshot_pack", blocks=len(buffers)):
+                payloads = {key: pack(key, parts) for key, parts in buffers.items()}
         torch.cuda.synchronize()
         self.tier.submit(payloads, page_keys)
         # Snapshot lifetime is independent of the GPU slot generation now.
@@ -268,7 +274,8 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         start = num_computed_tokens // self.block_size
         keys = [self.key(request.block_hashes[(i + 1) * self.block_size // self.hash_size - 1])
                 for i in range(start, end)]
-        ready = self.catalog.contains(keys) if keys else set()
+        with recorder().span("catalog_lookup", trace_id=request.request_id, blocks=len(keys)):
+            ready = self.catalog.contains(keys) if keys else set()
         length = 0
         for key in keys:
             if key not in ready:
@@ -297,19 +304,28 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         if not isinstance(metadata, Metadata):
             raise TypeError("invalid hybrid metadata")
         assert self.tier is not None
+        profile = recorder()
         for load in metadata.loads:
             staged = []
             total = 0
+            started = time.perf_counter_ns()
+            cuda_events = []
+            packed_restore = self.config.get("restore_mode", "legacy") == "packed"
             try:
+                owned_buffers = None
+                values = self.tier.get_many(load.keys, trace_id=load.request_id) if packed_restore else None
+                if packed_restore and values is None:
+                    raise ValueError("Store batch miss or timeout")
                 for i, key in enumerate(load.keys, load.start):
                     views = self._views([ids[i] for ids in load.block_ids])
                     expected = [(label, v.numel() * v.element_size()) for label, v in views]
-                    value = self.tier.get(key)
+                    value = values[i - load.start] if packed_restore else self.tier.get(key, trace_id=load.request_id)
                     if value is None:
                         self.tier.invalidate(key)
                         raise ValueError("Store miss or timeout")
                     try:
-                        buffers = unpack(key, value, expected)
+                        with profile.span("unpack_validate", trace_id=load.request_id, bytes=len(value)):
+                            buffers = unpack(key, value, expected, zero_copy=packed_restore)
                     except ValueError:
                         self.tier.invalidate(key)
                         raise
@@ -321,15 +337,15 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                 # before copying anything into GPU tensors.
                 entries = [(group, label, tensor) for group in self.group_ids
                            for label, tensor in self.tensors[group]]
-                for j, (group, _, tensor) in enumerate(entries):
-                    parts = staged[j::len(entries)]
-                    source = torch.stack([
-                        torch.frombuffer(bytearray(data), dtype=torch.uint8)
-                        .view(view.dtype).reshape(view.shape) for view, data in parts])
-                    ids = load.block_ids[group][load.start:load.start + len(load.keys)]
-                    indices = torch.tensor(ids, dtype=torch.long, device=tensor.device)
-                    tensor.index_copy_(0, indices, source.to(tensor.device))
-                torch.cuda.synchronize()
+                if packed_restore:
+                    owned_buffers = self._restore_packed(load, staged, entries, profile, cuda_events)
+                else:
+                    self._restore_legacy(load, staged, entries, profile, cuda_events)
+                with profile.span("cuda_fence", trace_id=load.request_id):
+                    torch.cuda.synchronize()
+                for begin, end, scatter_end in cuda_events:
+                    profile.event("h2d_cuda", int(begin.elapsed_time(end) * 1e6), trace_id=load.request_id)
+                    profile.event("scatter_cuda", int(end.elapsed_time(scatter_end) * 1e6), trace_id=load.request_id)
                 pages = {int(bid) * self.page_bytes // self.page_size
                          for g, ids in enumerate(load.block_ids)
                          for bid in ids[load.start:load.start + len(load.keys)] if bid}
@@ -338,13 +354,78 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                                    restore_page_bundles_touched_total=len(pages),
                                    bytes_restored_total=sum(len(data) for _, data in staged))
             except Exception:
-                # Returning every destination block allows vLLM's recompute
-                # policy to invalidate the entire multi-group load.
                 self.errors.update(bid for ids in load.block_ids for bid in ids if bid)
                 self.catalog.count(self.model, recomputations_total=1)
                 logger.warning("Hybrid restore failed for %s; recomputing prefix",
                                load.request_id, exc_info=True)
+            finally:
+                profile.event("restore_request", time.perf_counter_ns() - started,
+                              trace_id=load.request_id, bytes=total, blocks=len(load.keys))
             self.received.add(load.request_id)
+
+    def _restore_legacy(self, load, staged, entries, profile, cuda_events):
+        for j, (group, _, tensor) in enumerate(entries):
+            parts = staged[j::len(entries)]
+            with profile.span("cpu_assemble", trace_id=load.request_id):
+                source = torch.stack([
+                    torch.frombuffer(bytearray(data), dtype=torch.uint8)
+                    .view(view.dtype).reshape(view.shape) for view, data in parts])
+            ids = load.block_ids[group][load.start:load.start + len(load.keys)]
+            with profile.span("index_metadata", trace_id=load.request_id):
+                indices = torch.tensor(ids, dtype=torch.long, device=tensor.device)
+            if profile.enabled:
+                begin, end, scatter_end = (torch.cuda.Event(enable_timing=True) for _ in range(3))
+                begin.record()
+            with profile.span("h2d_wall", trace_id=load.request_id,
+                              bytes=source.numel() * source.element_size()):
+                device_source = source.to(tensor.device)
+            if profile.enabled:
+                end.record()
+            with profile.span("scatter_submit", trace_id=load.request_id):
+                tensor.index_copy_(0, indices, device_source)
+            if profile.enabled:
+                scatter_end.record()
+                cuda_events.append((begin, end, scatter_end))
+
+    def _restore_packed(self, load, staged, entries, profile, cuda_events):
+        # All checksums/groups have passed before this method is called. Views
+        # keep their immutable native payloads alive until the owned pinned
+        # slab has been filled. One slab transfer replaces many pageable copies.
+        device = entries[0][2].device
+        size = sum(len(data) for _, data in staged)
+        with profile.span("cpu_assemble", trace_id=load.request_id, bytes=size):
+            host = torch.empty(size, dtype=torch.uint8, pin_memory=device.type == "cuda")
+            target = host.numpy()
+            regions = []
+            offset = 0
+            for j, (group, _, tensor) in enumerate(entries):
+                begin = offset
+                parts = staged[j::len(entries)]
+                for _, data in parts:
+                    target[offset:offset + len(data)] = np.frombuffer(data, dtype=np.uint8)
+                    offset += len(data)
+                regions.append((group, tensor, begin, offset, parts[0][0].shape))
+        if profile.enabled:
+            start, transferred, scattered = (torch.cuda.Event(enable_timing=True) for _ in range(3))
+            start.record()
+        with profile.span("h2d_wall", trace_id=load.request_id, bytes=size):
+            values = host.to(device, non_blocking=device.type == "cuda")
+        if profile.enabled:
+            transferred.record()
+        indices = {}
+        for group, tensor, begin, end, shape in regions:
+            if group not in indices:
+                with profile.span("index_metadata", trace_id=load.request_id):
+                    ids = load.block_ids[group][load.start:load.start + len(load.keys)]
+                    indices[group] = torch.tensor(ids, dtype=torch.long, device=device)
+            source = values[begin:end].view(tensor.dtype).reshape((len(load.keys), *shape))
+            with profile.span("scatter_submit", trace_id=load.request_id):
+                tensor.index_copy_(0, indices[group], source)
+        if profile.enabled:
+            scattered.record()
+            cuda_events.append((start, transferred, scattered))
+        # The caller retains both buffers through its explicit completion fence.
+        return host, values
 
     def get_finished(self, finished_req_ids):
         received, self.received = self.received, set()
@@ -532,7 +613,8 @@ class EngineState:
             # Only RPC/transport failures propagate: freeing after an unconfirmed
             # worker RPC would leave GPU lifetime safety uncertain. Store misses
             # and admission failures are handled inside the owned-buffer tier.
-            replies = self.engine.model_executor.collective_rpc(worker_snapshot, args=(all_bundles, pages))
+            with recorder().span("snapshot_rpc", blocks=len(all_bundles)):
+                replies = self.engine.model_executor.collective_rpc(worker_snapshot, args=(all_bundles, pages))
             if replies != [True]:
                 raise RuntimeError(f"hybrid snapshot fence failed: {replies}")
         else:

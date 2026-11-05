@@ -20,6 +20,8 @@ import threading
 import time
 import uuid
 
+from .profiling import recorder
+
 
 def digest(value) -> str:
     return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(",", ":"),
@@ -44,23 +46,28 @@ def pack(key: str, buffers: list[tuple[str, bytes]]) -> bytes:
     return struct.pack(">I", len(header)) + header + body
 
 
-def unpack(key: str, payload: bytes, expected: list[tuple[str, int]]) -> list[bytes]:
+def unpack(key: str, payload: bytes, expected: list[tuple[str, int]], *, zero_copy=False):
     if len(payload) < 4:
         raise ValueError("truncated bundle")
     size, = struct.unpack(">I", payload[:4])
     if size > 1024 * 1024 or size > len(payload) - 4:
         raise ValueError("invalid bundle header length")
     header = json.loads(payload[4:4 + size])
-    body = payload[4 + size:]
+    profile = recorder()
+    with profile.span("unpack_body_copy", bytes=len(payload) - 4 - size):
+        body = memoryview(payload)[4 + size:] if zero_copy else payload[4 + size:]
+    with profile.span("checksum", bytes=len(body)):
+        checksum = hashlib.sha256(body).hexdigest()
     if (header.get("schema") != 1 or header.get("key") != key
             or header.get("buffers") != [[label, n] for label, n in expected]
             or len(body) != sum(n for _, n in expected)
-            or hashlib.sha256(body).hexdigest() != header.get("sha256")):
+            or checksum != header.get("sha256")):
         raise ValueError("bundle identity, groups, layout, length, or checksum mismatch")
     result, offset = [], 0
-    for _, n in expected:
-        result.append(body[offset:offset + n])
-        offset += n
+    with profile.span("unpack_slices", bytes=len(body)):
+        for _, n in expected:
+            result.append(body[offset:offset + n])
+            offset += n
     return result
 
 
@@ -186,6 +193,26 @@ class Catalog:
             return db.execute("SELECT key,ticket FROM objects WHERE key=? "
                               "AND state='deleting' AND readers=0", (key,)).fetchone()
 
+    def pin_many(self, keys, max_bytes):
+        if len(set(keys)) != len(keys):
+            raise ValueError("duplicate read keys")
+        with self.transaction() as db:
+            rows = [db.execute("SELECT size FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()
+                    for key in keys]
+            if any(row is None for row in rows) or sum(row[0] for row in rows) > max_bytes:
+                return False
+            db.executemany("UPDATE objects SET readers=readers+1,touched=? WHERE key=?",
+                           [(time.time(), key) for key in keys])
+            return True
+
+    def unpin_many(self, keys):
+        with self.transaction() as db:
+            db.executemany("UPDATE objects SET readers=readers-1 WHERE key=? AND readers>0",
+                           [(key,) for key in keys])
+            return [row for key in keys if (row := db.execute(
+                "SELECT key,ticket FROM objects WHERE key=? AND state='deleting' AND readers=0",
+                (key,)).fetchone())]
+
     def deletion_candidate(self, incoming_owner: str | None = None) -> tuple[str, str] | None:
         with self.transaction() as db:
             row = db.execute("SELECT victim.key,victim.ticket FROM objects AS victim "
@@ -304,32 +331,84 @@ class Tier:
                 self.catalog.count(self.model, staging_bytes=-size)
         return self.executor.submit(write)
 
-    def get(self, key: str) -> bytes | None:
+    def get(self, key: str, *, trace_id=None) -> bytes | None:
         # Bound queued timed-out reads as well as active native operations.
         with self._lock:
             if self._reads >= 2:
                 return None
             self._reads += 1
-        if not self.catalog.pin(key):
+        profile = recorder()
+        with profile.span("catalog_pin", trace_id=trace_id):
+            pinned = self.catalog.pin(key)
+        if not pinned:
             with self._lock:
                 self._reads -= 1
             return None
 
         def read():
             try:
-                value = self.store.get(key)
+                with profile.span("native_get", trace_id=trace_id) as event:
+                    value = self.store.get(key)
+                    event["bytes"] = len(value) if isinstance(value, bytes) else 0
                 if not isinstance(value, bytes) or not value:
                     self.catalog.count(self.model, store_misses_total=1)
                 return value if isinstance(value, bytes) and value else None
             finally:
-                deferred_delete = self.catalog.unpin(key)
+                with profile.span("catalog_unpin", trace_id=trace_id):
+                    deferred_delete = self.catalog.unpin(key)
                 if deferred_delete is not None:
                     self.executor.submit(self._delete, *deferred_delete)
                 with self._lock:
                     self._reads -= 1
+        queued = time.perf_counter_ns()
+        def queued_read():
+            profile.event("read_queue", time.perf_counter_ns() - queued, trace_id=trace_id)
+            return read()
+        future = self.read_executor.submit(queued_read)
+        try:
+            with profile.span("get_wait", trace_id=trace_id):
+                return future.result(timeout=self.timeout_s)
+        except Exception:
+            self.catalog.count(self.model, get_failures_total=1)
+            return None
+
+    def get_many(self, keys, *, trace_id=None):
+        """One catalog lease per request; a timeout retains every native read pin."""
+        with self._lock:
+            if self._reads >= 2:
+                return None
+            self._reads += 1
+        profile = recorder()
+        with profile.span("catalog_pin", trace_id=trace_id, blocks=len(keys)):
+            pinned = self.catalog.pin_many(keys, self.staging_bytes)
+        if not pinned:
+            with self._lock:
+                self._reads -= 1
+            return None
+
+        def read():
+            try:
+                values = []
+                for key in keys:
+                    with profile.span("native_get", trace_id=trace_id) as event:
+                        value = self.store.get(key)
+                        event["bytes"] = len(value) if isinstance(value, bytes) else 0
+                    if not isinstance(value, bytes) or not value:
+                        self.catalog.count(self.model, store_misses_total=1)
+                        return None
+                    values.append(value)
+                return values
+            finally:
+                with profile.span("catalog_unpin", trace_id=trace_id, blocks=len(keys)):
+                    deferred = self.catalog.unpin_many(keys)
+                for victim in deferred:
+                    self.executor.submit(self._delete, *victim)
+                with self._lock:
+                    self._reads -= 1
         future = self.read_executor.submit(read)
         try:
-            return future.result(timeout=self.timeout_s)
+            with profile.span("get_wait", trace_id=trace_id):
+                return future.result(timeout=self.timeout_s)
         except Exception:
             self.catalog.count(self.model, get_failures_total=1)
             return None

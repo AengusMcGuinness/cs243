@@ -116,6 +116,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--store-bytes", type=int, required=True, help="aggregate segment contribution across engines")
+    p.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
     p.add_argument("--engines", type=int, default=2)
     p.add_argument("--gpu-kv-bytes", type=int, required=True)
     p.add_argument("--policy", choices=["independent", "joint"], required=True)
@@ -143,7 +144,7 @@ def main():
                 "local_buffer_size": args.staging_bytes, "protocol": "tcp", "device_name": ""}
     (args.out / "mooncake.json").write_text(json.dumps(mooncake, indent=2) + "\n")
     config = {"namespace": uuid.uuid4().hex, "catalog": str((args.out / "hybrid.sqlite").resolve()),
-              "policy": args.policy, "gpu_kv_bytes": args.gpu_kv_bytes,
+              "policy": args.policy, "restore_mode": args.restore_mode, "gpu_kv_bytes": args.gpu_kv_bytes,
               "store_segment_bytes_total": args.store_bytes,
               # Reserve fragmentation/allocator headroom in the native Store.
               "store_admission_bytes": admission,

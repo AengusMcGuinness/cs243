@@ -121,7 +121,8 @@ resource_monitor_pid=$!
 
 if [[ $scenario == pressure ]]; then
   phases=(reuse)
-  client_args=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
+  client_args=(--requests "${BENCH_REQUESTS:-64}" --concurrency "${BENCH_CONCURRENCY:-4}"
+    --input-tokens "${BENCH_INPUT_TOKENS:-1536}" --output-tokens "${BENCH_OUTPUT_TOKENS:-16}")
   if [[ -n ${BENCH_INJECT_FAILURE_MODE:-} ]]; then
     [[ $mode == independent || $mode == joint ]] || { echo 'Failure injection requires an adapter' >&2; exit 2; }
     client_args+=(--hybrid-failure "$BENCH_INJECT_FAILURE_MODE")

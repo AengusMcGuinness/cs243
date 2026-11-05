@@ -19,6 +19,7 @@ bench_prepare() {
     [[ $mode == joint ]] && policy=joint
     local args=(--out "$out" --engines "$engines" --gpu-kv-bytes "$BENCH_GPU_KV_BYTES"
       --store-bytes "${BENCH_STORE_BYTES:-6442450944}" --policy "$policy"
+      --restore-mode "${BENCH_RESTORE_MODE:-packed}"
       --staging-bytes "${BENCH_STAGING_BYTES:-268435456}"
       --model-floor-bytes "${BENCH_MODEL_FLOOR_BYTES:-0}")
     if [[ -n ${BENCH_MODEL_STORE_FLOOR_BYTES:-} ]]; then
@@ -31,6 +32,9 @@ bench_prepare() {
 
 bench_connector_args() {
   local model=$1
+  if [[ ${BENCH_PROFILE:-0} == 1 ]]; then
+    env_args+=(HYBRID_PROFILE_DIR="$out/profile")
+  fi
   if [[ ${BENCH_SYNC_SCHEDULING:-0} == 1 || $mode == independent || $mode == joint ]]; then
     vllm_args+=(--no-async-scheduling)
   fi

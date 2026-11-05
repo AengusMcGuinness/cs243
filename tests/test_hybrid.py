@@ -561,13 +561,14 @@ def test_reclaim_unmaps_reserve_before_acknowledging_donor(connector_module, cat
     assert calls == [("evict", [1, 2]), ("trim",), ("ack", 1, "executed")]
 
 
-def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, tmp_path, monkeypatch):
+@pytest.mark.parametrize("restore_mode", ["legacy", "packed"])
+def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, tmp_path, monkeypatch, restore_mode):
     m = connector_module
     torch = pytest.importorskip("torch")
     monkeypatch.setattr(torch.cuda, "synchronize", lambda: None)
     connector = object.__new__(m.HybridConnector)
     connector.model, connector.group_ids, connector.groups = "model", (0, 1), [None, None]
-    connector.config = {"staging_bytes_per_engine": 1048576}
+    connector.config = {"staging_bytes_per_engine": 1048576, "restore_mode": restore_mode}
     connector.catalog = Catalog(tmp_path / "tensors.sqlite", 1048576, "run")
     connector.tier = Tier(Store(), connector.catalog, "model", 1048576)
     connector.page_bytes, connector.page_size = 32768, 2097152
@@ -613,3 +614,42 @@ def test_dense_connector_restore_preserves_neighboring_blocks(connector_module, 
         assert torch.equal(attention, before[0]) and torch.equal(recurrent, before[1])
     finally:
         connector.tier.close()
+
+
+def test_batch_read_timeout_preserves_all_pins(catalog):
+    store = Store()
+    tier = Tier(store, catalog, "model", 512, timeout_s=.02)
+    for key in ("a", "b"):
+        ticket = catalog.reserve(key, "model", 16)
+        catalog.publish(key, ticket)
+        store.data[key] = b"payload"
+    gate = threading.Event()
+    store.before_get = lambda: gate.wait(2)
+    try:
+        assert tier.get_many(["a", "b"]) is None
+        assert catalog.retire("a") is None
+        assert catalog.retire("b") is None
+        assert catalog.snapshot()["occupied_and_reserved_bytes"] == 32
+        gate.set()
+    finally:
+        gate.set()
+        tier.close()
+    assert not store.data
+    assert catalog.snapshot()["occupied_and_reserved_bytes"] == 0
+
+
+def test_batch_read_admission_is_atomic(catalog):
+    ticket = catalog.reserve("a", "model", 16)
+    catalog.publish("a", ticket)
+    assert not catalog.pin_many(["a", "missing"], 512)
+    assert not catalog.pin_many(["a"], 15)
+    assert catalog.retire("a") is not None
+
+
+def test_zero_copy_unpack_owns_payload_and_checks_integrity():
+    payload = pack("key", [("attention", b"abc"), ("state", b"xyz")])
+    views = unpack("key", payload, [("attention", 3), ("state", 3)], zero_copy=True)
+    assert all(isinstance(view, memoryview) and view.obj is payload for view in views)
+    assert [bytes(view) for view in views] == [b"abc", b"xyz"]
+    with pytest.raises(ValueError):
+        unpack("key", payload[:-1] + b"!", [("attention", 3), ("state", 3)], zero_copy=True)

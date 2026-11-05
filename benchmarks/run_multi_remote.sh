@@ -140,7 +140,8 @@ b=$!
 wait $a || status=1
 wait $b || status=1
 
-return_probe=(--requests 64 --concurrency 4 --input-tokens 1536 --output-tokens 16)
+return_probe=(--requests "${BENCH_WARM_REQUESTS:-16}" --concurrency "${BENCH_WARM_CONCURRENCY:-4}"
+  --input-tokens "${BENCH_WARM_INPUT_TOKENS:-1536}" --output-tokens "${BENCH_WARM_OUTPUT_TOKENS:-16}")
 capture_qwen_metrics before_warm
 client "$qwen_model" 8001 unique warm-qwen \
   "${return_probe[@]}" || status=1
@@ -155,7 +156,8 @@ if [[ ${BENCH_SKIP_SKEWED:-0} == 1 ]]; then
 else
   burst_started=$EPOCHREALTIME
   client "$llama_model" 8000 unique skewed-llama \
-    --requests 192 --concurrency 96 --input-tokens 3500 --output-tokens 64 || status=1
+    --requests "${BENCH_BURST_REQUESTS:-192}" --concurrency "${BENCH_BURST_CONCURRENCY:-96}" \
+    --input-tokens "${BENCH_BURST_INPUT_TOKENS:-3500}" --output-tokens "${BENCH_BURST_OUTPUT_TOKENS:-64}" || status=1
   "$venv/bin/python" -c 'import sys; print(float(sys.argv[2])-float(sys.argv[1]))' \
     "$burst_started" "$EPOCHREALTIME" > "$out/skewed_duration_s.txt"
 fi

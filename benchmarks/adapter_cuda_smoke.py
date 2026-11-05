@@ -25,6 +25,7 @@ from hybrid_cache.core import Catalog, Tier, block_key, digest, status_ok
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=Path, required=True)
+    parser.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
     parser.add_argument("--port", type=int, default=50064)
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=False)
@@ -53,7 +54,7 @@ def main():
         connector = object.__new__(HybridConnector)
         connector.model = digest("synthetic-model")
         connector.group_ids, connector.groups = (0, 1), [None, None]
-        connector.config = {"staging_bytes_per_engine": 16 << 20}
+        connector.config = {"staging_bytes_per_engine": 16 << 20, "restore_mode": args.restore_mode}
         connector.catalog = Catalog(args.out / "catalog.sqlite", 32 << 20, namespace)
         connector.tier = Tier(store, connector.catalog, connector.model, 16 << 20)
         connector.received, connector.errors = set(), set()
@@ -100,7 +101,7 @@ def main():
         connector.start_load_kv(None)
         assert connector.get_block_ids_with_load_errors() == {2}
         assert torch.equal(attention, restored_attention) and torch.equal(recurrent, restored_recurrent)
-        result = {"cuda": torch.cuda.get_device_name(), "vllm": version("vllm"),
+        result = {"restore_mode": args.restore_mode, "cuda": torch.cuda.get_device_name(), "vllm": version("vllm"),
                   "mooncake": version("mooncake-transfer-engine-cuda13"),
                   "dense_multi_group_restore": True, "neighbor_blocks_unchanged": True,
                   "null_group_recomputed": True, "corruption_recomputed": True,

@@ -146,14 +146,21 @@ def main():
 
     rounds = 2 if args.phase == "reuse" else 1
     result = {"config": vars(args) | {"output": str(args.output)}}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
     failed = False
     for round_no in range(rounds):
+        phase_start = time.time_ns()
         summary, rows = run_round(args, tokenizer, prompts)
+        phase_end = time.time_ns()
+        with args.output.with_suffix(".phases.jsonl").open("a") as timeline:
+            timeline.write(json.dumps({"round": round_no + 1, "start_wall_ns": phase_start,
+                                       "end_wall_ns": phase_end}) + "\n")
         key = "summary" if round_no == rounds - 1 else f"summary_round{round_no + 1}"
         result[key] = summary
         result["requests" if round_no == rounds - 1 else f"requests_round{round_no + 1}"] = rows
         print(json.dumps({key: summary}, indent=2))
         failed = failed or not summary["succeeded"] or summary["failed"]
+        args.output.write_text(json.dumps(result, indent=2) + "\n")
         if round_no == 0 and args.hybrid_failure:
             subprocess.run([sys.executable, str(Path(__file__).with_name("inject_store_failure.py")),
                             "--run-dir", str(args.output.parent), "--mode", args.hybrid_failure], check=True)
