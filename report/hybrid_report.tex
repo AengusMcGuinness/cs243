@@ -73,68 +73,8 @@ half the common GPU KV budget per model; independent and joint implementations
 share the same aggregate cap elastically. Three repetitions have burst and
 matched-duration idle conditions. Actual worker geometry, native mapped bytes,
 Store capacity, complete request parity, and sampled GPU use are checked.
-The original mechanism probes below are historical and have weaker controls;
+The original mechanism probes in the appendix have weaker controls;
 the later controlled sections state the valid comparison scope.
-
-The original probes used one NVIDIA L4 on AWS \texttt{g6.2xlarge}, with vLLM 0.30.0, kvcached 0.1.6 (\texttt{04ccd1da}), and Mooncake 0.3.13.post1 (single host, DRAM over TCP). All runs used synchronous scheduling and 6\,GiB of Store segments (5.15\,GB admission limit). The original models were Llama-3.2-1B-Instruct (16-token blocks) and Qwen3.5-0.8B (1,024-token blocks). Qwen has recurrent state, so each restore is a multi-group bundle. Single-model pressure probes and their baselines used a 1\,GiB GPU KV budget. The original two-model runs configured a 2\,GiB aggregate elastic KV target. This was a soft controller target: active allocations could exceed it, so those runs do not establish an enforced matched-memory comparison. The original retention-floor runs protected existing Store entries up to a 2.4\,GiB floor per model; this does not reserve future admission headroom; the global-LRU runs reserved none. Each pressure probe sends 64 requests at concurrency 4, with 1,536--1,537 input tokens and 16 output tokens. A first pass fills the cache and evicts, and a return pass repeats the same prompts. Raw data, including per-request records, logs, and Prometheus snapshots, is in \texttt{benchmarks/results/hybrid\_l4\_adapter/}. Parity checks are recomputed from that data in \texttt{VALIDATION.json}.
-
-\section{Historical mechanism probes}
-These initial probes motivated the fixes and controls used in the later experiments.
-Their timings are not pooled with the current campaigns.
-\subsection{Correctness: passes}
-\begin{itemize}
-\item \textbf{Output parity.} Every clean and fault-injected pressure run matched baseline output hashes for all 64 prompts in both passes. Every two-model return matched its warm-phase outputs.
-\item \textbf{Fault recovery.} Before the return pass, we deleted 3,577 acknowledged Store objects in one run and corrupted 3,579 in another, but left them advertised in the catalog. Both runs detected the failure, recomputed 34 and 35 prefixes respectively, and kept exact parity.
-\item \textbf{CUDA checks.} The real-tensor tests passed. Dense multi-group restore left neighboring blocks untouched. Missing, corrupt, and null-destination loads fell back to recompute, and models stayed isolated. Native map/unmap counters were confirmed against CUDA readback.
-\end{itemize}
-
-\subsection{Single-model performance: slower than baseline}
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{llrrrr}
-\toprule
- & & \multicolumn{2}{c}{First pass} & \multicolumn{2}{c}{Return pass} \\
-\cmidrule(lr){3-4}\cmidrule(lr){5-6}
-Model & System & tok/s & p95 TTFT (ms) & tok/s & p95 TTFT (ms) \\
-\midrule
-Llama & Baseline vLLM & 144.3 & 145.8 & 144.3 & 148.9 \\
-Llama & Adapter (independent) & 89.4 & 386.7 & 45.0 & 2,301.0 \\
-\addlinespace
-Qwen & Baseline vLLM & 160.0 & 206.2 & 161.9 & 199.0 \\
-Qwen & Adapter (joint) & 77.5 & 690.7 & 55.6 & 1,043.9 \\
-\bottomrule
-\end{tabular}
-\caption{Clean pressure probes (\texttt{adapter03}, baseline from \texttt{adapter02}). The adapter restored 5,040 Llama blocks (2.64\,GB) and 64 Qwen bundles (2.06\,GB), with no GET failures or recomputations. One run per row.}
-\end{table}
-
-The adapter costs time in both passes. In the first pass, the synchronous snapshot taken before each page is freed cuts throughput by 38--52\%. In the return pass, restoring is \emph{slower than the adapter's own first pass}, which computed prefill from scratch. Each return request moves about 32\,MB (Qwen) or 41\,MB (Llama) through serialization, native Store access, checksumming, and a GPU copy. We divided the bytes restored by the extra return-pass wall time over baseline (15.7\,s for Llama, 12.1\,s for Qwen). Both models give about \textbf{170\,MB/s} of effective restore throughput. The later direct-read and H2D microbenchmarks are much faster than this path, so software overhead dominates. The AWS L4 snapshot reports a current PCIe Gen 4 x8 link; the earlier 25\,GB/s full-width assumption was too high for the tested path. At 170\,MB/s, restoring a 1.5k-token prefix takes longer than the baseline's whole time to first token (140--210\,ms p95), so recomputing wins.
-
-\subsection{Two-model reclaim: mechanism works, no latency gain}
-The workload runs four phases on one GPU: both models serve together (96 each), Qwen warms up (64 requests), Llama runs a skewed burst of unique long prompts (192 requests), and then Qwen returns with its warm prompts (64). Each burst run completed 512 requests; the idle control omitted the burst and completed 320.
-
-\begin{table}[htbp]
-\centering\footnotesize\setlength{\tabcolsep}{4pt}
-\begin{tabular}{lrrrr}
-\toprule
-Run & Qwen KV after burst & Kept / restored & Return p95 TTFT & Return tok/s \\
-\midrule
-Global LRU, joint & 12.6\,MB & 0 / 0 & 458.8\,ms & 94.5 \\
-Global LRU, independent & 12.6\,MB & 0 / 0 & 440.6\,ms & 96.0 \\
-Retention floor, joint (burst) & 12.6\,MB & 64 / 64 & 791.1\,ms & 75.8 \\
-Retention floor, joint (idle control) & 1,988\,MB & 64 / 64 & 1,104.3\,ms & 50.7 \\
-\bottomrule
-\end{tabular}
-\caption{Qwen mapped KV after warm-up was 2.0\,GB in all runs. In the global-LRU runs, Qwen's Store entries were evicted, so its return pass ran ordinary prefill. In the idle control, Llama stayed idle for the burst's measured duration (96.4\,s).}
-\end{table}
-
-\begin{itemize}
-\item \textbf{Reclaim works.} The burst caused 158 more physical unmaps on Qwen, and its mapped KV fell by 99.4\%. In the idle control, Qwen's residency and unmap count did not change before return. This confirms the reclaim came from Llama's demand.
-\item \textbf{Retention floors work.} Without them, Qwen kept 0 of its 64 bundles. With them, all 64 survived in DRAM and were restored without recomputation.
-\item \textbf{Restoring was slower than recomputing.} Return p95 TTFT with 64 DRAM restores (791\,ms) was about 1.7--1.8$\times$ the global-LRU runs, where Qwen simply recomputed (441--459\,ms). This matches the single-model result. These runs used different runtime revisions, so the comparison is suggestive, not exact.
-\item \textbf{The idle control is not a clean no-reclaim comparison.} Qwen's 64 warm prompts need about 2.06\,GB of KV (32\,MB each), slightly more than the roughly 2.0\,GB it had mapped. Qwen had already demoted 28 bundles during warm-up. On a sequential re-scan, each prefix is therefore evicted before it is reused, so the return pass evicted and restored all 64 bundles even without the burst.
-\item \textbf{Joint vs.\ independent.} Under global LRU, the observed return results were similar: 441 vs.\ 459\,ms p95 and 96 vs.\ 95 tok/s. One unpaired trial per policy does not establish equivalence. At that stage, policy costs (10/2/1\,ms) were uncalibrated placeholders; the later sections report the balanced calibrated comparison.
-\item \textbf{The burst itself queues badly.} Llama's skewed burst had p50 TTFT of 35--40\,s in every run. The burst exceeds the configured KV target and queues heavily; the target was not a hard shared allocation limit.
-\end{itemize}
 
 \section{Measured restore profile and optimization}
 A fresh L4 run instrumented catalog operations, native reads, checksum and unpack,
@@ -456,4 +396,66 @@ benchmark instances; see \texttt{resource-audit-final.json} in
 \texttt{l4\_profile/}. The follow-up has since launched new disposable hosts;
 its active resource state and safety deadlines are recorded in the implementation
 handoff and \texttt{retention\_20261105/}. A final cleanup audit is still required.
+\clearpage
+\appendix
+\section{Historical mechanism probes}
+The original probes used one NVIDIA L4 on AWS \texttt{g6.2xlarge}, with vLLM 0.30.0, kvcached 0.1.6 (\texttt{04ccd1da}), and Mooncake 0.3.13.post1 (single host, DRAM over TCP). All runs used synchronous scheduling and 6\,GiB of Store segments (5.15\,GB admission limit). The original models were Llama-3.2-1B-Instruct (16-token blocks) and Qwen3.5-0.8B (1,024-token blocks). Qwen has recurrent state, so each restore is a multi-group bundle. Single-model pressure probes and their baselines used a 1\,GiB GPU KV budget. The original two-model runs configured a 2\,GiB aggregate elastic KV target. This was a soft controller target: active allocations could exceed it, so those runs do not establish an enforced matched-memory comparison. The original retention-floor runs protected existing Store entries up to a 2.4\,GiB floor per model; this does not reserve future admission headroom; the global-LRU runs reserved none. Each pressure probe sends 64 requests at concurrency 4, with 1,536--1,537 input tokens and 16 output tokens. A first pass fills the cache and evicts, and a return pass repeats the same prompts. Raw data, including per-request records, logs, and Prometheus snapshots, is in \texttt{benchmarks/results/hybrid\_l4\_adapter/}. Parity checks are recomputed from that data in \texttt{VALIDATION.json}.
+
+These initial probes motivated the fixes and controls used in the later experiments.
+Their timings are not pooled with the current campaigns.
+\subsection{Correctness: passes}
+\begin{itemize}
+\item \textbf{Output parity.} Every clean and fault-injected pressure run matched baseline output hashes for all 64 prompts in both passes. Every two-model return matched its warm-phase outputs.
+\item \textbf{Fault recovery.} Before the return pass, we deleted 3,577 acknowledged Store objects in one run and corrupted 3,579 in another, but left them advertised in the catalog. Both runs detected the failure, recomputed 34 and 35 prefixes respectively, and kept exact parity.
+\item \textbf{CUDA checks.} The real-tensor tests passed. Dense multi-group restore left neighboring blocks untouched. Missing, corrupt, and null-destination loads fell back to recompute, and models stayed isolated. Native map/unmap counters were confirmed against CUDA readback.
+\end{itemize}
+
+\subsection{Single-model performance: slower than baseline}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{First pass} & \multicolumn{2}{c}{Return pass} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & System & tok/s & p95 TTFT (ms) & tok/s & p95 TTFT (ms) \\
+\midrule
+Llama & Baseline vLLM & 144.3 & 145.8 & 144.3 & 148.9 \\
+Llama & Adapter (independent) & 89.4 & 386.7 & 45.0 & 2,301.0 \\
+\addlinespace
+Qwen & Baseline vLLM & 160.0 & 206.2 & 161.9 & 199.0 \\
+Qwen & Adapter (joint) & 77.5 & 690.7 & 55.6 & 1,043.9 \\
+\bottomrule
+\end{tabular}
+\caption{Clean pressure probes (\texttt{adapter03}, baseline from \texttt{adapter02}). The adapter restored 5,040 Llama blocks (2.64\,GB) and 64 Qwen bundles (2.06\,GB), with no GET failures or recomputations. One run per row.}
+\end{table}
+
+The adapter costs time in both passes. In the first pass, the synchronous snapshot taken before each page is freed cuts throughput by 38--52\%. In the return pass, restoring is \emph{slower than the adapter's own first pass}, which computed prefill from scratch. Each return request moves about 32\,MB (Qwen) or 41\,MB (Llama) through serialization, native Store access, checksumming, and a GPU copy. We divided the bytes restored by the extra return-pass wall time over baseline (15.7\,s for Llama, 12.1\,s for Qwen). Both models give about \textbf{170\,MB/s} of effective restore throughput. The later direct-read and H2D microbenchmarks are much faster than this path, so software overhead dominates. The AWS L4 snapshot reports a current PCIe Gen 4 x8 link; the earlier 25\,GB/s full-width assumption was too high for the tested path. At 170\,MB/s, restoring a 1.5k-token prefix takes longer than the baseline's whole time to first token (140--210\,ms p95), so recomputing wins.
+
+\subsection{Two-model reclaim: mechanism works, no latency gain}
+The workload runs four phases on one GPU: both models serve together (96 each), Qwen warms up (64 requests), Llama runs a skewed burst of unique long prompts (192 requests), and then Qwen returns with its warm prompts (64). Each burst run completed 512 requests; the idle control omitted the burst and completed 320.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Run & Qwen KV after burst & Kept / restored & Return p95 TTFT & Return tok/s \\
+\midrule
+Global LRU, joint & 12.6\,MB & 0 / 0 & 458.8\,ms & 94.5 \\
+Global LRU, independent & 12.6\,MB & 0 / 0 & 440.6\,ms & 96.0 \\
+Retention floor, joint (burst) & 12.6\,MB & 64 / 64 & 791.1\,ms & 75.8 \\
+Retention floor, joint (idle control) & 1,988\,MB & 64 / 64 & 1,104.3\,ms & 50.7 \\
+\bottomrule
+\end{tabular}
+\caption{Qwen mapped KV after warm-up was 2.0\,GB in all runs. In the global-LRU runs, Qwen's Store entries were evicted, so its return pass ran ordinary prefill. In the idle control, Llama stayed idle for the burst's measured duration (96.4\,s).}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Reclaim works.} The burst caused 158 more physical unmaps on Qwen, and its mapped KV fell by 99.4\%. In the idle control, Qwen's residency and unmap count did not change before return. This confirms the reclaim came from Llama's demand.
+\item \textbf{Retention floors work.} Without them, Qwen kept 0 of its 64 bundles. With them, all 64 survived in DRAM and were restored without recomputation.
+\item \textbf{Restoring was slower than recomputing.} Return p95 TTFT with 64 DRAM restores (791\,ms) was about 1.7--1.8$\times$ the global-LRU runs, where Qwen simply recomputed (441--459\,ms). This matches the single-model result. These runs used different runtime revisions, so the comparison is suggestive, not exact.
+\item \textbf{The idle control is not a clean no-reclaim comparison.} Qwen's 64 warm prompts need about 2.06\,GB of KV (32\,MB each), slightly more than the roughly 2.0\,GB it had mapped. Qwen had already demoted 28 bundles during warm-up. On a sequential re-scan, each prefix is therefore evicted before it is reused, so the return pass evicted and restored all 64 bundles even without the burst.
+\item \textbf{Joint vs.\ independent.} Under global LRU, the observed return results were similar: 441 vs.\ 459\,ms p95 and 96 vs.\ 95 tok/s. One unpaired trial per policy does not establish equivalence. At that stage, policy costs (10/2/1\,ms) were uncalibrated placeholders; the later sections report the balanced calibrated comparison.
+\item \textbf{The burst itself queues badly.} Llama's skewed burst had p50 TTFT of 35--40\,s in every run. The burst exceeds the configured KV target and queues heavily; the target was not a hard shared allocation limit.
+\end{itemize}
+
 \end{document}
