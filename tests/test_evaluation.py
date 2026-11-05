@@ -141,3 +141,21 @@ def test_actual_capacity_audit_rejects_unleased_overage_and_pending_reads():
     assert not capacity_audit(dict(good, active_read_pins=1), 100)
     assert not capacity_audit(dict(good, growth_leases=[['engine', 1]]), 100)
     assert not capacity_audit({}, 100)
+
+
+def test_prefix_survival_audit_does_not_count_holes_or_pending_writes(tmp_path):
+    from hybrid_cache.core import Catalog
+    from hybrid_cache.control import Control
+    from benchmarks.hybrid_metrics import snapshot
+    catalog = Catalog(tmp_path / "prefix.sqlite", 100, "run")
+    Control(catalog, 100, "joint")
+    catalog.observe_prefix("qwen", "prompt", 65, 16, ["a", "b", "c", "d"])
+    for key in ["a", "c", "d"]:
+        ticket = catalog.reserve(key, "qwen", 10)
+        if key != "d":
+            assert catalog.publish(key, ticket)
+    row, = snapshot(catalog.path)["prefix_survival"]
+    assert row["expected_blocks"] == 4
+    assert row["store_ready_blocks"] == 2
+    assert row["store_contiguous_prefix_blocks"] == 1
+    assert catalog.snapshot()["occupied_and_reserved_bytes"] == 30

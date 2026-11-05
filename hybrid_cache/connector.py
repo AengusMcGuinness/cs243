@@ -463,6 +463,12 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
 
     def request_finished_all_groups(self, request, block_ids):
         self.matches.pop(request.request_id, None)
+        if self.config.get("audit_prefixes", False) and request.prompt_token_ids is not None:
+            end = max(0, (len(request.prompt_token_ids) - 1) // self.block_size)
+            keys = [self.key(request.block_hashes[(i + 1) * self.block_size // self.hash_size - 1])
+                    for i in range(end)]
+            self.catalog.observe_prefix(self.model, digest(request.prompt_token_ids),
+                                        len(request.prompt_token_ids), self.block_size, keys)
         return False, None
 
     def wait_for_layer_load(self, layer_name):

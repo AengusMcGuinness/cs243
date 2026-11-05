@@ -96,6 +96,10 @@ class Catalog:
                     PRIMARY KEY(model, name));
                 CREATE INDEX IF NOT EXISTS objects_lru ON objects(state,readers,touched,key);
                 CREATE INDEX IF NOT EXISTS objects_owner ON objects(owner);
+                CREATE TABLE IF NOT EXISTS prefix_manifests (
+                    owner TEXT, prompt_digest TEXT, prompt_tokens INTEGER,
+                    block_size INTEGER, keys TEXT,
+                    PRIMARY KEY(owner,prompt_digest));
             """)
             # Each benchmark uses a fresh namespace. Retain read compatibility
             # with an older zero-floor catalog when explicitly reopening one.
@@ -244,6 +248,13 @@ class Catalog:
                 retained[owner] -= size
                 available += size
         return available
+
+    def observe_prefix(self, owner, prompt_digest, prompt_tokens, block_size, keys):
+        """Optional benchmark audit; records identity without retaining any KV."""
+        with self.transaction() as db:
+            db.execute("INSERT INTO prefix_manifests VALUES (?,?,?,?,?) "
+                       "ON CONFLICT(owner,prompt_digest) DO NOTHING",
+                       (owner, prompt_digest, prompt_tokens, block_size, json.dumps(keys)))
 
     def forget(self, key: str, ticket: str):
         with self.transaction() as db:

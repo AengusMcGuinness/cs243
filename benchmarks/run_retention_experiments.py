@@ -8,6 +8,7 @@ counted. The longer horizon is a workload assumption, not a trained predictor.
 """
 import argparse
 import json
+import math
 import os
 from pathlib import Path
 import subprocess
@@ -35,14 +36,28 @@ def main():
     p.add_argument("--ttft-slo-ms", type=float, default=1000)
     p.add_argument("--seed", type=int, default=243)
     a = p.parse_args()
-    if a.return_horizon_s <= 60:
+    if not math.isfinite(a.return_horizon_s) or a.return_horizon_s <= 60:
         p.error("the horizon ablation must exceed the 60-second legacy time constant")
     script = Path(__file__).with_name("evaluate_hybrid.py")
     a.output.mkdir(parents=True, exist_ok=True)
+    description = {
+        "status": "planned" if a.action == "plan" else "running",
+        "physical_cases": 42, "repetitions": 3, "seed": a.seed,
+        "return_horizon_s": a.return_horizon_s,
+        "horizon_semantics": "trace-tuned recency sensitivity; not a learned reuse predictor",
+        "variant_order": "blocked; mode order randomized within each trial",
+        "variants": [dict(name=n, admission=m, longer_horizon=h, modes=modes)
+                     for n, m, h, modes in VARIANTS]}
+    manifest = a.output / "EXPERIMENT.json"
+    manifest.write_text(json.dumps(description, indent=2) + "\n")
     reference = a.output / "legacy"
     for name, admission, longer, modes in VARIANTS:
         root = a.output / name
         env = os.environ.copy()
+        for key, value in {"BENCH_INSPECT": "1", "BENCH_HARD_GPU_BUDGET": "1",
+                           "BENCH_RESTORE_MODE": "packed", "BENCH_QWEN_BLOCK_SIZE": "16",
+                           "BENCH_AUDIT_PREFIXES": "1"}.items():
+            env.setdefault(key, value)
         env.update(BENCH_STORE_ADMISSION_MODE=admission,
                    BENCH_RETURN_HORIZON_S=str(a.return_horizon_s if longer else 60),
                    BENCH_COSTS=str(a.costs.resolve()))
@@ -66,13 +81,16 @@ def main():
                    "--store-bytes", str(a.store_bytes), "--hourly-cost", str(a.hourly_cost),
                    "--gpu-utilization", ".95", "--ttft-slo-ms", str(a.ttft_slo_ms)]
         subprocess.run(command, env=env, check=True)
-    (a.output / "EXPERIMENT.json").write_text(json.dumps({
-        "status": "planned" if a.action == "plan" else "evaluated",
-        "physical_cases": 42, "repetitions": 3, "seed": a.seed,
-        "return_horizon_s": a.return_horizon_s,
-        "horizon_semantics": "trace-tuned recency sensitivity; not a learned reuse predictor",
-        "variants": [dict(name=n, admission=m, longer_horizon=h, modes=modes)
-                     for n, m, h, modes in VARIANTS]}, indent=2) + "\n")
+        if a.action != "plan":
+            subprocess.run([sys.executable, str(script.with_name("validate_campaign.py")), str(root)],
+                           env=env, check=True)
+            command[2] = "summarize"
+            subprocess.run(command, env=env, check=True)
+            evaluation = json.loads((root / "evaluation.json").read_text())
+            if evaluation.get("performance_claim_ready") is not True:
+                raise RuntimeError(f"invalid comparison: inspect {root / 'evaluation.json'}")
+    description["status"] = "planned" if a.action == "plan" else "validated"
+    manifest.write_text(json.dumps(description, indent=2) + "\n")
 
 
 if __name__ == "__main__":

@@ -134,6 +134,7 @@ def main():
     p.add_argument("--get-timeout-s", type=float, default=5)
     p.add_argument("--costs", type=Path, help="measured model fingerprint to per-page cost mapping")
     p.add_argument("--hard-gpu-budget", action="store_true")
+    p.add_argument("--audit-prefixes", action="store_true")
     p.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
     p.add_argument("--store-admission-mode", choices=["free", "reclaimable"], default="reclaimable")
     p.add_argument("--return-horizon-s", type=float, default=60,
@@ -170,6 +171,7 @@ def main():
     config = {"namespace": uuid.uuid4().hex, "catalog": str((args.out / "hybrid.sqlite").resolve()),
               "policy": args.policy, "restore_mode": args.restore_mode,
               "hard_gpu_budget": args.hard_gpu_budget, "gpu_kv_bytes": args.gpu_kv_bytes,
+              "audit_prefixes": args.audit_prefixes,
               "store_segment_bytes_total": args.store_bytes,
               # Reserve fragmentation/allocator headroom in the native Store.
               "store_admission_bytes": admission,

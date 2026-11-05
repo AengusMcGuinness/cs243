@@ -31,6 +31,20 @@ def snapshot(path):
             cursor = db.execute("SELECT * FROM budget_audit")
             result["budget_audit"] = [dict(zip([c[0] for c in cursor.description], row)) for row in cursor]
             result["growth_leases"] = list(db.execute("SELECT * FROM growth_leases"))
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='prefix_manifests'").fetchone():
+            ready = {row[0] for row in db.execute("SELECT key FROM objects WHERE state='ready'")}
+            result["prefix_survival"] = []
+            for owner, prompt, tokens, block_size, raw in db.execute("SELECT * FROM prefix_manifests"):
+                keys = json.loads(raw)
+                contiguous = 0
+                for key in keys:
+                    if key not in ready:
+                        break
+                    contiguous += 1
+                result["prefix_survival"].append({"model": owner, "prompt_digest": prompt,
+                    "prompt_tokens": tokens, "block_size": block_size, "expected_blocks": len(keys),
+                    "store_ready_blocks": sum(key in ready for key in keys),
+                    "store_contiguous_prefix_blocks": contiguous})
         return result
     finally:
         db.close()

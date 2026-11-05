@@ -29,6 +29,7 @@ bench_prepare() {
     fi
     if [[ -n ${BENCH_COSTS:-} ]]; then args+=(--costs "$BENCH_COSTS"); fi
     if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then args+=(--hard-gpu-budget); fi
+    if [[ ${BENCH_AUDIT_PREFIXES:-0} == 1 ]]; then args+=(--audit-prefixes); fi
     for model in "$@"; do args+=(--model "$model"); done
     "$venv/bin/python" "$tools_dir/prepare_hybrid.py" "${args[@]}" || return 1
   fi

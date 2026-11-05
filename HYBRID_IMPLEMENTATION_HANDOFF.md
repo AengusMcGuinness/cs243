@@ -1,4 +1,19 @@
-# Paused retention follow-up — November 5, 2026 UTC
+# Resumed retention follow-up — November 5, 2026 UTC
+
+The user resumed and authorized AWS sign-in again. No new GPU has been launched
+yet; browser authorization is pending. The completed prepared-host runner now
+wires physical validation and final parity/resource/SLO evaluation before marking
+success. Plan checks seal 42 cases; the full CPU suite passes **64 tests**.
+The optional prefix-manifest audit measures acknowledged Store blocks and the
+contiguous saved prefix immediately after a burst, without warming GPU data.
+Protocol and hardware/budget assumptions: `benchmarks/RETENTION_EXPERIMENTS.md`.
+Llama 8B downloaded and validated (fingerprint
+`ab8cd53b370c70874c8c75b3a5a0b12147a65a5810c82c969217d9096a548eff`);
+Qwen 7B download is in progress. GPU performance remains unmeasured.
+
+---
+
+## Earlier pause checkpoint
 
 User explicitly requested a pause while AWS authentication is unavailable.
 No instances were launched for this follow-up. The AWS MCP connector fails with

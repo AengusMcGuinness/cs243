@@ -44,9 +44,13 @@ geometry and source hashes; matching flags alone do not prove matching usage.
 By default, each model's DRAM retention floor is the Store admission budget
 divided by the engine count. A writer may replace its own old objects, and
 other models may borrow space above a donor's floor. This protects an idle model's existing saved entries from another writer. It
-does not reserve empty capacity for future demotions: the controlled 3B campaign
-exposed admission loss when the planner sees a full Store before it considers
-reclaimable over-floor entries. The floor
+does not reserve empty capacity for future demotions. The controlled 3B campaign
+exposed admission loss when the planner saw a full Store before considering
+reclaimable over-floor entries. The current planner credits whole, unpinned,
+acknowledged objects that the admission path can replace. Pending demotions
+consume that credit across all models. Actual PUTs still reserve capacity
+atomically and wait for acknowledged native deletions. Set
+`BENCH_STORE_ADMISSION_MODE=free` to reproduce the original planner. The floor
 applies to both adapter policies; `BENCH_MODEL_STORE_FLOOR_BYTES=0` reproduces
 the earlier global-LRU behavior. Capacity reservations include pending writes
 and deletions; only acknowledged objects count toward a retained floor.
@@ -111,6 +115,13 @@ lease and set a native mapping cap. Native allocation/preemption remains the
 physical safety authority. This implementation targets
 single-host DRAM over TCP. Conductor routing, SSD placement, and multi-host
 transfers are later stages of the [design](../HYBRID_KV_CACHE_DESIGN.md).
+
+`BENCH_RETURN_HORIZON_S` sets the exponential recency time constant (default
+60 seconds). A longer value tests sensitivity to the workload's return interval;
+it does not turn the heuristic into a learned probability. The prepared-host
+[retention experiments](../benchmarks/RETENTION_EXPERIMENTS.md) compare the
+admission and horizon changes separately. These follow-up GPU runs are pending;
+the historical measurements below describe the original policy.
 
 ## Measured status
 
