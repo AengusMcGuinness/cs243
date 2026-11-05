@@ -243,7 +243,7 @@ the saved samples explicitly mark that limitation. Outstanding plans count
 toward the current shortage; stale commands may retry the same page version.
 These plans are not physical allocation leases.
 
-Forty-one CPU tests pass, including real CPU tensor restore/corruption tests
+Forty-three CPU tests pass, including real CPU tensor restore/corruption tests
 with stubbed vLLM interfaces. The native vLLM hash index is used for eviction
 snapshots; the pinned native mixin leaves its legacy dictionary empty. CUDA
 snapshots and restores batch copies across blocks. Demand reads have a separate
@@ -261,6 +261,22 @@ owned-buffer transfers are working but expensive at these model sizes. The
 10/2/1 ms policy costs remain uncalibrated placeholders; no joint-policy
 performance benefit is established. Both pinned model snapshots are present
 and fingerprinted. See the [runtime guide](hybrid_cache/README.md).
+
+A first two-model adapter probe exposed a second lifecycle problem: global
+Store LRU let Llama's unique-prefix burst replace all saved Qwen objects, even
+though GPU demotion and physical reclaim worked. The adapter now gives each
+model a protected DRAM retention floor, applies it equally to independent and
+joint modes, and lends only space above a donor's floor. Pending deletions no
+longer count as retained data when another deletion claims that floor.
+
+With a 2 GiB aggregate controller KV target and 6 GiB Store, the corrected joint
+probe retained all 64 Qwen bundles across a 96.38-second Llama burst. Qwen's mapped
+KV fell from 2,000,683,008 to 12,582,912 bytes, with 158 confirmed native page-bundle
+unmaps. The return restored 64 bundles without recomputation, and all 64 output
+hashes matched the warm pass. Return p95 TTFT was 791.1 ms; preserving prefixes
+does not establish a latency gain on this small model. This is a mechanism
+validation probe with a simple retention safeguard, not evidence of a new
+scheduling algorithm or a repeated policy advantage.
 
 ### Current integration boundary
 

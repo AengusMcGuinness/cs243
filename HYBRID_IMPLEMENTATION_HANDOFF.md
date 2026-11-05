@@ -2,6 +2,44 @@
 
 User requested this checkpoint before restarting with network access enabled.
 
+## Final validation checkpoint — November 4 (UTC November 5)
+
+This section supersedes the operational notes below.
+
+- All GPU workloads finished, and raw results were recovered locally and to
+  private S3. Termination of `i-00c3f489539c99ad6` was requested successfully at
+  `2026-11-05T01:21:32Z`; the last lookup still showed `shutting-down` with the
+  120 GiB root volume marked delete-on-termination. Verify final cleanup from
+  `benchmarks/results/hybrid_l4_adapter/setup.json` before launching anything.
+- Latest code is pushed on `hybrid-kv-cache`: `7025cba` contains the initial L4
+  correctness work, and `b972cc7` adds model-aware DRAM retention. The final
+  data/documentation checkpoint follows those commits.
+- Final runtime SHA-256:
+  `59dce188e3f3da2a03b125a696c2caac713ef742736b9c9d136a7524e1091d95`.
+  GPU-host tests: **43 passed**, native CUDA mapping/readback passed, and dense
+  CUDA multi-group restoration plus corruption/missing/null rejection passed.
+  Evidence: `adapter06/` and SSM `672470a1-040c-4e70-a39b-d1f675b03a98` (Success).
+- The corrected joint burst run completed all 512 requests. Qwen fell from
+  2,000,683,008 to 12,582,912 mapped bytes (158 additional physical unmaps),
+  retained all 64 DRAM bundles, restored all 64 with no recomputations, and
+  matched every warm output. Its matched 96.38-second idle control completed
+  320 requests, with no pre-return residency/unmap change and exact parity.
+- Both return scans restored 64 bundles: the warm working set also experiences
+  capacity/order effects. Burst/idle p95 return TTFT was 791.1/1,104.3 ms;
+  these one-off probes do not show a calibrated joint-policy advantage.
+  Clean small-model pressure probes remain slower than same-host baselines.
+- Burst/idle runtime hash: `e49739adb483f97d105392fc9382b8a8138b47300645914aeb9ce7cf538c116a`.
+  The final runtime adds the CPU-tested exclusion of pending deletions from
+  retained floor accounting. Do not pool timings across revisions.
+- Full summaries and parity gates: `benchmarks/results/hybrid_l4_adapter/VALIDATION.json`.
+  Completed S3 archives: `runs/adapter02-results.tar.gz` through
+  `runs/adapter06-results.tar.gz`. Exact source archives for the original,
+  floor, and final runtimes are under `artifacts/adapter-runtime-<sha256>.tar.gz`.
+  SQLite/WAL files remain in those archives and locally, excluded from Git.
+- Remaining research scope: calibrated costs, balanced repeated policy trials,
+  realistic/larger-model workloads, boundary variants, and Conductor/SSD/multi-host
+  stages. The old report PDFs still document the earlier checkpoint.
+
 ## Latest continuation — L4 adapter validation, November 4 (UTC November 5)
 
 Follow-up after checkpoint push `7025cba`: the first two-model joint run did

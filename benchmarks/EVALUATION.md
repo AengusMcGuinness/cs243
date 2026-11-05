@@ -1,11 +1,16 @@
 # Hybrid evaluation campaign
 
-The adapter now has 41 passing CPU tests and real L4 correctness probes for both
+The adapter now has 43 passing CPU tests and real L4 correctness probes for both
 models, with acknowledged native Store restores and exact full-set output parity.
 CUDA multi-group corruption/miss/null-destination checks also pass. See
 `results/hybrid_l4_adapter/`. These small-model probes are slower than baseline;
 they establish integration correctness, not a latency or joint-policy benefit.
 The older native composition results remain in `results/hybrid_l4_g6x/`.
+The first two-model adapter probe lost all Qwen Store entries to Llama's global
+LRU churn. Model retention floors corrected that failure in the subsequent
+probe, which physically reclaimed Qwen pages and restored all 64 bundles on
+return. Retention floors apply to both adapter policies; keep their configured
+values matched in policy comparisons.
 
 ## Model downloads
 
