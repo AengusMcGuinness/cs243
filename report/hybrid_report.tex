@@ -134,7 +134,9 @@ null-destination, model-isolation and neighboring-block checks. Evidence is in
 We completed three trials at every tested length: 18 Llama 1B cases, 15 Llama
 3B cases, and 18 Qwen2.5 3B cases. Every full 16-token prefix block was restored,
 with zero recomputations and exact cold/local/restore output parity in all 51
-cases. Each trial uses fresh prompt tokens, measures a cold request and GPU hit,
+cases. Each model sweep uses one persistent server. The 1B diagnostic sweep enables
+stage tracing; the 3B sweeps disable it. Each trial uses fresh prompt tokens,
+measures a cold request and GPU hit,
 then resets only GPU prefix state, waits for Store publication, and times the
 identical prompt's return. Reset and write-drain costs are outside return TTFT.
 

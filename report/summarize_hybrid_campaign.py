@@ -60,11 +60,18 @@ def collect(root):
             final = read(run / 'hybrid_metrics_after_return.json')
             fingerprints = read(run / 'model-fingerprints.json')
             model = next(value for path, value in fingerprints.items() if 'Qwen' in path)
+            llama = next(value for path, value in fingerprints.items() if 'Llama' in path)
             def delta(a, b, suffix):
                 return sum(v - a['counters'].get(k, 0) for k, v in b['counters'].items()
                            if k.startswith(model + '.') and k.endswith('.' + suffix))
+            llama_written = sum(v - warm['counters'].get(k, 0) for k, v in middle['counters'].items()
+                                if k.startswith(llama + '.') and k.endswith('.bytes_demoted_total'))
+            qwen_retained = sum(row[3] for row in middle['objects_by_owner'] if row[0] == model and row[1] == 'ready')
             a, b = warm['native_samples'][model], middle['native_samples'][model]
-            row.update(qwen_mapped_after_warm=a['pool']['total_mapped_bytes'],
+            row.update(llama_acknowledged_bytes_demoted_during_gap=llama_written,
+                       qwen_store_ready_bytes_after_gap=qwen_retained,
+                       qwen_pages_dropped_during_gap=delta(warm, middle, 'pages_dropped_total'),
+                       qwen_mapped_after_warm=a['pool']['total_mapped_bytes'],
                        qwen_mapped_after_gap=b['pool']['total_mapped_bytes'],
                        qwen_physical_unmaps_during_gap=b['physical_mapping_counters']['unmapped_page_bundles_total']
                        - a['physical_mapping_counters']['unmapped_page_bundles_total'],
@@ -92,6 +99,8 @@ def collect(root):
             if condition == 'burst':
                 measures['burst_request_window_s'] = [r['phases']['skewed-llama']['request_window_s'] for r in group]
             if mode != 'baseline':
+                measures['llama_bytes_demoted_during_gap'] = [r['llama_acknowledged_bytes_demoted_during_gap'] for r in group]
+                measures['qwen_store_ready_bytes_after_gap'] = [r['qwen_store_ready_bytes_after_gap'] for r in group]
                 measures['qwen_return_restored_blocks'] = [r['qwen_return_restored_blocks'] for r in group]
             grouped.append({'condition': condition, 'mode': mode, 'trials': len(group),
                 'metrics': {name: {'median': statistics.median(values), 'min': min(values), 'max': max(values),
