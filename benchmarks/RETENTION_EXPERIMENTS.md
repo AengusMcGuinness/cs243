@@ -77,6 +77,18 @@ the campaign. The six Qwen 7B 8K prefixes require about 2.63 GiB KV, so the old
 counts, concurrency and the 1,000 ms TTFT SLO fixed across modes on this host.
 If preflight requires a budget change, record it before any compared trial.
 
+The larger-host follow-up also includes a separately sealed 32K trace, using
+the same two models with 8 GiB GPU KV and 12 GiB Store. Two Qwen 32,736-token
+prefixes fit a static 4-GiB share. Warm/return concurrency is one to bound the
+temporary GPU restore slab; eight Llama 32K burst requests run at concurrency
+two. Use independently measured 32K costs, the longer horizon, and reclaimable
+Store admission for three modes, three trials, and burst/idle pairs (18 cases).
+Both larger-host traces use a maximum of eight scheduled sequences, which
+covers the client concurrency and limits graph memory. Keep that cap identical
+across modes. A baseline preflight must verify weights, KV and temporary memory
+fit before comparisons. The 8K and 32K traces have different budgets/workloads;
+compare policies within each trace.
+
 ## Evidence and cleanup
 
 Measure post-burst ready Qwen bytes, full contiguous prefix reuse, physical

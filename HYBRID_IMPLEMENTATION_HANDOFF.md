@@ -1,5 +1,30 @@
 # Resumed retention follow-up — November 5, 2026 UTC
 
+L4 setup completed: all **65 CPU tests** and native CUDA mapping/restore/fault
+checks pass on the new host. The 42-case retention ablation is running as
+`cs243-retention-l4.service`; seven completed cases were retrieved at the first
+data checkpoint. All six cases in trial 1 pass actual geometry, physical-budget,
+reclaim/idle and complete baseline-output parity checks. Current control results
+reproduce the earlier retention failure; do not claim the fixes have won.
+See `l4/raw/results/retention-l4/FIRST_TRIAL_VALIDATION.json` and the explicitly
+partial `RETENTION_SUMMARY.json`. The new summarizer also reproduces every old
+campaign median, providing a parser regression check.
+
+All eight larger weight shards are acknowledged in private S3, with sizes and
+ETags saved in `larger-models-s3.json`. L40S bootstrap and run templates are
+prepared but no L40S has been launched. They add paired BF16 memory preflight,
+42 single-model length trials (cold/local/restore), separate 8K/32K cost
+calibration, 42 8K retention cases, and 18 separate 32K burst/idle cases. Review
+the hourly cost substitution and create the L40S case-checkpoint script before
+starting its template. The L4 uploader now includes sealed plans in each case
+archive; checkpoints and success/failure final archives trigger termination.
+
+The 24-vCPU request is CASE_OPENED, support case `179389292500670`. Applied
+quota remained 16 at the last lookup. Support API cannot add a justification
+on this account (Premium Support required); the quota request itself succeeded.
+
+Earlier launch checkpoint:
+
 AWS login and the applied 16 G/VT Spot vCPU quota are verified. Current task GPU:
 `i-03f36da9eb2d1cb19`, g6.2xlarge L4, us-east-1a, launched 15:31:38 UTC.
 Root `vol-0c43a0b0a752e5a56` is encrypted/delete-on-termination; OS shutdown
