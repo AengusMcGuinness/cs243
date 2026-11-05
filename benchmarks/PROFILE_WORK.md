@@ -169,3 +169,15 @@ Storecapacity, physicalreclaim andcleanidleGPUhits. Driver then reassesses all
 phases/full-set parity/resources. Onfullyvalid success autoarchive+terminate.
 On failure archives andleaves only10minwatchdog window foractivefixes.
 Do not overwrite running source. Report/local analysis edits safe.
+
+FINAL campaign SSM:6fff3cee-1253-48e0-88f0-02b9b33c0c3c (started04:18UTC).
+Prewarm PASSED all-phase exactparity andstaticKV4,293,918,720bytes.
+First case r1/targeted/independent/burst running asof04:23UTC. No source
+changes on remote while running. Archive source campaign2 includes explicit
+LlamaBLNHC/QwenLBNHC layouts, now required by actual-geometry validator too.
+Latest pushedcommit e533de9. Current hardstop06:10UTC archives+terminates;
+ten-minuteidlewatchdog active. User was told estimated60–90min around04:09UTC,
+verified safeguards at04:12, no reply needed. Expected finish05:20–05:40UTC.
+All completed cases checkpoint individually; onfullyvalidated finalsuccess,
+job uploads runs/campaign01-results.tar.gz then starts shutdown service.
+Ifjobfails,10minidlewatchdog archives/terminates unlessactiveworkresumes.
