@@ -35,7 +35,7 @@ def percentile(values, p):
     return values[lo] + (values[hi] - values[lo]) * (rank - lo)
 
 
-def make_prompts(tokenizer, count, input_tokens, phase):
+def make_prompts(tokenizer, count, input_tokens, phase, tag=""):
     corpus = CORPUS * (input_tokens // 12 + 4)
     if phase == "reuse":
         # Distinct long prompts, sent twice: round 2 can only skip prefill if the
@@ -49,7 +49,7 @@ def make_prompts(tokenizer, count, input_tokens, phase):
         return [f"{prefix}\nTask number {i:05d}: give a short explanation." for i in range(count)]
     prompts = []
     for i in range(count):
-        marker = f"Unique benchmark request {i:05d}. " * 8
+        marker = f"{tag}Unique benchmark request {i:05d}. " * 8
         text = marker + corpus
         prompts.append(
             tokenizer.decode(
@@ -130,10 +130,12 @@ def main():
     parser.add_argument("--input-tokens", type=int, default=256)
     parser.add_argument("--output-tokens", type=int, default=32)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--tag", default="",
+                        help="Prefix for unique prompts, so separate runs share no prefix")
     args = parser.parse_args()
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    prompts = make_prompts(tokenizer, args.requests, args.input_tokens, args.phase)
+    prompts = make_prompts(tokenizer, args.requests, args.input_tokens, args.phase, args.tag)
     if args.phase == "shared":
         warm = request(args.host, args.port, args.model, prompts[0], args.output_tokens, -1)
         if not warm["ok"]:
