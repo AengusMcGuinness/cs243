@@ -41,6 +41,7 @@ for ((i=0;i<1800;i++)); do
   sleep 1
 done
 test -f /home/ubuntu/CS243_READY
+python /home/ubuntu/cs243-case-checkpoint /home/ubuntu/results/bootstrap-l40s
 
 # Verify that both BF16 models and the static 3-GiB shares fit before calibration.
 BENCH_OUT_ROOT=/home/ubuntu/results/large-pair-preflight bash benchmarks/run_multi_remote.sh baseline
@@ -55,13 +56,17 @@ peak=max(g['used_mib'] for row in samples for g in row['gpus'])
 assert peak<=45000,peak
 print('PAIRED_PREFLIGHT_PEAK_MIB',peak,flush=True)
 PY
+python /home/ubuntu/cs243-case-checkpoint /home/ubuntu/results/large-pair-preflight
 
 # One persistent serving process per model; resets/demotion are outside restore TTFT.
 export BENCH_GPU_KV_BYTES=8589934592 BENCH_STAGING_BYTES=8589934592 BENCH_GET_TIMEOUT_S=30
 export BENCH_SWEEP_LENGTHS='512 1024 2048 4096 8192 16384 32736' BENCH_SWEEP_TRIALS=3
 export BENCH_OUT_ROOT=/home/ubuntu/results/l40s-sweeps
 bash benchmarks/run_one_remote.sh independent llama sweep
+python benchmarks/validate_restore_sweep.py "$BENCH_OUT_ROOT/sweep/independent-llama/sweep.json"
 bash benchmarks/run_one_remote.sh independent qwen sweep
+python benchmarks/validate_restore_sweep.py "$BENCH_OUT_ROOT/sweep/independent-qwen/sweep.json"
+python /home/ubuntu/cs243-case-checkpoint /home/ubuntu/results/l40s-sweeps
 python benchmarks/calibrate_costs.py \
   --sweep "$BENCH_OUT_ROOT/sweep/independent-llama/sweep.json" \
   --sweep "$BENCH_OUT_ROOT/sweep/independent-qwen/sweep.json" \
@@ -70,6 +75,19 @@ python benchmarks/calibrate_costs.py \
   --sweep "$BENCH_OUT_ROOT/sweep/independent-llama/sweep.json" \
   --sweep "$BENCH_OUT_ROOT/sweep/independent-qwen/sweep.json" \
   --input-tokens 32736 --output benchmarks/calibration/l40s-8b7b-32k.json
+mkdir -p /home/ubuntu/results/l40s-sweeps/calibration
+cp benchmarks/calibration/l40s-8b7b-8k.json benchmarks/calibration/l40s-8b7b-32k.json /home/ubuntu/results/l40s-sweeps/calibration/
+python /home/ubuntu/cs243-case-checkpoint /home/ubuntu/results/l40s-sweeps
+
+# Separate diagnostic traces; keep instrumentation out of the controlled curves.
+export BENCH_OUT_ROOT=/home/ubuntu/results/l40s-profile
+export BENCH_PROFILE=1 BENCH_SWEEP_LENGTHS='8192 32736' BENCH_SWEEP_TRIALS=1
+bash benchmarks/run_one_remote.sh independent llama sweep
+python benchmarks/validate_restore_sweep.py "$BENCH_OUT_ROOT/sweep/independent-llama/sweep.json"
+bash benchmarks/run_one_remote.sh independent qwen sweep
+python benchmarks/validate_restore_sweep.py "$BENCH_OUT_ROOT/sweep/independent-qwen/sweep.json"
+python /home/ubuntu/cs243-case-checkpoint /home/ubuntu/results/l40s-profile
+unset BENCH_PROFILE BENCH_SWEEP_LENGTHS BENCH_SWEEP_TRIALS
 unset BENCH_OUT_ROOT
 
 export BENCH_GPU_KV_BYTES=6442450944 BENCH_STAGING_BYTES=2147483648 BENCH_GET_TIMEOUT_S=5

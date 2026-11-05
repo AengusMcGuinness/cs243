@@ -5,12 +5,20 @@ import json
 from pathlib import Path
 import statistics
 
+if __package__:
+    from .validate_restore_sweep import validate
+else:
+    from validate_restore_sweep import validate
+
 
 def total(counters, suffix):
     return sum(v for k, v in counters.items() if k.endswith('.' + suffix))
 
 
-def calibrate(path, tokens):
+def calibrate(path, tokens, block_size=None):
+    validation = validate(path, block_size)
+    if not validation['valid']:
+        raise ValueError('cost calibration requires every full prefix block and zero recomputations')
     data = json.loads(Path(path).read_text())
     rows = [r for r in data['rows'] if r['input_tokens_requested'] == tokens]
     if len(rows) < 3 or any(not r['exact_output_parity'] for r in rows):
@@ -44,8 +52,9 @@ def main():
     p.add_argument('--sweep', action='append', required=True)
     p.add_argument('--input-tokens', type=int, required=True)
     p.add_argument('--output', type=Path, required=True)
+    p.add_argument('--block-size', type=int, help='explicit fallback for historical uninspected sweeps')
     a = p.parse_args()
-    costs = dict(calibrate(path, a.input_tokens) for path in a.sweep)
+    costs = dict(calibrate(path, a.input_tokens, a.block_size) for path in a.sweep)
     a.output.write_text(json.dumps(costs, indent=2) + '\n')
     print(json.dumps(costs, indent=2))
 

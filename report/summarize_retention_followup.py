@@ -39,6 +39,9 @@ def collect_case(root, variant, case, slo_ms):
               'peak_process_tree_pss_mib': max(row['pss_kib'] for row in samples
                                               if row.get('pss_kib') is not None) / 1024,
               'warm_return_exact_parity': parity(data['warm-qwen'], data['return-qwen'])}
+    if case.mode == 'baseline':
+        result['qwen_mapped_bytes_after_gap'] = read(run / 'geometry-qwen.json')['results'][0]['logical_tensor_bytes']
+        result['qwen_store_ready_bytes_after_gap'] = 0
     if case.mode != 'baseline':
         warm = read(run / 'hybrid_metrics_after_warm.json')
         middle = read(run / 'hybrid_metrics_after_skewed.json')
@@ -113,6 +116,8 @@ def collect(root):
             'slo_good_requests_per_run_dollar': [r['slo_good_requests_per_run_dollar'] for r in selected],
             'peak_gpu_mib': [r['peak_gpu_mib'] for r in selected],
             'peak_process_tree_pss_mib': [r['peak_process_tree_pss_mib'] for r in selected]}
+        for field in ['qwen_mapped_bytes_after_gap', 'qwen_store_ready_bytes_after_gap']:
+            values[field] = [r[field] for r in selected]
         if key[2] == 'burst':
             values['burst_request_window_s'] = [r['phases']['skewed-llama']['request_window_s'] for r in selected]
         if key[1] != 'baseline':
@@ -131,6 +136,7 @@ def collect(root):
                        'Static baseline evidence is reused explicitly; it is counted once.',
                        'The longer recency horizon is trace-tuned, not a learned return predictor.',
                        'Prefix survival counts Store-only blocks; GPU-resident blocks are excluded.',
+                       'GPU allocations and ready Store bytes may overlap and are not additive.',
                        'Cost estimates exclude S3, transfer, and instance setup outside each run.']}
 
 

@@ -67,6 +67,10 @@ length. Use 8 GiB staging for Llama's approximately 4 GiB 32K KV prefix.
 Use `BENCH_GET_TIMEOUT_S=30` for these long-prefix sweeps so a five-second
 deadline cannot turn a slow full restore into an unlabelled recomputation.
 Every trial must still show complete restoration and zero recomputations.
+`validate_restore_sweep.py` checks every full block and its payload size against
+the inspected worker geometry, as well as output equality and zero load failures.
+`calibrate_costs.py` rejects partial restores even when outputs match. Historical
+uninspected archives require an explicit recorded `--block-size` fallback.
 Derive new model-specific 8K costs from these L40S measurements, rather than applying
 L4/3B costs to larger models.
 
