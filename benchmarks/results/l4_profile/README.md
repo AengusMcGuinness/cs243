@@ -38,3 +38,21 @@ Raw requests, summaries, metrics and configuration are retained here. Full
 traces/logs/catalogs are in private S3 runs/profile{02,04,05}-results.tar.gz in
 bucket cs243-hybrid-060795944533-us-east-1. profile03 was an output-directory
 ownership setup failure and is not performance evidence.
+
+## Completed follow-up
+
+All 51 controlled prefix trials restored every full block with exact output
+parity. Isolated restore first beats recompute at the sampled median 4K Llama 1B
+case and at or below 1K for both 3B models. Qwen 3B ~32K median: 1.43s restore
+versus 6.62s cold. Tracing was enabled for the 1B diagnostic sweep and disabled
+for the 3B sweeps; each within-model comparison uses the same configuration.
+
+The full controlled campaign completed 18 valid cases and 1,512 requests across
+three randomized trials. See campaign01/README.md. Joint avoids low-value
+Llama offloads but still loses static baseline return latency and SLO/$ on
+this trace. The seven-page report explains retention/admission limitations.
+
+Resource cleanup is confirmed in resource-audit-final.json: no benchmark
+instances remain in any enabled region, and the owned root volume is deleted.
+Raw catalogs/logs and runtime archives remain in private S3; code, report and
+request-level evidence are committed. The 16-vCPU Spot request remains open.

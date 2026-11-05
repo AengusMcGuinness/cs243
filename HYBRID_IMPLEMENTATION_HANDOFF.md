@@ -1,3 +1,23 @@
+# Completed continuation — November 5, 2026 UTC
+
+The current results supersede the historical checkpoints below. The 57-test
+CPU suite and native L4 CUDA/fault checks pass. All 51 controlled prefix trials
+and all 18 calibrated policy cases pass; 1,512 policy requests complete with
+full output parity. Profiling improved restore from 167 to 661 MB/s. Isolated
+Qwen 3B ~32K restore is 1.43s vs6.62s recompute, but the static baseline still
+wins the complete measured co-location trace. See the updated report and
+`benchmarks/results/l4_profile/campaign01/README.md` for actual limits.
+
+All work and evidence are checkpointed to Git/private S3. The benchmark GPU
+`i-0a9ed1dcaec755bf9` is confirmed terminated and root volume
+`vol-01b7eecece527f9c3` is deleted. The unrelated t3.micro was not modified.
+The requested 16 G/VT Spot vCPU increase remains CASE_OPENED (support case
+179384688600444). No additional capacity was needed to finish.
+
+---
+
+## Historical checkpoints
+
 # Hybrid implementation checkpoint — 2026-11-04
 
 User requested this checkpoint before restarting with network access enabled.

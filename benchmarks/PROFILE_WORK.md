@@ -181,3 +181,24 @@ verified safeguards at04:12, no reply needed. Expected finish05:20–05:40UTC.
 All completed cases checkpoint individually; onfullyvalidated finalsuccess,
 job uploads runs/campaign01-results.tar.gz then starts shutdown service.
 Ifjobfails,10minidlewatchdog archives/terminates unlessactiveworkresumes.
+
+## COMPLETE, 2026-11-05 05:12 UTC
+
+SSM6fff3cee... SUCCESS: all18cases passed actual-validation and full assessor;
+1,512requests exactbaseline/warmreturn parity. Final archive confirmed27,083,897
+bytes at runs/campaign01-results.tar.gz and downloaded locally. Root successfully
+triggeredshutdown. EC2 remainedshutting-down briefly; explicitterminate and
+Force+SkipOsShutdown were issued after archive verification. State nowTERMINATED,
+rootvol-01b7eecece527f9c3 DELETED. All17enabledregions audited: no remaining
+cs243benchmarkinstances. Unrelatedt3notmodified. ResourceauditfinalJSON saved.
+Spotrequest16stillCASE_OPENED. No newAWSresources needed.
+
+57CPUtests pass finalcheck; current Python/shell/calibration sourcehashesmatch
+sealed runtimeplan. All51controlledsweeptrials pass fullprefix restoration/parity.
+Report regenerated at report/hybrid_report.{tex,pdf},7pages, with executable
+figures andgeneratedpolicytable. Complete campaign data/analysis arelocal andS3.
+Summary: baseline/independent/joint burstmedians22.38/43.65/21.52s; Qwen return
+p95medians91.6/2863.7/2911.9ms. Joint saveszeroLlama demotion bytes vsindependent
+~12.32GB butdropswarmQwen viarecencyproxy. StaticbestSLO/$. Not a policywin.
+Final checkpoint is being committed and pushed; the work is complete. User can sleep;
+allownedcompute/volumecharges stopped andcompleteevidence durable.

@@ -1,0 +1,3864 @@
+{
+  "planned_cases": 18,
+  "completed_cases": 18,
+  "results": [
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1079.9201452498892,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 76.22346620573018
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 866.3918216500861,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 75.07913928569886
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 2858.3458784996765,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.581135260489722
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 10277.295946749746,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 5.901681845592962
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1947.9749002498465,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.438711517399723
+        }
+      },
+      "peak_gpu_mib": 19228,
+      "peak_process_tree_pss_mib": 14817.548828125,
+      "estimated_host_cost_usd": 0.04453162214386191,
+      "slo_good_requests_per_dollar": 1347.357161303638,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "e8f6f7c821114a3891223e41dc52fffb"
+        ],
+        "occupied_and_reserved_bytes": 5152776356,
+        "objects_by_state": {
+          "ready": 4340
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 3337.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 1979284821.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.staging_bytes": 0.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 7696.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 101.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_demoted_total": 6733.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_demoted_total": 12372702193.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_demoted_total": 46.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_restored_total": 548.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_restored_total": 29.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.restore_page_bundles_touched_total": 29.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_restored_total": 1005584384.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_demoted_total": 10.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.admission_rejections_total": 287.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_partially_retained_total": 51.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.admission_rejections_total": 72.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 368.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 12.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 12.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 217055232.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 4.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793852658.246615
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793852658.2000334
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 28
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2268,
+            1345225644
+          ],
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            "ready",
+            2072,
+            3807550712
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793852658.247105,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 39,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 116,
+              "allocation_successes_total": 116,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 9654,
+              "free_requests_total": 84,
+              "free_successes_total": 84,
+              "free_failures_total": 0,
+              "freed_blocks_total": 7703,
+              "manager_page_allocations_total": 162,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 101,
+              "resize_requests_total": 116,
+              "resize_successes_total": 116,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 4,
+              "trim_successes_total": 4,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 162,
+              "unmapped_page_bundles_total": 101,
+              "mapped_bytes_total": 9512681472,
+              "unmapped_bytes_total": 5930745856,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793852658.2001758,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 30,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 129,
+              "allocation_successes_total": 129,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6989,
+              "free_requests_total": 102,
+              "free_successes_total": 102,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5840,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 129,
+              "resize_successes_total": 129,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 182,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1034.6014551500502,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 78.9703059706873
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 769.7668186003284,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 79.49477136564582
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 122.75041774955753,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 55.00373059652733
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1942.075998750397,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.43076679899354
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5955.4404296875,
+      "estimated_host_cost_usd": 0.03339475229134843,
+      "slo_good_requests_per_dollar": 1976.3584237484702,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "025f3f02cac1493fb47bde173b0493e2"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793852811.5705147
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793852811.5341914
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793852811.5708187,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793852811.5344694,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1099.608456949727,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 73.8211190675005
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 897.8641652503484,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 71.76498650257595
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 91.57482549994711,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 60.80265039158469
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4446.48756149968,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.471580791429629
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1874.6090105000803,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.924391590946403
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5740.07421875,
+      "estimated_host_cost_usd": 0.027134022978180624,
+      "slo_good_requests_per_dollar": 2432.370609145308,
+      "adapter": null
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1008.623700149883,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 81.73774456438345
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 707.1810260002621,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 83.7302219855218
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 93.03157649969762,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 60.608543872807566
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1871.4058842499526,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.956325965770791
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5704.341796875,
+      "estimated_host_cost_usd": 0.02693696153051668,
+      "slo_good_requests_per_dollar": 2450.1649870654155,
+      "adapter": null
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1036.8092504497781,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.84559061705751
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 743.8723218499035,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.84756399706684
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 2880.366404749566,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.826389460489027
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4308.748909749738,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.88555236161829
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1942.3292662504537,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.433234998030425
+        }
+      },
+      "peak_gpu_mib": 17756,
+      "peak_process_tree_pss_mib": 7857.94921875,
+      "estimated_host_cost_usd": 0.030060409570626476,
+      "slo_good_requests_per_dollar": 1995.980788586094,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "4f66f75c0b7341518056b213417b02c6"
+        ],
+        "occupied_and_reserved_bytes": 1577140647,
+        "objects_by_state": {
+          "ready": 2659
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 2659.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 1577140647.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 101.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 7280.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 101.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 446.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 263061504.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793853196.8400228
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793853196.8671608
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 28
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2659,
+            1577140647
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793853196.8404734,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 65,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 113,
+              "allocation_successes_total": 113,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 9238,
+              "free_requests_total": 81,
+              "free_successes_total": 81,
+              "free_failures_total": 0,
+              "freed_blocks_total": 7287,
+              "manager_page_allocations_total": 162,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 101,
+              "resize_requests_total": 113,
+              "resize_successes_total": 113,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 4,
+              "trim_successes_total": 4,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 162,
+              "unmapped_page_bundles_total": 101,
+              "mapped_bytes_total": 9512681472,
+              "unmapped_bytes_total": 5930745856,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793853196.8672926,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 51,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 128,
+              "allocation_successes_total": 128,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6991,
+              "free_requests_total": 101,
+              "free_successes_total": 101,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5842,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 128,
+              "resize_successes_total": 128,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 164,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1055.0183597504201,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 78.8509416466634
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 769.4493045003583,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 79.67961004345779
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 122.58455899973342,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 55.467004024395905
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1958.5001299997202,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.389203132158169
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5979.212890625,
+      "estimated_host_cost_usd": 0.028037899091089155,
+      "slo_good_requests_per_dollar": 2353.956685041917,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "6d3fb6d8fcd248d2a7b3b26b75e0ee79"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793853325.5125751
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793853325.438515
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793853325.5130396,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793853325.43878,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1048.61116569964,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.72991949463774
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 761.2377489499067,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 81.20396902264496
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 3032.6379124996947,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.584262936669203
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4308.267354249892,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.894739145547042
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1957.989855000278,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.377854935849136
+        }
+      },
+      "peak_gpu_mib": 17756,
+      "peak_process_tree_pss_mib": 7940.0244140625,
+      "estimated_host_cost_usd": 0.030083077224277475,
+      "slo_good_requests_per_dollar": 1994.4768134151893,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "e80dc0b56aa04cf99f5823360a34fde8"
+        ],
+        "occupied_and_reserved_bytes": 1577140647,
+        "objects_by_state": {
+          "ready": 2659
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 2659.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 1577140647.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 82.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 7280.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 82.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 446.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 12.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 12.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 263061504.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793853463.209214
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793853463.1232345
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 28
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2659,
+            1577140647
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793853463.2097003,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 65,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 113,
+              "allocation_successes_total": 113,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 9238,
+              "free_requests_total": 81,
+              "free_successes_total": 81,
+              "free_failures_total": 0,
+              "freed_blocks_total": 7287,
+              "manager_page_allocations_total": 143,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 82,
+              "resize_requests_total": 113,
+              "resize_successes_total": 113,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 4,
+              "trim_successes_total": 4,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 143,
+              "unmapped_page_bundles_total": 82,
+              "mapped_bytes_total": 8396996608,
+              "unmapped_bytes_total": 4815060992,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793853463.1233687,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 51,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 128,
+              "allocation_successes_total": 128,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6991,
+              "free_requests_total": 101,
+              "free_successes_total": 101,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5842,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 128,
+              "resize_successes_total": 128,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 168,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1037.9916935000438,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.2875121210988
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 760.6794649499989,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.25280852269825
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 123.09766024986857,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 55.17213371526746
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1957.699412750344,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.38807255469536
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5957.666015625,
+      "estimated_host_cost_usd": 0.0280215880539254,
+      "slo_good_requests_per_dollar": 2355.3268955702315,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "5668e43b6395475780dea06e1dddd2ef"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793853591.7982259
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793853591.7135239
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793853591.798535,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793853591.713799,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1016.6729757498615,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 80.99778179332273
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 717.9480096998304,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 83.27643850188439
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 91.53024150054989,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 60.982576736608436
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4459.898633999956,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.437565779671846
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1881.8933659999857,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.89711190281836
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5706.0927734375,
+      "estimated_host_cost_usd": 0.027179691242878844,
+      "slo_good_requests_per_dollar": 2428.283655256466,
+      "adapter": null
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1010.9781157499583,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 81.90343934734018
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 706.5698576999694,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 84.03278492360704
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 91.31658199999038,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 61.53317501037803
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1883.7794267503796,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.893175700764994
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5689.3369140625,
+      "estimated_host_cost_usd": 0.027140238462207526,
+      "slo_good_requests_per_dollar": 2431.813563167628,
+      "adapter": null
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1047.4097711002287,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.35524517972934
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 768.6849328998505,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.345867567789
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 2905.2039044993307,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.464574514099034
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 11671.867071749602,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 5.864496430970462
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1946.3790652503121,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.443130296419444
+        }
+      },
+      "peak_gpu_mib": 18454,
+      "peak_process_tree_pss_mib": 14392.94140625,
+      "estimated_host_cost_usd": 0.035669301831699404,
+      "slo_good_requests_per_dollar": 1682.1187104558867,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "b2544f819d5949b4a6eb5bb62c1a0f61"
+        ],
+        "occupied_and_reserved_bytes": 5153485933,
+        "objects_by_state": {
+          "ready": 4337
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 3354.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 1989368082.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.staging_bytes": 0.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 8019.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 95.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_demoted_total": 6664.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_demoted_total": 12245906344.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_demoted_total": 52.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_restored_total": 581.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_restored_total": 31.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.restore_page_bundles_touched_total": 31.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_restored_total": 1066139648.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_demoted_total": 10.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.recomputations_total": 1.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.admission_rejections_total": 347.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_partially_retained_total": 39.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.admission_rejections_total": 82.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 4.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 303.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 10.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 10.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 178716672.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793854003.597115
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793854003.5328908
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 28
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2263,
+            1342259979
+          ],
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            "ready",
+            2074,
+            3811225954
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854003.5976202,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 120,
+              "allocation_successes_total": 120,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 9997,
+              "free_requests_total": 87,
+              "free_successes_total": 87,
+              "free_failures_total": 0,
+              "freed_blocks_total": 8046,
+              "manager_page_allocations_total": 156,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 95,
+              "resize_requests_total": 120,
+              "resize_successes_total": 120,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 4,
+              "trim_successes_total": 4,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 156,
+              "unmapped_page_bundles_total": 95,
+              "mapped_bytes_total": 9160359936,
+              "unmapped_bytes_total": 5578424320,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854003.5330608,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 41,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 129,
+              "allocation_successes_total": 129,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6989,
+              "free_requests_total": 101,
+              "free_successes_total": 101,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5840,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 129,
+              "resize_successes_total": 129,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 190,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1035.9738136497072,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.86032162715098
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 755.1532103997488,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 81.00079244483258
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 125.98164299970449,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 54.484373507379544
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1961.276161249998,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.344854937714699
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5974.31640625,
+      "estimated_host_cost_usd": 0.032910016857816755,
+      "slo_good_requests_per_dollar": 2005.4684348885025,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "ce79c5865fef41618e004e60cf1247fe"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793854154.6901982
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793854154.7788153
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854154.6904912,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854154.779103,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1047.6471791001131,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 78.53951874728469
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 779.5643932997336,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 79.61752639748393
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 2863.7486530001297,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.352686349541784
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 11982.770100999915,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 5.780268539073993
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1946.2037329994928,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.40506501626713
+        }
+      },
+      "peak_gpu_mib": 18416,
+      "peak_process_tree_pss_mib": 14223.736328125,
+      "estimated_host_cost_usd": 0.0358541837836934,
+      "slo_good_requests_per_dollar": 1673.4448722073041,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "591c4ff6139c4bfebb6328beb514369f"
+        ],
+        "occupied_and_reserved_bytes": 5152507072,
+        "objects_by_state": {
+          "ready": 4392
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 3379.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 2004196407.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.staging_bytes": 0.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 8019.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 97.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_demoted_total": 6704.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_demoted_total": 12319411184.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_demoted_total": 54.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_restored_total": 581.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_restored_total": 31.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.restore_page_bundles_touched_total": 31.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.bytes_restored_total": 1066139648.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_demoted_total": 10.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.admission_rejections_total": 318.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.recomputations_total": 1.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_partially_retained_total": 39.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 373.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 13.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 13.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 220004352.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.admission_rejections_total": 82.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 4.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793854318.7247403
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793854318.775526
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 28
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2345,
+            1390896885
+          ],
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            "ready",
+            2047,
+            3761610187
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854318.7252595,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 120,
+              "allocation_successes_total": 120,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 10002,
+              "free_requests_total": 86,
+              "free_successes_total": 86,
+              "free_failures_total": 0,
+              "freed_blocks_total": 8051,
+              "manager_page_allocations_total": 158,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 97,
+              "resize_requests_total": 120,
+              "resize_successes_total": 120,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 4,
+              "trim_successes_total": 4,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 158,
+              "unmapped_page_bundles_total": 97,
+              "mapped_bytes_total": 9277800448,
+              "unmapped_bytes_total": 5695864832,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854318.7756686,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 41,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 129,
+              "allocation_successes_total": 129,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6990,
+              "free_requests_total": 103,
+              "free_successes_total": 103,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5841,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 129,
+              "resize_successes_total": 129,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 196,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1033.2042821006326,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.82005431808561
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 756.7085109998061,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.81907481714362
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 123.92230400041626,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 55.14078225168988
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1945.7002864996866,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.395579670748152
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5971.619140625,
+      "estimated_host_cost_usd": 0.03303435429353257,
+      "slo_good_requests_per_dollar": 1997.920086875178,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "12aa2c63226c4cfa94f6472d26cc8aa0"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793854470.2324426
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793854470.205665
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854470.2327433,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854470.205941,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1043.7350346499898,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.20586030015643
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 754.6252376999746,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.37968601879437
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 2911.903616750351,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 8.541318786889187
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4299.202657750584,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.896063293507595
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1940.3546565004035,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.439489180379882
+        }
+      },
+      "peak_gpu_mib": 17756,
+      "peak_process_tree_pss_mib": 8020.1533203125,
+      "estimated_host_cost_usd": 0.030127123277389842,
+      "slo_good_requests_per_dollar": 1991.5608751476616,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "c999b2944dba4eecb5a866c3b9ff9f58"
+        ],
+        "occupied_and_reserved_bytes": 1577140647,
+        "objects_by_state": {
+          "ready": 2659
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 5795.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 2659.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 1577140647.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.pages_dropped_total": 85.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.blocks_evicted_total": 7280.0,
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f.page_bundles_evicted_total": 85.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_dropped_total": 24.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_restored_total": 446.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.pages_restored_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.restore_page_bundles_touched_total": 14.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_restored_total": 263061504.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            3581935616,
+            1793854608.2880855
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            679477248,
+            1793854608.3197718
+          ]
+        ],
+        "commands_by_state": {
+          "executed": 29
+        },
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            2659,
+            1577140647
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854608.2885332,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 128,
+              "allocated_blocks": 1952,
+              "reserved_blocks": 0,
+              "available_bytes": 234881024,
+              "allocated_bytes": 3581935616,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 3581935616,
+              "total_pages": 65,
+              "free_pages": 4,
+              "inuse_pages": 61,
+              "reserved_pages": 0,
+              "available_physical_pages": 65,
+              "effective_free_pages": 4,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 3581935616,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 113,
+              "allocation_successes_total": 113,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 9238,
+              "free_requests_total": 81,
+              "free_successes_total": 81,
+              "free_failures_total": 0,
+              "freed_blocks_total": 7287,
+              "manager_page_allocations_total": 146,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 85,
+              "resize_requests_total": 113,
+              "resize_successes_total": 113,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 5,
+              "trim_successes_total": 5,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 146,
+              "unmapped_page_bundles_total": 85,
+              "mapped_bytes_total": 8573157376,
+              "unmapped_bytes_total": 4991221760,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854608.319901,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 1150,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 678297600,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 679477248,
+              "total_pages": 9,
+              "free_pages": 0,
+              "inuse_pages": 9,
+              "reserved_pages": 0,
+              "available_physical_pages": 51,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 679477248,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 128,
+              "allocation_successes_total": 128,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 6991,
+              "free_requests_total": 101,
+              "free_successes_total": 101,
+              "free_failures_total": 0,
+              "freed_blocks_total": 5842,
+              "manager_page_allocations_total": 33,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 24,
+              "resize_requests_total": 128,
+              "resize_successes_total": 128,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 24,
+              "trim_successes_total": 24,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 33,
+              "unmapped_page_bundles_total": 24,
+              "mapped_bytes_total": 2491416576,
+              "unmapped_bytes_total": 1811939328,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4294967296,
+            "denials": 163,
+            "peak_resident_bytes": 4294967296
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1021.6330292497332,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 79.62104372945717
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 762.8669451497444,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 80.4835875093084
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 130.54366849996768,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 54.17432071048494
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1955.7522410000274,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.344762445484239
+        }
+      },
+      "peak_gpu_mib": 17574,
+      "peak_process_tree_pss_mib": 5957.8134765625,
+      "estimated_host_cost_usd": 0.028333287864263746,
+      "slo_good_requests_per_dollar": 2329.415502930198,
+      "adapter": {
+        "settings": [
+          5153960755,
+          "7701658ac1654105b9fe0aad80914f22"
+        ],
+        "occupied_and_reserved_bytes": 43298709,
+        "objects_by_state": {
+          "ready": 73
+        },
+        "counters": {
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.staging_bytes": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_evicted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.page_bundles_evicted_total": 0.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.blocks_demoted_total": 73.0,
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26.bytes_demoted_total": 43298709.0
+        },
+        "models": [
+          [
+            "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f",
+            1996488704,
+            1793854738.1809354
+          ],
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            2264924160,
+            1793854738.2363365
+          ]
+        ],
+        "commands_by_state": {},
+        "active_read_pins": 0,
+        "objects_by_owner": [
+          [
+            "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26",
+            "ready",
+            73,
+            43298709
+          ]
+        ],
+        "model_store_floor_bytes": 2576980377,
+        "native_samples": {
+          "9501d8c3899af652fcc22ae445a27ec7f66b423e7432955ebef30a687975ae0f": {
+            "updated": 1793854738.181295,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 28,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 65536,
+              "total_blocks": 2340,
+              "available_blocks": 31,
+              "allocated_blocks": 1057,
+              "reserved_blocks": 0,
+              "available_bytes": 56885248,
+              "allocated_bytes": 1939603456,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 153354240,
+              "virtual_total_bytes": 4293918720,
+              "mapped_bytes": 1996488704,
+              "total_pages": 34,
+              "free_pages": 0,
+              "inuse_pages": 34,
+              "reserved_pages": 0,
+              "available_physical_pages": 68,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 1996488704,
+              "logical_blocks": 2340
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 34,
+              "allocation_successes_total": 34,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 1056,
+              "free_requests_total": 0,
+              "free_successes_total": 0,
+              "free_failures_total": 0,
+              "freed_blocks_total": 0,
+              "manager_page_allocations_total": 34,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 34,
+              "resize_successes_total": 34,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 34,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 1996488704,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 58720256
+            }
+          },
+          "0bd84e14749ca18fa1640bd1b03d05fb5eae04f5e3b986e37be58c1aeeb3bd26": {
+            "updated": 1793854738.236612,
+            "pool": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "num_layers": 36,
+              "num_kv_buffers": 1,
+              "page_size_bytes": 2097152,
+              "block_size_bytes": 16384,
+              "total_blocks": 7281,
+              "available_blocks": 2,
+              "allocated_blocks": 3838,
+              "reserved_blocks": 0,
+              "available_bytes": 1179648,
+              "allocated_bytes": 2263744512,
+              "reserved_bytes": 0,
+              "null_block_reserved": true,
+              "virtual_per_layer_bytes": 119291904,
+              "virtual_total_bytes": 4294508544,
+              "mapped_bytes": 2264924160,
+              "total_pages": 30,
+              "free_pages": 0,
+              "inuse_pages": 30,
+              "reserved_pages": 0,
+              "available_physical_pages": 53,
+              "effective_free_pages": 0,
+              "in_shrink": false,
+              "shrink_target_blocks": null,
+              "resize_target_bytes": -1,
+              "lifecycle_phase": "ready",
+              "transaction_state": "HEALTHY",
+              "quarantined_pages": 0,
+              "retained_bytes_upper_bound": 0,
+              "lifecycle_error": null,
+              "reserved_mapped_bytes": 0,
+              "total_mapped_bytes": 2264924160,
+              "logical_blocks": 7281
+            },
+            "operations": {
+              "schema_version": "kvcached.observability.v1",
+              "pool_type": "kv_cache",
+              "integration": "hybrid",
+              "pool_name": "block_pool",
+              "group_id": 0,
+              "allocation_requests_total": 107,
+              "allocation_successes_total": 107,
+              "allocation_failures_total": 0,
+              "capacity_exhausted_total": 0,
+              "allocated_blocks_total": 3954,
+              "free_requests_total": 52,
+              "free_successes_total": 52,
+              "free_failures_total": 0,
+              "freed_blocks_total": 117,
+              "manager_page_allocations_total": 30,
+              "manager_page_allocation_failures_total": 0,
+              "manager_page_releases_total": 0,
+              "resize_requests_total": 107,
+              "resize_successes_total": 107,
+              "resize_deferred_total": 0,
+              "resize_completions_total": 0,
+              "trim_requests_total": 0,
+              "trim_successes_total": 0,
+              "clear_requests_total": 0,
+              "clear_successes_total": 0,
+              "operation_errors_total": 0,
+              "post_init_errors_total": 0,
+              "allocation_errors_total": 0,
+              "free_errors_total": 0,
+              "resize_errors_total": 0,
+              "trim_errors_total": 0,
+              "clear_errors_total": 0,
+              "state_inconsistency_errors_total": 0,
+              "last_error_code": null,
+              "last_error_timestamp_ns": null
+            },
+            "physical_map_unmap_counters_available": true,
+            "physical_mapping_counters": {
+              "mapped_page_bundles_total": 30,
+              "unmapped_page_bundles_total": 0,
+              "mapped_bytes_total": 2264924160,
+              "unmapped_bytes_total": 0,
+              "page_bundle_bytes": 75497472
+            }
+          }
+        },
+        "budget_audit": [
+          {
+            "id": 1,
+            "peak_committed_bytes": 4261412864,
+            "denials": 8,
+            "peak_resident_bytes": 4261412864
+          }
+        ],
+        "growth_leases": []
+      }
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 984.2779620498277,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 82.71960916819508
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 701.2987245992917,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 85.02239800660023
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 93.49962399983269,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 60.39261624825711
+        },
+        "skewed-llama": {
+          "requested": 16,
+          "succeeded": 16,
+          "failed": 0,
+          "ttft_p95_ms": 4467.7470132501185,
+          "slo_good_requests": 0,
+          "slo_misses": 16,
+          "output_tokens_per_s": 11.416117064585803
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1882.3518579999927,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.88506840532046
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5700.603515625,
+      "estimated_host_cost_usd": 0.027357911899849704,
+      "slo_good_requests_per_dollar": 2558.674808817721,
+      "adapter": null
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "valid": true,
+      "invalid_reasons": [],
+      "phases": {
+        "both-llama": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 1007.3868644503818,
+          "slo_good_requests": 28,
+          "slo_misses": 4,
+          "output_tokens_per_s": 81.55761769931414
+        },
+        "both-qwen": {
+          "requested": 32,
+          "succeeded": 32,
+          "failed": 0,
+          "ttft_p95_ms": 704.6236622001743,
+          "slo_good_requests": 32,
+          "slo_misses": 0,
+          "output_tokens_per_s": 83.09407840569864
+        },
+        "return-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 93.14765100043587,
+          "slo_good_requests": 6,
+          "slo_misses": 0,
+          "output_tokens_per_s": 60.50165323917597
+        },
+        "warm-qwen": {
+          "requested": 6,
+          "succeeded": 6,
+          "failed": 0,
+          "ttft_p95_ms": 1891.9119700001374,
+          "slo_good_requests": 0,
+          "slo_misses": 6,
+          "output_tokens_per_s": 12.821306001840732
+        }
+      },
+      "peak_gpu_mib": 17548,
+      "peak_process_tree_pss_mib": 5700.5361328125,
+      "estimated_host_cost_usd": 0.02758679685824647,
+      "slo_good_requests_per_dollar": 2392.448834822617,
+      "adapter": null
+    }
+  ],
+  "performance_claim_ready": true
+}

@@ -1,3 +1,33 @@
+# Current status, November 5 2026 UTC
+
+The requested hybrid implementation and follow-up experiments are complete.
+The CPU suite has 57 passing tests; native L4 correctness/fault probes pass.
+All 51 controlled prefix trials restore every full block and preserve outputs.
+Restore profiling improved 167 to 661 MB/s; Qwen 3B at ~32K restores in1.43s
+versus 6.62s recompute (medians). Two pinned BF16 3B models fit the L4.
+
+The 18-case calibrated policy campaign is fully valid with 1,512 completed,
+exact-baseline-output requests and real 4GiB shared-KV limits. Joint removes
+independent's expensive Llama offloads (43.65->21.52s burst), but static baseline
+is still best on this trace: 22.38s burst and 91.6ms Qwen return p95 vs 2911.9ms
+joint. All idle returns hit GPU prefixes without Store restores.
+
+Evidence: results/l4_profile/campaign01/{evaluation,actual-validation,
+MEASURED_SUMMARY}.json and README.md; full raw archives in private S3.
+Report TeX/PDF and executable figures are in report/hybrid_report.*.
+Do not treat the valid-comparison flag as a joint-policy win. Retention
+prediction, admission headroom, and synchronous packing remain limitations.
+
+The GPU host i-0a9ed1dcaec755bf9 is confirmed terminated and its root volume
+vol-01b7eecece527f9c3 is deleted. The final resource audit is recorded with the
+results. Do not touch unrelated t3.micro i-0d859b411f4481065.
+The 16-vCPU G/VT Spot request f26d7aa4ce214015b5971c424dff4085gytwpx8F,
+case 179384688600444, remains CASE_OPENED. No new capacity was needed.
+
+---
+
+## Historical notes (superseded by the current status above)
+
 # kvcached vs Mooncake: collaborator handoff (2026-11-03)
 
 ## Latest verified update — November 4, after GPU shutdown

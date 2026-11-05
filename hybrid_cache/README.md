@@ -23,6 +23,9 @@ export BENCH_STORE_BYTES=6442450944
 export BENCH_SYNC_SCHEDULING=1
 export BENCH_MATCH_BLOCKS=1
 export BENCH_MAX_CACHED_TOKENS=200000
+export BENCH_RESTORE_MODE=packed
+export BENCH_HARD_GPU_BUDGET=1
+export BENCH_INSPECT=1
 bash benchmarks/run_one_remote.sh independent llama pressure
 bash benchmarks/run_one_remote.sh baseline llama pressure
 ```
@@ -31,13 +34,19 @@ Run `joint` in a fresh output directory to exercise the joint policy. Use
 `run_multi_remote.sh joint` for the two-model warm/burst/return experiment.
 `BENCH_GPU_KV_BYTES` is the controller's aggregate KV budget; static baselines
 split it across the two engines. Actual GPU allocation must also be checked in
-the saved native metrics and resource samples. Model weights, activation memory,
-and CUDA graphs consume additional GPU memory.
+the saved native metrics and resource samples. Model weights, activation memory, CUDA graphs, and temporary restore buffers
+consume additional GPU memory. `BENCH_HARD_GPU_BUDGET=1` enables atomic shared
+physical-growth leases and native caps, disables page preallocation/reserve,
+and preserves cached slots while shared capacity is free. Without this option,
+the legacy controller target is soft. `BENCH_INSPECT=1` records actual worker
+geometry and source hashes; matching flags alone do not prove matching usage.
 
 By default, each model's DRAM retention floor is the Store admission budget
 divided by the engine count. A writer may replace its own old objects, and
-other models may borrow space above a donor's floor. This prevents a long
-unique-prefix burst from erasing an idle model's saved prefixes. The floor
+other models may borrow space above a donor's floor. This protects an idle model's existing saved entries from another writer. It
+does not reserve empty capacity for future demotions: the controlled 3B campaign
+exposed admission loss when the planner sees a full Store before it considers
+reclaimable over-floor entries. The floor
 applies to both adapter policies; `BENCH_MODEL_STORE_FLOOR_BYTES=0` reproduces
 the earlier global-LRU behavior. Capacity reservations include pending writes
 and deletions; only acknowledged objects count toward a retained floor.
@@ -57,6 +66,10 @@ See [evaluation instructions](../benchmarks/EVALUATION.md) for comparison gates.
 - Pending writes consume shared capacity. A prefix becomes a hit only after
   the native Store acknowledges its PUT. Failed writes and staging pressure
   fall back to dropping the cached copy.
+- Packed restore acquires catalog pins once per request, runs four bounded
+  native-read/checksum workers, retains immutable payload views, and transfers
+  one owned pinned CPU slab. All submitted reads finish before a failed batch
+  releases pins. The slab and GPU source survive through the completion fence.
 - Restores validate every object, checksum, shape, dtype, and cache group before
   any GPU write. Missing, corrupt, timed-out, or null-destination loads enter
   vLLM's recomputation path. Timed-out native reads retain their catalog pins
@@ -90,8 +103,21 @@ are correctness probes and should be excluded from performance comparisons.
 
 The adapter requires one local GPU worker per engine, synchronous scheduling,
 EngineCoreProc, prefix-cacheable groups, and equal group block sizes. The policy
-uses a recency-based return estimate and configurable, initially uncalibrated
-costs. It is a heuristic with native allocation/preemption as the final capacity
-authority; donor plans are not allocation leases. This implementation targets
+uses a recency-based return estimate and configurable costs. The completed 3B
+campaign supplies measured per-model costs through `BENCH_COSTS`; the default
+placeholders are not calibrated. With hard-budget mode, logical scheduler
+preflight requests growth, but each actual allocation must acquire a shared byte
+lease and set a native mapping cap. Native allocation/preemption remains the
+physical safety authority. This implementation targets
 single-host DRAM over TCP. Conductor routing, SSD placement, and multi-host
 transfers are later stages of the [design](../HYBRID_KV_CACHE_DESIGN.md).
+
+## Measured status
+
+The 57-test CPU suite, real L4 CUDA/fault checks, 51 controlled prefix trials, and
+18 repeated two-model policy cases pass. Controlled long-prefix restore can beat
+recompute (Qwen 3B ~32K: 1.43s vs6.62s), while the complete policy comparison
+still favors the static baseline on this trace. Joint drops low-value Llama
+offloads but its recency heuristic also drops valuable Qwen prefixes. See the
+[controlled results](../benchmarks/results/l4_profile/campaign01/README.md) and
+[report](../report/hybrid_report.pdf) for the limits of those conclusions.

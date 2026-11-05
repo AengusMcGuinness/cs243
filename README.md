@@ -5,6 +5,9 @@ Workspace for comparing two KV cache systems and developing a final class projec
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation
 records are in [hybrid results](benchmarks/results/hybrid_l4_adapter/).
+The completed [controlled 3B campaign](benchmarks/results/l4_profile/campaign01/README.md)
+and updated [report](report/hybrid_report.pdf) include restore profiling,
+break-even sweeps, 18 repeated policy cases, and verified resource cleanup.
 
 - `kvcache/` contains the [kvcached](https://github.com/AengusMcGuinness/kvcached) repository.
 - `mooncake/` contains the [Mooncake](https://github.com/kvcache-ai/Mooncake) repository.

@@ -1,6 +1,17 @@
+# Completed controlled continuation
+
+The 57-test CPU suite, 51 controlled restore trials, and 18 repeated 3B policy cases
+are complete. All 1,512 campaign requests preserve baseline outputs; actual
+memory/geometry/reclaim and clean-idle gates pass. The result is a valid
+comparison, not a joint-policy performance win. See
+[controlled results](results/l4_profile/campaign01/README.md) and the updated
+[report](../report/hybrid_report.pdf). The broader original five-mode 75-run
+matrix below remains a plan; native-composition modes have historical results
+and are not claimed to enforce the new common shared KV cap.
+
 # Hybrid evaluation campaign
 
-The adapter now has 43 passing CPU tests and real L4 correctness probes for both
+The adapter now has 57 passing CPU tests and real L4 correctness probes for both
 models, with acknowledged native Store restores and exact full-set output parity.
 CUDA multi-group corruption/miss/null-destination checks also pass. See
 `results/hybrid_l4_adapter/`. These small-model probes are slower than baseline;
