@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 21:30 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 21:37 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 **Latest completed larger-model result:** all 60 policy cases are finished:
@@ -19,6 +19,26 @@ independent85.85s/7918.6ms/643; joint36.97s/5008.7ms/1378.
 Full-run good/$771/431/675 respectively. Joint repeats99.3% prefill and keeps
 zero ready Qwen Store objects after burst. All1296requests have baseline parity.
 The report includes completed32Ktable and explicitly leaves L4 recovery pending.
+
+**Resumed matrix progress:** at21:37UTC3/12newcases were archived (r2idle
+running), so33/42L4matrixcases exist plus all6freshcontrols. FirstH600burst
+locallyvalid: burst22.765s, returnp952834.9ms, prefill28.35%, external34704tokens,
+GPUhits512tokens, localcompute13936tokens of49152. Restored2169blocks; Store
+Qwenready1.406GB, GPUmapped905,969,664B, no loadfailurefallback. This is ONE
+trial; wait for3medians. FIRST_HORIZON_REVALIDATION.json records proof.
+
+**Canonical local layout (important):** resume measurements go into existing
+l4/raw/results/retention-l4 alongside the original30, avoiding duplicate Git
+copies. Freshcontrols remain l4-resume/raw/results/l4-recovery-baseline, with
+relative symlink l4/raw/results/l4-recovery-baseline. RECOVERY_LAYOUT.json maps
+this. l4-resume/raw/results/retention-l4 was only scratch and is now moved to
+/home/aengus/.cache/cs243-checkpoints/l4-recovery-matrix-scratch (notGit).
+When recovering finalarchive, route members results/retention-l4/* and new
+results/retention-l4-resume-exit-code.txt to l4/raw; route freshcontrols,
+bootstrap-l4-resume, lifecycle to l4-resume/raw. Do NOT blindly extract fresh
+controls into l4/raw through its outward-pointing symlink. Keep cs243/runtime
+members only in the private archive/cache, not Git. Preserve original30raw
+request/resource/manifest bytes; only validation reports are refreshed.
 
 **Recovery controls complete:** all six fresh static controls pass on-host
 and local replay, plus cross-host source/geometry/fingerprint/trace/scheduler
