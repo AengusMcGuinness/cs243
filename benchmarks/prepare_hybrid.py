@@ -135,6 +135,9 @@ def main():
     p.add_argument("--costs", type=Path, help="measured model fingerprint to per-page cost mapping")
     p.add_argument("--hard-gpu-budget", action="store_true")
     p.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
+    p.add_argument("--store-admission-mode", choices=["free", "reclaimable"], default="reclaimable")
+    p.add_argument("--return-horizon-s", type=float, default=60,
+                   help="recency time constant; a workload assumption, not a learned return probability")
     p.add_argument("--engines", type=int, default=2)
     p.add_argument("--gpu-kv-bytes", type=int, required=True)
     p.add_argument("--policy", choices=["independent", "joint"], required=True)
@@ -146,6 +149,8 @@ def main():
     args = p.parse_args()
     if min(args.store_bytes, args.engines, args.gpu_kv_bytes, args.staging_bytes) <= 0:
         p.error("budgets and engine count must be positive")
+    if not math.isfinite(args.return_horizon_s) or args.return_horizon_s <= 0:
+        p.error("return horizon must be finite and positive")
     if args.store_bytes % args.engines:
         p.error("Store budget must divide evenly across engine contributions")
     admission = args.store_bytes * 4 // 5
@@ -170,7 +175,8 @@ def main():
               "store_admission_bytes": admission,
               "model_store_floor_bytes": store_floor,
               "staging_bytes_per_engine": args.staging_bytes, "get_timeout_s": args.get_timeout_s,
-              "model_floor_bytes": args.model_floor_bytes, "return_horizon_s": 60,
+              "model_floor_bytes": args.model_floor_bytes, "return_horizon_s": args.return_horizon_s,
+              "store_admission_mode": args.store_admission_mode,
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,
               "costs_are_calibrated": bool(args.costs),
               "model_costs": costs, "mooncake": mooncake}

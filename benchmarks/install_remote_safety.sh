@@ -27,7 +27,7 @@ cat > /usr/local/bin/cs243-idle-watch <<'EOF'
 set -eu
 marker=/run/cs243-last-benchmark
 now=$(date +%s)
-if pgrep -f '(^|[ /])(run_(one|multi)_remote\.sh|evaluate_hybrid\.py|restore_sweep\.py|transfer_microbench\.py)([ ]|$)' >/dev/null; then
+if pgrep -f '(^|[ /])(run_(one|multi)_remote\.sh|run_retention_experiments\.py|bootstrap_retention\.sh|evaluate_hybrid\.py|restore_sweep\.py|transfer_microbench\.py)([ ]|$)' >/dev/null; then
   echo "$now" > "$marker"
   exit 0
 fi

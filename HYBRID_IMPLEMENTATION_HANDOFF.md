@@ -1,3 +1,49 @@
+# Paused retention follow-up — November 5, 2026 UTC
+
+User explicitly requested a pause while AWS authentication is unavailable.
+No instances were launched for this follow-up. The AWS MCP connector fails with
+Unknown tool; the local AWS login refresh token is expired. An authorized
+`aws login --remote` was started and then cancelled on pause. Do not resume
+authentication, downloads, provisioning, or benchmarks until the user resumes.
+
+Partial implementation is checkpointed: the planner can credit unpinned,
+acknowledged, whole Store objects above other models' floors; queued demotions
+consume that credit. `BENCH_STORE_ADMISSION_MODE=free` preserves the old rule.
+The recency horizon is configurable through `BENCH_RETURN_HORIZON_S` (default
+60 seconds); this is still a heuristic, not a learned return predictor.
+The full CPU suite passes **61 tests** using `/tmp/cs243-test-venv/bin/python`.
+These changes have not run on a GPU. Do not claim improved retention or latency.
+
+`benchmarks/run_retention_experiments.py` is an unfinished, unexecuted prepared-
+host runner for 42 physical cases: baseline, old/new independent admission, and
+four joint admission/horizon combinations, three trials with burst/idle pairs.
+It explicitly reuses static baseline evidence across variants. Before running,
+finish wiring `validate_campaign.py` and final evaluation checks; inspect and
+test its plan/resume behavior. No experiment results have been generated.
+
+Planned larger snapshots (download access verified, downloads stopped on pause;
+partial Hugging Face downloads remain under ignored `weights/`):
+
+- meta-llama/Llama-3.1-8B-Instruct at
+  `0e9e39f249a16976918f6564b8830bc894c89659` (~16.06 GB weights).
+- Qwen/Qwen2.5-7B-Instruct at
+  `a09a35458c702b33eeacc393d103063234e8bc28` (~15.23 GB weights).
+
+On resume: finish and test the harness; authenticate and verify the applied
+regional G/VT Spot quota; run the L4 3B retention comparison with the previous
+4 GiB GPU-KV / 6 GiB Store budgets; then calibrate and compare the pinned 8B/7B
+pair on one L40S (g6e.4xlarge, 16 vCPUs / 128 GiB host RAM). Budget the larger
+pair explicitly: the Qwen six-prefix 8K warm set is ~2.63 GiB, so the prior
+2 GiB/model static share is insufficient. A candidate is 6 GiB total GPU KV
+and 12 GiB Store, subject to measured startup/activation/restore headroom.
+Use new result namespaces, measured costs, parity and physical-budget gates,
+per-case S3 checkpoints, an absolute termination deadline, and the idle guard.
+The safety script now recognizes the new runner/bootstrap process names.
+
+The historical report and all completed measurements below remain unchanged.
+
+---
+
 # Completed continuation — November 5, 2026 UTC
 
 The current results supersede the historical checkpoints below. The 57-test

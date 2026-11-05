@@ -277,6 +277,7 @@ def main():
     runtime = {str(path.relative_to(args.runners.parent)): hashlib.sha256(path.read_bytes()).hexdigest()
                for path in sorted(source_paths)}
     plan = {"seed": args.seed, "configuration": configuration, "runtime_sha256": runtime,
+            "benchmark_environment": {k: v for k, v in sorted(os.environ.items()) if k.startswith("BENCH_")},
             "cases": [asdict(c) for c in planned]}
     plan_path = args.output / "plan.json"
     if plan_path.exists() and read_json(plan_path) != plan:

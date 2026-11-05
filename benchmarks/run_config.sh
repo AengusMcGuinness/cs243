@@ -20,6 +20,8 @@ bench_prepare() {
     local args=(--out "$out" --engines "$engines" --gpu-kv-bytes "$BENCH_GPU_KV_BYTES"
       --store-bytes "${BENCH_STORE_BYTES:-6442450944}" --policy "$policy"
       --restore-mode "${BENCH_RESTORE_MODE:-packed}"
+      --store-admission-mode "${BENCH_STORE_ADMISSION_MODE:-reclaimable}"
+      --return-horizon-s "${BENCH_RETURN_HORIZON_S:-60}"
       --staging-bytes "${BENCH_STAGING_BYTES:-268435456}"
       --model-floor-bytes "${BENCH_MODEL_FLOOR_BYTES:-0}")
     if [[ -n ${BENCH_MODEL_STORE_FLOOR_BYTES:-} ]]; then

@@ -96,9 +96,13 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         c = self.config
         self.catalog = Catalog(c["catalog"], c["store_admission_bytes"], c["namespace"],
                                c.get("model_store_floor_bytes", 0))
-        self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0))
+        self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0),
+                               c.get("store_admission_mode", "reclaimable"))
         self.model = os.environ["HYBRID_MODEL_FINGERPRINT"]
         c.update(c.get("model_costs", {}).get(self.model, {}))
+        horizon = c.get("return_horizon_s", 60)
+        if isinstance(horizon, bool) or not math.isfinite(horizon) or horizon <= 0:
+            raise ValueError("return_horizon_s must be finite and positive")
         self.group_ids = tuple(kv_cache_config.prefix_cacheable_group_ids)
         if self.group_ids != tuple(range(len(kv_cache_config.kv_cache_groups))):
             raise ValueError("all cache groups must be prefix-cacheable in this prototype")

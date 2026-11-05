@@ -8,10 +8,13 @@ from .core import Candidate, Catalog, choose
 
 
 class Control:
-    def __init__(self, catalog: Catalog, gpu_bytes: int, policy: str, floor_bytes: int = 0):
-        if gpu_bytes <= 0 or policy not in {"independent", "joint"} or floor_bytes < 0:
+    def __init__(self, catalog: Catalog, gpu_bytes: int, policy: str, floor_bytes: int = 0,
+                 store_admission_mode: str = "reclaimable"):
+        if (gpu_bytes <= 0 or policy not in {"independent", "joint"} or floor_bytes < 0
+                or store_admission_mode not in {"free", "reclaimable"}):
             raise ValueError("invalid GPU budget, policy, or model floor")
         self.catalog, self.gpu_bytes, self.policy, self.floor_bytes = catalog, gpu_bytes, policy, floor_bytes
+        self.store_admission_mode = store_admission_mode
         with catalog.transaction() as db:
             db.executescript("""
                 CREATE TABLE IF NOT EXISTS control_settings (id INTEGER PRIMARY KEY,
@@ -33,6 +36,13 @@ class Control:
             if db.execute("SELECT gpu_bytes,policy,floor_bytes FROM control_settings").fetchone() != (
                     gpu_bytes, policy, floor_bytes):
                 raise ValueError("engines disagree on control configuration")
+            # Separate table preserves the old control_settings schema used by
+            # metrics readers and rejects mixed policies across engine processes.
+            db.execute("CREATE TABLE IF NOT EXISTS admission_settings "
+                       "(id INTEGER PRIMARY KEY, mode TEXT)")
+            db.execute("INSERT OR IGNORE INTO admission_settings VALUES (1,?)", (store_admission_mode,))
+            if db.execute("SELECT mode FROM admission_settings WHERE id=1").fetchone() != (store_admission_mode,):
+                raise ValueError("engines disagree on Store admission mode")
 
     def publish(self, model: str, resident: int, pages: list[Candidate], *, native: dict | None = None):
         if any(p.model != model for p in pages):
@@ -108,8 +118,13 @@ class Control:
             for p, _ in pending:
                 floors[p.model] = max(0, floors[p.model] - p.gpu_bytes)
             planned_store = sum(p.store_bytes for p, action in pending if action == "demote")
+            available = None
+            if self.store_admission_mode == "reclaimable":
+                available = {model: max(0, self.catalog.admission_capacity(db, model) - planned_store)
+                             for model in {p.model for p in pages}}
             decisions = choose(pages, need, max(0, self.catalog.capacity - used - planned_store), self.policy,
-                               min_residence_s=0.2, model_reclaim_limits=floors)
+                               min_residence_s=0.2, model_reclaim_limits=floors,
+                               store_available_by_model=available)
             queued = 0
             for decision in decisions:
                 p = decision.candidate

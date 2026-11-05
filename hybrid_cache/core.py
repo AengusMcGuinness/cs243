@@ -226,6 +226,25 @@ class Catalog:
                 db.execute("UPDATE objects SET state='deleting' WHERE key=?", (row[0],))
             return row
 
+    def admission_capacity(self, db, incoming_owner: str) -> int:
+        """Planner hint including whole objects the admission path can replace.
+
+        Use the planner's transaction so occupancy and reader pins agree. This
+        does not reserve space: actual writes must still reserve atomically and
+        wait for native deletion. Pending/deleting objects cannot supply credit.
+        Simulate LRU removal to respect floors at whole-object granularity.
+        """
+        used = db.execute("SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0]
+        retained = dict(db.execute("SELECT owner,SUM(size) FROM objects "
+                                   "WHERE state='ready' GROUP BY owner"))
+        available = max(0, self.capacity - used)
+        for owner, size in db.execute("SELECT owner,size FROM objects "
+                                      "WHERE state='ready' AND readers=0 ORDER BY touched,key"):
+            if owner == incoming_owner or retained[owner] - size >= self.model_floor_bytes:
+                retained[owner] -= size
+                available += size
+        return available
+
     def forget(self, key: str, ticket: str):
         with self.transaction() as db:
             db.execute("DELETE FROM objects WHERE key=? AND ticket=? AND readers=0", (key, ticket))
@@ -461,7 +480,8 @@ class Decision:
 
 def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int,
            policy: str, min_residence_s: float = 0,
-           model_reclaim_limits: dict[str, int] | None = None) -> list[Decision]:
+           model_reclaim_limits: dict[str, int] | None = None,
+           store_available_by_model: dict[str, int] | None = None) -> list[Decision]:
     """Select donor model and block fate in one ranking of whole freeable pages.
 
     Independent uses oldest model/page first and demotes every affordable page.
@@ -472,6 +492,7 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
     if policy not in {"independent", "joint"}:
         raise ValueError("unknown policy")
     remaining = dict(model_reclaim_limits or {})
+    available = None if store_available_by_model is None else dict(store_available_by_model)
     candidates = [c for c in candidates if not c.pinned and c.age_s >= min_residence_s]
     decisions, released = [], 0
     while candidates and released < needed_bytes:
@@ -480,7 +501,8 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
             if c.gpu_bytes > remaining.get(c.model, math.inf):
                 continue
             worth_saving = c.probability * (c.prefill_ms - c.restore_ms) > c.demote_ms
-            action = "demote" if (c.store_bytes <= store_free_bytes and
+            space = store_free_bytes if available is None else available.get(c.model, 0)
+            action = "demote" if (c.store_bytes <= space and
                                   (policy == "independent" or worth_saving)) else "drop"
             loss = c.probability * (c.restore_ms if action == "demote" else c.prefill_ms)
             if action == "demote":
@@ -497,4 +519,8 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
             remaining[c.model] -= c.gpu_bytes
         if action == "demote":
             store_free_bytes -= c.store_bytes
+            if available is not None:
+                # Every plan draws on the same Store. Never credit a replaceable
+                # byte to multiple donors, including donors from other models.
+                available = {model: max(0, n - c.store_bytes) for model, n in available.items()}
     return decisions

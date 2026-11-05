@@ -360,6 +360,66 @@ def test_controller_does_not_replace_pending_donor_when_ranking_changes(catalog)
     assert control.commands("a")[0][0] == command_id
 
 
+def test_full_store_planner_can_save_a_later_models_prefix(tmp_path):
+    catalog = Catalog(tmp_path / "admission.sqlite", 300, "run", model_floor_bytes=100)
+    for i in range(3):
+        key = str(i)
+        ticket = catalog.reserve(key, "llama", 100)
+        assert catalog.publish(key, ticket)
+    control = Control(catalog, 300, "joint")
+    control.publish("qwen", 300, [candidate("qwen", str(i), 1) for i in range(3)])
+    assert control.plan(300) == 3
+    # There is room for two pages above Llama's protected floor. All three
+    # candidates must not reuse the same apparent replacement headroom.
+    assert [row[3] for row in control.commands("qwen")] == ["demote", "demote", "drop"]
+    assert control.plan(300) == 0
+    assert catalog.snapshot()["occupied_and_reserved_bytes"] == 300
+
+
+def test_admission_credit_excludes_pins_pending_deletes_and_object_fragments(tmp_path):
+    catalog = Catalog(tmp_path / "credit.sqlite", 60, "run", model_floor_bytes=10)
+    for key, owner, size in [("pinned", "llama", 10), ("excess", "llama", 10),
+                             ("deleting", "llama", 10), ("pending", "llama", 10),
+                             ("chunk-a", "other", 7), ("chunk-b", "other", 8)]:
+        ticket = catalog.reserve(key, owner, size)
+        assert ticket
+        if key != "pending":
+            assert catalog.publish(key, ticket)
+    assert catalog.pin("pinned")
+    assert catalog.retire("deleting")
+    with catalog.transaction() as db:
+        # Free=5, evictable Llama excess=10. Neither 7/8-byte object can
+        # leave the other owner's 10-byte floor, despite 5 bytes of excess.
+        assert catalog.admission_capacity(db, "qwen") == 15
+        assert catalog.admission_capacity(db, "other") == 30
+
+
+def test_legacy_admission_remains_an_explicit_control(tmp_path):
+    catalog = Catalog(tmp_path / "legacy.sqlite", 100, "run")
+    ticket = catalog.reserve("old", "llama", 100)
+    assert catalog.publish("old", ticket)
+    control = Control(catalog, 100, "joint", store_admission_mode="free")
+    control.publish("qwen", 100, [candidate("qwen", "new", 1)])
+    assert control.plan(100) == 1
+    assert control.commands("qwen")[0][3] == "drop"
+    with pytest.raises(ValueError, match="admission mode"):
+        Control(catalog, 100, "joint", store_admission_mode="reclaimable")
+
+
+def test_pending_demotions_consume_replacement_headroom(tmp_path):
+    catalog = Catalog(tmp_path / "pending-plan.sqlite", 200, "run", model_floor_bytes=100)
+    for i in range(2):
+        ticket = catalog.reserve(str(i), "llama", 100)
+        assert catalog.publish(str(i), ticket)
+    control = Control(catalog, 200, "independent")
+    pages = [candidate("qwen", str(i), 1) for i in range(2)]
+    control.publish("qwen", 200, pages)
+    assert control.plan(100) == 1
+    assert control.commands("qwen")[0][3] == "demote"
+    assert control.plan(200) == 1
+    assert [row[3] for row in control.commands("qwen")] == ["demote", "drop"]
+
+
 def test_native_samples_preserve_memory_gauges_and_counter_meanings(catalog):
     from benchmarks.hybrid_metrics import snapshot
     control = Control(catalog, 200, "joint")
