@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
 """Rebuild controlled restore figures and validate every retained prefix trial."""
+import argparse
 import json
 from pathlib import Path
 import statistics
+import sys
 import matplotlib
 matplotlib.use('Agg')
 import matplotlib.pyplot as plt
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from benchmarks.validate_restore_sweep import validate
 BASE = ROOT / 'benchmarks/results/l4_profile'
 SOURCES = [
     ('Llama 1B', BASE / 'sweep04/sweep/independent-llama/sweep.json'),
@@ -19,16 +23,23 @@ LABELS = {'cold': 'Recompute', 'restore': 'DRAM restore', 'local': 'GPU hit'}
 
 
 def main():
-    fig, axes = plt.subplots(1, 3, figsize=(9.5, 2.9), sharey=True)
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument('--sweep', action='append', help='LABEL=PATH; repeat for each model')
+    p.add_argument('--output-prefix', type=Path, default=ROOT / 'report/figures/hybrid_break_even')
+    p.add_argument('--summary', type=Path, default=BASE / 'SWEEP_VALIDATION.json')
+    a = p.parse_args()
+    sources = [(label, Path(path)) for label, path in (v.split('=', 1) for v in a.sweep)] if a.sweep else SOURCES
+    fig, axes = plt.subplots(1, len(sources), figsize=(3.2 * len(sources), 2.9),
+                             sharey=True, squeeze=False)
+    axes = axes[0]
     derived = {}
-    for axis, (label, path) in zip(axes, SOURCES):
+    for axis, (label, path) in zip(axes, sources):
         data = json.loads(path.read_text())
-        for row in data['rows']:
-            assert row['exact_output_parity']
-            assert all(row[phase]['ok'] for phase in LABELS)
-            restored = sum(v for k, v in row['restore_counters'].items() if k.endswith('.blocks_restored_total'))
-            assert restored == (len(row['input_token_ids']) - 1) // 16
-            assert not sum(v for k, v in row['restore_counters'].items() if k.endswith('.recomputations_total'))
+        # Historical sweeps explicitly used 16-token blocks. New worker
+        # inspection must agree and additionally proves the full payload size.
+        validation = validate(path, block_size=16)
+        if not validation['valid']:
+            raise ValueError(f'incomplete or invalid restore evidence: {path}')
         lengths = sorted({row['input_tokens_requested'] for row in data['rows']})
         summary = []
         for n in lengths:
@@ -38,9 +49,15 @@ def main():
                              'min_ms': min(r[phase]['ttft_s'] * 1000 for r in rows),
                              'max_ms': max(r[phase]['ttft_s'] * 1000 for r in rows)} for phase in LABELS}
             summary.append({'input_tokens': n, 'trials': 3, **stats,
-                            'restore_speedup': stats['cold']['median_ms'] / stats['restore']['median_ms']})
-        derived[label] = {'source': str(path.relative_to(ROOT)), 'cases': len(data['rows']),
-                          'full_prefix_restores': True, 'exact_output_parity': True, 'summary': summary}
+                            'restore_speedup': stats['cold']['median_ms'] / stats['restore']['median_ms'],
+                            'restored_bytes': statistics.median(sum(v for k, v in r['restore_counters'].items()
+                                if k.endswith('.bytes_restored_total')) for r in rows)})
+        derived[label] = {'source': str(path.resolve().relative_to(ROOT)), 'cases': len(data['rows']),
+                          'full_prefix_restores': True, 'exact_output_parity': True, 'summary': summary,
+                          'first_measured_restore_win_tokens': next((r['input_tokens'] for r in summary
+                              if r['restore_speedup'] > 1), None),
+                          'block_size_source': validation['block_size_source'],
+                          'dense_bytes_per_bundle': validation['dense_bytes_per_bundle']}
         for phase in LABELS:
             axis.plot(lengths, [r[phase]['median_ms'] for r in summary], color=COLORS[phase],
                       label=LABELS[phase], marker='o', ms=3, lw=1.4,
@@ -59,12 +76,12 @@ def main():
     axes[0].set_ylabel('Time to first token (ms)', fontsize=9)
     axes[0].legend(frameon=False, fontsize=8)
     fig.tight_layout()
-    out = ROOT / 'report/figures'
-    fig.savefig(out / 'hybrid_break_even.pdf', bbox_inches='tight',
+    a.output_prefix.parent.mkdir(parents=True, exist_ok=True)
+    fig.savefig(a.output_prefix.with_suffix('.pdf'), bbox_inches='tight',
                 metadata={'CreationDate': None, 'ModDate': None})
-    fig.savefig(out / 'hybrid_break_even.png', dpi=180, bbox_inches='tight')
-    (BASE / 'SWEEP_VALIDATION.json').write_text(json.dumps(derived, indent=2) + '\n')
-    print('Validated 51 controlled trials; saved break-even figure and derived summaries.')
+    fig.savefig(a.output_prefix.with_suffix('.png'), dpi=180, bbox_inches='tight')
+    a.summary.write_text(json.dumps(derived, indent=2) + '\n')
+    print(f'Validated {sum(v["cases"] for v in derived.values())} controlled trials; saved figure and summaries.')
 
 
 if __name__ == '__main__':

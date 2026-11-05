@@ -16,15 +16,21 @@
 \maketitle
 
 \paragraph{Additional follow-up in progress (November 5).}
-The new retention implementation passes 65 CPU tests and the native L4
-mapping, restore, and fault checks. A 42-case L4 admission/horizon ablation is
-running; its first complete six-case trial passes physical-budget, reclaim,
-idle-control, and full baseline-output parity gates. The fixed-policy results
-are still pending. Pinned Llama 3.1 8B and Qwen 2.5 7B snapshots are ready for
-L40S tests, including a separate 32K trace. The 16-vCPU Spot quota is applied;
-a 24-vCPU request is open to permit overlap. The current disposable L4 has
-verified archive, inactivity, and absolute termination safeguards. Results and
-cleanup statements below describe the earlier completed campaign.
+The new retention implementation passes 68 local CPU tests. The first L4 host
+passed its 65-test runtime suite and native mapping, restore, and fault checks,
+then completed 30 of 42 admission/horizon cases. All 30 pass independent
+physical-budget, reclaim, idle-control, and full baseline-output parity gates.
+An SSM diagnostic created four root-owned validation files, causing the runner
+to fail during validation; all measurements were archived before automatic
+termination and disk deletion. The remaining 12 cases will resume with the
+same source and flags, corrected ownership, and separate replacement-host
+baseline controls. Admission-only changes have not reduced return latency in
+the completed cases; the horizon comparison remains pending. Both larger
+model snapshots passed validation on L40S, but its first setup stopped on a
+200-ms unit-test timeout before performance measurement. The test retains its
+event-order assertion with a five-second deadline; production code is unchanged.
+The 16-vCPU Spot quota is applied and a 24-vCPU request remains open.
+Results and cleanup statements below describe the earlier completed campaign.
 
 \begin{abstract}
 We implemented a vLLM adapter joining kvcached's elastic GPU pages with Mooncake's

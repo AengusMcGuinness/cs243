@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 17:32 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 17:43 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
@@ -20,27 +20,36 @@ The original L4 `i-03f36da9eb2d1cb19` is terminated; root volume
 `cs243-hybrid-060795944533-us-east-1`. A role-readable recovery copy is under
 `artifacts/retention/l4-resume-input-20261105T165258Z.tar.gz`.
 
-**First L40S attempt (now shutting down):** `i-011f8c48d78648bd7`, g6e.4xlarge, us-east-1c, launched
-17:22:08 UTC, 16 vCPUs / 128 GiB RAM. Root `vol-0ff2093a598595431` is encrypted
-and delete-on-termination. Both pinned BF16 Llama 3.1 8B and Qwen 2.5 7B snapshots passed validation.
-Bootstrap stopped with 67 tests passing and one 200-ms GET timeout assertion
-failing. It archived and triggered termination at 17:29:41 UTC, before any
-performance case. See `l40s/attempt01/FAILURE.json`. The test now verifies
-the same ordering with a five-second deadline and the PUT still event-blocked;
-no production timeout changed. A replacement L40S is being prepared. Both models
-are fully downloaded in private S3; no new Hugging Face access is needed.
-Bootstrap and campaign services run as ubuntu. Source commit `09233cb` adds
-strict full-prefix/byte validation before calibration; 68 local CPU tests pass.
-This host uses runtime archive SHA256
-`a6ef296d2b61008180aad469d15aa857e3f2e44819b1753f100fb06c89820cdf`.
+**Active replacement L40S:** `i-040267f2ab7a0b6f9`, g6e.4xlarge,
+us-east-1c, launched 17:41:58 UTC, 16 vCPUs / 128 GiB RAM. Root volume
+`vol-0a47fcb5557b62784` is encrypted and delete-on-termination. Setup and
+campaign services start automatically from userdata as ubuntu. Four-hour
+boot/absolute shutdown and ten-minute idle guards apply. Final success/failure
+archives under `runs/retention-20261105/l40s-attempt02/final.tar.gz` and
+terminates. All deployment files are under `l40s/attempt02/`. Runtime SHA256:
+`7defd02cf59e37d3420b8b65195b213e5dfe2664559c2419d271ab747ecd0763`.
+The only runtime change since the first L40S setup is the event-ordered test's
+five-second deadline (all 68 tests pass locally). Production policy is unchanged.
+
+The first L40S `i-011f8c48d78648bd7` and its disk `vol-0ff2093a598595431`
+are confirmed terminated/deleted. Both larger model snapshots passed validation,
+but setup stopped with 67 tests passing and one 200-ms GET timeout assertion
+failing. It archived and triggered shutdown at 17:29:41 UTC before any benchmark.
+After the OS powered down, EC2 termination was forced and its stale Spot request
+cancelled to release the quota. See `l40s/attempt01/FAILURE.json` and raw evidence.
 
 L40S pipeline: paired memory preflight, 42 regular length-sweep trials, separate
 8K/32K calibrated costs, four instrumented diagnostic trials, 42 8K retention
-cases, then 18 32K retention cases. Per-case/stage S3 checkpoints and final archive
-are enabled. The first attempt had a **21:23:49 UTC** expiry; a boot shutdown
-and ten-minute idle guard also apply. Final success or failure archives and
-terminates the host. Record deployment files in `l40s/`; do not modify sealed
-benchmark source during trials. Never run write-producing validators as root.
+cases, then 18 32K retention cases. Per-case/stage S3 checkpoints are enabled.
+Do not modify sealed benchmark source during trials or run write-producing
+validators as root. All larger weights are in private S3; no HF access is needed.
+
+L4 recovery is fully prepared in `l4-resume/`: all 30 sealed source hashes match,
+original flags are preserved, results ownership is corrected before validation,
+and six separate fresh static controls will quantify replacement-host variation.
+Bootstrap runs CPU correctness tests in tmpfs; performance cases use the normal
+disk-backed catalog. The three recovery scripts are uploaded under
+`artifacts/retention/l4-resume-*`. No recovery instance has been launched yet.
 
 Applied G/VT Spot quota is still **16 vCPUs**; the requested **24** remains
 CASE_OPENED, support case `179389292500670`, request

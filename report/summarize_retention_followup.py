@@ -3,6 +3,7 @@
 import argparse
 import json
 from pathlib import Path
+import re
 import statistics
 import sys
 
@@ -12,6 +13,17 @@ from benchmarks.evaluate_hybrid import Case, parity, phase_metrics
 
 def read(path):
     return json.loads(path.read_text())
+
+
+def prompt_sources(path):
+    values = {}
+    for line in path.read_text().splitlines():
+        if line.startswith('vllm:prompt_tokens_by_source_total{'):
+            source = re.search(r'source="([^"]+)"', line).group(1)
+            values[source] = values.get(source, 0) + float(line.rsplit(' ', 1)[1])
+    if not values:
+        raise ValueError(f'missing actual prompt-token source metrics: {path}')
+    return values
 
 
 def collect_case(root, variant, case, slo_ms):
@@ -39,6 +51,14 @@ def collect_case(root, variant, case, slo_ms):
               'peak_process_tree_pss_mib': max(row['pss_kib'] for row in samples
                                               if row.get('pss_kib') is not None) / 1024,
               'warm_return_exact_parity': parity(data['warm-qwen'], data['return-qwen'])}
+    before = prompt_sources(run / 'qwen_metrics_after_skewed.prom')
+    after = prompt_sources(run / 'qwen_metrics_after_return.prom')
+    sources = {name: value - before.get(name, 0) for name, value in after.items()}
+    prompt_tokens = sum(r['input_tokens'] for r in data['return-qwen']['requests'])
+    if any(v < 0 for v in sources.values()) or sum(sources.values()) != prompt_tokens:
+        raise ValueError(f'prompt-token accounting does not match completed return requests: {run}')
+    result.update(qwen_return_prompt_tokens_by_source=sources,
+                  qwen_return_computed_prompt_fraction=sources.get('local_compute', 0) / prompt_tokens)
     if case.mode == 'baseline':
         result['qwen_mapped_bytes_after_gap'] = read(run / 'geometry-qwen.json')['results'][0]['logical_tensor_bytes']
         result['qwen_store_ready_bytes_after_gap'] = 0
@@ -67,7 +87,7 @@ def collect_case(root, variant, case, slo_ms):
             qwen_physical_unmaps_during_gap=(native_after['physical_mapping_counters']['unmapped_page_bundles_total']
                                             - native_before['physical_mapping_counters']['unmapped_page_bundles_total']),
             qwen_return_restored_blocks=delta(middle, final, qwen, 'blocks_restored_total'),
-            qwen_return_recomputations=delta(middle, final, qwen, 'recomputations_total'),
+            qwen_return_load_failure_recomputations=delta(middle, final, qwen, 'recomputations_total'),
             llama_bytes_demoted_during_gap=delta(warm, middle, llama, 'bytes_demoted_total'),
             prefix_audit_complete=len(prefixes) == expected_prompts,
             qwen_store_prefix_audit=prefixes,
@@ -110,6 +130,7 @@ def collect(root):
     for key in sorted({(r['variant'], r['mode'], r['condition']) for r in rows}):
         selected = [r for r in rows if (r['variant'], r['mode'], r['condition']) == key]
         values = {
+            'return_computed_prompt_fraction': [r['qwen_return_computed_prompt_fraction'] for r in selected],
             'return_p95_ttft_ms': [r['phases']['return-qwen']['ttft_p95_ms'] for r in selected],
             'return_slo_good_requests': [r['phases']['return-qwen']['slo_good_requests'] for r in selected],
             'slo_good_requests_per_workload_dollar': [r['slo_good_requests_per_workload_dollar'] for r in selected],
@@ -137,6 +158,8 @@ def collect(root):
                        'The longer recency horizon is trace-tuned, not a learned return predictor.',
                        'Prefix survival counts Store-only blocks; GPU-resident blocks are excluded.',
                        'GPU allocations and ready Store bytes may overlap and are not additive.',
+                       'Prompt-token sources measure actual return prefill, local hits and external transfer.',
+                       'The load-failure recomputation counter excludes ordinary prefix-cache misses.',
                        'Cost estimates exclude S3, transfer, and instance setup outside each run.']}
 
 
