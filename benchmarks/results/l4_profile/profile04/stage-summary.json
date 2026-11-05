@@ -1,0 +1,194 @@
+{
+  "timing_semantics": "inclusive spans; parent/child and CPU/CUDA durations overlap",
+  "stages": {
+    "catalog_lookup": {
+      "calls": 128,
+      "sum_inclusive_ms": 130.14081,
+      "p50_ms": 0.8089679999999999,
+      "p95_ms": 1.9476211499999998,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "catalog_pin": {
+      "calls": 42,
+      "sum_inclusive_ms": 85.487056,
+      "p50_ms": 1.3260450000000001,
+      "p95_ms": 5.275376899999996,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "catalog_unpin": {
+      "calls": 42,
+      "sum_inclusive_ms": 114.11283,
+      "p50_ms": 1.8724370000000001,
+      "p95_ms": 7.624182099999999,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "checksum": {
+      "calls": 3215,
+      "sum_inclusive_ms": 1010.552568,
+      "p50_ms": 0.308147,
+      "p95_ms": 0.35362999999999983,
+      "bytes": 1685585920,
+      "MB_per_active_second": 1667.9844011835712,
+      "failures": 0
+    },
+    "cpu_assemble": {
+      "calls": 42,
+      "sum_inclusive_ms": 387.223171,
+      "p50_ms": 8.800520500000001,
+      "p95_ms": 12.081366349999994,
+      "bytes": 1685585920,
+      "MB_per_active_second": 4353.008926730782,
+      "failures": 0
+    },
+    "cuda_fence": {
+      "calls": 42,
+      "sum_inclusive_ms": 6.122845,
+      "p50_ms": 0.145783,
+      "p95_ms": 0.172716,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "get_wait": {
+      "calls": 42,
+      "sum_inclusive_ms": 1117.433548,
+      "p50_ms": 29.506479499999998,
+      "p95_ms": 41.093769949999995,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "h2d_cuda": {
+      "calls": 42,
+      "sum_inclusive_ms": 128.996397,
+      "p50_ms": 3.83184,
+      "p95_ms": 3.8457062499999997,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "h2d_wall": {
+      "calls": 42,
+      "sum_inclusive_ms": 3.809254,
+      "p50_ms": 0.09636700000000001,
+      "p95_ms": 0.1073175,
+      "bytes": 1685585920,
+      "MB_per_active_second": 442497.6438956289,
+      "failures": 0
+    },
+    "index_metadata": {
+      "calls": 42,
+      "sum_inclusive_ms": 123.234932,
+      "p50_ms": 3.6834265,
+      "p95_ms": 3.7173089999999998,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "native_get": {
+      "calls": 3215,
+      "sum_inclusive_ms": 795.613379,
+      "p50_ms": 0.223235,
+      "p95_ms": 0.4422117,
+      "bytes": 1690630255,
+      "MB_per_active_second": 2124.9394487620852,
+      "failures": 0
+    },
+    "restore_request": {
+      "calls": 42,
+      "sum_inclusive_ms": 3584.079762,
+      "p50_ms": 92.5078215,
+      "p95_ms": 120.80015199999998,
+      "bytes": 1685585920,
+      "MB_per_active_second": 470.29810493374845,
+      "failures": 0
+    },
+    "scatter_cuda": {
+      "calls": 42,
+      "sum_inclusive_ms": 52.614375,
+      "p50_ms": 1.1498875,
+      "p95_ms": 2.4479583499999995,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "scatter_submit": {
+      "calls": 672,
+      "sum_inclusive_ms": 14.224,
+      "p50_ms": 0.0166805,
+      "p95_ms": 0.05087649999999995,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_fence": {
+      "calls": 162,
+      "sum_inclusive_ms": 35.767635,
+      "p50_ms": 0.17392449999999998,
+      "p95_ms": 0.5493234499999998,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_gather_d2h": {
+      "calls": 2560,
+      "sum_inclusive_ms": 898.956323,
+      "p50_ms": 0.3531175,
+      "p95_ms": 0.46586454999999993,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_pack": {
+      "calls": 160,
+      "sum_inclusive_ms": 3883.628071,
+      "p50_ms": 26.17711,
+      "p95_ms": 35.82303209999999,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_rpc": {
+      "calls": 162,
+      "sum_inclusive_ms": 8093.2599119999995,
+      "p50_ms": 53.523766,
+      "p95_ms": 65.63944049999998,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "unpack_body_copy": {
+      "calls": 3215,
+      "sum_inclusive_ms": 5.139615,
+      "p50_ms": 0.00108,
+      "p95_ms": 0.00174,
+      "bytes": 1685585920,
+      "MB_per_active_second": 327959.5689560405,
+      "failures": 0
+    },
+    "unpack_slices": {
+      "calls": 3215,
+      "sum_inclusive_ms": 21.300384,
+      "p50_ms": 0.00345,
+      "p95_ms": 0.0060129999999999975,
+      "bytes": 1685585920,
+      "MB_per_active_second": 79134.06255962334,
+      "failures": 0
+    },
+    "unpack_validate": {
+      "calls": 3215,
+      "sum_inclusive_ms": 1485.464595,
+      "p50_ms": 0.400349,
+      "p95_ms": 0.9355639999999998,
+      "bytes": 1690630255,
+      "MB_per_active_second": 1138.1154829880008,
+      "failures": 0
+    }
+  }
+}

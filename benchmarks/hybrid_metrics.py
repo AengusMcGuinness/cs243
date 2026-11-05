@@ -26,6 +26,10 @@ def snapshot(path):
             result["native_samples"] = {model: {"updated": updated, **json.loads(raw)}
                                         for model, updated, raw in db.execute(
                                             "SELECT model,updated,snapshot FROM native_samples")}
+        if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='budget_audit'").fetchone():
+            cursor = db.execute("SELECT * FROM budget_audit")
+            result["budget_audit"] = [dict(zip([c[0] for c in cursor.description], row)) for row in cursor]
+            result["growth_leases"] = list(db.execute("SELECT * FROM growth_leases"))
         return result
     finally:
         db.close()

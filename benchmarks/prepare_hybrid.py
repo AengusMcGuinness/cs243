@@ -116,6 +116,9 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--out", type=Path, required=True)
     p.add_argument("--store-bytes", type=int, required=True, help="aggregate segment contribution across engines")
+    p.add_argument("--get-timeout-s", type=float, default=5)
+    p.add_argument("--costs", type=Path, help="measured model fingerprint to per-page cost mapping")
+    p.add_argument("--hard-gpu-budget", action="store_true")
     p.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
     p.add_argument("--engines", type=int, default=2)
     p.add_argument("--gpu-kv-bytes", type=int, required=True)
@@ -144,15 +147,17 @@ def main():
                 "local_buffer_size": args.staging_bytes, "protocol": "tcp", "device_name": ""}
     (args.out / "mooncake.json").write_text(json.dumps(mooncake, indent=2) + "\n")
     config = {"namespace": uuid.uuid4().hex, "catalog": str((args.out / "hybrid.sqlite").resolve()),
-              "policy": args.policy, "restore_mode": args.restore_mode, "gpu_kv_bytes": args.gpu_kv_bytes,
+              "policy": args.policy, "restore_mode": args.restore_mode,
+              "hard_gpu_budget": args.hard_gpu_budget, "gpu_kv_bytes": args.gpu_kv_bytes,
               "store_segment_bytes_total": args.store_bytes,
               # Reserve fragmentation/allocator headroom in the native Store.
               "store_admission_bytes": admission,
               "model_store_floor_bytes": store_floor,
-              "staging_bytes_per_engine": args.staging_bytes, "get_timeout_s": 1,
+              "staging_bytes_per_engine": args.staging_bytes, "get_timeout_s": args.get_timeout_s,
               "model_floor_bytes": args.model_floor_bytes, "return_horizon_s": 60,
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,
-              "costs_are_calibrated": False, "mooncake": mooncake}
+              "costs_are_calibrated": bool(args.costs),
+              "model_costs": json.loads(args.costs.read_text()) if args.costs else {}, "mooncake": mooncake}
     (args.out / "hybrid-config.json").write_text(json.dumps(config, indent=2) + "\n")
     (args.out / "model-fingerprints.json").write_text(json.dumps(hashes, indent=2) + "\n")
 

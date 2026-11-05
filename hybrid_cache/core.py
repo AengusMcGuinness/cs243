@@ -7,7 +7,7 @@ Use a fresh catalog and namespace for each experiment, including repetitions.
 
 from __future__ import annotations
 
-from concurrent.futures import ThreadPoolExecutor
+from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
@@ -255,6 +255,7 @@ class Tier:
         # Native Mooncake supports concurrent operations. Demand reads must not
         # sit behind queued best-effort PUTs or their client-side mutex.
         self.read_executor = ThreadPoolExecutor(max_workers=2, thread_name_prefix="hybrid-restore")
+        self.copy_executor = ThreadPoolExecutor(max_workers=4, thread_name_prefix="hybrid-read-copy")
 
     def available_staging_bytes(self):
         with self._lock:
@@ -372,7 +373,7 @@ class Tier:
             self.catalog.count(self.model, get_failures_total=1)
             return None
 
-    def get_many(self, keys, *, trace_id=None):
+    def get_many(self, keys, *, trace_id=None, validate=None):
         """One catalog lease per request; a timeout retains every native read pin."""
         with self._lock:
             if self._reads >= 2:
@@ -387,17 +388,22 @@ class Tier:
             return None
 
         def read():
+            def read_one(key):
+                with profile.span("native_get", trace_id=trace_id) as event:
+                    value = self.store.get(key)
+                    event["bytes"] = len(value) if isinstance(value, bytes) else 0
+                if not isinstance(value, bytes) or not value:
+                    self.catalog.count(self.model, store_misses_total=1)
+                    return None
+                return validate(key, value) if validate else value
+
             try:
-                values = []
-                for key in keys:
-                    with profile.span("native_get", trace_id=trace_id) as event:
-                        value = self.store.get(key)
-                        event["bytes"] = len(value) if isinstance(value, bytes) else 0
-                    if not isinstance(value, bytes) or not value:
-                        self.catalog.count(self.model, store_misses_total=1)
-                        return None
-                    values.append(value)
-                return values
+                futures = [self.copy_executor.submit(read_one, key) for key in keys]
+                # Even a validation failure must wait for every submitted
+                # native read before releasing the batch's catalog pins.
+                wait(futures)
+                values = [future.result() for future in futures]
+                return None if any(value is None for value in values) else values
             finally:
                 with profile.span("catalog_unpin", trace_id=trace_id, blocks=len(keys)):
                     deferred = self.catalog.unpin_many(keys)
@@ -420,6 +426,7 @@ class Tier:
 
     def close(self):
         self.read_executor.shutdown(wait=True)
+        self.copy_executor.shutdown(wait=True)
         self.executor.shutdown(wait=True)
         self.store.close()
 

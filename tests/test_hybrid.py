@@ -528,6 +528,7 @@ def test_eviction_snapshots_native_hash_index(connector_module, catalog, duplica
 
 def test_allocation_reuses_mapped_reserve_before_planning_donors(connector_module):
     state = object.__new__(connector_module.EngineState)
+    state.hard_budget = False
     state.tick = lambda **kw: None
     planned = []
     state.control = types.SimpleNamespace(plan=planned.append)
@@ -653,3 +654,53 @@ def test_zero_copy_unpack_owns_payload_and_checks_integrity():
     assert [bytes(view) for view in views] == [b"abc", b"xyz"]
     with pytest.raises(ValueError):
         unpack("key", payload[:-1] + b"!", [("attention", 3), ("state", 3)], zero_copy=True)
+
+
+def test_shared_growth_leases_are_atomic_and_never_expire(catalog):
+    control = Control(catalog, 100, "independent")
+    control.publish("a", 20, [])
+    control.publish("b", 20, [])
+    def acquire(model):
+        return control.acquire_growth(model, 40)
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(acquire, ["a", "b"]))
+    assert sum(results) == 1
+    winner = "a" if results[0] else "b"
+    loser = "b" if results[0] else "a"
+    assert not control.acquire_growth(loser, 40)
+    control.publish(winner, 60, [])
+    assert not control.acquire_growth(loser, 21)
+    assert control.acquire_growth(loser, 20)
+    control.publish(loser, 40, [])
+    with catalog.transaction() as db:
+        assert db.execute("SELECT peak_committed_bytes FROM budget_audit").fetchone()[0] == 100
+        assert not db.execute("SELECT * FROM growth_leases").fetchall()
+    control.finish(winner)
+    assert control.acquire_growth(loser, 60)
+
+
+def test_failed_batch_validation_waits_for_other_native_reads(catalog):
+    store = Store()
+    tier = Tier(store, catalog, "model", 512, timeout_s=.02)
+    gate = threading.Event()
+    reading = threading.Event()
+    for key in ("bad", "slow"):
+        ticket = catalog.reserve(key, "model", 16)
+        catalog.publish(key, ticket)
+        store.data[key] = b"payload"
+    def validate(key, value):
+        if key == "bad":
+            raise ValueError("corrupt bundle")
+        reading.set()
+        gate.wait(2)
+        return value
+    try:
+        assert tier.get_many(["bad", "slow"], validate=validate) is None
+        assert reading.wait(1)
+        assert catalog.retire("slow") is None
+        with catalog.transaction() as db:
+            assert db.execute("SELECT readers FROM objects WHERE key='slow'").fetchone()[0] == 1
+    finally:
+        gate.set()
+        tier.close()
+    assert "slow" not in store.data

@@ -78,7 +78,7 @@ start_server() {
     vllm_args+=(--kv-cache-memory-bytes "$capacity")
   fi
   if [[ ${BENCH_MATCH_BLOCKS:-0} == 1 ]]; then
-    if [[ $key == qwen ]]; then vllm_args+=(--block-size 1024); else vllm_args+=(--block-size 16); fi
+    if [[ $key == qwen ]]; then vllm_args+=(--block-size "${BENCH_QWEN_BLOCK_SIZE:-1024}"); else vllm_args+=(--block-size 16); fi
   fi
   bench_connector_args "$model" || return 1
   printf '%q ' env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" >> "$out/command.txt"

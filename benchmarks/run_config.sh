@@ -25,6 +25,8 @@ bench_prepare() {
     if [[ -n ${BENCH_MODEL_STORE_FLOOR_BYTES:-} ]]; then
       args+=(--model-store-floor-bytes "$BENCH_MODEL_STORE_FLOOR_BYTES")
     fi
+    if [[ -n ${BENCH_COSTS:-} ]]; then args+=(--costs "$BENCH_COSTS"); fi
+    if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then args+=(--hard-gpu-budget); fi
     for model in "$@"; do args+=(--model "$model"); done
     "$venv/bin/python" "$tools_dir/prepare_hybrid.py" "${args[@]}" || return 1
   fi
@@ -32,6 +34,9 @@ bench_prepare() {
 
 bench_connector_args() {
   local model=$1
+  if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then
+    env_args+=(KVCACHED_PAGE_PREALLOC_ENABLED=false KVCACHED_MIN_RESERVED_PAGES=0 KVCACHED_MAX_RESERVED_PAGES=0)
+  fi
   if [[ ${BENCH_PROFILE:-0} == 1 ]]; then
     env_args+=(HYBRID_PROFILE_DIR="$out/profile")
   fi

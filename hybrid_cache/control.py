@@ -23,6 +23,10 @@ class Control:
                 CREATE TABLE IF NOT EXISTS commands (id INTEGER PRIMARY KEY,
                     model TEXT, page TEXT, version TEXT, action TEXT, created REAL,
                     state TEXT DEFAULT 'pending', UNIQUE(model,page,version));
+                CREATE TABLE IF NOT EXISTS growth_leases (model TEXT PRIMARY KEY, bytes INTEGER);
+                CREATE TABLE IF NOT EXISTS budget_audit (id INTEGER PRIMARY KEY,
+                    peak_committed_bytes INTEGER, denials INTEGER, peak_resident_bytes INTEGER);
+                INSERT OR IGNORE INTO budget_audit VALUES (1,0,0,0);
             """)
             db.execute("INSERT OR IGNORE INTO control_settings VALUES (1,?,?,?)",
                        (gpu_bytes, policy, floor_bytes))
@@ -37,10 +41,37 @@ class Control:
             db.execute("INSERT INTO models VALUES (?,?,?,?) ON CONFLICT(model) DO UPDATE SET "
                        "resident=excluded.resident,updated=excluded.updated,pages=excluded.pages",
                        (model, resident, time.time(), json.dumps([asdict(p) for p in pages])))
+            db.execute("DELETE FROM growth_leases WHERE model=?", (model,))
+            db.execute("UPDATE budget_audit SET peak_resident_bytes=MAX(peak_resident_bytes,"
+                       "(SELECT COALESCE(SUM(resident),0) FROM models)) WHERE id=1")
             if native is not None:
                 db.execute("INSERT INTO native_samples VALUES (?,?,?) ON CONFLICT(model) DO UPDATE SET "
                            "updated=excluded.updated,snapshot=excluded.snapshot",
                            (model, time.time(), json.dumps(native)))
+
+    def acquire_growth(self, model, additional_bytes):
+        """Atomically reserve physical growth until the engine publishes its result.
+
+        No timeout releases a lease: an unresponsive allocator might still map
+        pages. Only its scheduler's publish/finish acknowledges completion.
+        """
+        if additional_bytes < 0:
+            raise ValueError("negative growth")
+        with self.catalog.transaction() as db:
+            models = list(db.execute("SELECT model,resident,updated FROM models"))
+            if model not in {row[0] for row in models} or any(time.time() - row[2] > 3 for row in models):
+                return False
+            if db.execute("SELECT 1 FROM growth_leases WHERE model=?", (model,)).fetchone():
+                raise RuntimeError("nested allocation lease")
+            committed = sum(row[1] for row in models) + db.execute(
+                "SELECT COALESCE(SUM(bytes),0) FROM growth_leases").fetchone()[0]
+            if committed + additional_bytes > self.gpu_bytes:
+                db.execute("UPDATE budget_audit SET denials=denials+1 WHERE id=1")
+                return False
+            db.execute("INSERT INTO growth_leases VALUES (?,?)", (model, additional_bytes))
+            db.execute("UPDATE budget_audit SET peak_committed_bytes=MAX(peak_committed_bytes,?) WHERE id=1",
+                       (committed + additional_bytes,))
+            return True
 
     def plan(self, additional_bytes: int) -> int:
         """Queue a globally ranked plan. This does not grant an allocation lease.
@@ -100,5 +131,6 @@ class Control:
 
     def finish(self, model: str):
         with self.catalog.transaction() as db:
+            db.execute("DELETE FROM growth_leases WHERE model=?", (model,))
             db.execute("DELETE FROM models WHERE model=?", (model,))
             db.execute("UPDATE commands SET state='engine_exited' WHERE model=? AND state='pending'", (model,))

@@ -2,7 +2,7 @@
 set -uo pipefail
 
 # Run on the temporary GPU host after installing vLLM, kvcached and Mooncake.
-# Usage: bash run_one_remote.sh baseline|kvcached|mooncake|hybrid llama|qwen [default|pressure]
+# Usage: bash run_one_remote.sh baseline|kvcached|mooncake|hybrid llama|qwen [default|pressure|sweep]
 #   hybrid:   kvcached's elastic GPU pool plus Mooncake Store as the offload tier.
 #   default:  0.85 GPU memory, unique-prefix and shared-prefix phases.
 #   pressure: 1 GiB KV budget, long distinct prompts sent twice, so the second
@@ -11,7 +11,7 @@ mode=${1:?mode required}
 model_key=${2:?model key required}
 scenario=${3:-default}
 case "$mode" in baseline|kvcached|mooncake|hybrid|composition|independent|joint) ;; *) exit 2 ;; esac
-case "$scenario" in default|pressure) ;; *) exit 2 ;; esac
+case "$scenario" in default|pressure|sweep) ;; *) exit 2 ;; esac
 case "$model_key" in
   llama) model=/home/ubuntu/weights/Llama-3.2-1B-Instruct ;;
   qwen) model=/home/ubuntu/weights/Qwen3.5-0.8B ;;
@@ -49,11 +49,12 @@ trap 'exit 130' INT
 trap 'exit 143' TERM
 
 env_args=(PATH="$venv/bin:$PATH" HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1 PYTHONHASHSEED=0)
+if [[ $scenario == sweep ]]; then env_args+=(VLLM_SERVER_DEV_MODE=1); fi
 vllm_args=(
   serve "$model" --host 127.0.0.1 --port 8000 --max-model-len "$max_model_len"
   --dtype bfloat16 --prefix-caching-hash-algo sha256
 )
-if [[ $scenario == pressure ]]; then
+if [[ $scenario == pressure || $scenario == sweep ]]; then
   if [[ -z ${BENCH_GPU_KV_BYTES:-} ]]; then vllm_args+=(--kv-cache-memory-bytes 1G); fi
   # Qwen3.5 has Mamba cache blocks alongside attention KV. With a 1 GiB KV
   # cap, baseline reports 160 Mamba blocks while kvcached reports 85; vLLM's
@@ -75,7 +76,7 @@ elif [[ $scenario == default ]]; then
 fi
 if [[ -n ${BENCH_GPU_KV_BYTES:-} ]]; then vllm_args+=(--kv-cache-memory-bytes "$BENCH_GPU_KV_BYTES"); fi
 if [[ ${BENCH_MATCH_BLOCKS:-0} == 1 ]]; then
-  if [[ $model_key == qwen ]]; then vllm_args+=(--block-size 1024); else vllm_args+=(--block-size 16); fi
+  if [[ $model_key == qwen ]]; then vllm_args+=(--block-size "${BENCH_QWEN_BLOCK_SIZE:-1024}"); else vllm_args+=(--block-size 16); fi
 fi
 bench_connector_args "$model" || exit 1
 if [[ $mode == mooncake || $mode == hybrid || $mode == composition || $mode == independent || $mode == joint ]]; then
@@ -119,7 +120,9 @@ if [[ -n $master_pid ]]; then resource_roots+=("$master_pid"); fi
   --output "$out/resources.jsonl" > "$out/resource_monitor.log" 2>&1 &
 resource_monitor_pid=$!
 
-if [[ $scenario == pressure ]]; then
+if [[ $scenario == sweep ]]; then
+  phases=()
+elif [[ $scenario == pressure ]]; then
   phases=(reuse)
   client_args=(--requests "${BENCH_REQUESTS:-64}" --concurrency "${BENCH_CONCURRENCY:-4}"
     --input-tokens "${BENCH_INPUT_TOKENS:-1536}" --output-tokens "${BENCH_OUTPUT_TOKENS:-16}")
@@ -133,6 +136,14 @@ else
 fi
 
 status=0
+if [[ $scenario == sweep ]]; then
+  sweep_args=()
+  if [[ -f $out/hybrid.sqlite ]]; then sweep_args+=(--catalog "$out/hybrid.sqlite"); fi
+  read -r -a lengths <<< "${BENCH_SWEEP_LENGTHS:-512 1024 2048 4096 8192 16384}"
+  timeout 2400 "$venv/bin/python" "$tools_dir/restore_sweep.py" \
+    --model "$model" --lengths "${lengths[@]}" --trials "${BENCH_SWEEP_TRIALS:-3}" \
+    "${sweep_args[@]}" --output "$out/sweep.json" > "$out/sweep.log" 2>&1 || status=1
+fi
 curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
   > "$out/vllm_metrics_before.prom" || true
 bench_capture_adapter before || status=1

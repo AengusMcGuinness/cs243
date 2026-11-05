@@ -98,6 +98,7 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                                c.get("model_store_floor_bytes", 0))
         self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0))
         self.model = os.environ["HYBRID_MODEL_FINGERPRINT"]
+        c.update(c.get("model_costs", {}).get(self.model, {}))
         self.group_ids = tuple(kv_cache_config.prefix_cacheable_group_ids)
         if self.group_ids != tuple(range(len(kv_cache_config.kv_cache_groups))):
             raise ValueError("all cache groups must be prefix-cacheable in this prototype")
@@ -313,19 +314,33 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             packed_restore = self.config.get("restore_mode", "legacy") == "packed"
             try:
                 owned_buffers = None
-                values = self.tier.get_many(load.keys, trace_id=load.request_id) if packed_restore else None
+                views = self._views([ids[load.start] for ids in load.block_ids])
+                expected = [(label, v.numel() * v.element_size()) for label, v in views]
+                def validate(key, value, expected=expected, trace_id=load.request_id):
+                    try:
+                        with profile.span("unpack_validate", trace_id=trace_id, bytes=len(value)):
+                            return unpack(key, value, expected, zero_copy=True)
+                    except ValueError:
+                        self.tier.invalidate(key)
+                        raise
+                values = self.tier.get_many(load.keys, trace_id=load.request_id,
+                                            validate=validate) if packed_restore else None
                 if packed_restore and values is None:
                     raise ValueError("Store batch miss or timeout")
                 for i, key in enumerate(load.keys, load.start):
-                    views = self._views([ids[i] for ids in load.block_ids])
-                    expected = [(label, v.numel() * v.element_size()) for label, v in views]
+                    ids = [ids[i] for ids in load.block_ids]
+                    if any(type(bid) is not int or bid <= 0 for bid in ids):
+                        raise ValueError("a complete bundle requires non-null block destinations")
                     value = values[i - load.start] if packed_restore else self.tier.get(key, trace_id=load.request_id)
                     if value is None:
                         self.tier.invalidate(key)
                         raise ValueError("Store miss or timeout")
                     try:
-                        with profile.span("unpack_validate", trace_id=load.request_id, bytes=len(value)):
-                            buffers = unpack(key, value, expected, zero_copy=packed_restore)
+                        if packed_restore:
+                            buffers = value
+                        else:
+                            with profile.span("unpack_validate", trace_id=load.request_id, bytes=len(value)):
+                                buffers = unpack(key, value, expected)
                     except ValueError:
                         self.tier.invalidate(key)
                         raise
@@ -471,6 +486,11 @@ class EngineState:
         if not hasattr(engine, "input_queue") or not isinstance(getattr(engine, "_idle_state_callbacks", None), list):
             raise RuntimeError("hybrid idle reclaim requires the EngineCoreProc input loop")
         self.pool, self.manager = connector.pool, connector.pool.kv_cache_manager
+        self.hard_budget = connector.config.get("hard_gpu_budget", False)
+        if self.hard_budget:
+            from kvcached.utils import PAGE_PREALLOC_ENABLED, MIN_RESERVED_PAGES, MAX_RESERVED_PAGES
+            if PAGE_PREALLOC_ENABLED or MIN_RESERVED_PAGES or MAX_RESERVED_PAGES:
+                raise ValueError("hard GPU budget requires disabled page preallocation and zero native reserve")
         self.catalog, self.control, self.model = connector.catalog, connector.control, connector.model
         self.seen = {}
         self.last_tick = 0
@@ -552,15 +572,36 @@ class EngineState:
             raise RuntimeError("native allocator cannot report total mapped KV bytes")
         self.control.publish(self.model, resident, pages, native=native)
 
-    def allocate(self, num_blocks):
-        self.tick(force=True)
+    def growth_bytes(self, num_blocks):
         free = self.manager.num_avail_blocks + len(self.manager.reserved_blocks)
+        if self.hard_budget:
+            # Local cached slots can be evicted and reused without mapping new
+            # pages. Count those before reserving physical growth.
+            free += len(self.pool._evictable_blocks)
         extra_blocks = max(0, num_blocks - free)
         pages = math.ceil(extra_blocks * self.manager.block_mem_size / self.manager.page_size)
+        if extra_blocks and self.manager.page_size % self.manager.block_mem_size:
+            pages += 1  # conservative allowance for blocks crossing a page boundary
         # Reusing the native mapped reserve does not grow resident bytes.
         pages = max(0, pages - self.manager.page_allocator.get_num_reserved_pages())
-        self.control.plan(pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers)
+        return pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
+
+    def allocate(self, num_blocks):
         self.tick(force=True)
+        additional = self.growth_bytes(num_blocks)
+        self.control.plan(additional)
+        self.tick(force=True)
+        if self.hard_budget:
+            from kvcached.utils import KVCachePoolExhausted
+            additional = self.growth_bytes(num_blocks)
+            if not self.control.acquire_growth(self.model, additional):
+                raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
+            try:
+                return self.original_allocate(num_blocks)
+            finally:
+                # Publish actual mappings and release the lease in one catalog
+                # transaction, including failed/preempted native allocations.
+                self.tick(force=True)
         # Physical allocation/preemption remains kvcached's authority, including
         # a donor that is too busy to respond within this scheduler step.
         return self.original_allocate(num_blocks)
