@@ -140,3 +140,16 @@ Use `vllm:prompt_tokens_by_source_total` deltas to distinguish actual prefill,
 GPU hits, and external KV transfer on return. The connector's recomputation
 counter counts load-failure fallback, not ordinary cache misses; zero there
 does not prove a prefix was restored or that prefill was avoided.
+
+After recovering an archive locally, replay the actual geometry/budget and full
+request-parity checks without changing its sealed plan or on-host reports:
+
+```bash
+python report/revalidate_retention_followup.py PATH_TO_MATRIX_OR_SINGLE_PLAN \
+  --output LOCAL_REVALIDATION.json
+```
+
+This refreshes local per-case validation files and exits unsuccessfully for
+missing cases or failed checks. Then use `report/summarize_retention_followup.py`
+to check cohort completeness, shared baselines, source agreement, and any
+replacement-host control requirement before generating a final table or figure.
