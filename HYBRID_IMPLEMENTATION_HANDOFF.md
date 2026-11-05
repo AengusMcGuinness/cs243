@@ -1,107 +1,57 @@
-# Resumed retention follow-up — November 5, 2026 UTC
+# Active retention experiments — November 5, 2026 UTC
 
-L4 setup completed: all **65 CPU tests** and native CUDA mapping/restore/fault
-checks pass on the new host. The 42-case retention ablation is running as
-`cs243-retention-l4.service`; seven completed cases were retrieved at the first
-data checkpoint. All six cases in trial 1 pass actual geometry, physical-budget,
-reclaim/idle and complete baseline-output parity checks. Current control results
-reproduce the earlier retention failure; do not claim the fixes have won.
-See `l4/raw/results/retention-l4/FIRST_TRIAL_VALIDATION.json` and the explicitly
-partial `RETENTION_SUMMARY.json`. The new summarizer also reproduces every old
-campaign median, providing a parser regression check.
+Latest checkpoint: 17:32 UTC. The work remains active. Do not mistake the
+historical completion sections below for the current campaign's status.
 
-All eight larger weight shards are acknowledged in private S3, with sizes and
-ETags saved in `larger-models-s3.json`. L40S bootstrap and run templates are
-prepared but no L40S has been launched. They add paired BF16 memory preflight,
-42 single-model length trials (cold/local/restore), separate 8K/32K cost
-calibration, 42 8K retention cases, and 18 separate 32K burst/idle cases. Review
-the hourly cost substitution and create the L40S case-checkpoint script before
-starting its template. The L4 uploader now includes sealed plans in each case
-archive; checkpoints and success/failure final archives trigger termination.
+The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
+All 30 pass independent local geometry, budget, reclaim/idle and full baseline
+parity revalidation; see `benchmarks/results/retention_20261105/l4/OFFLINE_REVALIDATION.json`.
+A root SSM diagnostic accidentally wrote four case validation files as root.
+The ubuntu runner then failed to overwrite a validation file, archived all
+results, and automatically terminated. This was an operational mistake, not a
+measurement failure. Full evidence and recovery instructions are in
+`l4/RECOVERY.json` and `l4/shutdown-services.txt`. Preserve the 30 successes;
+resume the remaining 12 horizon/combined cases with original source and flags,
+correct ownership, and six fresh baseline control cases on the replacement host.
 
-The 24-vCPU request is CASE_OPENED, support case `179389292500670`. Applied
-quota remained 16 at the last lookup. Support API cannot add a justification
-on this account (Premium Support required); the quota request itself succeeded.
+The original L4 `i-03f36da9eb2d1cb19` is terminated; root volume
+`vol-0c43a0b0a752e5a56` is confirmed deleted. Its immutable final archive is
+`runs/retention-20261105/l4/final.tar.gz` in private bucket
+`cs243-hybrid-060795944533-us-east-1`. A role-readable recovery copy is under
+`artifacts/retention/l4-resume-input-20261105T165258Z.tar.gz`.
 
-Earlier launch checkpoint:
+**First L40S attempt (now shutting down):** `i-011f8c48d78648bd7`, g6e.4xlarge, us-east-1c, launched
+17:22:08 UTC, 16 vCPUs / 128 GiB RAM. Root `vol-0ff2093a598595431` is encrypted
+and delete-on-termination. Both pinned BF16 Llama 3.1 8B and Qwen 2.5 7B snapshots passed validation.
+Bootstrap stopped with 67 tests passing and one 200-ms GET timeout assertion
+failing. It archived and triggered termination at 17:29:41 UTC, before any
+performance case. See `l40s/attempt01/FAILURE.json`. The test now verifies
+the same ordering with a five-second deadline and the PUT still event-blocked;
+no production timeout changed. A replacement L40S is being prepared. Both models
+are fully downloaded in private S3; no new Hugging Face access is needed.
+Bootstrap and campaign services run as ubuntu. Source commit `09233cb` adds
+strict full-prefix/byte validation before calibration; 68 local CPU tests pass.
+This host uses runtime archive SHA256
+`a6ef296d2b61008180aad469d15aa857e3f2e44819b1753f100fb06c89820cdf`.
 
-AWS login and the applied 16 G/VT Spot vCPU quota are verified. Current task GPU:
-`i-03f36da9eb2d1cb19`, g6.2xlarge L4, us-east-1a, launched 15:31:38 UTC.
-Root `vol-0c43a0b0a752e5a56` is encrypted/delete-on-termination; OS shutdown
-terminates the instance. The boot-time four-hour shutdown and both absolute
-expiry/ten-minute idle timers are verified. Setup is running as
-`cs243-bootstrap.service`; no serving experiment has run yet. A first-boot
-timer-stop failure was repaired with the committed `|| true` initialization
-fix; the same fix is applied on the host. See `benchmarks/results/retention_20261105/l4/`.
+L40S pipeline: paired memory preflight, 42 regular length-sweep trials, separate
+8K/32K calibrated costs, four instrumented diagnostic trials, 42 8K retention
+cases, then 18 32K retention cases. Per-case/stage S3 checkpoints and final archive
+are enabled. The first attempt had a **21:23:49 UTC** expiry; a boot shutdown
+and ten-minute idle guard also apply. Final success or failure archives and
+terminates the host. Record deployment files in `l40s/`; do not modify sealed
+benchmark source during trials. Never run write-producing validators as root.
 
-The user authorized another quota increase if useful. Requested **24 vCPUs**
-to overlap this 8-vCPU L4 with the planned 16-vCPU L40S. Request
-`0cb9bc7e0eac437cad7a9ada16420ea7uajVrMpn` is PENDING at 15:35 UTC.
-Continue sequentially until the applied quota permits overlap. Do not touch
-the unrelated cs263 t3.micro `i-0d859b411f4481065`.
+Applied G/VT Spot quota is still **16 vCPUs**; the requested **24** remains
+CASE_OPENED, support case `179389292500670`, request
+`0cb9bc7e0eac437cad7a9ada16420ea7uajVrMpn`. Run L4 recovery after L40S ends
+unless the increase is applied. No duplicate quota request is needed. Do not
+modify unrelated cs263 t3.micro `i-0d859b411f4481065`.
 
-Historical prelaunch checkpoint:
-
-The user resumed and authorized AWS sign-in again. No new GPU has been launched
-yet; browser authorization is pending. The completed prepared-host runner now
-wires physical validation and final parity/resource/SLO evaluation before marking
-success. Plan checks seal 42 cases; the full CPU suite passes **65 tests**.
-The optional prefix-manifest audit measures acknowledged Store blocks and the
-contiguous saved prefix immediately after a burst, without warming GPU data.
-Protocol and hardware/budget assumptions: `benchmarks/RETENTION_EXPERIMENTS.md`.
-Llama 8B downloaded and validated (fingerprint
-`ab8cd53b370c70874c8c75b3a5a0b12147a65a5810c82c969217d9096a548eff`);
-Qwen 7B is also fully downloaded and validated (fingerprint
-`8ede38c760e2b1d0b0fd5f5b1d18b2f845bbddbfe2dba03ceda2402abf6814b0`).
-Larger single-model sweeps can set `BENCH_GET_TIMEOUT_S=30` to accommodate
-full 32K restores without silently hitting the old five-second deadline.
-GPU performance remains unmeasured.
-
----
-
-## Earlier pause checkpoint
-
-User explicitly requested a pause while AWS authentication is unavailable.
-No instances were launched for this follow-up. The AWS MCP connector fails with
-Unknown tool; the local AWS login refresh token is expired. An authorized
-`aws login --remote` was started and then cancelled on pause. Do not resume
-authentication, downloads, provisioning, or benchmarks until the user resumes.
-
-Partial implementation is checkpointed: the planner can credit unpinned,
-acknowledged, whole Store objects above other models' floors; queued demotions
-consume that credit. `BENCH_STORE_ADMISSION_MODE=free` preserves the old rule.
-The recency horizon is configurable through `BENCH_RETURN_HORIZON_S` (default
-60 seconds); this is still a heuristic, not a learned return predictor.
-The full CPU suite passes **61 tests** using `/tmp/cs243-test-venv/bin/python`.
-These changes have not run on a GPU. Do not claim improved retention or latency.
-
-`benchmarks/run_retention_experiments.py` is an unfinished, unexecuted prepared-
-host runner for 42 physical cases: baseline, old/new independent admission, and
-four joint admission/horizon combinations, three trials with burst/idle pairs.
-It explicitly reuses static baseline evidence across variants. Before running,
-finish wiring `validate_campaign.py` and final evaluation checks; inspect and
-test its plan/resume behavior. No experiment results have been generated.
-
-Planned larger snapshots (download access verified, downloads stopped on pause;
-partial Hugging Face downloads remain under ignored `weights/`):
-
-- meta-llama/Llama-3.1-8B-Instruct at
-  `0e9e39f249a16976918f6564b8830bc894c89659` (~16.06 GB weights).
-- Qwen/Qwen2.5-7B-Instruct at
-  `a09a35458c702b33eeacc393d103063234e8bc28` (~15.23 GB weights).
-
-On resume: finish and test the harness; authenticate and verify the applied
-regional G/VT Spot quota; run the L4 3B retention comparison with the previous
-4 GiB GPU-KV / 6 GiB Store budgets; then calibrate and compare the pinned 8B/7B
-pair on one L40S (g6e.4xlarge, 16 vCPUs / 128 GiB host RAM). Budget the larger
-pair explicitly: the Qwen six-prefix 8K warm set is ~2.63 GiB, so the prior
-2 GiB/model static share is insufficient. A candidate is 6 GiB total GPU KV
-and 12 GiB Store, subject to measured startup/activation/restore headroom.
-Use new result namespaces, measured costs, parity and physical-budget gates,
-per-case S3 checkpoints, an absolute termination deadline, and the idle guard.
-The safety script now recognizes the new runner/bootstrap process names.
-
-The historical report and all completed measurements below remain unchanged.
+The report PDF currently marks these follow-up trials as pending; update it
+with completed validated results, limitations, and the final cleanup audit.
+Earlier static-baseline results remain superior on the tested trace; do not
+claim a policy win from partial cases or isolated restore speedups.
 
 ---
 

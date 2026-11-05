@@ -264,17 +264,20 @@ def test_get_timeout_keeps_reader_pin_until_native_completion(catalog):
 
 def test_demand_get_does_not_wait_for_background_put(catalog):
     store = Store()
-    tier = Tier(store, catalog, "model", 512, timeout_s=.2, workers=1)
+    # Verify ordering with the PUT held behind an event. A 200-ms wall-clock
+    # deadline also measured SQLite fsync latency on disposable cloud disks.
+    tier = Tier(store, catalog, "model", 512, timeout_s=5, workers=1)
     release, started = threading.Event(), threading.Event()
     try:
         tier.submit({"ready": b"cached"}, {}).result()
         def blocked():
             started.set()
-            assert release.wait(3)
+            assert release.wait(30)
         store.before_put = blocked
         future = tier.submit({"pending": b"new"}, {})
-        assert started.wait(1)
+        assert started.wait(5)
         assert tier.get("ready") == b"cached"
+        assert not release.is_set()
         assert catalog.contains(["pending"]) == set()
         release.set()
         assert future.result() == {"pending"}

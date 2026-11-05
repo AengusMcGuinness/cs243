@@ -12,7 +12,7 @@ python3 -m venv /home/ubuntu/cs243-venv
 import boto3
 s3=boto3.client('s3',region_name='us-east-1')
 bucket='cs243-hybrid-060795944533-us-east-1'
-s3.download_file(bucket,'artifacts/retention/runtime-bc7650f.tar.gz','/tmp/cs243-runtime.tar.gz')
+s3.download_file(bucket,'artifacts/retention/runtime-a6ef296d2b61008180aad469d15aa857e3f2e44819b1753f100fb06c89820cdf.tar.gz','/tmp/cs243-runtime.tar.gz')
 s3.download_file(bucket,'artifacts/retention/bootstrap-l40s.sh','/home/ubuntu/bootstrap_retention.sh')
 PY
 tar -xzf /tmp/cs243-runtime.tar.gz -C /home/ubuntu
