@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 20:58 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 21:09 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 **Latest completed larger-model result:** all 60 policy cases are finished:
@@ -20,13 +20,30 @@ Full-run good/$771/431/675 respectively. Joint repeats99.3% prefill and keeps
 zero ready Qwen Store objects after burst. All1296requests have baseline parity.
 The report includes completed32Ktable and explicitly leaves L4 recovery pending.
 
-**Next action: launch the prepared L4 recovery once16vCPU quota frees.** No
-replacement is launched yet. The userdata deadline is now computed at startup
-before dependencies (+3h50archive, +4hboot backstop); benchmark source unchanged.
-Use currentlocal l4-resume/userdata.sh as PLAIN UserData for call_boto3; botocore
-encodes it. Do not double-base64 it. Prepared parameters are cached as
-retentionL4RecoveryLaunchParams. Preserve30cases, run6freshstaticcontrols then
-12horizon/combined cases, validate, archive, terminate and audit all owned roots.
+**Active L4 recovery:** i-0307a51e310c36e80, g6.4xlarge us-east-1a,
+launched21:06:23UTC, Spotrequestsir-6vfzn91j, rootvol-0f670acee298ce522.
+All five g6.2xlarge AZs lacked Spot capacity after quota released. g6.4xlarge
+with CpuOptions CoreCount4/ThreadsPerCore2 exposes8vCPUs, matching original;
+sameL4/GPU/Store/staging budgets but64vs32GiB physical host RAM. Six fresh
+static controls remain mandatory; report host/RAM confound explicitly. New
+launch rate1.2177342465753425USD/h vs sealedcommon0.8137342465753425: disclose
+both common-rate and actual-host-adjusted costs. See HOST_SUBSTITUTION.json
+and cost-basis.json. No performance source/flag changes.
+
+Bootstrap and retention units running asubuntu;21:08 SSM confirms8CPUs,
+committed userdata matches EC2exactly, absolute archive00:57:24UTCNov6 and
+idle10minguards active, boot+4h fallback. Servicecs243-retention-l4.service.
+Runtimeoriginalbc7650f, sourcehash30; preloadoriginal30cases, ownershipfixed;
+bootstrap CPU65oldruntime tests use tmpfs, thenCUDAfaulttests+modelsvalidate.
+First6freshstaticcontrols, then12horizon/combinedcases. Case checkpoints and
+finalarchive runs/retention-20261105/l4-resume/final.tar.gz automatic; normal
+success/failurearchives and terminates immediately. Readonly diagnostics only
+asroot; all write-producing validators asubuntuorlocally.
+
+Oncecomplete: recoverallresults, replay42matrix+6controls, verifyhostboundary
+metadata, report returnprefill/DRAM/latency/good$ with host/RAM/cost caveats.
+Then confirm termination/rootdeletion/all17regionownedinstanceaudit. Keep
+privateS3archives, never touch unrelatedcs263 i-0d859b411f4481065.
 
 Earlier operational details below are retained for reproducibility; this
 checkpoint supersedes statements that larger-model trials remain unfinished.

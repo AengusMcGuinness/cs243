@@ -29,7 +29,9 @@ any comparison. The paired preflight, all 42 larger-model length trials, and
 all 60 larger-model policy cases (42 at 8K, 18 at 32K) now pass on-host checks
 and independent local replay. Neither admission credit nor the longer horizon
 improves the 8K trace; static allocation also wins the 32K comparison.
-The larger host has archived its results and is shutting down; L4 recovery follows.
+The larger host is terminated and its root disk deleted. L4 recovery is
+bootstrapping on a replacement host with the same L4 and eight exposed vCPUs,
+but 64 rather than 32\,GiB host RAM; six fresh static controls quantify variation.
 The 16-vCPU Spot quota is applied and 24 is requested.
 Results and cleanup statements below distinguish the earlier completed campaign.
 
@@ -75,6 +77,13 @@ half the common GPU KV budget per model; independent and joint implementations
 share the same aggregate cap elastically. Three repetitions have burst and
 matched-duration idle conditions. Actual worker geometry, native mapped bytes,
 Store capacity, complete request parity, and sampled GPU use are checked.
+Spot capacity for the L4 recovery required a \texttt{g6.4xlarge} with CPU
+options restricted to four cores and two threads each. Its extra host RAM and
+physical-host change coincide with the final two retention variants and remain
+comparison confounds. Cache and staging budgets are unchanged. Original and
+replacement launch-price estimates are \$0.8137 and \$1.2177/hour including
+EBS/IPv4; sealed plans retain the original common-rate normalization. Replacement
+costs must therefore also be interpreted at the separately recorded actual host rate.
 The original mechanism probes in the appendix have weaker controls;
 the later controlled sections state the valid comparison scope.
 

@@ -58,7 +58,7 @@ python benchmarks/adapter_cuda_smoke.py --out "$out/cuda-smoke" > "$out/cuda-smo
 python -m pip freeze > "$out/pip-freeze.txt"
 nvidia-smi -q > "$out/nvidia-smi.txt"
 python - <<'CS243_HOST_PROVENANCE'
-import json,urllib.request
+import json,urllib.request,os
 from pathlib import Path
 from benchmarks.evaluate_hybrid import Case
 base='http://169.254.169.254/latest/'
@@ -67,6 +67,9 @@ with urllib.request.urlopen(request,timeout=5) as response:token=response.read()
 request=urllib.request.Request(base+'dynamic/instance-identity/document',headers={'X-aws-ec2-metadata-token':token})
 with urllib.request.urlopen(request,timeout=5) as response:document=json.load(response)
 host={key:document[key] for key in ['instanceId','instanceType','imageId','availabilityZone','pendingTime','region']}
+host['visible_vcpus']=os.cpu_count()
+host['allowed_cpus']=len(os.sched_getaffinity(0))
+host['host_mem_total_kib']=int(next(line.split()[1] for line in Path('/proc/meminfo').read_text().splitlines() if line.startswith('MemTotal:')))
 Path('/home/ubuntu/results/bootstrap-l4-resume/execution-host.json').write_text(json.dumps(host,indent=2)+'\n')
 root=Path('/home/ubuntu/results/retention-l4');preserved=[]
 for variant in ['legacy','headroom']:
@@ -78,7 +81,7 @@ for variant in ['legacy','headroom']:
 assert len(preserved)==30,len(preserved)
 boundary=dict(original_instance='i-03f36da9eb2d1cb19',continuation_host=host,preserved_cases=preserved,
  fresh_controls_root='../l4-recovery-baseline',fresh_controls_planned=6,fresh_controls_validated=False,
- limitation='The physical-host change coincides with the horizon/combined variants. Static controls quantify baseline variation but do not remove this confound.')
+ limitation='The physical-host change coincides with the horizon/combined variants. The replacement g6.4xlarge exposes eight vCPUs like the original g6.2xlarge, but has 64 rather than 32 GiB host RAM; GPU, Store and staging budgets are unchanged. Static controls quantify baseline variation but do not remove this confound.')
 (root/'HOST_BOUNDARY.json').write_text(json.dumps(boundary,indent=2)+'\n')
 print('HOST_PROVENANCE_RECORDED',host['instanceId'],flush=True)
 CS243_HOST_PROVENANCE

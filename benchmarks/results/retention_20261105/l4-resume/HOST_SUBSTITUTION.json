@@ -1,0 +1,17 @@
+{
+  "reason": "Insufficient Spot capacity in all five g6.2xlarge availability zones. g6.4xlarge attempts in d and c also failed; a succeeded.",
+  "original_instance_type": "g6.2xlarge",
+  "replacement_instance_type": "g6.4xlarge",
+  "original_ram_gib": 32,
+  "replacement_ram_gib": 64,
+  "visible_vcpus_original_and_replacement": 8,
+  "cpu_options": {
+    "CoreCount": 4,
+    "ThreadsPerCore": 2
+  },
+  "same_gpu": "one NVIDIA L4,22888MiB",
+  "same_model_source_and_gpu_store_staging_budgets": true,
+  "additional_baseline_controls": 6,
+  "limitation": "Extra RAM and physical host change coincide with horizon/combined variants; controls quantify baseline drift but cannot remove the confound.",
+  "userdata_sha256": "807713ce31488bf444a42f5f9df30bfaaea99afd8f7019237362b515b1894b0a"
+}
