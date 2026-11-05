@@ -155,3 +155,11 @@ This refreshes local per-case validation files and exits unsuccessfully for
 missing cases or failed checks. Then use `report/summarize_retention_followup.py`
 to check cohort completeness, shared baselines, source agreement, and any
 replacement-host control requirement before generating a final table or figure.
+
+For a resumed matrix, also compare all six replacement controls against the
+original static baselines with `report/compare_retention_controls.py ORIGINAL_LEGACY_ROOT
+REPLACEMENT_CONTROLS_ROOT --output HOST_CONTROL_COMPARISON.json`. This checks
+sealed and inspected worker source, geometry, fingerprints, trace/scheduler
+settings, and complete phase outputs, and reports timing drift. It refuses a
+complete-validation claim until all six controls are present. A successful
+comparison still does not remove the physical-host/RAM confound.

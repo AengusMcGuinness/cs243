@@ -1,0 +1,195 @@
+{
+  "complete": true,
+  "all_valid": true,
+  "same_sealed_source": true,
+  "same_configured_budgets_and_slo": true,
+  "same_workload_and_scheduler_settings": true,
+  "original_root": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy",
+  "replacement_root": "benchmarks/results/retention_20261105/l4-resume/raw/results/l4-recovery-baseline",
+  "missing": [],
+  "runs": [
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true,
+        "skewed-llama_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 91.4067545000421,
+      "replacement_return_p95_ms": 90.88327550000486,
+      "original_burst_s": 22.363997850000032,
+      "replacement_burst_s": 22.491749773000038
+    },
+    {
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 91.79181550007343,
+      "replacement_return_p95_ms": 91.49027575003288
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true,
+        "skewed-llama_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 91.08269174993211,
+      "replacement_return_p95_ms": 92.14591350004753,
+      "original_burst_s": 22.226774890000115,
+      "replacement_burst_s": 22.56745581200005
+    },
+    {
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 92.02306374999125,
+      "replacement_return_p95_ms": 91.10271424987104
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true,
+        "skewed-llama_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 92.82011624998177,
+      "replacement_return_p95_ms": 92.71033599998191,
+      "original_burst_s": 22.37363098500009,
+      "replacement_burst_s": 22.620716092000066
+    },
+    {
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "checks": {
+        "llama_geometry": true,
+        "llama_worker_source": true,
+        "qwen_geometry": true,
+        "qwen_worker_source": true,
+        "model_fingerprints": true,
+        "both-llama_output_parity": true,
+        "both-qwen_output_parity": true,
+        "warm-qwen_output_parity": true,
+        "return-qwen_output_parity": true
+      },
+      "valid": true,
+      "original_return_p95_ms": 91.47834850011805,
+      "replacement_return_p95_ms": 91.36425075001853
+    }
+  ],
+  "groups": [
+    {
+      "condition": "burst",
+      "trials": 3,
+      "metrics": {
+        "return_p95_ms": {
+          "original_median": 91.4067545000421,
+          "replacement_median": 92.14591350004753,
+          "replacement_min": 90.88327550000486,
+          "replacement_max": 92.71033599998191,
+          "relative_median_drift": 0.008086481180174632
+        },
+        "burst_s": {
+          "original_median": 22.363997850000032,
+          "replacement_median": 22.56745581200005,
+          "replacement_min": 22.491749773000038,
+          "replacement_max": 22.620716092000066,
+          "relative_median_drift": 0.009097566694678205
+        }
+      }
+    },
+    {
+      "condition": "idle",
+      "trials": 3,
+      "metrics": {
+        "return_p95_ms": {
+          "original_median": 91.79181550007343,
+          "replacement_median": 91.36425075001853,
+          "replacement_min": 91.10271424987104,
+          "replacement_max": 91.49027575003288,
+          "relative_median_drift": -0.004657983369492857
+        }
+      }
+    }
+  ],
+  "limitation": "Matching source, geometry and outputs, and small static timing drift, cannot remove the physical-host/RAM confound for retention variants."
+}

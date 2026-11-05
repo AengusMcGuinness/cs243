@@ -29,9 +29,10 @@ any comparison. The paired preflight, all 42 larger-model length trials, and
 all 60 larger-model policy cases (42 at 8K, 18 at 32K) now pass on-host checks
 and independent local replay. Neither admission credit nor the longer horizon
 improves the 8K trace; static allocation also wins the 32K comparison.
-The larger host is terminated and its root disk deleted. L4 recovery is
-bootstrapping on a replacement host with the same L4 and eight exposed vCPUs,
-but 64 rather than 32\,GiB host RAM; six fresh static controls quantify variation.
+The larger host is terminated and its root disk deleted. L4 recovery runs
+on a replacement host with the same L4 and eight exposed vCPUs,
+but 64 rather than 32\,GiB host RAM. All six fresh static controls pass local
+and cross-host checks; the final 12 horizon/combined cases are running.
 The 16-vCPU Spot quota is applied and 24 is requested.
 Results and cleanup statements below distinguish the earlier completed campaign.
 
@@ -219,7 +220,15 @@ that useful warm data survived. The measured token-source counters directly
 show that most return prefill was repeated. The remaining variants test the
 600-second recency sensitivity, with unchanged transfer code. Their replacement
 host introduces a confound; six fresh static controls are kept separate from
-the matrix to quantify that variation.
+the matrix to quantify that variation. All six now pass budget/idle checks and
+cross-host equality of sealed source, actual geometry, worker source, model
+fingerprints, workload/scheduler settings, and outputs for all 504 requests.
+Static median burst changes from 22.36 to 22.57\,s (+0.9\%); return p95 changes
+from 91.4 to 92.1\,ms (+0.8\%). Small baseline drift does not eliminate
+policy-specific effects of the host/RAM change. The replacement's higher launch
+price multiplies its common-rate SLO-good requests per dollar by 0.668 when
+adjusted to the separately recorded host rate. These controls are not pooled
+with the original three static trials.
 
 \section{L40S larger-model measurements}
 The larger host is a \texttt{g6e.4xlarge}: 16 vCPUs, 128\,GiB RAM, and one

@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 21:09 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 21:30 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 **Latest completed larger-model result:** all 60 policy cases are finished:
@@ -19,6 +19,19 @@ independent85.85s/7918.6ms/643; joint36.97s/5008.7ms/1378.
 Full-run good/$771/431/675 respectively. Joint repeats99.3% prefill and keeps
 zero ready Qwen Store objects after burst. All1296requests have baseline parity.
 The report includes completed32Ktable and explicitly leaves L4 recovery pending.
+
+**Recovery controls complete:** all six fresh static controls pass on-host
+and local replay, plus cross-host source/geometry/fingerprint/trace/scheduler
+and full-phase output equality. Source helper report/compare_retention_controls.py
+rejects partial cohorts. CONTROL_REVALIDATION.json, HOST_CONTROL_COMPARISON.json,
+CONTROL_SUMMARY.json are recovered. All504requests have original baseline parity.
+Static burst22.36->22.57s(+0.9%), return91.4->92.1ms(+0.8%); idle91.79->91.36ms.
+Common-rate good$/workload5419 for new static; actual launch-rate adjustment
+multiplies new-host values by0.6682363158 (cost-basis.json). Do not pool controls
+with original3trials or claim physical-host/RAM confound is removed.
+At21:28:12UTC the wrapper revalidated/skipped all original30cases and began
+horizon r1jointburst. Only the12newhorizon/combined cases remain. Bootstrap
+passed65tests/tmpfs1.74s, CUDAfaultchecks, pinnedmodels; proof is onGit/S3.
 
 **Active L4 recovery:** i-0307a51e310c36e80, g6.4xlarge us-east-1a,
 launched21:06:23UTC, Spotrequestsir-6vfzn91j, rootvol-0f670acee298ce522.
