@@ -99,3 +99,44 @@ source-matched geometry. Pendingquota16stillCASE_OPENED.
 After successful probe: freeze runtime, randomized3trials baseline/independent/
 joint with matched idle gaps, then validateactualgeometry/budget/parity/reclaim.
 Need per-case S3 checkpointhook/driver resume for reliability if campaignlong.
+
+## Critical update after user "continue"
+
+Pushed d44f9b0 with full three-model sweeps, plots and revised report. CPU suite
+now56 passed. Native-cap pressure probe budget02 (SSM17f6ee0a...) passed actual
+4GiB peak (4,269,801,472bytes), source geometry and clean request completion.
+However Qwen retained only~679MB after warm: zero-growth reuse evicted local
+warm prefixes even though shared budget had free capacity. That is exploratory
+validation, not a valid matched warm/idle campaign.
+
+LOCAL + DEPLOYED budget3 now first atomically tries physical growth preserving
+cached prefixes. If unavailable, it falls back to cached-slot reuse and plans
+only the remaining cross-model shortage. Scheduler preflight advertises logical
+capacity; every real allocation still acquires a byte lease and sets native cap.
+This avoids both growth deadlock and premature warm eviction. Separate CPU
+regressions cover native cap, scheduler preflight, preserving warm slots while
+shared free space exists, and races among engine leases.
+
+Active job budget03:88c48114-a0d8-449f-ae56-9f0b1be4e866, source
+artifacts/profile-runtime-budget3.tar.gz. Runs3B independent burst then fresh
+matched-duration idle. Archive runs/budget03-results.tar.gz. Gate requires
+actualpeak<=4GiB, parity, zero idle Store restores, and complete GPU prefix hits.
+Shared environment persisted in functions store campaignCommon; also recover
+from job script. Costs benchmark/calibration/l4-3b-8k.json. Staging2GiB/engine.
+Budget01 was intentionally stopped143 after native caps stalled scheduler
+admission (fixed via logical preflight). Keep failed probes as exploratory.
+
+Pricing verified API: Spot0.7682/h,160GiB gp3 at0.08/GBmonth/730h,
+IPv4 officialpage0.005/h -> host+EBS+IP0.7907342465753425/h (script-derived).
+Evidence results/l4_profile/aws-cost-basis.json. Not invoice; excludes S3 etc.
+Spot quota16 request stillCASE_OPENED. No need for bigger instance for two3B.
+
+Campaign prepared code supports --modes baseline independent joint, source-hash
+sealed plans, skipping completed manifests on resume, and BENCH_CASE_CHECKPOINT
+JSON argv hook to archive between cases. Need write remote checkpoint shell,
+actual validation helper + campaign, then three randomized paired burst/idle
+trials (18cases), TTFT SLO1000ms prechosen, KV4GiB/commonGPU22000MiB.
+Do not run campaign until budget03 warm/idle gates pass. Freeze runtime then.
+
+Raw sweep JSON formatting compacted locally (identical parsed data) to avoid
+400k token-ID lines in Git; plot validator still passes51/51. No data removed.

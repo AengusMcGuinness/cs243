@@ -91,7 +91,7 @@ def main():
             for phase in ['cold', 'local', 'restore']:
                 row[phase].pop('output_text', None)
             result['rows'].append(row)
-            a.output.write_text(json.dumps(result, indent=2) + '\n')
+            a.output.write_text(json.dumps(result, separators=(',', ':')) + '\n')
             print(json.dumps({k: row[k] for k in ['trial', 'input_tokens_requested', 'exact_output_parity']} |
                              {phase + '_ttft_ms': row[phase].get('ttft_s', 0) * 1000
                               for phase in ['cold', 'local', 'restore']}), flush=True)
@@ -104,7 +104,7 @@ def main():
                    for phase in ['cold', 'local', 'restore']}
         result['summary'].append({'input_tokens': n, **medians,
                                   'restore_beats_cold': medians['restore_ttft_ms'] < medians['cold_ttft_ms']})
-    a.output.write_text(json.dumps(result, indent=2) + '\n')
+    a.output.write_text(json.dumps(result, separators=(',', ':')) + '\n')
 
 
 if __name__ == '__main__':

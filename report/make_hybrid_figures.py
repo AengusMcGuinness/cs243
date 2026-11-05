@@ -60,7 +60,8 @@ def main():
     axes[0].legend(frameon=False, fontsize=8)
     fig.tight_layout()
     out = ROOT / 'report/figures'
-    fig.savefig(out / 'hybrid_break_even.pdf', bbox_inches='tight')
+    fig.savefig(out / 'hybrid_break_even.pdf', bbox_inches='tight',
+                metadata={'CreationDate': None, 'ModDate': None})
     fig.savefig(out / 'hybrid_break_even.png', dpi=180, bbox_inches='tight')
     (BASE / 'SWEEP_VALIDATION.json').write_text(json.dumps(derived, indent=2) + '\n')
     print('Validated 51 controlled trials; saved break-even figure and derived summaries.')

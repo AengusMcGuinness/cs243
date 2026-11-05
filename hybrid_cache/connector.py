@@ -593,9 +593,9 @@ class EngineState:
         return max(0, len(self.pool.kv_block_pool) - allocated
                    + len(self.manager.reserved_blocks) + len(self.pool._evictable_blocks))
 
-    def growth_bytes(self, num_blocks):
+    def growth_bytes(self, num_blocks, *, reuse_cached=False):
         free = self.manager.num_avail_blocks + len(self.manager.reserved_blocks)
-        if self.hard_budget:
+        if self.hard_budget and reuse_cached:
             # Local cached slots can be evicted and reused without mapping new
             # pages. Count those before reserving physical growth.
             free += len(self.pool._evictable_blocks)
@@ -610,13 +610,17 @@ class EngineState:
     def allocate(self, num_blocks):
         self.tick(force=True)
         additional = self.growth_bytes(num_blocks)
-        self.control.plan(additional)
-        self.tick(force=True)
         if self.hard_budget:
             from kvcached.utils import KVCachePoolExhausted
-            additional = self.growth_bytes(num_blocks)
+            # Preserve cached prefixes while shared physical capacity is free.
+            # Only fall back to local slot reuse when growth cannot be granted.
             if not self.control.acquire_growth(self.model, additional):
-                raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
+                additional = self.growth_bytes(num_blocks, reuse_cached=True)
+                self.control.plan(additional)
+                self.tick(force=True)
+                additional = self.growth_bytes(num_blocks, reuse_cached=True)
+                if not self.control.acquire_growth(self.model, additional):
+                    raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
             try:
                 # available_size() normally includes unmapped driver memory.
                 # Bound the native allocator too, so a zero-growth lease reuses
@@ -632,6 +636,8 @@ class EngineState:
                 self.tick(force=True)
         # Physical allocation/preemption remains kvcached's authority, including
         # a donor that is too busy to respond within this scheduler step.
+        self.control.plan(additional)
+        self.tick(force=True)
         return self.original_allocate(num_blocks)
 
     def evict(self, block_ids):

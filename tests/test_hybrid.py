@@ -761,3 +761,30 @@ def test_scheduler_can_request_growth_beyond_previous_native_cap(connector_modul
     # 24 unused logical slots plus 20 reusable cached slots. This is optimistic
     # scheduler preflight; allocate still needs the shared byte lease.
     assert state.num_free() == 44
+
+
+def test_free_shared_capacity_preserves_warmed_prefix_slots(connector_module, catalog, monkeypatch):
+    class Exhausted(Exception):
+        pass
+    monkeypatch.setattr(sys.modules['kvcached.utils'], 'KVCachePoolExhausted', Exhausted, raising=False)
+    state = object.__new__(connector_module.EngineState)
+    state.hard_budget, state.model = True, 'model'
+    state.pool = types.SimpleNamespace(_evictable_blocks=dict.fromkeys(range(32)))
+    resident = [64]
+    limits = []
+    state.manager = types.SimpleNamespace(num_avail_blocks=0, reserved_blocks=[],
+        block_mem_size=2, page_size=64, num_layers=1, num_kv_buffers=1,
+        page_allocator=types.SimpleNamespace(get_num_reserved_pages=lambda: 0),
+        observability_snapshot_dict=lambda **kw: {'total_mapped_bytes': resident[0]},
+        memory_limit_state=lambda: {'revision': -1},
+        set_memory_limit=lambda size, **kw: limits.append(size))
+    state.control = Control(catalog, 128, 'independent')
+    state.tick = lambda **kw: state.control.publish('model', resident[0], [])
+    def allocate(n):
+        assert limits[-1] == 128  # use free shared bytes instead of evicting warm slots
+        resident[0] = 128
+        return list(range(n))
+    state.original_allocate = allocate
+    assert state.allocate(16) == list(range(16))
+    assert len(state.pool._evictable_blocks) == 32
+    assert limits == [128]

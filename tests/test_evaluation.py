@@ -131,3 +131,13 @@ def test_final_snapshot_drain_rejects_unfinished_owned_transfers(tmp_path):
         wait_until_idle(catalog.path, timeout_s=.01, stable_s=0)
     catalog.publish("key", ticket)
     assert wait_until_idle(catalog.path, timeout_s=.1, stable_s=0)["objects_by_state"] == {"ready": 1}
+
+
+def test_actual_capacity_audit_rejects_unleased_overage_and_pending_reads():
+    from benchmarks.validate_campaign import capacity_audit
+    good = {'budget_audit': [{'peak_resident_bytes': 100, 'peak_committed_bytes': 100}]}
+    assert capacity_audit(good, 100)
+    assert not capacity_audit(good, 99)
+    assert not capacity_audit(dict(good, active_read_pins=1), 100)
+    assert not capacity_audit(dict(good, growth_leases=[['engine', 1]]), 100)
+    assert not capacity_audit({}, 100)
