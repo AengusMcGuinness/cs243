@@ -51,7 +51,14 @@ def main():
             summary.append({'input_tokens': n, 'trials': 3, **stats,
                             'restore_speedup': stats['cold']['median_ms'] / stats['restore']['median_ms'],
                             'restored_bytes': statistics.median(sum(v for k, v in r['restore_counters'].items()
-                                if k.endswith('.bytes_restored_total')) for r in rows)})
+                                if k.endswith('.bytes_restored_total')) for r in rows),
+                            'effective_restore_MB_per_ttft_second': statistics.median(
+                                sum(v for k, v in r['restore_counters'].items()
+                                    if k.endswith('.bytes_restored_total')) / r['restore']['ttft_s'] / 1e6
+                                for r in rows),
+                            'demote_publish_without_stability_wait_ms': statistics.median(
+                                max(0, r['demote_and_drain_s'] - r['drain_stability_s']) * 1000
+                                for r in rows) if all('drain_stability_s' in r for r in rows) else None})
         derived[label] = {'source': str(path.resolve().relative_to(ROOT)), 'cases': len(data['rows']),
                           'full_prefix_restores': True, 'exact_output_parity': True, 'summary': summary,
                           'first_measured_restore_win_tokens': next((r['input_tokens'] for r in summary

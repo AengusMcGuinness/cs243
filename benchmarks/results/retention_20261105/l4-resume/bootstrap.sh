@@ -57,5 +57,30 @@ python benchmarks/native_mapping_smoke.py > "$out/native-mapping.txt"
 python benchmarks/adapter_cuda_smoke.py --out "$out/cuda-smoke" > "$out/cuda-smoke.txt"
 python -m pip freeze > "$out/pip-freeze.txt"
 nvidia-smi -q > "$out/nvidia-smi.txt"
+python - <<'CS243_HOST_PROVENANCE'
+import json,urllib.request
+from pathlib import Path
+from benchmarks.evaluate_hybrid import Case
+base='http://169.254.169.254/latest/'
+request=urllib.request.Request(base+'api/token',data=b'',method='PUT',headers={'X-aws-ec2-metadata-token-ttl-seconds':'300'})
+with urllib.request.urlopen(request,timeout=5) as response:token=response.read().decode()
+request=urllib.request.Request(base+'dynamic/instance-identity/document',headers={'X-aws-ec2-metadata-token':token})
+with urllib.request.urlopen(request,timeout=5) as response:document=json.load(response)
+host={key:document[key] for key in ['instanceId','instanceType','imageId','availabilityZone','pendingTime','region']}
+Path('/home/ubuntu/results/bootstrap-l4-resume/execution-host.json').write_text(json.dumps(host,indent=2)+'\n')
+root=Path('/home/ubuntu/results/retention-l4');preserved=[]
+for variant in ['legacy','headroom']:
+    plan=json.loads((root/variant/'plan.json').read_text())
+    for raw in plan['cases']:
+        case=Case(**raw);path=root/variant/case.name/'manifest.json'
+        if path.exists() and json.loads(path.read_text()).get('exit_code')==0:
+            preserved.append(dict(variant=variant,case=raw))
+assert len(preserved)==30,len(preserved)
+boundary=dict(original_instance='i-03f36da9eb2d1cb19',continuation_host=host,preserved_cases=preserved,
+ fresh_controls_root='../l4-recovery-baseline',fresh_controls_planned=6,fresh_controls_validated=False,
+ limitation='The physical-host change coincides with the horizon/combined variants. Static controls quantify baseline variation but do not remove this confound.')
+(root/'HOST_BOUNDARY.json').write_text(json.dumps(boundary,indent=2)+'\n')
+print('HOST_PROVENANCE_RECORDED',host['instanceId'],flush=True)
+CS243_HOST_PROVENANCE
 date -u > /home/ubuntu/CS243_READY
 echo BOOTSTRAP_READY

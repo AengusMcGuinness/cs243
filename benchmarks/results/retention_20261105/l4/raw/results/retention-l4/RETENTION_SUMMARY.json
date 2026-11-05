@@ -3,6 +3,7 @@
   "completed_physical_cases": 30,
   "complete": false,
   "comparison_valid": false,
+  "physical_host_boundary": null,
   "same_runtime_across_variants": true,
   "errors": [],
   "runs": [
@@ -4898,6 +4899,7 @@
     "The longer recency horizon is trace-tuned, not a learned return predictor.",
     "Prefix survival counts Store-only blocks; GPU-resident blocks are excluded.",
     "GPU allocations and ready Store bytes may overlap and are not additive.",
+    "GPU memory is sampled at 1 Hz; short temporary allocation peaks may be missed.",
     "Prompt-token sources measure actual return prefill, local hits and external transfer.",
     "The load-failure recomputation counter excludes ordinary prefix-cache misses.",
     "Cost estimates exclude S3, transfer, and instance setup outside each run."

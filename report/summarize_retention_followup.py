@@ -98,6 +98,8 @@ def collect_case(root, variant, case, slo_ms):
 
 
 def collect(root):
+    boundary_path = root / 'HOST_BOUNDARY.json'
+    host_boundary = read(boundary_path) if boundary_path.is_file() else None
     variants = ([('default', root)] if (root / 'plan.json').is_file() else
                 [(name, root / name) for name in ['legacy', 'headroom', 'horizon', 'combined']])
     rows, plans, errors = [], [], []
@@ -149,8 +151,10 @@ def collect(root):
                        'metrics': {field: {'median': statistics.median(v), 'min': min(v), 'max': max(v),
                                            'all_trials': v} for field, v in values.items() if v}})
     complete = len(rows) == planned and not errors and all(g['trials'] == 3 for g in groups)
+    controls_ok = host_boundary is None or host_boundary.get('fresh_controls_validated') is True
     return {'planned_physical_cases': planned, 'completed_physical_cases': len(rows),
-            'complete': complete, 'comparison_valid': bool(valid and complete and same_source),
+            'complete': complete, 'comparison_valid': bool(valid and complete and same_source and controls_ok),
+            'physical_host_boundary': host_boundary,
             'same_runtime_across_variants': same_source, 'errors': errors, 'runs': rows, 'groups': groups,
             'limits': ['Three per-trial measurements; medians are not confidence intervals.',
                        'Variant order is blocked; mode order randomized within each trial.',
@@ -158,9 +162,11 @@ def collect(root):
                        'The longer recency horizon is trace-tuned, not a learned return predictor.',
                        'Prefix survival counts Store-only blocks; GPU-resident blocks are excluded.',
                        'GPU allocations and ready Store bytes may overlap and are not additive.',
+                       'GPU memory is sampled at 1 Hz; short temporary allocation peaks may be missed.',
                        'Prompt-token sources measure actual return prefill, local hits and external transfer.',
                        'The load-failure recomputation counter excludes ordinary prefix-cache misses.',
-                       'Cost estimates exclude S3, transfer, and instance setup outside each run.']}
+                       'Cost estimates exclude S3, transfer, and instance setup outside each run.']
+                      + ([host_boundary['limitation']] if host_boundary else [])}
 
 
 def main():

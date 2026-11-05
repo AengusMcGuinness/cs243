@@ -53,6 +53,9 @@ python - <<'CS243_CONTROLS'
 import json
 from pathlib import Path
 assert json.loads(Path('/home/ubuntu/results/l4-recovery-baseline/evaluation.json').read_text())['performance_claim_ready']
+p=Path('/home/ubuntu/results/retention-l4/HOST_BOUNDARY.json')
+metadata=json.loads(p.read_text());metadata['fresh_controls_validated']=True
+p.write_text(json.dumps(metadata,indent=2)+'\n')
 CS243_CONTROLS
 python benchmarks/run_retention_experiments.py run --output /home/ubuntu/results/retention-l4 \
   --costs benchmarks/calibration/l4-3b-8k.json --return-horizon-s 600 \

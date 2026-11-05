@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 18:00 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 18:41 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
@@ -30,7 +30,10 @@ triggered shutdown at 17:51 UTC. Force termination and Spot request cancellation
 Attempt 1 is already terminated/deleted. Evidence is under `l40s/attempt02/`.
 
 **Active attempt 3:** `i-0e532b22eb5dec654`, g6e.4xlarge, us-east-1c,
-launched 18:00:02 UTC. Bootstrap and campaign start automatically. Its wrapper
+launched 18:00:02 UTC. Root `vol-0c6be1bf2c86c106a` is encrypted/delete-on-termination.
+The **22:01:47 UTC** expiry and idle timer are verified. Bootstrap passed all
+68 CPU tests and native CUDA/fault checks at 18:08:34; paired preflight is now
+starting. Both larger models are pinned and snapshot-validated. Its wrapper
 uses max context 16,416 for paired 8K tests and 32,768 for single-model sweeps
 and the paired 32K trace. The 32K trace now has 8.25 GiB aggregate GPU KV
 (4.125-GiB static shares), leaving room for vLLM's null block and the donor
@@ -63,6 +66,43 @@ and six separate fresh static controls will quantify replacement-host variation.
 Bootstrap runs CPU correctness tests in tmpfs; performance cases use the normal
 disk-backed catalog. The three recovery scripts are uploaded under
 `artifacts/retention/l4-resume-*`. No recovery instance has been launched yet.
+
+L40S isolated evidence is now complete: all **42 regular full-prefix trials**
+and **four separate profile trials** pass inspected payload/parity gates.
+Paired preflight peaks at 39,444 MiB with exact parity. The 8K policy matrix
+started at 18:23:22 UTC; all first six cases were recovered and locally validated: **6/6 pass**
+actual geometry, memory budgets, cross-model reclaim/idle and full output parity.
+See FIRST_TRIAL_VALIDATION.json. First-trial burst/return results (not final
+medians): static 13.4s/79.7ms; independent 36.8s/3352ms; joint 13.2s/1318ms.
+Qwen computes 100% of return prompt tokens in joint, 96.5% in independent.
+Keep running the remaining repetitions/variants; do not declare a final win/loss
+from this one trial. Do not call assess_run as root.
+
+Larger-model medians: Llama 8B 8K cold/restore 680/585 ms, 32K 4429/4042 ms;
+Qwen 7B 8K 664/375 ms, 32K 3549/2219 ms. First sampled median restore wins
+are 4K and 1K. Min/max ranges are wide (Llama32K 3.07--5.78s). All raw sweep
+and profile checkpoints are recovered locally; see SWEEP_VALIDATION.json,
+PROFILE_READOUT.json and the new report/figures/hybrid_l40s_break_even files.
+Regular timing and traced first-use timings are separate.
+
+The measured 8K/32K costs rule out joint DRAM demotion for either larger model
+at any p<=1, because demotion exceeds avoided prefill minus restore. However,
+the horizon CAN still change donor ranking even with DROP actions, so do not
+skip the planned ablations. Native page bundles are actually Llama 64 MiB and
+Qwen 56 MiB (one combined KV buffer), confirmed in calibrated worker geometry;
+prelaunch arithmetic was updated accordingly. The 8.25-GiB 32K budget remains.
+The report now includes completed larger sweeps and explicitly pending policy
+comparisons. Earlier reports' 25-GB/s PCIe assumption is corrected: both AWS
+snapshots show Gen4 x8; direct L4 H2D measured 13.4 GB/s.
+
+The L4 recovery scripts now record instance provenance and HOST_BOUNDARY.json,
+require six fresh static controls to validate before the completed matrix is
+marked valid, and attach execution-host metadata to new cases. Updated scripts
+were reuploaded to their artifacts/retention/l4-resume-* keys at 18:31 UTC.
+The original 30 source hashes and BENCH flags remain unchanged. No L4 recovery
+instance is launched yet. All other regional Spot quotas and east-1 On-Demand
+GPU quota are zero; the pending 24-vCPU increase is the only overlap route.
+
 
 Applied G/VT Spot quota is still **16 vCPUs**; the requested **24** remains
 CASE_OPENED, support case `179389292500670`, request

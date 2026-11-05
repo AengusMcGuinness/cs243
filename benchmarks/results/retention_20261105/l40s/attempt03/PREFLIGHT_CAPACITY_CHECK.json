@@ -94,9 +94,10 @@
     "trace": "paired-32k",
     "aggregate_gpu_kv_bytes": 8858370048,
     "llama_two_full_requests_rounded_native_bytes": 8589934592,
-    "qwen_one_minimum_native_page_bytes": 117440512,
-    "combined_minimum": 8707375104,
+    "qwen_one_minimum_native_page_bytes": 58720256,
+    "combined_minimum": 8648654848,
     "fits": true,
-    "assumption": "Pinned native allocator uses a 2-MiB page per layer and each of two KV buffers. Confirm geometry on host."
+    "assumption": "The calibrated worker geometry reports one combined KV buffer: Llama page bundle 64 MiB and Qwen 56 MiB. Extra page headroom does not remove possible fragmentation from partial pages.",
+    "geometry_confirmed": true
   }
 }
