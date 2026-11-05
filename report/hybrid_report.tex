@@ -1,0 +1,59 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{booktabs,tabularx,siunitx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\sisetup{detect-weight=true,group-separator={,},group-minimum-digits=4}
+\setlist{nosep,leftmargin=*}
+\title{Hybrid KV Cache: Implementation and Early Evaluation}
+\author{Aengus McGuinness\\CS243}
+\date{November 4, 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+This report documents an experimental integration of kvcached's elastic GPU KV allocation with Mooncake's DRAM-backed prefix store. The implementation adds stable model-scoped keys, complete-page snapshots, bounded and acknowledged transfers, stale-write protection, recomputation fallback, and independent and cross-model retention policies. CPU tests exercise these mechanisms. A corrected native kvcached--Mooncake composition was tested on an NVIDIA L4: compact cache layout recovered Store hits and preserved output hashes. This control does not exercise the new adapter. No GPU result yet validates adapter restoration, Qwen recurrent-state boundaries, or the joint policy; therefore no measured hybrid latency or cost benefit is claimed.
+\end{abstract}
+\section{Motivation and scope}
+The benchmark study found complementary behavior: kvcached returns unused KV allocation to co-located engines, while Mooncake can retain evicted KV outside the GPU. Their original flag composition performed poorly: under pressure, Llama produced no Store GET hits and Store allocation failures. The hybrid question is whether completed prefixes displaced by another model's GPU demand should be retained in DRAM or dropped, and which model should yield GPU memory.
+
+The proposed research contribution is narrow. Existing systems already provide elastic GPU allocation, CPU/GPU KV movement, cache-aware scheduling, and multi-tier prefix retention. The hypothesis is that a joint cross-model decision over GPU donor and prefix fate can outperform a simple adapter that applies those mechanisms independently. Only a matched evaluation can establish this value or support a novelty claim.
+\section{Adapter design}
+The prototype targets vLLM 0.30.0, kvcached 0.1.6 at commit \texttt{04ccd1da}, one local worker, synchronous scheduling, equal group block sizes, and prefix-cacheable groups. It rejects unsupported layouts instead of silently attempting partial restores.
+
+On page eviction, the adapter snapshots all available KV groups into owned CPU buffers before allowing the native page to be freed. A key includes the run namespace, model and cache identity, and prefix hash. Checksums and complete bundle validation protect multi-group records. Pending writes count against Store capacity but are not readable until acknowledged. Generation checks prevent stale writes replacing newer pages. Restore validates every group and allocation before copying to GPU; missing or invalid groups trigger vLLM's recomputation path. Background transfers own CPU buffers and never hold GPU addresses. Counters distinguish pages dropped, demoted, and restored.
+
+A shared controller has independent and joint policy modes. It tracks page candidates across models, model memory floors, residence constraints, Store space, and outstanding actions. The native allocator remains the final authority for physical GPU allocation. Policy prefill/restore/demotion costs are uncalibrated defaults.
+\section{Verification and measurements}
+The local suite has 33 passing CPU tests using stubbed vLLM interfaces and CPU PyTorch. They cover key identity, dense interleaved snapshots, multi-group validation, catalog reservation races, stale completions, timeout pins, backpressure, policy constraints, snapshot integrity, campaign assessment, and process-tree memory sampling. This does not substitute for CUDA integration.
+
+A native observability patch was built on the GPU host without modifying the pinned submodule in this repository. A real CUDA readback test completed three physical map/unmap cycles and confirmed that returning a page to the mapped reserve does not count as an unmap.
+
+A separate Llama control compared baseline vLLM with the corrected native kvcached plus Mooncake composition on an AWS \texttt{g6.xlarge} with one L4. Both used a 1 GiB GPU KV limit, 16-token blocks, synchronous scheduling, 64 requests per pass, concurrency four, 1,537 input tokens, and 16 output tokens. Composition used compact non-contiguous layout and a 6 GiB Store.
+\begin{table}[h]
+\centering\small
+\begin{tabular}{lrr}
+\toprule Measurement & Baseline & Corrected composition \\
+\midrule First-pass output tokens/s & 144.3 & 101.2 \\
+First-pass p95 TTFT (ms) & 146.4 & 236.0 \\
+Return-pass output tokens/s & 144.2 & 175.2 \\
+Return-pass p95 TTFT (ms) & 143.0 & 168.5 \\
+Requests completed / 128 & 128 & 128 \\
+Master DRAM hits & -- & 6,144 \\
+Store allocation failures & -- & 0 \\
+Output-hash parity & \multicolumn{2}{c}{Exact for all 64 requests in both passes} \\
+\bottomrule
+\end{tabular}
+\caption{One correctness probe per configuration. Return throughput rose while p95 TTFT remained worse than baseline. This shows compact layout recovers Store hits; it does not show an adapter or policy benefit.}
+\end{table}
+\section{Remaining evaluation}
+The previous GPU host shut down before the independent-adapter command ran, so it produced no adapter output. Required work:
+\begin{enumerate}
+\item Validate Llama demotion, restore, transfer-failure fallback, and greedy output parity under pressure.
+\item Validate Qwen sparse recurrent-state boundaries and atomic multi-group restore.
+\item Compare baseline, kvcached, Mooncake, independent adapter, and joint policy at matched GPU and Store budgets over repeated bursts and matched idle gaps. Measure p95 TTFT, throughput, failures, GPU and host memory, and actual instance and Store cost.
+\item Repeat shared-prefix tests, calibrate policy costs, test a larger model or realistic traffic, and reassess novelty against HiCache/Mooncake, LMCache, Aegaeon, MuxServe, PEEK, MSched, and predictive multi-tier systems.
+\end{enumerate}
+Raw control records are in \href{../benchmarks/results/hybrid_l4_g6x/}{hybrid L4 results}; prior benchmark data are in \href{../benchmarks/results/l4_followup/}{the follow-up results}. The implementation handoff is \href{../HYBRID_IMPLEMENTATION_HANDOFF.md}{here}.
+\end{document}
