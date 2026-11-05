@@ -1,6 +1,6 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 20:10 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 20:19 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
@@ -79,8 +79,12 @@ return prefill, with no ready Qwen Store objects after the burst. Static has
 highest good/$ in both workload and full-run normalization. Whole-GPU mapped
 bytes and Store bytes do not establish usable contiguous GPU/Store prefixes.
 The report now includes the full matrix/table and min-max figure. The separate
-18-case32K matrix began19:59:07UTC; first2 independent cases complete, static
-burst running as of20:08UTC. L4 recovery remains unlaunched pending quota release.
+18-case32K matrix began19:59:07UTC; the first complete burst/idle trial (all three modes) finishes20:17:31UTC
+and passes independent local replay6/6. FIRST_32K_REVALIDATION.json records
+this preliminary evidence. Sampled peak is40464MiB for adapters and41746MiB
+for static, under45000. First-trial returnp95: static116.3ms, independent
+7918.6ms, joint4635.0ms. Do not call these final medians. Second-trial joint
+burst is running. L4 recovery remains unlaunched pending quota release.
 
 L40S isolated evidence is now complete: all **42 regular full-prefix trials**
 and **four separate profile trials** pass inspected payload/parity gates.
