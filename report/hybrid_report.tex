@@ -173,8 +173,11 @@ changing GPU type. Two 8B BF16 models would need about 32\,GB for weights alone.
 
 The repaired small-model idle control warms 16 prefixes and returns all of them
 without Store restores; its mapped KV peak is 1.59\,GB under a 2\,GiB target.
-A follow-up native-capped allocation lease and actual worker-geometry inspection
-are being validated under pressure before the repeated policy experiment.
+The native-capped allocation lease now passes the two-model pressure gate at
+exactly 4\,GiB, and worker inspection confirms matched block geometry. A fresh
+matched idle control returns all six 8K Qwen prompts with all 49,056 expected
+GPU prefix hits and zero Store restores. The 18-case, three-trial randomized
+static/independent/joint comparison is running with these verified controls.
 Model-specific costs are calibrated from the three 8K trials, including
 synchronous demotion cost. The Spot quota request for 16 G/VT vCPUs remains
 open; the existing 8-vCPU host completed these sweeps.
