@@ -92,7 +92,8 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             raise ValueError("a stable SHA-256 prefix hash algorithm is required")
         self.config = json.loads(Path(os.environ["HYBRID_CONFIG_PATH"]).read_text())
         c = self.config
-        self.catalog = Catalog(c["catalog"], c["store_admission_bytes"], c["namespace"])
+        self.catalog = Catalog(c["catalog"], c["store_admission_bytes"], c["namespace"],
+                               c.get("model_store_floor_bytes", 0))
         self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0))
         self.model = os.environ["HYBRID_MODEL_FINGERPRINT"]
         self.group_ids = tuple(kv_cache_config.prefix_cacheable_group_ids)

@@ -120,6 +120,8 @@ def main():
     p.add_argument("--gpu-kv-bytes", type=int, required=True)
     p.add_argument("--policy", choices=["independent", "joint"], required=True)
     p.add_argument("--model-floor-bytes", type=int, default=0)
+    p.add_argument("--model-store-floor-bytes", type=int, default=None,
+                   help="protect each model's retained DRAM share; default: admission budget / engines")
     p.add_argument("--staging-bytes", type=int, default=256 * 1024 * 1024)
     p.add_argument("--model", action="append", required=True)
     args = p.parse_args()
@@ -127,6 +129,10 @@ def main():
         p.error("budgets and engine count must be positive")
     if args.store_bytes % args.engines:
         p.error("Store budget must divide evenly across engine contributions")
+    admission = args.store_bytes * 4 // 5
+    store_floor = admission // args.engines if args.model_store_floor_bytes is None else args.model_store_floor_bytes
+    if store_floor < 0 or store_floor * args.engines > admission:
+        p.error("per-model Store floors must fit within aggregate admission capacity")
     args.out.mkdir(parents=True, exist_ok=True)
     if (args.out / "hybrid-config.json").exists():
         p.error("refusing to reuse a run catalog/namespace")
@@ -140,7 +146,8 @@ def main():
               "policy": args.policy, "gpu_kv_bytes": args.gpu_kv_bytes,
               "store_segment_bytes_total": args.store_bytes,
               # Reserve fragmentation/allocator headroom in the native Store.
-              "store_admission_bytes": args.store_bytes * 4 // 5,
+              "store_admission_bytes": admission,
+              "model_store_floor_bytes": store_floor,
               "staging_bytes_per_engine": args.staging_bytes, "get_timeout_s": 1,
               "model_floor_bytes": args.model_floor_bytes, "return_horizon_s": 60,
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,

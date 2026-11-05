@@ -147,6 +147,37 @@ def test_delete_failure_holds_reservation(catalog):
         tier.close()
 
 
+def test_store_replacement_protects_an_idle_models_share(tmp_path):
+    catalog = Catalog(tmp_path / "floors.sqlite", 20, "run", model_floor_bytes=10)
+    qwen = catalog.reserve("qwen-prefix", "qwen", 9)
+    assert catalog.publish("qwen-prefix", qwen)
+    llama = catalog.reserve("llama-prefix", "llama", 11)
+    assert catalog.publish("llama-prefix", llama)
+    # Qwen is the oldest object, but a Llama burst may only replace its own
+    # data while Qwen remains below its protected share.
+    assert catalog.deletion_candidate("llama") == ("llama-prefix", llama)
+    assert catalog.contains(["qwen-prefix"]) == {"qwen-prefix"}
+    assert catalog.deletion_candidate("llama") is None
+    assert catalog.deletion_candidate("qwen") == ("qwen-prefix", qwen)
+    with pytest.raises(ValueError, match="disagree"):
+        Catalog(catalog.path, 20, "run", model_floor_bytes=0)
+
+
+def test_store_can_lend_excess_without_double_spending_a_models_floor(tmp_path):
+    catalog = Catalog(tmp_path / "lending.sqlite", 30, "run", model_floor_bytes=10)
+    tickets = {}
+    for key, owner, size in [("qwen-excess", "qwen", 5), ("qwen-floor", "qwen", 10),
+                             ("llama", "llama", 15)]:
+        tickets[key] = catalog.reserve(key, owner, size)
+        assert catalog.publish(key, tickets[key])
+    assert catalog.deletion_candidate("llama") == ("qwen-excess", tickets["qwen-excess"])
+    # The first native deletion has not finished. Its bytes remain reserved,
+    # but no second deleter may count them toward Qwen's retention floor.
+    assert catalog.deletion_candidate("llama") == ("llama", tickets["llama"])
+    assert catalog.deletion_candidate("llama") is None
+    assert catalog.contains(["qwen-floor"]) == {"qwen-floor"}
+
+
 def test_dma_fence_is_an_owned_snapshot(catalog):
     started, release = threading.Event(), threading.Event()
     store = Store()

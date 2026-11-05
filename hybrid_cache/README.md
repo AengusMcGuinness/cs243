@@ -34,6 +34,14 @@ split it across the two engines. Actual GPU allocation must also be checked in
 the saved native metrics and resource samples. Model weights, activation memory,
 and CUDA graphs consume additional GPU memory.
 
+By default, each model's DRAM retention floor is the Store admission budget
+divided by the engine count. A writer may replace its own old objects, and
+other models may borrow space above a donor's floor. This prevents a long
+unique-prefix burst from erasing an idle model's saved prefixes. The floor
+applies to both adapter policies; `BENCH_MODEL_STORE_FLOOR_BYTES=0` reproduces
+the earlier global-LRU behavior. Capacity reservations include pending writes
+and deletions; only acknowledged objects count toward a retained floor.
+
 The runners create unique namespaces, fingerprint models, launch a local Master,
 and retain commands, request hashes, native allocator counters, Store counters,
 and GPU/process memory samples. They refuse to overwrite an existing run.

@@ -18,6 +18,10 @@ def snapshot(path):
                   "counters": {f"{model}.{name}": value for model, name, value in db.execute("SELECT model,name,value FROM counters")},
                   "models": list(db.execute("SELECT model,resident,updated FROM models")),
                   "commands_by_state": dict(db.execute("SELECT state,COUNT(*) FROM commands GROUP BY state"))}
+        result["objects_by_owner"] = list(db.execute(
+            "SELECT owner,state,COUNT(*),SUM(size) FROM objects GROUP BY owner,state"))
+        if "model_floor_bytes" in {row[1] for row in db.execute("PRAGMA table_info(settings)")}:
+            result["model_store_floor_bytes"] = db.execute("SELECT model_floor_bytes FROM settings").fetchone()[0]
         if db.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='native_samples'").fetchone():
             result["native_samples"] = {model: {"updated": updated, **json.loads(raw)}
                                         for model, updated, raw in db.execute(

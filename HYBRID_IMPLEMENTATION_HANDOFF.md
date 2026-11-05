@@ -4,6 +4,22 @@ User requested this checkpoint before restarting with network access enabled.
 
 ## Latest continuation — L4 adapter validation, November 4 (UTC November 5)
 
+Follow-up after checkpoint push `7025cba`: the first two-model joint run did
+physically reclaim Qwen (2,000,683,008 -> 12,582,912 mapped bytes; 158 additional
+confirmed unmaps), but restored zero bundles because Llama's burst replaced all
+Qwen Store entries through global LRU. This is a failed retention probe, not a
+successful hybrid return. New model-aware DRAM floors now apply equally to both
+adapter policies; replacement can borrow only acknowledged bytes above another
+model's floor. Concurrent deletion claims cannot double-spend that floor.
+The local suite has **43 passing tests**. Corrected burst/idle workflow
+`84aba81a-ee8a-4a6e-adbd-b7d0ccee5027` is running and archives to
+`runs/adapter05-results.tar.gz`. Its deployed floor runtime is
+`e49739adb483f97d105392fc9382b8a8138b47300645914aeb9ce7cf538c116a`;
+the subsequent local deletion-accounting refinement is separately CPU-tested.
+The obsolete pre-floor idle command `0e730fac-cbd6-4b86-9675-3290ee41fadd` was
+cancelled before producing a result. Do not treat the older workflow or GPU
+performance status statements below as current conclusions.
+
 This section supersedes the historical snapshots below. The user requested a
 commit and push of partial progress while GPU tests continue.
 

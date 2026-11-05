@@ -21,6 +21,9 @@ bench_prepare() {
       --store-bytes "${BENCH_STORE_BYTES:-6442450944}" --policy "$policy"
       --staging-bytes "${BENCH_STAGING_BYTES:-268435456}"
       --model-floor-bytes "${BENCH_MODEL_FLOOR_BYTES:-0}")
+    if [[ -n ${BENCH_MODEL_STORE_FLOOR_BYTES:-} ]]; then
+      args+=(--model-store-floor-bytes "$BENCH_MODEL_STORE_FLOOR_BYTES")
+    fi
     for model in "$@"; do args+=(--model "$model"); done
     "$venv/bin/python" "$tools_dir/prepare_hybrid.py" "${args[@]}" || return 1
   fi

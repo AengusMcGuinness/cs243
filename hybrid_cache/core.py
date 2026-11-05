@@ -65,10 +65,11 @@ def unpack(key: str, payload: bytes, expected: list[tuple[str, int]]) -> list[by
 
 
 class Catalog:
-    def __init__(self, path: str | Path, capacity: int, namespace: str):
-        if capacity <= 0 or not namespace:
+    def __init__(self, path: str | Path, capacity: int, namespace: str, model_floor_bytes: int = 0):
+        if capacity <= 0 or not namespace or not 0 <= model_floor_bytes <= capacity:
             raise ValueError("positive Store budget and namespace required")
         self.path, self.capacity, self.namespace = str(path), capacity, namespace
+        self.model_floor_bytes = model_floor_bytes
         Path(path).parent.mkdir(parents=True, exist_ok=True)
         # This is a best-effort cache index, shared by scheduler and transfer
         # processes. WAL avoids an EBS fsync for every block/counter update and
@@ -79,15 +80,23 @@ class Catalog:
         self._wal_anchor.execute("PRAGMA journal_mode=WAL")
         with self.transaction() as db:
             db.executescript("""
-                CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, capacity INTEGER, namespace TEXT);
+                CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY, capacity INTEGER,
+                    namespace TEXT, model_floor_bytes INTEGER NOT NULL DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS objects (
                     key TEXT PRIMARY KEY, owner TEXT, size INTEGER, state TEXT,
                     ticket TEXT, touched REAL, readers INTEGER DEFAULT 0);
                 CREATE TABLE IF NOT EXISTS counters (model TEXT, name TEXT, value REAL,
                     PRIMARY KEY(model, name));
+                CREATE INDEX IF NOT EXISTS objects_lru ON objects(state,readers,touched,key);
+                CREATE INDEX IF NOT EXISTS objects_owner ON objects(owner);
             """)
-            db.execute("INSERT OR IGNORE INTO settings VALUES (1, ?, ?)", (capacity, namespace))
-            if db.execute("SELECT capacity, namespace FROM settings").fetchone() != (capacity, namespace):
+            # Each benchmark uses a fresh namespace. Retain read compatibility
+            # with an older zero-floor catalog when explicitly reopening one.
+            if "model_floor_bytes" not in {row[1] for row in db.execute("PRAGMA table_info(settings)")}:
+                db.execute("ALTER TABLE settings ADD COLUMN model_floor_bytes INTEGER NOT NULL DEFAULT 0")
+            db.execute("INSERT OR IGNORE INTO settings VALUES (1, ?, ?, ?)", (capacity, namespace, model_floor_bytes))
+            if db.execute("SELECT capacity,namespace,model_floor_bytes FROM settings").fetchone() != (
+                    capacity, namespace, model_floor_bytes):
                 raise ValueError("engines disagree on Store budget or run namespace")
 
     @contextmanager
@@ -120,6 +129,7 @@ class Catalog:
     def snapshot(self):
         with self.transaction() as db:
             return {"capacity_bytes": self.capacity,
+                    "model_floor_bytes": self.model_floor_bytes,
                     "occupied_and_reserved_bytes": db.execute(
                         "SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0],
                     "objects_by_state": dict(db.execute(
@@ -176,10 +186,15 @@ class Catalog:
             return db.execute("SELECT key,ticket FROM objects WHERE key=? "
                               "AND state='deleting' AND readers=0", (key,)).fetchone()
 
-    def deletion_candidate(self) -> tuple[str, str] | None:
+    def deletion_candidate(self, incoming_owner: str | None = None) -> tuple[str, str] | None:
         with self.transaction() as db:
-            row = db.execute("SELECT key,ticket FROM objects WHERE state='ready' AND readers=0 "
-                             "ORDER BY touched,key LIMIT 1").fetchone()
+            row = db.execute("SELECT victim.key,victim.ticket FROM objects AS victim "
+                             "JOIN (SELECT owner,SUM(size) AS used FROM objects WHERE state='ready' "
+                             "GROUP BY owner) AS usage "
+                             "ON usage.owner=victim.owner WHERE victim.state='ready' AND victim.readers=0 "
+                             "AND (victim.owner=? OR usage.used-victim.size>=?) "
+                             "ORDER BY victim.touched,victim.key LIMIT 1",
+                             (incoming_owner, self.model_floor_bytes)).fetchone()
             if row:
                 db.execute("UPDATE objects SET state='deleting' WHERE key=?", (row[0],))
             return row
@@ -259,7 +274,7 @@ class Tier:
                     # Remove at most one victim per object: avoid unbounded work
                     # and capacity thrashing when a block exceeds the budget.
                     if ticket is None and len(payload) <= self.catalog.capacity:
-                        victim = self.catalog.deletion_candidate()
+                        victim = self.catalog.deletion_candidate(self.model)
                         if victim and self._delete(*victim):
                             ticket = self.catalog.reserve(key, self.model, len(payload))
                     if ticket is None:
