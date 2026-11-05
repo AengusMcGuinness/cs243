@@ -47,7 +47,7 @@ ExecStart=/usr/local/bin/cs243-safe-shutdown
 TimeoutStartSec=240
 ExecStopPost=/sbin/shutdown -h now
 EOF
-systemctl stop cs243-expiry.timer
+systemctl stop cs243-expiry.timer || true
 cat > /etc/systemd/system/cs243-expiry.timer <<EOF
 [Unit]
 Description=Absolute deadline for disposable CS243 GPU host

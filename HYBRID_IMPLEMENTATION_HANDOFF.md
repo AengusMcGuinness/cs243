@@ -1,5 +1,22 @@
 # Resumed retention follow-up — November 5, 2026 UTC
 
+AWS login and the applied 16 G/VT Spot vCPU quota are verified. Current task GPU:
+`i-03f36da9eb2d1cb19`, g6.2xlarge L4, us-east-1a, launched 15:31:38 UTC.
+Root `vol-0c43a0b0a752e5a56` is encrypted/delete-on-termination; OS shutdown
+terminates the instance. The boot-time four-hour shutdown and both absolute
+expiry/ten-minute idle timers are verified. Setup is running as
+`cs243-bootstrap.service`; no serving experiment has run yet. A first-boot
+timer-stop failure was repaired with the committed `|| true` initialization
+fix; the same fix is applied on the host. See `benchmarks/results/retention_20261105/l4/`.
+
+The user authorized another quota increase if useful. Requested **24 vCPUs**
+to overlap this 8-vCPU L4 with the planned 16-vCPU L40S. Request
+`0cb9bc7e0eac437cad7a9ada16420ea7uajVrMpn` is PENDING at 15:35 UTC.
+Continue sequentially until the applied quota permits overlap. Do not touch
+the unrelated cs263 t3.micro `i-0d859b411f4481065`.
+
+Historical prelaunch checkpoint:
+
 The user resumed and authorized AWS sign-in again. No new GPU has been launched
 yet; browser authorization is pending. The completed prepared-host runner now
 wires physical validation and final parity/resource/SLO evaluation before marking

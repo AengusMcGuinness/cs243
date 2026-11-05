@@ -1,0 +1,154 @@
+{
+  "attempts": [],
+  "instance": {
+    "Architecture": "x86_64",
+    "BlockDeviceMappings": [],
+    "ClientToken": "cs243-retention-l4-us-east-1a-bc7650f",
+    "EbsOptimized": false,
+    "EnaSupport": true,
+    "Hypervisor": "xen",
+    "IamInstanceProfile": {
+      "Arn": "arn:aws:iam::060795944533:instance-profile/cs243/cs243-hybrid-ssm-20261104",
+      "Id": "AIPAQ4J5YPZKRNPCBWQ4J"
+    },
+    "InstanceLifecycle": "spot",
+    "NetworkInterfaces": [
+      {
+        "Attachment": {
+          "AttachTime": "2026-11-05T15:31:38+00:00",
+          "AttachmentId": "eni-attach-0e24ff5308f5041ef",
+          "DeleteOnTermination": true,
+          "DeviceIndex": 0,
+          "Status": "attaching",
+          "NetworkCardIndex": 0
+        },
+        "Description": "",
+        "Groups": [
+          {
+            "GroupId": "sg-0857bfe27c7ea6798",
+            "GroupName": "cs243-codex-bench-20261102"
+          }
+        ],
+        "Ipv6Addresses": [],
+        "MacAddress": "02:ff:cc:97:1e:bf",
+        "NetworkInterfaceId": "eni-054baf4d6bf0f8990",
+        "OwnerId": "060795944533",
+        "PrivateDnsName": "ip-172-31-8-132.ec2.internal",
+        "PrivateIpAddress": "172.31.8.132",
+        "PrivateIpAddresses": [
+          {
+            "Primary": true,
+            "PrivateDnsName": "ip-172-31-8-132.ec2.internal",
+            "PrivateIpAddress": "172.31.8.132"
+          }
+        ],
+        "SourceDestCheck": true,
+        "Status": "in-use",
+        "SubnetId": "subnet-0a06a9a9aa26b761b",
+        "VpcId": "vpc-09cac69f2520bda77",
+        "InterfaceType": "interface",
+        "Operator": {
+          "Managed": false
+        }
+      }
+    ],
+    "RootDeviceName": "/dev/sda1",
+    "RootDeviceType": "ebs",
+    "SecurityGroups": [
+      {
+        "GroupId": "sg-0857bfe27c7ea6798",
+        "GroupName": "cs243-codex-bench-20261102"
+      }
+    ],
+    "SourceDestCheck": true,
+    "SpotInstanceRequestId": "sir-2c4znwsj",
+    "StateReason": {
+      "Code": "pending",
+      "Message": "pending"
+    },
+    "Tags": [
+      {
+        "Key": "Project",
+        "Value": "cs243"
+      },
+      {
+        "Key": "Owner",
+        "Value": "codex"
+      },
+      {
+        "Key": "Name",
+        "Value": "cs243-retention-l4"
+      },
+      {
+        "Key": "Experiment",
+        "Value": "retention-20261105"
+      }
+    ],
+    "VirtualizationType": "hvm",
+    "CpuOptions": {
+      "CoreCount": 4,
+      "ThreadsPerCore": 2
+    },
+    "CapacityReservationSpecification": {
+      "CapacityReservationPreference": "open"
+    },
+    "MetadataOptions": {
+      "State": "pending",
+      "HttpTokens": "required",
+      "HttpPutResponseHopLimit": 2,
+      "HttpEndpoint": "enabled",
+      "HttpProtocolIpv6": "disabled",
+      "InstanceMetadataTags": "disabled"
+    },
+    "EnclaveOptions": {
+      "Enabled": false
+    },
+    "BootMode": "uefi-preferred",
+    "PrivateDnsNameOptions": {
+      "HostnameType": "ip-name",
+      "EnableResourceNameDnsARecord": false,
+      "EnableResourceNameDnsAAAARecord": false
+    },
+    "MaintenanceOptions": {
+      "AutoRecovery": "default",
+      "RebootMigration": "default"
+    },
+    "CurrentInstanceBootMode": "uefi",
+    "Operator": {
+      "Managed": false
+    },
+    "InstanceId": "i-03f36da9eb2d1cb19",
+    "ImageId": "ami-04d7347cf1033bb39",
+    "State": {
+      "Code": 0,
+      "Name": "pending"
+    },
+    "PrivateDnsName": "ip-172-31-8-132.ec2.internal",
+    "PublicDnsName": "",
+    "StateTransitionReason": "",
+    "AmiLaunchIndex": 0,
+    "ProductCodes": [],
+    "InstanceType": "g6.2xlarge",
+    "LaunchTime": "2026-11-05T15:31:38+00:00",
+    "Placement": {
+      "AvailabilityZoneId": "use1-az1",
+      "GroupName": "",
+      "Tenancy": "default",
+      "AvailabilityZone": "us-east-1a"
+    },
+    "Monitoring": {
+      "State": "disabled"
+    },
+    "SubnetId": "subnet-0a06a9a9aa26b761b",
+    "VpcId": "vpc-09cac69f2520bda77",
+    "PrivateIpAddress": "172.31.8.132"
+  },
+  "experiment": "retention-20261105",
+  "source_commit": "bc7650fa44085716c9f4b5434d8267e7ea6eb259",
+  "runtime_s3_key": "artifacts/retention/runtime-bc7650f.tar.gz",
+  "runtime_sha256": "17afddaba05991d3d440ef3c0b830a174c7098b8e7555a9a251a76cf63af61dc",
+  "quota_vcpus": 16,
+  "spot_max_usd_per_h": 1.05,
+  "shutdown_backstop_minutes": 240,
+  "root_delete_on_termination": true
+}
