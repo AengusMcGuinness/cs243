@@ -34,6 +34,9 @@ bench_prepare() {
 
 bench_connector_args() {
   local model=$1
+  local layout=${BENCH_QWEN_LAYOUT:-}
+  [[ $model != "$llama_model" ]] || layout=${BENCH_LLAMA_LAYOUT:-}
+  if [[ -n $layout ]]; then env_args+=(VLLM_KV_CACHE_LAYOUT="$layout"); fi
   if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then
     env_args+=(KVCACHED_PAGE_PREALLOC_ENABLED=false KVCACHED_MIN_RESERVED_PAGES=0 KVCACHED_MAX_RESERVED_PAGES=0)
   fi

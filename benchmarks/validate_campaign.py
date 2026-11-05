@@ -23,7 +23,7 @@ def geometry(run, model):
 def signature(value):
     # Capacity and physical stride layout differ for static vs elastic pools;
     # actual token/block/group/dtype geometry and dense payload must agree.
-    return {key: value[key] for key in ['groups', 'tensors', 'dense_bytes_per_bundle']}
+    return {key: value[key] for key in ['groups', 'tensors', 'dense_bytes_per_bundle', 'cache_layout']}
 
 
 def prom(path, name):

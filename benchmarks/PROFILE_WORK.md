@@ -140,3 +140,32 @@ Do not run campaign until budget03 warm/idle gates pass. Freeze runtime then.
 
 Raw sweep JSON formatting compacted locally (identical parsed data) to avoid
 400k token-ID lines in Git; plot validator still passes51/51. No data removed.
+
+## Overnight safeguards and final campaign
+
+User asked ETA and explicitly requested no idle hosts or uncommitted/lost work.
+Pushed ff71191. Added install_remote_safety.sh, activated on host and VERIFIED:
+EC2 instanceInitiatedShutdownBehavior=terminate; ten-minute no-benchmark watchdog;
+absolute cs243-expiry.timer at2026-11-05 06:10:00 UTC (1:10AM Eastern), archives
+before shutdown with bounded timeouts. Successful campaign also requests shutdown
+immediately after final S3 archive. Must still verify terminated/EBSgone.
+Latest local suite57passed.
+
+budget03 PASSED: actual native4GiBpeak, burst warm/return exact parity, fresh
+matched idle zeroStore restores and49,056/49,056 expectedGPUcachedprefix tokens.
+Archive downloaded under results/l4_profile/budget03 (not yetcommitted).
+
+FINAL SSM campaign job launched (see latest tool result): source
+artifacts/profile-runtime-campaign2.tar.gz, output results/campaign01 plus
+prewarm01. All modes force identical physical layouts (LlamaBLNHC/QwenLBNHC),
+inspect actualgeometry, source-sealed schedule. First prewarms static baseline,
+requires all-phase exactparity againstbudget03 andactualstaticKV<=4GiB, then
+runs18cases:3trials x baseline/independent/joint x burst/matchedidle.
+TTFTSLO1000ms chosenbeforecampaign; cost0.7907342465753425/h; totalGPUcap22000MiB.
+Each completed case uploaded runs/campaign01/rN/targeted/MODE/CONDITION.tar.gz.
+Final archive runs/campaign01-results.tar.gz includesprewarm. New validate_campaign
+helper derives flags fromrealworker layout/blockspec/dtype/shapes, native audit,
+Storecapacity, physicalreclaim andcleanidleGPUhits. Driver then reassesses all
+phases/full-set parity/resources. Onfullyvalid success autoarchive+terminate.
+On failure archives andleaves only10minwatchdog window foractivefixes.
+Do not overwrite running source. Report/local analysis edits safe.

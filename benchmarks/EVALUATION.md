@@ -110,3 +110,35 @@ The generated `evaluation.json` retains invalid cases and their reasons. It
 does not pool timings across GPU hosts or claim calibrated prediction costs.
 The policy cost defaults remain placeholders until measured. A performance
 claim requires all planned cases to complete and pass validity checks.
+
+## Controlled 3B continuation
+
+The current controlled targeted schedule selects `--modes baseline independent
+joint` with three repetitions (18 fresh burst/idle runs). This isolates the two
+adapter policies with the same enforced4GiB shared KV cap and compares a static
+2GiB-per-model baseline under the same aggregate upper limit. Both adapters
+have identical6GiB Store capacity and model retention floors. Native kvcached
+and native Mooncake retain historical reference results; they do not yet enforce
+this shared KV limit and are excluded from this controlled policy claim.
+
+The prepared host pins physical layouts too (`BENCH_LLAMA_LAYOUT=BLNHC`,
+`BENCH_QWEN_LAYOUT=LBNHC`). `BENCH_INSPECT=1` records actual worker specs,
+block shapes/dtypes/dense bytes, layout and runtime source hashes. The campaign
+plan seals Python/shell/calibration source hashes. `validate_campaign.py` derives
+validation flags from those artifacts, native peak-residency/lease audits,
+actual Master capacity, physical donor unmaps, and full idle GPU prefix hits.
+`BENCH_CASE_CHECKPOINT` accepts a JSON argv prefix invoked after each manifest,
+so complete cases can be archived between workloads. A resumed identical plan
+skips successful manifests. Runtime changes require a fresh campaign.
+
+Model-specific8K costs are in `calibration/l4-3b-8k.json`, derived from three
+cold/GPU-hit/restore trials per model. They normalize request costs to native
+56MiB/72MiB pages; they remain a linear heuristic, and single-page RPC cost
+can differ from whole-prefix reset cost. Async Store drain is excluded from
+critical-path demotion cost. The return predictor remains an age-based60s
+heuristic. The campaign SLO is1000ms TTFT, selected before the repeated runs.
+
+The disposable host has archive-before-shutdown protection: a ten-minute
+no-benchmark watchdog, an absolute UTC deadline, and automatic shutdown after
+a completely validated campaign and final S3 upload. The EC2 instance must
+use terminate-on-OS-shutdown and delete-on-termination root volumes.
