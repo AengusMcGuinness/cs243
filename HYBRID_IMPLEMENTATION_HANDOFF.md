@@ -31,7 +31,9 @@ Attempt 1 is already terminated/deleted. Evidence is under `l40s/attempt02/`.
 
 **Active attempt 3:** `i-0e532b22eb5dec654`, g6e.4xlarge, us-east-1c,
 launched 18:00:02 UTC. Root `vol-0c6be1bf2c86c106a` is encrypted/delete-on-termination.
-The **22:01:47 UTC** expiry and idle timer are verified. Bootstrap passed all
+The archive timer was moved to **21:55:00 UTC** so its bounded backup
+can finish before the original boot-time four-hour shutdown backstop. The idle
+guard is active; benchmark source is unchanged. See SAFETY_DEADLINE_ADJUSTMENT.json. Bootstrap passed all
 68 CPU tests and native CUDA/fault checks at 18:08:34; paired preflight is now
 starting. Both larger models are pinned and snapshot-validated. Its wrapper
 uses max context 16,416 for paired 8K tests and 32,768 for single-model sweeps
@@ -113,7 +115,8 @@ require six fresh static controls to validate before the completed matrix is
 marked valid, and attach execution-host metadata to new cases. Updated scripts
 were reuploaded to their artifacts/retention/l4-resume-* keys at 18:31 UTC.
 The original 30 source hashes and BENCH flags remain unchanged. No L4 recovery
-instance is launched yet. All other regional Spot quotas and east-1 On-Demand
+instance is launched yet. Read its current userdata.sh when launching: the
+archive deadline is now +3h50m, ahead of its boot-time +4h backstop. All other regional Spot quotas and east-1 On-Demand
 GPU quota are zero; the pending 24-vCPU increase is the only overlap route.
 
 

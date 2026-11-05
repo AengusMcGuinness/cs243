@@ -1,0 +1,9 @@
+{
+  "instance": "i-0e532b22eb5dec654",
+  "original_archive_timer_utc": "2026-11-05T22:01:47Z",
+  "new_archive_timer_utc": "2026-11-05T21:55:00Z",
+  "reason": "The boot-time four-hour shutdown was scheduled before the later-installed archive timer. Begin archival earlier so its bounded tar/upload window completes before the fallback shutdown.",
+  "benchmark_source_changed": false,
+  "generated_unit_override": "/etc/systemd/system/cs243-expiry.timer.d/archive-before-backstop.conf",
+  "l4_recovery": "Install the archive timer 3h50m after setup instead of 4h; keep its boot-time four-hour backstop."
+}

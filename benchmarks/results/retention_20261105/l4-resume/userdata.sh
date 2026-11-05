@@ -32,7 +32,7 @@ CS243_RECOVER
 chown -R ubuntu:ubuntu /home/ubuntu/cs243 /home/ubuntu/cs243-venv /home/ubuntu/results /home/ubuntu/bootstrap_retention.sh /home/ubuntu/run_retention_campaign.sh /home/ubuntu/cs243-case-checkpoint
 chmod 755 /home/ubuntu/cs243-case-checkpoint
 sed -i 's/^systemctl stop cs243-expiry.timer$/systemctl stop cs243-expiry.timer || true/' /home/ubuntu/cs243/benchmarks/install_remote_safety.sh
-deadline=$(date -u -d '+4 hours' '+%Y-%m-%d %H:%M:%S UTC')
+deadline=$(date -u -d '+3 hours 50 minutes' '+%Y-%m-%d %H:%M:%S UTC')
 bash /home/ubuntu/cs243/benchmarks/install_remote_safety.sh cs243-hybrid-060795944533-us-east-1 "$deadline"
 python3 - <<'CS243_JOURNAL'
 from pathlib import Path
