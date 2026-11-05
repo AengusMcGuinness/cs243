@@ -30,22 +30,22 @@ larger two-model policy comparisons are in progress. The 16-vCPU Spot quota is a
 Results and cleanup statements below distinguish the earlier completed campaign.
 
 \begin{abstract}
-We implemented a vLLM adapter joining kvcached's elastic GPU pages with Mooncake's
-DRAM prefix Store, then completed restore profiling, optimization, controlled
-length sweeps, and repeated larger-model comparisons on one AWS NVIDIA L4.
-Batching catalog read leases and pipelining validated copies improved measured
-restore throughput from 167 to 661\,MB/s. All 51 controlled prefix trials preserve
-outputs exactly; at roughly 32K tokens, Qwen 3B restores in 1.43\,s versus
-6.62\,s to recompute (three-trial medians). Those isolated gains do not establish
-a full-workload win. In 18 source-matched, budget-verified two-model cases,
-all 1,512 requests complete with baseline parity. Joint control avoids expensive
-Llama demotions and cuts the independent adapter's burst time from 43.65 to
-21.52\,s, but its current retention heuristic drops valuable Qwen prefixes.
-Static vLLM completes the burst in 22.38\,s and returns Qwen at 91.6\,ms p95,
-versus 2,911.9\,ms for joint control. Static allocation also has the highest
-measured SLO-good requests per dollar in this trace. The remaining problem is
-retention/admission and workload-aware allocation, rather than simply choosing
-a larger model or GPU.
+We implemented a vLLM adapter combining kvcached's elastic GPU pages, Mooncake's
+DRAM prefix Store, and a cross-model reclaim controller. The central result so
+far is: correctness and physical reclaim work, isolated restores can save time,
+and the completed co-location comparisons have not shown a workload-level win.
+Batching catalog read leases and packing transfers improved the diagnostic
+restore path from 167 to 661\,MB/s. All 93 controlled prefix trials on L4/L40S
+restore every expected block with exact output parity. Qwen 3B on L4 restores a
+roughly 32K prefix in 1.43\,s versus 6.62\,s recompute; Qwen 7B on L40S takes
+2.22\,s versus 3.55\,s. Those model/hardware changes are confounded, and first-use
+staging causes substantial variation. In the completed 18-case L4 policy
+comparison, joint control reduces the independent implementation's burst time
+from 43.65 to 21.52\,s, but static vLLM returns Qwen at 91.6\,ms p95 versus
+2,911.9\,ms for joint control and has the best measured SLO-good requests per
+dollar. Admission/horizon ablations and larger-model co-location repetitions
+remain in progress. The main remaining costs are owned CPU staging, validation,
+and demotion; choosing a larger model or GPU alone does not remove them.
 \end{abstract}
 
 \section{What was built}
@@ -60,10 +60,23 @@ Code is on branch \texttt{hybrid-kv-cache} (not yet merged to \texttt{main}).
 
 Two earlier fixes made the composition work at all. First, vLLM's default Store layout recorded the full interleaved stride as the transfer length, so each key carried 16$\times$ its real payload. Compact layout fixed this. Second, the first two-model run lost every Qwen entry to Llama's global-LRU churn. Per-model retention floors fixed this, and both policies now use them.
 
-\section{Setup}
+\section{Experimental setup}
+The current controlled comparisons use BF16 Llama/Qwen 3B on an 8-vCPU,
+32-GiB L4 host with 4\,GiB aggregate GPU KV and 6\,GiB Store; the larger pair is
+BF16 Llama 8B/Qwen 7B on a 16-vCPU, 128-GiB L40S host with 6\,GiB GPU KV
+for 8K traces or 8.25\,GiB for 32K traces, and 12\,GiB Store. Static vLLM gets
+half the common GPU KV budget per model; independent and joint implementations
+share the same aggregate cap elastically. Three repetitions have burst and
+matched-duration idle conditions. Actual worker geometry, native mapped bytes,
+Store capacity, complete request parity, and sampled GPU use are checked.
+The original mechanism probes below are historical and have weaker controls;
+the later controlled sections state the valid comparison scope.
+
 The original probes used one NVIDIA L4 on AWS \texttt{g6.2xlarge}, with vLLM 0.30.0, kvcached 0.1.6 (\texttt{04ccd1da}), and Mooncake 0.3.13.post1 (single host, DRAM over TCP). All runs used synchronous scheduling and 6\,GiB of Store segments (5.15\,GB admission limit). The original models were Llama-3.2-1B-Instruct (16-token blocks) and Qwen3.5-0.8B (1,024-token blocks). Qwen has recurrent state, so each restore is a multi-group bundle. Single-model pressure probes and their baselines used a 1\,GiB GPU KV budget. The original two-model runs configured a 2\,GiB aggregate elastic KV target. This was a soft controller target: active allocations could exceed it, so those runs do not establish an enforced matched-memory comparison. The original retention-floor runs protected existing Store entries up to a 2.4\,GiB floor per model; this does not reserve future admission headroom; the global-LRU runs reserved none. Each pressure probe sends 64 requests at concurrency 4, with 1,536--1,537 input tokens and 16 output tokens. A first pass fills the cache and evicts, and a return pass repeats the same prompts. Raw data, including per-request records, logs, and Prometheus snapshots, is in \texttt{benchmarks/results/hybrid\_l4\_adapter/}. Parity checks are recomputed from that data in \texttt{VALIDATION.json}.
 
-\section{Results}
+\section{Historical mechanism probes}
+These initial probes motivated the fixes and controls used in the later experiments.
+Their timings are not pooled with the current campaigns.
 \subsection{Correctness: passes}
 \begin{itemize}
 \item \textbf{Output parity.} Every clean and fault-injected pressure run matched baseline output hashes for all 64 prompts in both passes. Every two-model return matched its warm-phase outputs.
@@ -115,7 +128,7 @@ Retention floor, joint (idle control) & 1,988\,MB & 64 / 64 & 1,104.3\,ms & 50.7
 \item \textbf{Retention floors work.} Without them, Qwen kept 0 of its 64 bundles. With them, all 64 survived in DRAM and were restored without recomputation.
 \item \textbf{Restoring was slower than recomputing.} Return p95 TTFT with 64 DRAM restores (791\,ms) was about 1.7--1.8$\times$ the global-LRU runs, where Qwen simply recomputed (441--459\,ms). This matches the single-model result. These runs used different runtime revisions, so the comparison is suggestive, not exact.
 \item \textbf{The idle control is not a clean no-reclaim comparison.} Qwen's 64 warm prompts need about 2.06\,GB of KV (32\,MB each), slightly more than the roughly 2.0\,GB it had mapped. Qwen had already demoted 28 bundles during warm-up. On a sequential re-scan, each prefix is therefore evicted before it is reused, so the return pass evicted and restored all 64 bundles even without the burst.
-\item \textbf{Joint vs.\ independent.} Under global LRU, the observed return results were similar: 441 vs.\ 459\,ms p95 and 96 vs.\ 95 tok/s. One unpaired trial per policy does not establish equivalence. Policy costs (10/2/1\,ms) are still uncalibrated placeholders, and no balanced comparison of the policies has been run.
+\item \textbf{Joint vs.\ independent.} Under global LRU, the observed return results were similar: 441 vs.\ 459\,ms p95 and 96 vs.\ 95 tok/s. One unpaired trial per policy does not establish equivalence. At that stage, policy costs (10/2/1\,ms) were uncalibrated placeholders; the later sections report the balanced calibrated comparison.
 \item \textbf{The burst itself queues badly.} Llama's skewed burst had p50 TTFT of 35--40\,s in every run. The burst exceeds the configured KV target and queues heavily; the target was not a hard shared allocation limit.
 \end{itemize}
 
