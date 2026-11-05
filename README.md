@@ -4,8 +4,9 @@ Workspace for comparing two KV cache systems and developing a final class projec
 
 **Start here: [Hybrid KV Cache — implementation and results report (PDF)](report/hybrid_report.pdf).**
 This is the central overview of the architecture, optimizations, measured L4/L40S
-results, limitations, and experiments still in progress. Completed measurements
-and pending comparisons are labeled separately.
+results, limitations, and further research suggested by the measurements.
+All planned experiments are complete, and benchmark instances and root disks
+are removed. Historical probes and controlled comparisons are labeled separately.
 
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation

@@ -1,3 +1,47 @@
+# Final completion — November 5, 2026 UTC
+
+All requested implementation/evaluation follow-up is complete. No GPU work is
+active or pending. Earlier operational checkpoints below are historical.
+
+- Final L4 retention matrix42/42valid, fresh static controls6/6valid; all957
+  original-case primary files remain byte-identical. Source/layout/fingerprints,
+  trace/scheduler settings, and outputs match the original baseline controls.
+- Larger-model policy comparisons42/42at8K and18/18at32Kvalid. All93controlled
+  prefix trials restore complete expected prefixes with output parity; four
+  separate larger-model profiles also pass. Repository CPU68, original pinned
+  recovery runtimeCPU65/tmpfs1.74s, nativeL4/L40SCUDAfaultchecks allpass.
+- Static allocation has highest observed SLO-good requests/$ on tested traces.
+  L4longerhorizon reduces repeatedprefill84.4%->28.4%, but returnp95stays2.87s
+  vsstatic91.4ms. Larger8Kjoint~1.3svsstatic79ms;32K5.01svs116ms.
+- Seven safe load-failure retries affect TWO original independent-policy Qwen
+  return requests (4legacyr2,3headroomr1). All outputs match; retry costs retained.
+  Logs conflate early batch rejection reasons; no native GET/Store-miss delta.
+  LOAD_RETRY_READOUT.json documents scope. Joint and larger returns have none.
+- Recovery g6.4xlarge exposes8vCPUs/sameL4 but64vs32GiB RAM. Six fresh controls
+  show+0.9%burst/+0.8%return drift, not elimination of policy-specific confounds.
+  Common rate0.813734/h; new actual-launch estimate1.217734/h (factor0.668236
+  on replacement good/$). HOST_COST_ADJUSTMENT.json preserves both normalizations.
+- Latest L4i-0307a51e310c36e80 terminated, rootvol-0f670acee298ce522 deleted,
+  Spotrequestsir-6vfzn91j cancelled. L40S and prior failed/original hosts also
+  removed. RESOURCE_AUDIT_FINAL.json22:03UTC covers all17enabledregions: zero
+  owned benchmark instances and zero project volumes. Unrelatedcs263 untouched.
+- Full final archive runs/retention-20261105/l4-resume/final.tar.gz138909949B,
+  SHA25668fde4ea5436365fbbd58bd7a2863f120ba0f837106a3b6015e1cb981812dc34,
+  wrapperexit0, matrixvalidated. Larger final archive179646822B SHA256
+  506b76e08f6420990a67c70c05cf20604783b50148544f8e5394037cfad710ec.
+- Canonical L4 raw matrix:l4/raw/results/retention-l4 (original30notduplicated).
+  Recovery summaries/proofs/costs:l4-resume/. Larger:l40s/attempt03/.
+  Full logs/catalogs/runtime archives remain privateS3; local caches outsideGit.
+- Central report:report/hybrid_report.pdf/tex. Helpers regenerate validated
+  summaries, tables, figures and host comparisons. Its further-work section
+  proposes future research, not unfinished tasks in this evaluation campaign.
+- AppliedG/VTSpotquota16; request24stillCASE_OPENED(case179389292500670).
+  No more quota/model access is required to finish this completed campaign.
+
+---
+
+# Historical operational checkpoints (superseded)
+
 # Active retention experiments — November 5, 2026 UTC
 
 Latest checkpoint: 21:49 UTC. The work remains active. Do not mistake the

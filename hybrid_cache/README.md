@@ -121,13 +121,21 @@ transfers are later stages of the [design](../HYBRID_KV_CACHE_DESIGN.md).
 it does not turn the heuristic into a learned probability. The prepared-host
 [retention experiments](../benchmarks/RETENTION_EXPERIMENTS.md) compare the
 admission and horizon changes separately. The larger-model 8K matrix is
-complete, as is the separate 18-case larger-model 32K comparison. The L4
-horizon recovery remains in progress. The [central report](../report/hybrid_report.pdf) records the current
+complete, as are the separate 18-case larger-model 32K comparison and 42-case
+L4 matrix with six recovery controls. The [central report](../report/hybrid_report.pdf) records the final
 status and distinguishes cohorts.
 
 ## Measured status
 
 The current 68-test CPU suite and native L4/L40S CUDA/fault checks pass.
+The complete 42-case L4 retention matrix and six fresh host controls also pass
+local replay. Longer-horizon cohorts repeat 28.4% of return prefill instead of
+84.4%, but their return p95 remains 2.87s versus static's 91.4ms. The replacement
+host has the same GPU/eight exposed CPUs but more RAM and a different price;
+the report qualifies comparisons using the separate controls and cost basis.
+Seven safe load-failure retries affect two independent-policy requests, with
+baseline output parity and retry costs retained. All benchmark instances and
+root disks are removed; the final 17-region audit is recorded with the results.
 All 93 controlled prefix trials (51 L4, 42 L40S) restore complete prefixes with
 output parity. The complete 42-case larger-model 8K matrix passes measured
 geometry, physical budgets, reclaim/idle controls, and baseline output parity;

@@ -15,46 +15,34 @@
 \begin{document}
 \maketitle
 
-\paragraph{Additional follow-up in progress (November 5).}
-Thirty of 42 L4 retention cases pass independent physical-budget, reclaim,
-idle-control, and full baseline-output parity checks. Admission-only changes
-have not improved return latency (Table~\ref{tab:retention-partial}); the
-horizon comparison is pending. A root-owned diagnostic file interrupted final
-validation, but all measurements were saved and that host and disk removed.
-Recovery preserves those 30 cases and adds separate replacement-host controls.
-The larger-model setup passes all 68 CPU tests and native L40S CUDA/fault
-checks. Its preflight caught a wrong context limit for the static KV budget;
-corrected stage limits and a 256-MiB 32K headroom adjustment are recorded before
-any comparison. The paired preflight, all 42 larger-model length trials, and
-all 60 larger-model policy cases (42 at 8K, 18 at 32K) now pass on-host checks
-and independent local replay. Neither admission credit nor the longer horizon
-improves the 8K trace; static allocation also wins the 32K comparison.
-The larger host is terminated and its root disk deleted. L4 recovery runs
-on a replacement host with the same L4 and eight exposed vCPUs,
-but 64 rather than 32\,GiB host RAM. All six fresh static controls pass local
-and cross-host checks; the final 12 horizon/combined cases are running.
-The 16-vCPU Spot quota is applied and 24 is requested.
-Results and cleanup statements below distinguish the earlier completed campaign.
+\paragraph{Final status (November 5).}
+The follow-up is complete: all 42 L4 retention cases, 60 larger-model policy
+cases, and six replacement-host controls pass on-host checks and independent
+local replay. All 93 controlled prefix trials restore every expected full block
+with output parity; four separate larger-model profile trials also pass.
+The current 68-test CPU suite and native L4/L40S CUDA/fault checks pass. An audit
+at 22:03 UTC across all 17 enabled AWS regions finds no remaining benchmark
+instances or project root volumes. Source, report, and reviewable measurements
+are committed; full logs/catalogs/runtime archives remain in private S3.
 
 \begin{abstract}
 We implemented a vLLM adapter combining kvcached's elastic GPU pages, Mooncake's
-DRAM prefix Store, and a cross-model reclaim controller. The central result so
-far is: correctness and physical reclaim work, isolated restores can save time,
-and the completed co-location comparisons have not shown a workload-level win.
+DRAM prefix Store, and a cross-model reclaim controller. Physical reclaim and
+output correctness work, and isolated restores can save time, but static
+allocation has the best measured SLO-good requests per dollar on these traces.
 Batching catalog read leases and packing transfers improved the diagnostic
-restore path from 167 to 661\,MB/s. All 93 controlled prefix trials on L4/L40S
-restore every expected block with exact output parity. Qwen 3B on L4 restores a
-roughly 32K prefix in 1.43\,s versus 6.62\,s recompute; Qwen 7B on L40S takes
-2.22\,s versus 3.55\,s. Those model/hardware changes are confounded, and first-use
-staging causes substantial variation. In the completed 18-case L4 policy
-comparison, joint control reduces the independent implementation's burst time
-from 43.65 to 21.52\,s, but static vLLM returns Qwen at 91.6\,ms p95 versus
-2,911.9\,ms for joint control and has the best measured SLO-good requests per
-dollar. All 42 larger-model 8K cases also pass: admission/horizon changes leave
-joint return p95 near 1.3\,s versus 79\,ms for static allocation. All 18 larger-model
-32K cases pass as well: joint returns at 5.01\,s p95 versus static's 116\,ms.
-The L4 horizon recovery remains in progress. The main remaining costs are owned CPU staging, validation,
-and demotion; choosing a larger model or GPU alone does not remove them.
+restore path from 167 to 661\,MB/s. Qwen 3B on L4 restores a roughly 32K prefix
+in 1.43\,s versus 6.62\,s recompute; Qwen 7B on L40S takes 2.22\,s versus
+3.55\,s. The model/hardware changes are confounded, and first-use staging
+causes substantial variation. In the completed L4 retention matrix, the longer
+horizon reduces repeated return prefill from 84.4\% to 28.4\%, but joint return
+p95 remains 2.87\,s versus static's 91.4\,ms. The two longer-horizon variants
+run on a replacement host; separate static controls show less than 1\% baseline
+timing drift but cannot eliminate the host/RAM confound. Larger-model joint
+return p95 is about 1.3\,s versus static's 79\,ms at 8K, and 5.01\,s versus
+116\,ms at 32K. Owned CPU staging, validation, demotion, and usable-prefix
+retention remain the relevant software problems; a larger model or GPU alone
+does not remove them.
 \end{abstract}
 
 \section{What was built}
@@ -187,48 +175,61 @@ the later 16-vCPU G/VT Spot quota increase is now applied.
 
 \InputIfFileExists{report/hybrid_campaign_results.tex}{}{\input{hybrid_campaign_results.tex}}
 
-\section{Retention follow-up: partial measurements}
-The new L4 run has 30 valid cases: all three burst/idle repetitions of the
-original modes and the admission-only changes. The longer-horizon variants
-remain unmeasured. Table~\ref{tab:retention-partial} therefore reports a
-completed subset, not the final 42-case comparison. Variant order is blocked;
-mode order is randomized within each repetition.
+\section{Completed L4 retention matrix}
+All 42 physical cases pass actual geometry/budget, reclaim/idle, and full
+baseline-output checks, with exact parity for all 3,528 requests. Seven settings
+have three burst trials and matched idle controls. Static measurements are
+explicitly shared, not counted again for each variant. Variant order is blocked;
+mode order is randomized within each repetition. The first host completed 30
+cases before a root-owned diagnostic file interrupted validation. Its data was
+archived and recovered; all 957 primary request, manifest, geometry, metric,
+and resource files remain byte-identical. The final 12 cases use the replacement
+host described above, with the original sealed source and parameters.
 
-\begin{table}[htbp]
-\centering\small
-\begin{tabular}{lrrr}
-\toprule
-Mode & Llama burst (s) & Qwen return p95 (ms) & Return prefill \\
-\midrule
-Static & 22.36 & 91.4 & 0.20\% \\
-Independent, original admission & 42.76 & 3,266.2 & 95.25\% \\
-Joint, original admission & 21.65 & 2,978.4 & 84.44\% \\
-Independent, new admission & 42.19 & 3,797.3 & 94.99\% \\
-Joint, new admission & 21.62 & 3,113.3 & 84.44\% \\
-\bottomrule
-\end{tabular}
-\caption{Three-trial medians from the completed follow-up subset. Return
-prefill is the fraction of actual prompt tokens reported as local computation
-by vLLM, rather than GPU hits or external KV transfer.}\label{tab:retention-partial}
-\end{table}
+\input{report/figures/hybrid_l4_retention_table.tex}
 
-Crediting safely replaceable Store objects alone did not improve return latency
-in these trials. Original joint runs had zero ready Store blocks from all six
-warmed 8K prompts immediately after the burst, despite later external transfers
-during return. A GET count or zero load-failure recomputations cannot establish
-that useful warm data survived. The measured token-source counters directly
-show that most return prefill was repeated. The remaining variants test the
-600-second recency sensitivity, with unchanged transfer code. Their replacement
-host introduces a confound; six fresh static controls are kept separate from
-the matrix to quantify that variation. All six now pass budget/idle checks and
-cross-host equality of sealed source, actual geometry, worker source, model
-fingerprints, workload/scheduler settings, and outputs for all 504 requests.
-Static median burst changes from 22.36 to 22.57\,s (+0.9\%); return p95 changes
-from 91.4 to 92.1\,ms (+0.8\%). Small baseline drift does not eliminate
-policy-specific effects of the host/RAM change. The replacement's higher launch
-price multiplies its common-rate SLO-good requests per dollar by 0.668 when
-adjusted to the separately recorded host rate. These controls are not pooled
-with the original three static trials.
+Admission credit alone does not improve return latency. The 600-second horizon
+permits more Qwen demotions under the cost rule: its replacement-host cohorts
+repeat 28.4\% of return prefill versus 84.4\% for the original joint setting.
+Their median ready Qwen Store footprint is 1.41\,GB after the burst. Nevertheless,
+return p95 remains about 2.87\,s, and Llama burst time grows from 21.65\,s to
+22.78--22.95\,s. Both longer-horizon settings have about 4,266 SLO-good requests
+per common-rate dollar, below static's 5,384. Retaining more bytes and avoiding
+more prefill therefore do not establish a workload-level win.
+
+All six fresh static controls pass budget/idle checks and cross-host equality
+of sealed source, actual geometry, worker source, model fingerprints,
+workload/scheduler settings, and all 504 request outputs. Median burst changes
+from 22.36 to 22.57\,s (+0.9\%); return p95 changes from 91.4 to 92.1\,ms
+(+0.8\%). These controls are separate from the original three static trials.
+Small baseline drift cannot eliminate policy-specific host/RAM effects. At the
+replacement's actual launch-rate normalization, either longer-horizon setting
+has about 2,851 SLO-good requests per dollar versus 3,621 for fresh static.
+The common-rate and actual-launch-rate calculations are kept separately in
+\texttt{l4-resume/HOST\_COST\_ADJUSTMENT.json}; they are estimates, not invoices.
+
+Seven safe load-failure retries affect two independent-policy return requests
+(four events in legacy trial 2, three in admission-credit trial 1). Both requests
+complete with baseline parity, and their costs remain in the measurements.
+Logs report ``Store batch miss or timeout,'' while native GET-failure and
+Store-miss counter deltas are zero. The warning does not distinguish the local
+read-concurrency gate from catalog-pin/staging eligibility, so it cannot identify
+native TCP timeouts. Qwen return counters show no such retries in the L4 joint
+variants or larger policy cases. See \path{l4-resume/LOAD_RETRY_READOUT.json}.
+
+A GET count or zero load-failure counter cannot establish retained useful data.
+The return token-source counters directly distinguish ordinary prefill, local
+GPU hits, and external KV transfer. Store-only prefix audits exclude GPU blocks:
+zero complete Store-only prefixes does not prove that the GPU/Store union is
+unusable, nor do allocated GPU bytes plus Store bytes establish that it is complete.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{hybrid_l4_retention.pdf}
+\caption{Completed L4 matrix, medians and full ranges of three trials. The last
+two settings run on the replacement host. GPU allocation and ready DRAM objects
+can overlap; they are not additive measures of unique useful KV.}
+\end{figure}
 
 \section{L40S larger-model measurements}
 The larger host is a \texttt{g6e.4xlarge}: 16 vCPUs, 128\,GiB RAM, and one
@@ -378,70 +379,71 @@ The original L4 diagnostic path remains below the 1--2\,GB/s target, while
 the larger Llama 8K--16K medians reach 1.83--2.00\,GB/s effective return throughput.
 \item Joint control improves over this independent implementation by avoiding
 low-value Llama demotions, but does not beat static allocation in the measured
-co-location trace. Its burst time is close to static, while its Qwen return and
-SLO-good requests per dollar are worse. Three trials on one workload do not
+co-location traces. Its burst time is close to static, while its Qwen return and
+SLO-good requests per dollar are worse. Three trials of each synthetic trace do not
 establish general superiority, equivalence, or failure of the architecture.
 \item The L4 and 32\,GiB host are adequate for these two BF16 3B models and measured
 Store/staging sizes. KV geometry matters: Qwen 3B uses 36\,KiB per token versus
-Llama 3B's 112\,KiB. Two BF16 8B models cannot fit the L4's VRAM. Larger future
-runs must also budget temporary GPU restore buffers, not just weights and KV.
+Llama 3B's 112\,KiB. Two BF16 8B models cannot fit the L4's VRAM. The tested
+8B/7B pair fits the L40S and 128-GiB host, including its measured temporary
+buffers. Faster GPU compute also changes the value of offloading; future runs
+must budget temporary restore buffers as well as weights and KV.
 \end{enumerate}
 
 \section{Further work suggested by the measurements}
-Profiling, restore optimization, working-set repair, break-even measurement,
-and both larger-model policy comparisons are complete. The L4 horizon recovery
-is still pending. The next research changes
-suggested by the completed measurements are:
+Profiling, restore optimization, working-set repair, break-even sweeps, larger
+models, and the planned admission/horizon comparisons are complete. The next
+research work follows the remaining measured limitations:
 \begin{enumerate}
-\item \textbf{Calibrate retention for the actual return trace.} Replace the fixed
-60\,s recency proxy with measured return probabilities, and measure costs at the
-single-page RPC granularity as well as whole-prefix reset. Normalizing 8K request
-costs to pages is a linear heuristic. The current coefficients cause Qwen pages
-to be dropped after only about 9.1\,s, despite their scheduled return.
-\item \textbf{Account for reclaimable Store capacity during admission.} Existing-data
-floors do not reserve headroom. The new planner credits safely evictable whole
-objects above other models' floors, including reader pins and queued demotions.
-Its complete larger-model 8K evaluation shows no workload-level benefit;
-the L4 horizon comparison remains pending. A full Store previously caused drops before
-the lower-level eviction path got a chance to help.
-\item \textbf{Audit usable prefixes and local cache replacement.} Record the GPU
-and Store block identities together, and measure whether reusing local cached
-slots is cheaper than reclaiming another model's idle pages. Allocated bytes
-alone obscure prefix holes and return-time eviction.
-\item \textbf{Move packing off the eviction RPC.} PUTs are already asynchronous,
-but owned D2H copies and packing still block reclaim. After an owned CPU copy is
-fenced, packing/checksum work can run in the background while keeping its staging
-reservation and CPU buffer alive. GPU pages must remain protected until D2H
-completion; simply removing a fence would be incorrect.
-\item \textbf{Model the recipient's benefit and bound GPU staging.} Allow queueing
-instead of lending memory when extra KV yields little throughput benefit, as can
-happen in a prefill-heavy trace with only 16 output tokens. For larger models,
-use bounded GPU transfer chunks rather than duplicating an entire long prefix in
-a temporary slab. Repeat on broader return traces and decode-heavy workloads
-before making a deployment recommendation.
+\item \textbf{Audit usable prefixes and local replacement.} Record GPU and Store
+block identities together and count which allocations reuse local cached slots
+without invoking global donor planning. Compare that choice with reclaiming an
+idle model's pages. Add reason-specific counters for lookup-to-pin availability,
+read concurrency, and staging rejection; the current batch-miss warning conflates them.
+\item \textbf{Reduce owned staging and packing cost.} Separate first-use allocation
+from copying, reuse bounded pinned slabs, and group copies. PUTs are already
+asynchronous, but owned D2H and packing still block eviction RPCs. After an owned
+CPU copy is fenced, packing/checksum work can move off that RPC while retaining
+its staging reservation. Preserve validation and the GPU completion fence.
+\item \textbf{Calibrate marginal and repeated-use value.} Admission now credits
+safely replaceable whole objects, but the measured ablations show little latency
+benefit. The longer horizon improves L4 reuse without beating static. Measure
+single-page RPC costs, the marginal cost when a valid Store copy already exists,
+and multiple future reuses. For the larger pair, no return probability at most
+one makes the measured one-use demotion profitable; changing probability alone
+cannot repair that inequality. A 600-second trace-tuned setting is not a learned predictor.
+\item \textbf{Measure recipient benefit and broader traffic.} More KV gives little
+burst benefit in these prefill-heavy traces with 16 output tokens. Compare
+queueing with lending, then test decode-heavy and repeated shared-prefix traffic.
+Use bounded GPU transfer chunks for longer restores. Repeat the complete L4
+matrix on one matched host and vary variant order before attributing small timing
+changes to the horizon or making a deployment recommendation.
 \end{enumerate}
 
 \paragraph{Reproducibility and cleanup.}
-The controlled campaign selects static, independent, and joint modes; the two
-native-composition modes retain historical reference results and are not claimed
-to enforce this new shared KV limit. Source hashes, per-request data, native
-allocation audits, measured resources, paired idle gaps, model revisions and
-cost assumptions are in \url{benchmarks/results/l4_profile/campaign01/}.
-\texttt{evaluation.json} and \texttt{actual-validation.json} record all 18 valid
-cases; \texttt{MEASURED\_SUMMARY.json} is regenerated by
-\texttt{report/summarize\_hybrid\_campaign.py}. Figures and tables have executable
-sources. Earlier adapter data remains under \url{benchmarks/results/hybrid_l4_adapter/};
-do not pool timings across revisions. Full logs/catalogs/runtime archives are in
-the private S3 bucket recorded with the setup. The 16-vCPU G/VT Spot quota
-increase is applied; it was not needed to finish this earlier campaign on the
-8-vCPU host. A new 24-vCPU request is open.
-The campaign archives every completed case and shuts down after final validation;
-the benchmark instance is confirmed terminated and its root volume deleted.
-The earlier 05:12 UTC audit of all 17 enabled AWS regions found no remaining
-benchmark instances; see \texttt{resource-audit-final.json} in
-\texttt{l4\_profile/}. The follow-up has since launched new disposable hosts;
-its active resource state and safety deadlines are recorded in the implementation
-handoff and \texttt{retention\_20261105/}. A final cleanup audit is still required.
+The original controlled 18-case L4 campaign and its 51 prefix trials remain in
+\url{benchmarks/results/l4_profile/campaign01/}; initial mechanism probes are
+in \url{benchmarks/results/hybrid_l4_adapter/} and the appendix. The completed
+follow-up matrix uses the canonical data in
+\url{benchmarks/results/retention_20261105/l4/raw/results/retention-l4/},
+with final summaries, host controls, recovery hashes, and cost qualifications
+under \texttt{l4-resume/}. Larger-model data is under \texttt{l40s/attempt03/}.
+Do not pool timings across revisions, hardware, or trace budgets.
+
+\path{report/revalidate_retention_followup.py} checks geometry and physical
+budgets, plus reclaim, idle behavior, and request parity; \path{compare_retention_controls.py}
+checks host controls; \path{summarize_retention_followup.py} requires complete
+cohorts, consistent source, on-host gates, and validated recovery controls.
+The table and plot generators refuse incomplete comparisons. JSON plans record
+model revisions, source hashes, flags, and common cost normalization. Full
+logs/catalogs/runtime archives are in private S3, including failed preflight
+attempts. No performance timings are pooled from those setup failures.
+
+All disposable benchmark hosts are terminated and their root volumes deleted.
+\path{RESOURCE_AUDIT_FINAL.json} in \path{retention_20261105/} records the
+22:03 UTC audit of all 17 enabled regions: no owned benchmark instances or project
+volumes remain. Unrelated resources were left alone. The 16-vCPU G/VT Spot quota
+was sufficient to finish; the requested 24-vCPU increase remains open.
 \clearpage
 \appendix
 \section{Historical mechanism probes}

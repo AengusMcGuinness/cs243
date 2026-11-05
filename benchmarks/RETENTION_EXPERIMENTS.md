@@ -1,16 +1,19 @@
 # Retention follow-up protocol
 
-Status, November 5: the first L4 completed 30 of 42 cases, all independently
-revalidated. A root-owned diagnostic output interrupted final validation;
-measurements were archived and the host terminated. Recovery preserves the
-original source/flags and adds six separate replacement-host baseline controls.
-L40S setup, paired-model fit, all 42 regular length trials and four separate
-profile trials now pass. All 42 larger-model 8K policy cases pass on-host and
-independent local revalidation; admission and horizon changes show no return
-latency benefit on this trace. All 18 32K cases also pass both gates; static
-allocation has the best measured return latency and SLO-good requests per dollar.
-Its final archive is recovered locally; the host is shutting down. See
-`results/retention_20261105/` and the current implementation handoff for evidence.
+Final status, November 5: all 42 L4 cases, 42 larger-model 8K cases,
+18 larger-model 32K cases, and six fresh recovery controls pass on-host and
+independent local checks. The original 30 L4 cases remain byte-identical across
+957 primary files. Recovery uses the same L4/eight exposed vCPUs but 64 versus
+32 GiB RAM; separate static controls show less than 1% timing drift and cannot
+eliminate that host/RAM confound. The longer horizon reduces repeated L4
+prefill from 84.4% to 28.4%, while static still has the best observed return
+latency and SLO-good requests per dollar. Seven safe retries affect two original
+independent-policy requests; their costs remain in the measurements.
+All 42 larger-model regular prefix trials and four diagnostic profiles pass,
+in addition to the earlier 51 prefix trials and 18 controlled L4 policy cases.
+All benchmark hosts/root volumes are removed; the final 17-region audit finds
+none remaining. See `results/retention_20261105/RESOURCE_AUDIT_FINAL.json` and
+the [central report](../report/hybrid_report.pdf).
 
 The follow-up separates Store admission from the return-probability heuristic:
 
