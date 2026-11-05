@@ -1,0 +1,29 @@
+{
+  "status": "success",
+  "stdout": "",
+  "return_value": {
+    "TerminatingInstances": [
+      {
+        "InstanceId": "i-0e532b22eb5dec654",
+        "CurrentState": {
+          "Code": 32,
+          "Name": "shutting-down"
+        },
+        "PreviousState": {
+          "Code": 32,
+          "Name": "shutting-down"
+        }
+      }
+    ]
+  },
+  "api_calls": [
+    {
+      "service": "ec2",
+      "operation": "TerminateInstances",
+      "status": "success",
+      "n_items": {
+        "TerminatingInstances": 1
+      }
+    }
+  ]
+}

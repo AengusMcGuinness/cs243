@@ -121,8 +121,8 @@ transfers are later stages of the [design](../HYBRID_KV_CACHE_DESIGN.md).
 it does not turn the heuristic into a learned probability. The prepared-host
 [retention experiments](../benchmarks/RETENTION_EXPERIMENTS.md) compare the
 admission and horizon changes separately. The larger-model 8K matrix is
-complete; the L4 horizon recovery and larger-model 32K comparison remain in
-progress. The [central report](../report/hybrid_report.pdf) records the current
+complete, as is the separate 18-case larger-model 32K comparison. The L4
+horizon recovery remains in progress. The [central report](../report/hybrid_report.pdf) records the current
 status and distinguishes cohorts.
 
 ## Measured status
@@ -133,7 +133,10 @@ output parity. The complete 42-case larger-model 8K matrix passes measured
 geometry, physical budgets, reclaim/idle controls, and baseline output parity;
 admission credit and the longer horizon do not improve that trace. Joint return
 p95 remains about 1.3s versus static's 79ms, with 99% of return prefill repeated.
-See the [central report](../report/hybrid_report.pdf) for trial ranges and limits.
+The 32K comparison also favors static: joint return p95 is 5.01s versus
+static's 116ms, and joint repeats 99.3% of return prefill. All 1,296 requests
+match baseline output. See the [central report](../report/hybrid_report.pdf) for
+trial ranges and limits.
 
 The earlier 18-case controlled 3B campaign also passes. Long-prefix restore can beat
 recompute (Qwen 3B ~32K: 1.43s vs6.62s), while the complete policy comparison

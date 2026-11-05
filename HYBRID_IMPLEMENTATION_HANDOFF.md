@@ -1,7 +1,35 @@
 # Active retention experiments — November 5, 2026 UTC
 
-Latest checkpoint: 20:19 UTC. The work remains active. Do not mistake the
+Latest checkpoint: 20:58 UTC. The work remains active. Do not mistake the
 historical completion sections below for the current campaign's status.
+
+**Latest completed larger-model result:** all 60 policy cases are finished:
+42 at8K and18 at32K. Final archive recovered locally and both complete local
+replays/summaries pass (FINAL_8K_REVALIDATION.json, FINAL_32K_REVALIDATION.json,
+LONG_RETENTION_SUMMARY.json). Wrapper exit0. Archive179,646,822bytes, SHA256
+506b76e08f6420990a67c70c05cf20604783b50148544f8e5394037cfad710ec,
+S3runs/retention-20261105/l40s-attempt03/final.tar.gz, acknowledged20:53:19UTC.
+L40S automatically began shutdown; Spotrequestsir-k6rfnnqh cancelled.
+Explicit TerminateInstances(Force=True, SkipOsShutdown=True) acknowledged20:57UTC
+because AWS still showed shutting-down; all evidence already saved/validated.
+Confirm final instance termination and rootvol-0c6be1bf2c86c106a deletion.
+
+32Kmedians: static burst35.24s/return116.5ms/good per workload$1708;
+independent85.85s/7918.6ms/643; joint36.97s/5008.7ms/1378.
+Full-run good/$771/431/675 respectively. Joint repeats99.3% prefill and keeps
+zero ready Qwen Store objects after burst. All1296requests have baseline parity.
+The report includes completed32Ktable and explicitly leaves L4 recovery pending.
+
+**Next action: launch the prepared L4 recovery once16vCPU quota frees.** No
+replacement is launched yet. The userdata deadline is now computed at startup
+before dependencies (+3h50archive, +4hboot backstop); benchmark source unchanged.
+Use currentlocal l4-resume/userdata.sh as PLAIN UserData for call_boto3; botocore
+encodes it. Do not double-base64 it. Prepared parameters are cached as
+retentionL4RecoveryLaunchParams. Preserve30cases, run6freshstaticcontrols then
+12horizon/combined cases, validate, archive, terminate and audit all owned roots.
+
+Earlier operational details below are retained for reproducibility; this
+checkpoint supersedes statements that larger-model trials remain unfinished.
 
 The first L4 completed **30 of 42 cases** (18 legacy, 12 admission/headroom).
 All 30 pass independent local geometry, budget, reclaim/idle and full baseline
@@ -29,7 +57,7 @@ triggered shutdown at 17:51 UTC. Force termination and Spot request cancellation
 (`sir-bxp7mkpg`) were issued. Termination and disk deletion are now confirmed.
 Attempt 1 is already terminated/deleted. Evidence is under `l40s/attempt02/`.
 
-**Active attempt 3:** `i-0e532b22eb5dec654`, g6e.4xlarge, us-east-1c,
+**Completed larger-model attempt 3 (termination being verified):** `i-0e532b22eb5dec654`, g6e.4xlarge, us-east-1c,
 launched 18:00:02 UTC. Root `vol-0c6be1bf2c86c106a` is encrypted/delete-on-termination.
 The archive timer was moved to **21:55:00 UTC** so its bounded backup
 can finish before the original boot-time four-hour shutdown backstop. The idle

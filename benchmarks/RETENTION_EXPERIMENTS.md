@@ -7,7 +7,9 @@ original source/flags and adds six separate replacement-host baseline controls.
 L40S setup, paired-model fit, all 42 regular length trials and four separate
 profile trials now pass. All 42 larger-model 8K policy cases pass on-host and
 independent local revalidation; admission and horizon changes show no return
-latency benefit on this trace. The 18-case 32K matrix is running. See
+latency benefit on this trace. All 18 32K cases also pass both gates; static
+allocation has the best measured return latency and SLO-good requests per dollar.
+Its final archive is recovered locally; the host is shutting down. See
 `results/retention_20261105/` and the current implementation handoff for evidence.
 
 The follow-up separates Store admission from the return-probability heuristic:
