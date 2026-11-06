@@ -30,6 +30,12 @@ only to the November 5 campaigns.
   at `1ef8608` includes comparison with Dylan analysis pinned6afa665; that file
   is unchanged in Dylan's newer60a3234. Architecture and experiment audits in
   report/; complete CUDA readout in report/transfer_optimization_results.md.
+- AWS login credentials expired03:25UTC. Fresh `aws login --remote` is waiting
+  for the user's authorization code; no new instance can be launched meanwhile.
+  Existing host role, case checkpoints, deadline/idle shutdown remain active.
+  Last observed primary progress03:23UTC:3/12cases completed. Two recovered
+  cases are published byte-for-byte without logs/catalogs; these are incomplete
+  observations, not a policy ranking. Midterm/prose checkpoint `e7b5791` pushed.
 - Supplemental half-rate middle-window paired comparison is being prepared
   after initial overload observations, clearly adaptive. Do not call it part
   of the pre-outcome primary matrix or pool physical hosts.
