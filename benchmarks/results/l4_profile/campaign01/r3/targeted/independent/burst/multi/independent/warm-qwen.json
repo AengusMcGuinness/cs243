@@ -1,0 +1,84 @@
+{
+  "config": {
+    "model": "/home/ubuntu/weights/Qwen2.5-3B-Instruct",
+    "host": "127.0.0.1",
+    "port": 8001,
+    "phase": "unique",
+    "requests": 6,
+    "concurrency": 2,
+    "input_tokens": 8192,
+    "output_tokens": 16,
+    "output": "/home/ubuntu/results/campaign01/r3/targeted/independent/burst/multi/independent/warm-qwen.json",
+    "hybrid_failure": null
+  },
+  "summary": {
+    "requested": 6,
+    "succeeded": 6,
+    "failed": 0,
+    "wall_s": 7.738774434000334,
+    "requests_per_s": 0.7753165635166956,
+    "output_tokens_per_s": 12.40506501626713,
+    "mean_input_tokens": 8192,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 1231.6344344994832,
+    "ttft_p95_ms": 1946.2037329994928,
+    "e2e_p50_ms": 2540.9696049996455,
+    "e2e_p95_ms": 3136.7760029997953
+  },
+  "requests": [
+    {
+      "index": 0,
+      "ok": true,
+      "ttft_s": 1.111222875000749,
+      "e2e_s": 2.45431239500067,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    },
+    {
+      "index": 1,
+      "ok": true,
+      "ttft_s": 2.1204550019992894,
+      "e2e_s": 3.3074774349997824,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    },
+    {
+      "index": 2,
+      "ok": true,
+      "ttft_s": 1.1130033459994593,
+      "e2e_s": 2.5420002739992924,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    },
+    {
+      "index": 3,
+      "ok": true,
+      "ttft_s": 1.350265522999507,
+      "e2e_s": 2.5399389359999986,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    },
+    {
+      "index": 4,
+      "ok": true,
+      "ttft_s": 1.1094216829997094,
+      "e2e_s": 2.624671706999834,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    },
+    {
+      "index": 5,
+      "ok": true,
+      "ttft_s": 1.423449926000103,
+      "e2e_s": 1.8898956800003361,
+      "output_tokens": 16,
+      "input_tokens": 8192,
+      "output_sha256": "a738c38da9bbcdc7796b9abfab5d17d4c181c2bfaa44989b5977b02fb0d9ae41"
+    }
+  ]
+}

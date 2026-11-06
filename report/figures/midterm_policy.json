@@ -1,0 +1,378 @@
+{
+  "source": "benchmarks/results/retention_20261105/l4-resume/RETENTION_SUMMARY.json",
+  "source_sha256": "c338a9660bbfa1be1f59981eb9b95a7b34ee5c6e5789ab205c23b2e6d7d322f0",
+  "physical_host": "i-03f36da9eb2d1cb19",
+  "scope": "legacy settings only; no replacement-host cases or pooled cohorts",
+  "physical_cases": 18,
+  "trials_per_policy_and_condition": 3,
+  "completed_requests": 1512,
+  "error_bars": "minimum and maximum of three trial values; not confidence intervals",
+  "metrics": {
+    "baseline": {
+      "return_computed_prompt_fraction": {
+        "median": 0.001953125,
+        "min": 0.001953125,
+        "max": 0.001953125,
+        "all_trials": [
+          0.001953125,
+          0.001953125,
+          0.001953125
+        ]
+      },
+      "return_p95_ttft_ms": {
+        "median": 91.4067545000421,
+        "min": 91.08269174993211,
+        "max": 92.82011624998177,
+        "all_trials": [
+          91.4067545000421,
+          91.08269174993211,
+          92.82011624998177
+        ]
+      },
+      "return_slo_good_requests": {
+        "median": 6,
+        "min": 6,
+        "max": 6,
+        "all_trials": [
+          6,
+          6,
+          6
+        ]
+      },
+      "slo_good_requests_per_workload_dollar": {
+        "median": 5383.77138665084,
+        "min": 5375.157852016027,
+        "max": 5405.549368784723,
+        "all_trials": [
+          5375.157852016027,
+          5405.549368784723,
+          5383.77138665084
+        ]
+      },
+      "slo_good_requests_per_run_dollar": {
+        "median": 2383.9106696072113,
+        "min": 1857.7644242649212,
+        "max": 2430.160498938624,
+        "all_trials": [
+          1857.7644242649212,
+          2430.160498938624,
+          2383.9106696072113
+        ]
+      },
+      "peak_gpu_mib": {
+        "median": 17548,
+        "min": 17548,
+        "max": 18462,
+        "all_trials": [
+          18462,
+          17548,
+          17548
+        ]
+      },
+      "peak_process_tree_pss_mib": {
+        "median": 6026.41796875,
+        "min": 6018.0849609375,
+        "max": 6157.4697265625,
+        "all_trials": [
+          6157.4697265625,
+          6026.41796875,
+          6018.0849609375
+        ]
+      },
+      "qwen_mapped_bytes_after_gap": {
+        "median": 2146959360,
+        "min": 2146959360,
+        "max": 2146959360,
+        "all_trials": [
+          2146959360,
+          2146959360,
+          2146959360
+        ]
+      },
+      "qwen_store_ready_bytes_after_gap": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      },
+      "burst_request_window_s": {
+        "median": 22.363997850000032,
+        "min": 22.226774890000115,
+        "max": 22.37363098500009,
+        "all_trials": [
+          22.363997850000032,
+          22.226774890000115,
+          22.37363098500009
+        ]
+      }
+    },
+    "independent": {
+      "return_computed_prompt_fraction": {
+        "median": 0.9524739583333334,
+        "min": 0.9186197916666666,
+        "max": 0.9716796875,
+        "all_trials": [
+          0.9186197916666666,
+          0.9524739583333334,
+          0.9716796875
+        ]
+      },
+      "return_p95_ttft_ms": {
+        "median": 3266.1515707500257,
+        "min": 3035.1568865000045,
+        "max": 3581.7787655000757,
+        "all_trials": [
+          3035.1568865000045,
+          3581.7787655000757,
+          3266.1515707500257
+        ]
+      },
+      "return_slo_good_requests": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      },
+      "slo_good_requests_per_workload_dollar": {
+        "median": 2898.5749078514177,
+        "min": 2831.8924762674046,
+        "max": 2904.0296243541943,
+        "all_trials": [
+          2831.8924762674046,
+          2898.5749078514177,
+          2904.0296243541943
+        ]
+      },
+      "slo_good_requests_per_run_dollar": {
+        "median": 1626.1439454902863,
+        "min": 897.1234772895324,
+        "max": 1640.0528747295657,
+        "all_trials": [
+          897.1234772895324,
+          1640.0528747295657,
+          1626.1439454902863
+        ]
+      },
+      "peak_gpu_mib": {
+        "median": 18460,
+        "min": 18336,
+        "max": 19246,
+        "all_trials": [
+          19246,
+          18336,
+          18460
+        ]
+      },
+      "peak_process_tree_pss_mib": {
+        "median": 15131.296875,
+        "min": 15079.359375,
+        "max": 15236.484375,
+        "all_trials": [
+          15236.484375,
+          15131.296875,
+          15079.359375
+        ]
+      },
+      "qwen_mapped_bytes_after_gap": {
+        "median": 452984832,
+        "min": 452984832,
+        "max": 528482304,
+        "all_trials": [
+          528482304,
+          452984832,
+          452984832
+        ]
+      },
+      "qwen_store_ready_bytes_after_gap": {
+        "median": 786494358,
+        "min": 781749294,
+        "max": 794798220,
+        "all_trials": [
+          786494358,
+          781749294,
+          794798220
+        ]
+      },
+      "burst_request_window_s": {
+        "median": 42.762399792,
+        "min": 42.61464190799995,
+        "max": 42.81286024999963,
+        "all_trials": [
+          42.61464190799995,
+          42.762399792,
+          42.81286024999963
+        ]
+      },
+      "qwen_full_store_prefixes_after_gap": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      },
+      "qwen_return_restored_blocks": {
+        "median": 324.0,
+        "min": 192.0,
+        "max": 390.0,
+        "all_trials": [
+          390.0,
+          192.0,
+          324.0
+        ]
+      },
+      "llama_bytes_demoted_during_gap": {
+        "median": 12284496385.0,
+        "min": 12273470659.0,
+        "max": 12317573563.0,
+        "all_trials": [
+          12284496385.0,
+          12273470659.0,
+          12317573563.0
+        ]
+      }
+    },
+    "joint": {
+      "return_computed_prompt_fraction": {
+        "median": 0.8444010416666666,
+        "min": 0.8444010416666666,
+        "max": 0.8444010416666666,
+        "all_trials": [
+          0.8444010416666666,
+          0.8444010416666666,
+          0.8444010416666666
+        ]
+      },
+      "return_p95_ttft_ms": {
+        "median": 2978.4053879999988,
+        "min": 2934.8230517499587,
+        "max": 3005.0076955000122,
+        "all_trials": [
+          2978.4053879999988,
+          3005.0076955000122,
+          2934.8230517499587
+        ]
+      },
+      "return_slo_good_requests": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      },
+      "slo_good_requests_per_workload_dollar": {
+        "median": 4070.408887306565,
+        "min": 4063.538491266767,
+        "max": 4073.3411391634954,
+        "all_trials": [
+          4073.3411391634954,
+          4070.408887306565,
+          4063.538491266767
+        ]
+      },
+      "slo_good_requests_per_run_dollar": {
+        "median": 1967.9970539970966,
+        "min": 1967.5519289305128,
+        "max": 1968.3883193077472,
+        "all_trials": [
+          1967.9970539970966,
+          1968.3883193077472,
+          1967.5519289305128
+        ]
+      },
+      "peak_gpu_mib": {
+        "median": 17756,
+        "min": 17756,
+        "max": 17756,
+        "all_trials": [
+          17756,
+          17756,
+          17756
+        ]
+      },
+      "peak_process_tree_pss_mib": {
+        "median": 8158.3779296875,
+        "min": 8152.7333984375,
+        "max": 8178.1884765625,
+        "all_trials": [
+          8152.7333984375,
+          8158.3779296875,
+          8178.1884765625
+        ]
+      },
+      "qwen_mapped_bytes_after_gap": {
+        "median": 452984832,
+        "min": 452984832,
+        "max": 452984832,
+        "all_trials": [
+          452984832,
+          452984832,
+          452984832
+        ]
+      },
+      "qwen_store_ready_bytes_after_gap": {
+        "median": 39739911,
+        "min": 39739911,
+        "max": 39739911,
+        "all_trials": [
+          39739911,
+          39739911,
+          39739911
+        ]
+      },
+      "burst_request_window_s": {
+        "median": 21.649494303999973,
+        "min": 21.473281070999974,
+        "max": 21.69830409699989,
+        "all_trials": [
+          21.473281070999974,
+          21.649494303999973,
+          21.69830409699989
+        ]
+      },
+      "qwen_full_store_prefixes_after_gap": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      },
+      "qwen_return_restored_blocks": {
+        "median": 446.0,
+        "min": 446.0,
+        "max": 446.0,
+        "all_trials": [
+          446.0,
+          446.0,
+          446.0
+        ]
+      },
+      "llama_bytes_demoted_during_gap": {
+        "median": 0,
+        "min": 0,
+        "max": 0,
+        "all_trials": [
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  }
+}

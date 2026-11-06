@@ -1,0 +1,194 @@
+{
+  "timing_semantics": "inclusive spans; parent/child and CPU/CUDA durations overlap",
+  "stages": {
+    "catalog_lookup": {
+      "calls": 55,
+      "sum_inclusive_ms": 39.162298,
+      "p50_ms": 0.554292,
+      "p95_ms": 2.293361399999999,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "catalog_pin": {
+      "calls": 18,
+      "sum_inclusive_ms": 53.212134,
+      "p50_ms": 1.3943664999999998,
+      "p95_ms": 7.986701799999986,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "catalog_unpin": {
+      "calls": 18,
+      "sum_inclusive_ms": 43.416921,
+      "p50_ms": 1.5108735,
+      "p95_ms": 5.955501099999999,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "checksum": {
+      "calls": 6030,
+      "sum_inclusive_ms": 3177.852425,
+      "p50_ms": 0.41446950000000005,
+      "p95_ms": 1.00115445,
+      "bytes": 3161456640,
+      "MB_per_active_second": 994.8406084338544,
+      "failures": 0
+    },
+    "cpu_assemble": {
+      "calls": 18,
+      "sum_inclusive_ms": 1008.325306,
+      "p50_ms": 21.23716,
+      "p95_ms": 210.79509519999974,
+      "bytes": 3161456640,
+      "MB_per_active_second": 3135.353859699719,
+      "failures": 0
+    },
+    "cuda_fence": {
+      "calls": 18,
+      "sum_inclusive_ms": 17.767862,
+      "p50_ms": 0.178264,
+      "p95_ms": 3.6796864499999997,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "get_wait": {
+      "calls": 18,
+      "sum_inclusive_ms": 2540.33017,
+      "p50_ms": 69.92545799999999,
+      "p95_ms": 466.7307585999999,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "h2d_cuda": {
+      "calls": 18,
+      "sum_inclusive_ms": 237.287382,
+      "p50_ms": 7.532814999999999,
+      "p95_ms": 39.97718405,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "h2d_wall": {
+      "calls": 18,
+      "sum_inclusive_ms": 2.554267,
+      "p50_ms": 0.09658749999999999,
+      "p95_ms": 0.3986726499999999,
+      "bytes": 3161456640,
+      "MB_per_active_second": 1237715.8065307974,
+      "failures": 0
+    },
+    "index_metadata": {
+      "calls": 18,
+      "sum_inclusive_ms": 234.06957500000001,
+      "p50_ms": 7.4027075,
+      "p95_ms": 39.781318,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "native_get": {
+      "calls": 6030,
+      "sum_inclusive_ms": 3291.438155,
+      "p50_ms": 0.4602355,
+      "p95_ms": 1.1433580000000008,
+      "bytes": 3170917710,
+      "MB_per_active_second": 963.3836519708207,
+      "failures": 0
+    },
+    "restore_request": {
+      "calls": 18,
+      "sum_inclusive_ms": 3930.164746,
+      "p50_ms": 115.19967650000001,
+      "p95_ms": 642.8172918499995,
+      "bytes": 3161456640,
+      "MB_per_active_second": 804.4081722573163,
+      "failures": 0
+    },
+    "scatter_cuda": {
+      "calls": 18,
+      "sum_inclusive_ms": 31.291474,
+      "p50_ms": 1.014896,
+      "p95_ms": 4.5115446,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "scatter_submit": {
+      "calls": 288,
+      "sum_inclusive_ms": 4.627595,
+      "p50_ms": 0.012365500000000001,
+      "p95_ms": 0.048256849999999976,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_fence": {
+      "calls": 36,
+      "sum_inclusive_ms": 5.035604,
+      "p50_ms": 0.136358,
+      "p95_ms": 0.1708415,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_gather_d2h": {
+      "calls": 576,
+      "sum_inclusive_ms": 3218.02835,
+      "p50_ms": 2.384274,
+      "p95_ms": 21.2068505,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_pack": {
+      "calls": 36,
+      "sum_inclusive_ms": 6700.222965,
+      "p50_ms": 75.401671,
+      "p95_ms": 620.81786175,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "snapshot_rpc": {
+      "calls": 36,
+      "sum_inclusive_ms": 13275.486216,
+      "p50_ms": 128.6416825,
+      "p95_ms": 1431.3838700000001,
+      "bytes": 0,
+      "MB_per_active_second": 0.0,
+      "failures": 0
+    },
+    "unpack_body_copy": {
+      "calls": 6030,
+      "sum_inclusive_ms": 8.849638,
+      "p50_ms": 0.0013695,
+      "p95_ms": 0.002,
+      "bytes": 3161456640,
+      "MB_per_active_second": 357241.3515671489,
+      "failures": 0
+    },
+    "unpack_slices": {
+      "calls": 6030,
+      "sum_inclusive_ms": 37.332985,
+      "p50_ms": 0.004085,
+      "p95_ms": 0.008681000000000003,
+      "bytes": 3161456640,
+      "MB_per_active_second": 84682.664405217,
+      "failures": 0
+    },
+    "unpack_validate": {
+      "calls": 6030,
+      "sum_inclusive_ms": 5181.906926,
+      "p50_ms": 0.780653,
+      "p95_ms": 1.4725845,
+      "bytes": 3170917710,
+      "MB_per_active_second": 611.9210080926105,
+      "failures": 0
+    }
+  }
+}

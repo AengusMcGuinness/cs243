@@ -1,0 +1,509 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{graphicx}
+\graphicspath{{report/figures/}{figures/}}
+\usepackage{booktabs,tabularx,siunitx,enumitem}
+\usepackage[hidelinks]{hyperref}
+\sisetup{detect-weight=true,group-separator={,},group-minimum-digits=4}
+\setlist{nosep,leftmargin=*}
+\title{Hybrid KV Cache: Implementation, L4 and L40S Results}
+\author{Aengus McGuinness\\CS243}
+\date{November 5, 2026}
+\begin{document}
+\maketitle
+
+\paragraph{Final status (November 5).}
+The follow-up is complete: all 42 L4 retention cases, 60 larger-model policy
+cases, and six replacement-host controls pass on-host checks and independent
+local replay. All 93 controlled prefix trials restore every expected full block
+with output parity; four separate larger-model profile trials also pass.
+The current 68-test CPU suite and native L4/L40S CUDA/fault checks pass. An audit
+at 22:03 UTC across all 17 enabled AWS regions finds no remaining benchmark
+instances or project root volumes. Source, report, and reviewable measurements
+are committed; full logs/catalogs/runtime archives remain in private S3.
+
+\begin{abstract}
+We implemented a vLLM adapter combining kvcached's elastic GPU pages, Mooncake's
+DRAM prefix Store, and a cross-model reclaim controller. Physical reclaim and
+output correctness work, and isolated restores can save time, but static
+allocation has the best measured SLO-good requests per dollar on these traces.
+Batching catalog read leases and packing transfers improved the diagnostic
+restore path from 167 to 661\,MB/s. Qwen 3B on L4 restores a roughly 32K prefix
+in 1.43\,s versus 6.62\,s recompute; Qwen 7B on L40S takes 2.22\,s versus
+3.55\,s. The model/hardware changes are confounded, and first-use staging
+causes substantial variation. In the completed L4 retention matrix, the longer
+horizon reduces repeated return prefill from 84.4\% to 28.4\%, but joint return
+p95 remains 2.87\,s versus static's 91.4\,ms. The two longer-horizon variants
+run on a replacement host; separate static controls show less than 1\% baseline
+timing drift but cannot eliminate the host/RAM confound. Larger-model joint
+return p95 is about 1.3\,s versus static's 79\,ms at 8K, and 5.01\,s versus
+116\,ms at 32K. Owned CPU staging, validation, demotion, and usable-prefix
+retention remain the relevant software problems; a larger model or GPU alone
+does not remove them.
+\end{abstract}
+
+\section{What was built}
+Code is on branch \texttt{hybrid-kv-cache} (not yet merged to \texttt{main}).
+
+\begin{itemize}
+\item \texttt{hybrid\_cache/core.py}: model-scoped keys of the form namespace/model/prefix-hash; checksummed multi-buffer bundles; a shared SQLite catalog that reserves Store capacity; acknowledged-write publication; bounded asynchronous PUTs from owned CPU buffers; GET timeouts and read pins; per-model DRAM retention floors.
+\item \texttt{hybrid\_cache/connector.py}: a vLLM external KV connector. It hooks native block eviction. Before the native page is freed, an ordered worker RPC snapshots every cache group into CPU memory. Restore validates every object, checksum, shape, dtype, and group before writing to the GPU. Any failure falls through to vLLM's recompute path (\texttt{kv\_load\_failure\_policy} set to \texttt{recompute}).
+\item \texttt{hybrid\_cache/control.py}: a cross-model controller with two modes. \emph{independent} applies reclaim and retention separately. \emph{joint} scores each (donor page, retention action) pair together. The native allocator keeps the final say over physical memory.
+\item Tooling in \texttt{benchmarks/}: run preparation and model fingerprinting, a native map/unmap counter patch, CUDA smoke tests, Store fault injection, a resource monitor, and a campaign planner and summarizer. The CPU suite also covers batched read-pin ownership, timeouts, and packed restore; native CUDA correctness is checked separately on the L4.
+\end{itemize}
+
+Two earlier fixes made the composition work at all. First, vLLM's default Store layout recorded the full interleaved stride as the transfer length, so each key carried 16$\times$ its real payload. Compact layout fixed this. Second, the first two-model run lost every Qwen entry to Llama's global-LRU churn. Per-model retention floors fixed this, and both policies now use them.
+
+\section{Experimental setup}
+The current controlled comparisons use BF16 Llama/Qwen 3B on an 8-vCPU,
+32-GiB L4 host with 4\,GiB aggregate GPU KV and 6\,GiB Store; the larger pair is
+BF16 Llama 8B/Qwen 7B on a 16-vCPU, 128-GiB L40S host with 6\,GiB GPU KV
+for 8K traces or 8.25\,GiB for 32K traces, and 12\,GiB Store. Static vLLM gets
+half the common GPU KV budget per model; independent and joint implementations
+share the same aggregate cap elastically. Three repetitions have burst and
+matched-duration idle conditions. Actual worker geometry, native mapped bytes,
+Store capacity, complete request parity, and sampled GPU use are checked.
+Spot capacity for the L4 recovery required a \texttt{g6.4xlarge} with CPU
+options restricted to four cores and two threads each. Its extra host RAM and
+physical-host change coincide with the final two retention variants and remain
+comparison confounds. Cache and staging budgets are unchanged. Original and
+replacement launch-price estimates are \$0.8137 and \$1.2177/hour including
+EBS/IPv4; sealed plans retain the original common-rate normalization. Replacement
+costs must therefore also be interpreted at the separately recorded actual host rate.
+The original mechanism probes in the appendix have weaker controls;
+the later controlled sections state the valid comparison scope.
+
+\section{Measured restore profile and optimization}
+A fresh L4 run instrumented catalog operations, native reads, checksum and unpack,
+CPU assembly, CUDA copies/scatter, fences, and snapshot RPCs. In the original
+path, 3,871 per-block pin/unpin pairs consumed 7.10\,s, compared with 0.882\,s
+in native Store GET and 0.264\,s in CUDA H2D. The measured complete restore
+path delivered 167\,MB/s. The earlier estimate based on extra return latency
+was not a measurement of TCP bandwidth.
+
+The optimized path pins all blocks of a request in one transaction, uses four
+bounded native-read/checksum workers, validates immutable memoryviews, then
+packs one owned pinned slab for a single GPU transfer. All groups and checksums
+are validated before writes; timeout pins survive until all native reads finish,
+and the explicit CUDA completion fence remains.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrr}
+\toprule
+Runtime & Restore MB/s & Return wall (s) & Return p95 TTFT (ms) \\
+\midrule
+Original profile & 167 & 23.44 & 2,046 \\
+Request lease + packed slab & 470 & 15.82 & 1,007 \\
+Parallel read + validation & 661 & 13.42 & 710 \\
+\bottomrule
+\end{tabular}
+\caption{Single diagnostic trials of the same 64-prompt workload. All 128 requests
+succeeded with exact cold/return parity in each run. Asynchronous publication
+changed restored payload from 2.03 to 1.48\,GB across revisions; these are not
+matched-byte latency trials. Timings are inclusive and overlap.}
+\end{table}
+
+Direct microbenchmarks reached 3.62\,GB/s for sequential native reads of 96
+512\,KiB objects, 7.31\,GB/s with four threads, and 13.41\,GB/s for a pinned
+48\,MiB H2D copy. Both recorded AWS L4 and L40S snapshots report a current
+PCIe Gen 4 x8 link, despite a device maximum of x16. The measured copy rate,
+rather than the full-width specification, is the relevant empirical reference. Native \texttt{get\_batch} was slower (1.52\,GB/s), so the
+implementation does not use it. The single-client native microbenchmark enables a local memcpy path; it does
+not establish cross-client or multi-host TCP bandwidth. These profile results
+did not justify changing the network transport.
+Packed restore also passes real CUDA multi-group, corruption, missing-object,
+null-destination, model-isolation and neighboring-block checks. Evidence is in
+\texttt{benchmarks/results/l4\_profile/}.
+
+\subsection{Controlled length and model sweeps}
+We completed three trials at every tested length: 18 Llama 1B cases, 15 Llama
+3B cases, and 18 Qwen2.5 3B cases. Every full 16-token prefix block was restored,
+with zero recomputations and exact cold/local/restore output parity in all 51
+cases. Each model sweep uses one persistent server. The 1B diagnostic sweep enables
+stage tracing; the 3B sweeps disable it. Each trial uses fresh prompt tokens,
+measures a cold request and GPU hit,
+then resets only GPU prefix state, waits for Store publication, and times the
+identical prompt's return. Reset and write-drain costs are outside return TTFT.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{hybrid_break_even.pdf}
+\caption{Three-trial median TTFT; blue bands show the full restore range,
+including first-use allocation cost. Demotion is outside the timed request.
+The first sampled median break-even is 4K for Llama 1B and at or below 1K for
+both 3B models. These are isolated request measurements.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Model & Prefix & Recompute (ms) & Restore (ms) & Median speedup \\
+\midrule
+Llama 1B & 4K & 190 & 152 & 1.24$\times$ \\
+Llama 1B & 16K & 1,049 & 659 & 1.59$\times$ \\
+Llama 3B & 8K & 1,150 & 641 & 1.79$\times$ \\
+Llama 3B & 16K & 2,808 & 1,443 & 1.95$\times$ \\
+Qwen 3B & 8K & 1,081 & 254 & 4.25$\times$ \\
+Qwen 3B & 32K & 6,620 & 1,434 & 4.62$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{Controlled return-latency medians. Model revisions and all request
+records are retained in \texttt{l4\_profile/large01/} and \texttt{sweep04/}.}
+\end{table}
+
+Model geometry matters as much as parameter count. Llama 3B stores 112\,KiB of
+BF16 KV per token; Qwen2.5 3B stores 36\,KiB. Thus Qwen has about one third the
+KV traffic at similar parameter count. Their combined BF16 weights occupy
+12.6\,GB and fit the 24\,GB L4. This is a useful larger-model pairing without
+changing GPU type. Two 8B BF16 models would need about 32\,GB for weights alone.
+
+The repaired small-model idle control warms 16 prefixes and returns all of them
+without Store restores; its mapped KV peak is 1.59\,GB under a 2\,GiB target.
+The native-capped allocation lease now passes the two-model pressure gate at
+exactly 4\,GiB, and worker inspection confirms matched block geometry. A fresh
+matched idle control returns all six 8K Qwen prompts with all 49,056 expected
+GPU prefix hits and zero Store restores. The completed 18-case, three-trial randomized
+static/independent/joint comparison uses these verified controls.
+Model-specific costs are calibrated from the three 8K trials, including
+synchronous demotion cost. The existing 8-vCPU host completed these sweeps;
+the later 16-vCPU G/VT Spot quota increase is now applied.
+
+\InputIfFileExists{report/hybrid_campaign_results.tex}{}{\input{hybrid_campaign_results.tex}}
+
+\section{Completed L4 retention matrix}
+All 42 physical cases pass actual geometry/budget, reclaim/idle, and full
+baseline-output checks, with exact parity for all 3,528 requests. Seven settings
+have three burst trials and matched idle controls. Static measurements are
+explicitly shared, not counted again for each variant. Variant order is blocked;
+mode order is randomized within each repetition. The first host completed 30
+cases before a root-owned diagnostic file interrupted validation. Its data was
+archived and recovered; all 957 primary request, manifest, geometry, metric,
+and resource files remain byte-identical. The final 12 cases use the replacement
+host described above, with the original sealed source and parameters.
+
+\input{report/figures/hybrid_l4_retention_table.tex}
+
+Admission credit alone does not improve return latency. The 600-second horizon
+permits more Qwen demotions under the cost rule: its replacement-host cohorts
+repeat 28.4\% of return prefill versus 84.4\% for the original joint setting.
+Their median ready Qwen Store footprint is 1.41\,GB after the burst. Nevertheless,
+return p95 remains about 2.87\,s, and Llama burst time grows from 21.65\,s to
+22.78--22.95\,s. Both longer-horizon settings have about 4,266 SLO-good requests
+per common-rate dollar, below static's 5,384. Retaining more bytes and avoiding
+more prefill therefore do not establish a workload-level win.
+
+All six fresh static controls pass budget/idle checks and cross-host equality
+of sealed source, actual geometry, worker source, model fingerprints,
+workload/scheduler settings, and all 504 request outputs. Median burst changes
+from 22.36 to 22.57\,s (+0.9\%); return p95 changes from 91.4 to 92.1\,ms
+(+0.8\%). These controls are separate from the original three static trials.
+Small baseline drift cannot eliminate policy-specific host/RAM effects. At the
+replacement's actual launch-rate normalization, either longer-horizon setting
+has about 2,851 SLO-good requests per dollar versus 3,621 for fresh static.
+The common-rate and actual-launch-rate calculations are kept separately in
+\texttt{l4-resume/HOST\_COST\_ADJUSTMENT.json}; they are estimates, not invoices.
+
+Seven safe load-failure retries affect two independent-policy return requests
+(four events in legacy trial 2, three in admission-credit trial 1). Both requests
+complete with baseline parity, and their costs remain in the measurements.
+Logs report ``Store batch miss or timeout,'' while native GET-failure and
+Store-miss counter deltas are zero. The warning does not distinguish the local
+read-concurrency gate from catalog-pin/staging eligibility, so it cannot identify
+native TCP timeouts. Qwen return counters show no such retries in the L4 joint
+variants or larger policy cases. See \path{l4-resume/LOAD_RETRY_READOUT.json}.
+
+A GET count or zero load-failure counter cannot establish retained useful data.
+The return token-source counters directly distinguish ordinary prefill, local
+GPU hits, and external KV transfer. Store-only prefix audits exclude GPU blocks:
+zero complete Store-only prefixes does not prove that the GPU/Store union is
+unusable, nor do allocated GPU bytes plus Store bytes establish that it is complete.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{hybrid_l4_retention.pdf}
+\caption{Completed L4 matrix, medians and full ranges of three trials. The last
+two settings run on the replacement host. GPU allocation and ready DRAM objects
+can overlap; they are not additive measures of unique useful KV.}
+\end{figure}
+
+\section{L40S larger-model measurements}
+The larger host is a \texttt{g6e.4xlarge}: 16 vCPUs, 128\,GiB RAM, and one
+48\,GB L40S (44.7\,GiB reported VRAM). Pinned BF16 Llama 3.1 8B and Qwen 2.5
+7B weights total 31.3\,GB. A paired 8K preflight with 6\,GiB GPU KV peaks at
+38.5\,GiB of sampled GPU memory and preserves warm/return outputs. Both models
+fit this hardware; the original 32K context setting was incompatible with its
+3-GiB static Llama share and was corrected before any compared trial.
+
+All 42 uninstrumented single-model trials pass complete block-count and dense
+payload-size checks against worker inspection, zero load-failure fallback, and
+exact cold/local/restore output parity. Each model uses one persistent server,
+8\,GiB GPU KV, 12\,GiB Store, 8\,GiB staging, and a 30-second GET deadline.
+Actual BF16 KV density is 128\,KiB/token for Llama and 56\,KiB/token for Qwen.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\linewidth]{hybrid_l40s_break_even.pdf}
+\caption{Controlled L40S returns, three trials per length. Lines are medians;
+the blue band is the full restore range, including first-use allocation cost.
+Demotion is outside return TTFT. The first sampled median restore win is 4K
+for Llama and 1K for Qwen; this does not establish a precise break-even threshold.}
+\end{figure}
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llrrr}
+\toprule
+Model & Prefix & Recompute (ms) & Restore (ms) & Median speedup \\
+\midrule
+Llama 8B & 8K & 680 & 585 & 1.16$\times$ \\
+Llama 8B & 32K & 4,429 & 4,042 & 1.10$\times$ \\
+Qwen 7B & 8K & 664 & 375 & 1.77$\times$ \\
+Qwen 7B & 32K & 3,549 & 2,219 & 1.60$\times$ \\
+\bottomrule
+\end{tabular}
+\caption{L40S three-trial medians; largest prefixes contain 32,736 tokens.
+Llama 32K restore spans 3.07--5.78\,s, so a first-use restore can lose despite
+the median win. These results use a different GPU/host from the earlier 3B runs.}
+\end{table}
+
+Effective restored bytes divided by return TTFT reaches 1.83--2.00\,GB/s for
+Llama at 8K--16K, but only 1.06\,GB/s at 32K. Qwen reaches 1.25\,GB/s at 8K
+and 0.85\,GB/s at 32K. This includes request overhead and final-block prefill;
+it is not raw transport bandwidth. Larger models therefore do not automatically
+increase the benefit: GPU compute speed, KV geometry, and staging behavior all
+matter. The model and hardware changes are confounded across the L4/L40S studies.
+
+Four separate instrumented trials also pass full-restore/parity gates. At 32K,
+Llama's 6.12-second connector restore includes 2.84\,s waiting for read/validation,
+2.84\,s in pinned CPU allocation/assembly, and 0.40\,s of CUDA H2D time. Qwen's
+3.10-second restore has corresponding spans of 1.50, 1.42, and 0.14\,s. Catalog
+pin/unpin take roughly 11\,ms each. These are first-use diagnostics with tracing;
+spans overlap and must not be summed or substituted for uninstrumented medians.
+The next bottlenecks are read/validation and owned CPU staging, rather than
+per-block catalog leases or PCIe transfer alone.
+
+The measured reset costs are also significant. For both models, the calibrated
+one-future-use cost model makes demotion unprofitable even at return probability
+one: the measured demote cost exceeds the saved prefill minus restore cost.
+A longer horizon can still change donor-page/model ranking, so the completed
+8K matrix includes that sensitivity test even though no DRAM demotion is
+profitable under these coefficients.
+
+The complete 42-case 8K matrix passes both on-host validation and independent
+local replay: matched actual geometry and budgets, measured cross-model reclaim,
+unchanged idle residency with complete GPU prefix hits, and full baseline output
+parity. Each of seven settings has three burst trials and three matched idle
+controls; the static baseline is measured once and explicitly shared. Variant
+order is blocked and only mode order within each trial is randomized.
+
+\input{report/figures/hybrid_l40s_8k_retention_table.tex}
+
+Neither admission credit nor the 600-second horizon improves the measured
+return latency. All four joint settings repeat a median 99\% of Qwen return
+prefill and retain no ready Qwen Store objects after the burst. Independent
+admission credit increases restored return blocks from a median 76 to 124,
+but still repeats 94.9\% of prefill and has a 3.37-second return p95. Static
+allocation has the highest observed SLO-good requests per dollar in both
+workload-window and full-run normalization. The best observed joint full-run
+value is 1,047 versus static's 1,082; three trials do not establish statistical
+equivalence or a general ranking.
+
+Residual GPU allocation and ready Store bytes do not establish a usable full
+prefix. None of the independent runs has a complete Store-only contiguous
+prefix immediately after the burst, but that audit excludes GPU blocks and
+cannot identify the exact GPU/Store union or prefix holes. Source inspection
+also shows that, after free shared growth capacity is exhausted, the engine
+counts its own reusable cached slots before planning global reclaim. Some
+requests therefore bypass cross-model donor planning.
+Measuring GPU block identities and return-time eviction is needed to separate
+missing prefixes, self-eviction, and that allocation choice.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=.95\linewidth]{hybrid_l40s_8k_retention.pdf}
+\caption{Completed larger-model 8K matrix. Error bars are the three-trial
+minimum and maximum. GPU allocation and ready DRAM objects can overlap and
+must not be added to infer unique cached prefixes.}
+\end{figure}
+
+The separate 18-case 32K comparison also passes both on-host and independent
+local validation, with exact baseline parity for all 1,296 requests. It uses
+8.25\,GiB aggregate GPU KV,
+including 256\,MiB of extra native-page/null-block headroom, and 12\,GiB Store;
+all policies receive the same budget. These are controlled KV caps for reclaim
+experiments, not measurements of the largest cache the L40S can physically fit.
+Two Qwen 32,736-token warm/return requests run serially; eight Llama burst
+requests use concurrency two, with 16 output tokens per request. Both adapter
+modes use admission credit, a 600-second horizon, and separately calibrated
+32K costs.
+
+\input{report/figures/hybrid_l40s_32k_retention_table.tex}
+
+Longer prefixes do not reverse the workload-level result. Static's median burst
+is 35.24\,s versus joint's 36.97\,s and independent's 85.85\,s. Joint repeats
+99.3\% of return prefill and keeps no ready Qwen Store objects after the burst.
+Independent keeps about 1.48\,GiB of ready Qwen objects, yet repeats 98.2\%
+of return prefill. Joint return p95 spans 4.64--5.10\,s across trials,
+independent 7.86--9.80\,s, and static 116.3--116.7\,ms. Static also has the
+highest full-run SLO-good requests per dollar: 771 versus joint's 675 and
+independent's 431. Sampled GPU peaks stay below 41,746\,MiB, within the common
+45,000-MiB ceiling. The largest adapter process-tree PSS sample is 27.2\,GiB
+on a 128-GiB host; these runs do not indicate a shortage of host RAM.
+
+The separately measured isolated Qwen restore still saves prefill time, but
+the co-location token counters show little avoided return prefill and the
+calibrated one-use demotion cost exceeds its benefit. GPU/Store prefix holes
+and return-time eviction remain possible explanations for poor reuse; identifying
+their contribution requires the additional identity audit described above.
+Raw trials and derived summaries are under
+\url{benchmarks/results/retention_20261105/l40s/attempt03/}.
+
+\section{Conclusions}
+\begin{enumerate}
+\item The adapter is correct for the audited configurations. Dense owned snapshots,
+checksums, complete-group validation, read pins, completion fences, and native
+physical-growth leases preserve outputs and enforce the aggregate mapped-KV cap.
+Temporary transfer slabs and model/runtime memory are outside that cap; whole-GPU
+telemetry is sampled at 1\,Hz and can miss short transient peaks. Clean idle controls
+now fit their share and return entirely through local GPU prefix hits.
+\item Restore bandwidth was a software problem. Per-block catalog transactions
+were the main measured bottleneck; request-level leases and packed transfers
+improve it substantially. Larger, compute-heavy prefixes can already benefit:
+Qwen 3B at approximately 32K has a 4.62$\times$ median isolated return speedup.
+The original L4 diagnostic path remains below the 1--2\,GB/s target, while
+the larger Llama 8K--16K medians reach 1.83--2.00\,GB/s effective return throughput.
+\item Joint control improves over this independent implementation by avoiding
+low-value Llama demotions, but does not beat static allocation in the measured
+co-location traces. Its burst time is close to static, while its Qwen return and
+SLO-good requests per dollar are worse. Three trials of each synthetic trace do not
+establish general superiority, equivalence, or failure of the architecture.
+\item The L4 and 32\,GiB host are adequate for these two BF16 3B models and measured
+Store/staging sizes. KV geometry matters: Qwen 3B uses 36\,KiB per token versus
+Llama 3B's 112\,KiB. Two BF16 8B models cannot fit the L4's VRAM. The tested
+8B/7B pair fits the L40S and 128-GiB host, including its measured temporary
+buffers. Faster GPU compute also changes the value of offloading; future runs
+must budget temporary restore buffers as well as weights and KV.
+\end{enumerate}
+
+\section{Further work suggested by the measurements}
+Profiling, restore optimization, working-set repair, break-even sweeps, larger
+models, and the planned admission/horizon comparisons are complete. The next
+research work follows the remaining measured limitations:
+\begin{enumerate}
+\item \textbf{Audit usable prefixes and local replacement.} Record GPU and Store
+block identities together and count which allocations reuse local cached slots
+without invoking global donor planning. Compare that choice with reclaiming an
+idle model's pages. Add reason-specific counters for lookup-to-pin availability,
+read concurrency, and staging rejection; the current batch-miss warning conflates them.
+\item \textbf{Reduce owned staging and packing cost.} Separate first-use allocation
+from copying, reuse bounded pinned slabs, and group copies. PUTs are already
+asynchronous, but owned D2H and packing still block eviction RPCs. After an owned
+CPU copy is fenced, packing/checksum work can move off that RPC while retaining
+its staging reservation. Preserve validation and the GPU completion fence.
+\item \textbf{Calibrate marginal and repeated-use value.} Admission now credits
+safely replaceable whole objects, but the measured ablations show little latency
+benefit. The longer horizon improves L4 reuse without beating static. Measure
+single-page RPC costs, the marginal cost when a valid Store copy already exists,
+and multiple future reuses. For the larger pair, no return probability at most
+one makes the measured one-use demotion profitable; changing probability alone
+cannot repair that inequality. A 600-second trace-tuned setting is not a learned predictor.
+\item \textbf{Measure recipient benefit and broader traffic.} More KV gives little
+burst benefit in these prefill-heavy traces with 16 output tokens. Compare
+queueing with lending, then test decode-heavy and repeated shared-prefix traffic.
+Use bounded GPU transfer chunks for longer restores. Repeat the complete L4
+matrix on one matched host and vary variant order before attributing small timing
+changes to the horizon or making a deployment recommendation.
+\end{enumerate}
+
+\paragraph{Reproducibility and cleanup.}
+The original controlled 18-case L4 campaign and its 51 prefix trials remain in
+\url{benchmarks/results/l4_profile/campaign01/}; initial mechanism probes are
+in \url{benchmarks/results/hybrid_l4_adapter/} and the appendix. The completed
+follow-up matrix uses the canonical data in
+\url{benchmarks/results/retention_20261105/l4/raw/results/retention-l4/},
+with final summaries, host controls, recovery hashes, and cost qualifications
+under \texttt{l4-resume/}. Larger-model data is under \texttt{l40s/attempt03/}.
+Do not pool timings across revisions, hardware, or trace budgets.
+
+\path{report/revalidate_retention_followup.py} checks geometry and physical
+budgets, plus reclaim, idle behavior, and request parity; \path{compare_retention_controls.py}
+checks host controls; \path{summarize_retention_followup.py} requires complete
+cohorts, consistent source, on-host gates, and validated recovery controls.
+The table and plot generators refuse incomplete comparisons. JSON plans record
+model revisions, source hashes, flags, and common cost normalization. Full
+logs/catalogs/runtime archives are in private S3, including failed preflight
+attempts. No performance timings are pooled from those setup failures.
+
+All disposable benchmark hosts are terminated and their root volumes deleted.
+\path{RESOURCE_AUDIT_FINAL.json} in \path{retention_20261105/} records the
+22:03 UTC audit of all 17 enabled regions: no owned benchmark instances or project
+volumes remain. Unrelated resources were left alone. The 16-vCPU G/VT Spot quota
+was sufficient to finish; the requested 24-vCPU increase remains open.
+\clearpage
+\appendix
+\section{Historical mechanism probes}
+The original probes used one NVIDIA L4 on AWS \texttt{g6.2xlarge}, with vLLM 0.30.0, kvcached 0.1.6 (\texttt{04ccd1da}), and Mooncake 0.3.13.post1 (single host, DRAM over TCP). All runs used synchronous scheduling and 6\,GiB of Store segments (5.15\,GB admission limit). The original models were Llama-3.2-1B-Instruct (16-token blocks) and Qwen3.5-0.8B (1,024-token blocks). Qwen has recurrent state, so each restore is a multi-group bundle. Single-model pressure probes and their baselines used a 1\,GiB GPU KV budget. The original two-model runs configured a 2\,GiB aggregate elastic KV target. This was a soft controller target: active allocations could exceed it, so those runs do not establish an enforced matched-memory comparison. The original retention-floor runs protected existing Store entries up to a 2.4\,GiB floor per model; this does not reserve future admission headroom; the global-LRU runs reserved none. Each pressure probe sends 64 requests at concurrency 4, with 1,536--1,537 input tokens and 16 output tokens. A first pass fills the cache and evicts, and a return pass repeats the same prompts. Raw data, including per-request records, logs, and Prometheus snapshots, is in \texttt{benchmarks/results/hybrid\_l4\_adapter/}. Parity checks are recomputed from that data in \texttt{VALIDATION.json}.
+
+These initial probes motivated the fixes and controls used in the later experiments.
+Their timings are not pooled with the current campaigns.
+\subsection{Correctness: passes}
+\begin{itemize}
+\item \textbf{Output parity.} Every clean and fault-injected pressure run matched baseline output hashes for all 64 prompts in both passes. Every two-model return matched its warm-phase outputs.
+\item \textbf{Fault recovery.} Before the return pass, we deleted 3,577 acknowledged Store objects in one run and corrupted 3,579 in another, but left them advertised in the catalog. Both runs detected the failure, recomputed 34 and 35 prefixes respectively, and kept exact parity.
+\item \textbf{CUDA checks.} The real-tensor tests passed. Dense multi-group restore left neighboring blocks untouched. Missing, corrupt, and null-destination loads fell back to recompute, and models stayed isolated. Native map/unmap counters were confirmed against CUDA readback.
+\end{itemize}
+
+\subsection{Single-model performance: slower than baseline}
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{llrrrr}
+\toprule
+ & & \multicolumn{2}{c}{First pass} & \multicolumn{2}{c}{Return pass} \\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Model & System & tok/s & p95 TTFT (ms) & tok/s & p95 TTFT (ms) \\
+\midrule
+Llama & Baseline vLLM & 144.3 & 145.8 & 144.3 & 148.9 \\
+Llama & Adapter (independent) & 89.4 & 386.7 & 45.0 & 2,301.0 \\
+\addlinespace
+Qwen & Baseline vLLM & 160.0 & 206.2 & 161.9 & 199.0 \\
+Qwen & Adapter (joint) & 77.5 & 690.7 & 55.6 & 1,043.9 \\
+\bottomrule
+\end{tabular}
+\caption{Clean pressure probes (\texttt{adapter03}, baseline from \texttt{adapter02}). The adapter restored 5,040 Llama blocks (2.64\,GB) and 64 Qwen bundles (2.06\,GB), with no GET failures or recomputations. One run per row.}
+\end{table}
+
+The adapter costs time in both passes. In the first pass, the synchronous snapshot taken before each page is freed cuts throughput by 38--52\%. In the return pass, restoring is \emph{slower than the adapter's own first pass}, which computed prefill from scratch. Each return request moves about 32\,MB (Qwen) or 41\,MB (Llama) through serialization, native Store access, checksumming, and a GPU copy. We divided the bytes restored by the extra return-pass wall time over baseline (15.7\,s for Llama, 12.1\,s for Qwen). Both models give about \textbf{170\,MB/s} of effective restore throughput. The later direct-read and H2D microbenchmarks are much faster than this path, so software overhead dominates. The AWS L4 snapshot reports a current PCIe Gen 4 x8 link; the earlier 25\,GB/s full-width assumption was too high for the tested path. At 170\,MB/s, restoring a 1.5k-token prefix takes longer than the baseline's whole time to first token (140--210\,ms p95), so recomputing wins.
+
+\subsection{Two-model reclaim: mechanism works, no latency gain}
+The workload runs four phases on one GPU: both models serve together (96 each), Qwen warms up (64 requests), Llama runs a skewed burst of unique long prompts (192 requests), and then Qwen returns with its warm prompts (64). Each burst run completed 512 requests; the idle control omitted the burst and completed 320.
+
+\begin{table}[htbp]
+\centering\footnotesize\setlength{\tabcolsep}{4pt}
+\begin{tabular}{lrrrr}
+\toprule
+Run & Qwen KV after burst & Kept / restored & Return p95 TTFT & Return tok/s \\
+\midrule
+Global LRU, joint & 12.6\,MB & 0 / 0 & 458.8\,ms & 94.5 \\
+Global LRU, independent & 12.6\,MB & 0 / 0 & 440.6\,ms & 96.0 \\
+Retention floor, joint (burst) & 12.6\,MB & 64 / 64 & 791.1\,ms & 75.8 \\
+Retention floor, joint (idle control) & 1,988\,MB & 64 / 64 & 1,104.3\,ms & 50.7 \\
+\bottomrule
+\end{tabular}
+\caption{Qwen mapped KV after warm-up was 2.0\,GB in all runs. In the global-LRU runs, Qwen's Store entries were evicted, so its return pass ran ordinary prefill. In the idle control, Llama stayed idle for the burst's measured duration (96.4\,s).}
+\end{table}
+
+\begin{itemize}
+\item \textbf{Reclaim works.} The burst caused 158 more physical unmaps on Qwen, and its mapped KV fell by 99.4\%. In the idle control, Qwen's residency and unmap count did not change before return. This confirms the reclaim came from Llama's demand.
+\item \textbf{Retention floors work.} Without them, Qwen kept 0 of its 64 bundles. With them, all 64 survived in DRAM and were restored without recomputation.
+\item \textbf{Restoring was slower than recomputing.} Return p95 TTFT with 64 DRAM restores (791\,ms) was about 1.7--1.8$\times$ the global-LRU runs, where Qwen simply recomputed (441--459\,ms). This matches the single-model result. These runs used different runtime revisions, so the comparison is suggestive, not exact.
+\item \textbf{The idle control is not a clean no-reclaim comparison.} Qwen's 64 warm prompts need about 2.06\,GB of KV (32\,MB each), slightly more than the roughly 2.0\,GB it had mapped. Qwen had already demoted 28 bundles during warm-up. On a sequential re-scan, each prefix is therefore evicted before it is reused, so the return pass evicted and restored all 64 bundles even without the burst.
+\item \textbf{Joint vs.\ independent.} Under global LRU, the observed return results were similar: 441 vs.\ 459\,ms p95 and 96 vs.\ 95 tok/s. One unpaired trial per policy does not establish equivalence. At that stage, policy costs (10/2/1\,ms) were uncalibrated placeholders; the later sections report the balanced calibrated comparison.
+\item \textbf{The burst itself queues badly.} Llama's skewed burst had p50 TTFT of 35--40\,s in every run. The burst exceeds the configured KV target and queues heavily; the target was not a hard shared allocation limit.
+\end{itemize}
+
+\end{document}

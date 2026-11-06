@@ -1,0 +1,122 @@
+=== default baseline llama 14:47:00
+OK
+=== exit status 0
+=== default kvcached llama 14:48:18
+OK
+=== exit status 0
+=== skipping completed default mooncake llama
+=== default baseline qwen 14:49:36
+OK
+=== exit status 0
+=== default kvcached qwen 14:52:30
+OK
+=== exit status 0
+=== default mooncake qwen 14:55:17
+OK
+=== exit status 0
+=== pressure baseline llama 14:58:18
+OK
+=== exit status 0
+=== pressure kvcached llama 14:59:12
+OK
+=== exit status 0
+=== pressure mooncake llama 15:00:03
+OK
+=== exit status 0
+=== pressure baseline qwen 15:00:57
+(APIServer pid=10900)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 94, in build_async_engine_client_from_engine_args
+(APIServer pid=10900)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=10900)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 235, in from_vllm_config
+(APIServer pid=10900)     return cls(
+(APIServer pid=10900)            ^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 169, in __init__
+(APIServer pid=10900)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=10900)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=10900)     return func(*args, **kwargs)
+(APIServer pid=10900)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 163, in make_async_mp_client
+(APIServer pid=10900)     return AsyncMPClient(
+(APIServer pid=10900)            ^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=10900)     return func(*args, **kwargs)
+(APIServer pid=10900)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1060, in __init__
+(APIServer pid=10900)     super().__init__(
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 656, in __init__
+(APIServer pid=10900)     with launch_core_engines(
+(APIServer pid=10900)   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=10900)     next(self.gen)
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1240, in launch_core_engines
+(APIServer pid=10900)     wait_for_engine_startup(
+(APIServer pid=10900)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1320, in wait_for_engine_startup
+(APIServer pid=10900)     raise RuntimeError(
+(APIServer pid=10900) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+=== exit status 1
+=== pressure kvcached qwen 15:01:43
+(APIServer pid=11229)     return cls(
+(APIServer pid=11229)            ^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 169, in __init__
+(APIServer pid=11229)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=11229)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=11229)     return func(*args, **kwargs)
+(APIServer pid=11229)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 163, in make_async_mp_client
+(APIServer pid=11229)     return AsyncMPClient(
+(APIServer pid=11229)            ^^^^^^^^^^^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=11229)     return func(*args, **kwargs)
+(APIServer pid=11229)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1060, in __init__
+(APIServer pid=11229)     super().__init__(
+(APIServer pid=11229)   File "/home/ubuntu/kvcache/kvcached/integration/vllm/patches.py", line 1653, in _patched_client_init
+(APIServer pid=11229)     original_init(self, *args, **kwargs)
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 656, in __init__
+(APIServer pid=11229)     with launch_core_engines(
+(APIServer pid=11229)   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=11229)     next(self.gen)
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1240, in launch_core_engines
+(APIServer pid=11229)     wait_for_engine_startup(
+(APIServer pid=11229)   File "/home/ubuntu/kvcache/kvcached/integration/vllm/patches.py", line 1802, in _patched_wait
+(APIServer pid=11229)     result = original_wait(*args, **kwargs)
+(APIServer pid=11229)              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11229)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1320, in wait_for_engine_startup
+(APIServer pid=11229)     raise RuntimeError(
+(APIServer pid=11229) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+=== exit status 1
+=== pressure mooncake qwen 15:02:29
+(APIServer pid=11601)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/entrypoints/launchers/api_server/entry.py", line 94, in build_async_engine_client_from_engine_args
+(APIServer pid=11601)     async_llm = AsyncLLM.from_vllm_config(
+(APIServer pid=11601)                 ^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 235, in from_vllm_config
+(APIServer pid=11601)     return cls(
+(APIServer pid=11601)            ^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/async_llm.py", line 169, in __init__
+(APIServer pid=11601)     self.engine_core = EngineCoreClient.make_async_mp_client(
+(APIServer pid=11601)                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=11601)     return func(*args, **kwargs)
+(APIServer pid=11601)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 163, in make_async_mp_client
+(APIServer pid=11601)     return AsyncMPClient(
+(APIServer pid=11601)            ^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/tracing/otel.py", line 178, in sync_wrapper
+(APIServer pid=11601)     return func(*args, **kwargs)
+(APIServer pid=11601)            ^^^^^^^^^^^^^^^^^^^^^
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 1060, in __init__
+(APIServer pid=11601)     super().__init__(
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/core_client.py", line 656, in __init__
+(APIServer pid=11601)     with launch_core_engines(
+(APIServer pid=11601)   File "/usr/lib/python3.12/contextlib.py", line 144, in __exit__
+(APIServer pid=11601)     next(self.gen)
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1240, in launch_core_engines
+(APIServer pid=11601)     wait_for_engine_startup(
+(APIServer pid=11601)   File "/home/ubuntu/cs243-venv/lib/python3.12/site-packages/vllm/v1/engine/utils.py", line 1320, in wait_for_engine_startup
+(APIServer pid=11601)     raise RuntimeError(
+(APIServer pid=11601) RuntimeError: Engine core initialization failed. See root cause above. Failed core proc(s): {}
+=== exit status 1
+ALL_DONE

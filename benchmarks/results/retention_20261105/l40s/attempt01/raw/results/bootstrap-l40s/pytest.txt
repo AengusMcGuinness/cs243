@@ -1,0 +1,27 @@
+..........................F.........................................     [100%]
+=================================== FAILURES ===================================
+_______________ test_demand_get_does_not_wait_for_background_put _______________
+
+catalog = <hybrid_cache.core.Catalog object at 0x778f823ef1a0>
+
+    def test_demand_get_does_not_wait_for_background_put(catalog):
+        store = Store()
+        tier = Tier(store, catalog, "model", 512, timeout_s=.2, workers=1)
+        release, started = threading.Event(), threading.Event()
+        try:
+            tier.submit({"ready": b"cached"}, {}).result()
+            def blocked():
+                started.set()
+                assert release.wait(3)
+            store.before_put = blocked
+            future = tier.submit({"pending": b"new"}, {})
+            assert started.wait(1)
+>           assert tier.get("ready") == b"cached"
+E           AssertionError: assert None == b'cached'
+E            +  where None = get('ready')
+E            +    where get = <hybrid_cache.core.Tier object at 0x778f823ede20>.get
+
+tests/test_hybrid.py:277: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_hybrid.py::test_demand_get_does_not_wait_for_background_put
+1 failed, 67 passed in 67.54s (0:01:07)

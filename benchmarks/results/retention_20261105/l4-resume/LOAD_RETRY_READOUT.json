@@ -1,0 +1,30 @@
+{
+  "events": 7,
+  "unique_requests": 2,
+  "runs": [
+    {
+      "variant": "legacy",
+      "trial": 2,
+      "mode": "independent",
+      "condition": "burst",
+      "events": 4,
+      "native_get_failure_delta": 0,
+      "native_store_miss_delta": 0
+    },
+    {
+      "variant": "headroom",
+      "trial": 1,
+      "mode": "independent",
+      "condition": "burst",
+      "events": 3,
+      "native_get_failure_delta": 0,
+      "native_store_miss_delta": 0
+    }
+  ],
+  "log_message": "Store batch miss or timeout",
+  "source_exception": "connector.start_load_kv receives None from StoreClient.get_many",
+  "measured_outcome": "All requests complete with baseline output parity; retry costs remain in measurements. Qwen return counters show no such events in joint L4 or larger-model cases.",
+  "cause_not_distinguished": "The shared warning cannot identify read-concurrency rejection versus failed catalog pin/staging eligibility. No counted native GET exception or Store miss in these return windows.",
+  "next_diagnostic": "Add reason-specific counters for get_many early returns and trace lookup-to-pin availability; do not relabel these as native TCP timeouts.",
+  "phase": "Qwen return"
+}

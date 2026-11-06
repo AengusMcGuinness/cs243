@@ -1,0 +1,46 @@
+{
+  "status": "validated",
+  "physical_cases": 42,
+  "repetitions": 3,
+  "seed": 243,
+  "return_horizon_s": 600.0,
+  "horizon_semantics": "trace-tuned recency sensitivity; not a learned reuse predictor",
+  "variant_order": "blocked; mode order randomized within each trial",
+  "variants": [
+    {
+      "name": "legacy",
+      "admission": "free",
+      "longer_horizon": false,
+      "modes": [
+        "baseline",
+        "independent",
+        "joint"
+      ]
+    },
+    {
+      "name": "headroom",
+      "admission": "reclaimable",
+      "longer_horizon": false,
+      "modes": [
+        "independent",
+        "joint"
+      ]
+    },
+    {
+      "name": "horizon",
+      "admission": "free",
+      "longer_horizon": true,
+      "modes": [
+        "joint"
+      ]
+    },
+    {
+      "name": "combined",
+      "admission": "reclaimable",
+      "longer_horizon": true,
+      "modes": [
+        "joint"
+      ]
+    }
+  ]
+}

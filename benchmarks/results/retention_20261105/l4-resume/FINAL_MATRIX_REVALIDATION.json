@@ -1,0 +1,3875 @@
+{
+  "planned": 42,
+  "observed": 42,
+  "valid": 42,
+  "missing": [],
+  "complete": true,
+  "all_valid": true,
+  "validator_sha256": {
+    "benchmarks/validate_campaign.py": "40200121e8dfab761227c2051f67e2842733d56e86710aa575c8c2570a063c12",
+    "benchmarks/evaluate_hybrid.py": "a526259d745c7e32a46a7e89bbb5c153eec82379d8ae3fc7a590f4920c599414"
+  },
+  "runs": [
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1095.6318990999819,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 75.28006920159099
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 863.7332580500129,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 73.97181502816535
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3035.1568865000045,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.425636236819068
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10417.442401749951,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 6.00732491317595
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1938.249883750018,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.481518931831207
+          }
+        },
+        "peak_gpu_mib": 19246,
+        "peak_process_tree_pss_mib": 15236.484375,
+        "estimated_host_cost_usd": 0.06688042562577587,
+        "slo_good_requests_per_dollar": 897.1234772895324
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1068.6656252999796,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 73.90260191481558
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 910.986111449995,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 71.29793824799717
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 129.03287850002698,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 53.51866323116738
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1949.9078977500233,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.409387505579506
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6341.1357421875,
+        "estimated_host_cost_usd": 0.037161450542892674,
+        "slo_good_requests_per_dollar": 1776.0340093242903
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/burst/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/burst/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1090.3634262000423,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 76.55389383779574
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 839.192681499992,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 76.07007084095642
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 91.4067545000421,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 61.08352510893066
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4455.975004499919,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.446969442451437
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1888.2326264999847,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.85476070987257
+          }
+        },
+        "peak_gpu_mib": 18462,
+        "peak_process_tree_pss_mib": 6157.4697265625,
+        "estimated_host_cost_usd": 0.035526571150760855,
+        "slo_good_requests_per_dollar": 1857.7644242649212
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/idle/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/idle/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1024.0190845500933,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.9516588534905
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 736.4644823499589,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 81.93089876276723
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 91.79181550007343,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 60.77996370869721
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1887.1398067499854,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.881960029626287
+          }
+        },
+        "peak_gpu_mib": 17548,
+        "peak_process_tree_pss_mib": 6008.2509765625,
+        "estimated_host_cost_usd": 0.027680063863405355,
+        "slo_good_requests_per_dollar": 2384.3875623154113
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1033.0278285499503,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.23655953683111
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 773.5211563499774,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.03901061357575
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2978.4053879999988,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.606882393343218
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4305.261083999881,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.921792443062289
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1950.0875327501035,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.398621840333155
+          }
+        },
+        "peak_gpu_mib": 17756,
+        "peak_process_tree_pss_mib": 8152.7333984375,
+        "estimated_host_cost_usd": 0.030487850516918772,
+        "slo_good_requests_per_dollar": 1967.9970539970966
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1045.509222999931,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.47990436318722
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 760.7120906999171,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.06700195631909
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 119.21375074996376,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 55.065454496058436
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1968.2166422500131,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.309617015736757
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6285.1611328125,
+        "estimated_host_cost_usd": 0.02832566828119574,
+        "slo_good_requests_per_dollar": 2330.042113915975
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1048.992222550055,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.84638638583654
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 746.483802199964,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.3461125607522
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3005.0076955000122,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.578491805930092
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4290.593154250018,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.824756569611942
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1956.1004905000914,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.401134194040608
+          }
+        },
+        "peak_gpu_mib": 17756,
+        "peak_process_tree_pss_mib": 8158.3779296875,
+        "estimated_host_cost_usd": 0.030481790311121693,
+        "slo_good_requests_per_dollar": 1968.3883193077472
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1055.7341585498875,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.54894700257024
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 763.9902084999903,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.61483411833973
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 136.78953250007453,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.461038048909856
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1944.7623527499331,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.428293023100828
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6293.0888671875,
+        "estimated_host_cost_usd": 0.028330423666244775,
+        "slo_good_requests_per_dollar": 2329.6510061950785
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/burst/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/burst/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1022.8692703500769,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 80.36575740792752
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 727.5886606499853,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 82.44436202455995
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 91.08269174993211,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 61.05540506757875
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4431.787496750019,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.517640380439317
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1874.3430262501306,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.95634485251482
+          }
+        },
+        "peak_gpu_mib": 17548,
+        "peak_process_tree_pss_mib": 6026.41796875,
+        "estimated_host_cost_usd": 0.027158700023650943,
+        "slo_good_requests_per_dollar": 2430.160498938624
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/idle/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/idle/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1020.8418579999716,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 80.20551246440439
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 734.9445779499888,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 82.17342452414574
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 92.02306374999125,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 60.7189159879175
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1889.5250744999998,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.863862189315926
+          }
+        },
+        "peak_gpu_mib": 17548,
+        "peak_process_tree_pss_mib": 6011.755859375,
+        "estimated_host_cost_usd": 0.027376927467465405,
+        "slo_good_requests_per_dollar": 2410.789160998218
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1041.3096278999092,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.25938072834518
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 757.7918339497728,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.69408935674178
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3581.7787655000757,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 7.774239252969664
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10232.836481249706,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 5.986567667979489
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1959.657025500178,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.333740969382195
+          }
+        },
+        "peak_gpu_mib": 18336,
+        "peak_process_tree_pss_mib": 15131.296875,
+        "estimated_host_cost_usd": 0.036584186354292766,
+        "slo_good_requests_per_dollar": 1640.0528747295657
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1050.3588835000073,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.53394334078955
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 765.6180036999558,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.33551820388156
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 123.59063974975015,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.55604812109943
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1958.5506167497897,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.363506782096422
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6279.0166015625,
+        "estimated_host_cost_usd": 0.03374010442918022,
+        "slo_good_requests_per_dollar": 1956.1290967113819
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1041.1021652500267,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.12977026496141
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 749.9432753999145,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.28478942899531
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3266.1515707500257,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.217299310677086
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10461.594964500022,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 5.97951172860501
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1953.8027987497344,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.429864925762626
+          }
+        },
+        "peak_gpu_mib": 18460,
+        "peak_process_tree_pss_mib": 15079.359375,
+        "estimated_host_cost_usd": 0.03689710260053876,
+        "slo_good_requests_per_dollar": 1626.1439454902863
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1044.9333728998681,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.94210067099075
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 746.2682321999409,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.42066160714327
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 120.80195374994673,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.51303428113435
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1964.6520730001384,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.39729237782926
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6300.8212890625,
+        "estimated_host_cost_usd": 0.03365468609469431,
+        "slo_good_requests_per_dollar": 1961.0939116857476
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1050.375626600021,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.281601560596
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 748.7405901499415,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.73267123074903
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2934.8230517499587,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.616401877953308
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4308.050567749888,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.79815707511426
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1974.1866079997408,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.37510117665151
+          }
+        },
+        "peak_gpu_mib": 17756,
+        "peak_process_tree_pss_mib": 8178.1884765625,
+        "estimated_host_cost_usd": 0.030494747873116488,
+        "slo_good_requests_per_dollar": 1967.5519289305128
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1043.2671556499372,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.11445668190326
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 768.7519801501594,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.59904552858964
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 131.90277075023005,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.28339685157694
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1970.0567417499997,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.309762833473444
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6279.7275390625,
+        "estimated_host_cost_usd": 0.028368996607763586,
+        "slo_good_requests_per_dollar": 2326.4834111876253
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/burst/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/burst/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1038.5101177000479,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.73908510420817
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 740.9121445498158,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 81.70112094531704
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 92.82011624998177,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 60.946776286827706
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4460.488461249838,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.442040863712714
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1884.6058357499942,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.876528424122418
+          }
+        },
+        "peak_gpu_mib": 17548,
+        "peak_process_tree_pss_mib": 6018.0849609375,
+        "estimated_host_cost_usd": 0.02768560116007811,
+        "slo_good_requests_per_dollar": 2383.9106696072113
+      }
+    },
+    {
+      "variant": "legacy",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "baseline",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/idle/multi/baseline",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r3/targeted/baseline/idle/multi/baseline"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "baseline",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1027.1124139999301,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 80.00850349127218
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 733.943037499921,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 82.35517955316256
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 91.47834850011805,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 60.995696649411386
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1891.0007055002325,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.835736027439715
+          }
+        },
+        "peak_gpu_mib": 17548,
+        "peak_process_tree_pss_mib": 6010.1064453125,
+        "estimated_host_cost_usd": 0.02743884458556731,
+        "slo_good_requests_per_dollar": 2405.3490953010337
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1047.709038500011,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.79592807827183
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 749.8971172498614,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.1327195161982
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3438.6669840001787,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.23923422294765
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10045.156597749952,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 5.900584429601175
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1955.6270890000178,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.413827587670024
+          }
+        },
+        "peak_gpu_mib": 18336,
+        "peak_process_tree_pss_mib": 15347.6923828125,
+        "estimated_host_cost_usd": 0.03760732038155103,
+        "slo_good_requests_per_dollar": 1595.4340641997485
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1046.6525677499249,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.40711304232967
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 775.7047853498989,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.82231321095655
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 128.54762025017408,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.73031314377396
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1971.0423795002043,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.34604039123641
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6306.33984375,
+        "estimated_host_cost_usd": 0.03378355190983175,
+        "slo_good_requests_per_dollar": 1953.6134085650292
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1046.0971316001178,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.64760628738354
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 751.3200211000822,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.30600536841789
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3025.869327249893,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.551265757208174
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4323.640506500055,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.840458171990374
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1968.5825422501466,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.332901111740668
+          }
+        },
+        "peak_gpu_mib": 17756,
+        "peak_process_tree_pss_mib": 8140.1533203125,
+        "estimated_host_cost_usd": 0.030511439253082015,
+        "slo_good_requests_per_dollar": 1966.4755733848017
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1036.2147260999336,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.08808675716661
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 781.3520076998657,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.37999408486424
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 122.83066599979975,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.2083500951207
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1999.673960749874,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.300044018898381
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6283.6552734375,
+        "estimated_host_cost_usd": 0.02835070432720573,
+        "slo_good_requests_per_dollar": 2327.9844916115712
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1049.1897919999928,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.56692386538536
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 750.7734123002365,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.18741703812857
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3113.2578060000924,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.470512234868906
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4312.368077499855,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.81191860085973
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1965.7551430001377,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.377218855998484
+          }
+        },
+        "peak_gpu_mib": 17756,
+        "peak_process_tree_pss_mib": 8146.109375,
+        "estimated_host_cost_usd": 0.030555813020658094,
+        "slo_good_requests_per_dollar": 1963.6198179192731
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1044.0012740001748,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.0204774059706
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 771.3501947499253,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.06873966389124
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 132.6515617502082,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.507559527381
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1967.9213919999938,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.3293818131687
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6290.4501953125,
+        "estimated_host_cost_usd": 0.028613790508111865,
+        "slo_good_requests_per_dollar": 2306.580107982874
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1046.120111250002,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.85667315071298
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 738.2966932499357,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.22936528793566
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3797.3274187497736,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 7.550792562275143
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10169.601035749907,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 6.206633932773448
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1962.3902095000858,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.375437467363811
+          }
+        },
+        "peak_gpu_mib": 18336,
+        "peak_process_tree_pss_mib": 15098.892578125,
+        "estimated_host_cost_usd": 0.036885776872851356,
+        "slo_good_requests_per_dollar": 1626.6432507799818
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1083.9985592501762,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.47980663578714
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 761.3973393498327,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.38394074264251
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 123.9818762496725,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 55.11027255831554
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1987.933022499874,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.300892974908495
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6297.974609375,
+        "estimated_host_cost_usd": 0.033238757451544795,
+        "slo_good_requests_per_dollar": 1985.6337920036358
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/independent/burst/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1046.869533250083,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.74145364330667
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 763.4999416501614,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.90385079741868
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3815.5036134999136,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 7.8961515668798254
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 10340.86599074999,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 6.068166736624011
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1941.280173749874,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.42966154068554
+          }
+        },
+        "peak_gpu_mib": 18318,
+        "peak_process_tree_pss_mib": 15414.240234375,
+        "estimated_host_cost_usd": 0.03772144412579602,
+        "slo_good_requests_per_dollar": 1590.6071835401622
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "independent",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/independent/idle/multi/independent",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "independent",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1041.865258650114,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.9050204583342
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 754.5492417498281,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.0388971531655
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 126.77812199990512,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.240956693587485
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1966.7641575001653,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.406524522338845
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6295.0185546875,
+        "estimated_host_cost_usd": 0.03410810699332015,
+        "slo_good_requests_per_dollar": 1935.0238350350453
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1050.3623865502504,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.07465698463199
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 753.6126502499883,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.68854304931176
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 3143.320209749618,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 8.872344620481005
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4279.4252962501105,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.903418197938148
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1966.4746387495597,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.404969024431756
+          }
+        },
+        "peak_gpu_mib": 17954,
+        "peak_process_tree_pss_mib": 9021.787109375,
+        "estimated_host_cost_usd": 0.030396601015466897,
+        "slo_good_requests_per_dollar": 1973.904910271705
+      }
+    },
+    {
+      "variant": "headroom",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/headroom/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1038.9547547498296,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 79.20897401165898
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 741.1507376503323,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.57013336129415
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 121.27344049986277,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.756762478580065
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1942.450729249913,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.46118955374286
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6280.82421875,
+        "estimated_host_cost_usd": 0.028295003808003948,
+        "slo_good_requests_per_dollar": 2332.567277525167
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r1/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1108.649515250113,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 73.97919781855266
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 903.977787700012,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 72.82741002295047
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2834.894515749909,
+            "slo_good_requests": 1,
+            "slo_misses": 5,
+            "output_tokens_per_s": 13.012438464412211
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4488.960016500016,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.245395813241355
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1967.2781524998868,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.285692871897801
+          }
+        },
+        "peak_gpu_mib": 18520,
+        "peak_process_tree_pss_mib": 10288.146484375,
+        "estimated_host_cost_usd": 0.03796063778421161,
+        "slo_good_requests_per_dollar": 1606.9276903817142
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r1/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1052.3932442000273,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 77.93295969507399
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 767.9182261499932,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.14968685078814
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 120.79453724987843,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.94827060767159
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1976.9778587498763,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.251164189018686
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6294.5,
+        "estimated_host_cost_usd": 0.02861038030853664,
+        "slo_good_requests_per_dollar": 2306.8550396132696
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r2/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1049.780588600106,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 77.40047718222402
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 766.0542997999755,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 78.81436516134738
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2883.0830320000587,
+            "slo_good_requests": 1,
+            "slo_misses": 5,
+            "output_tokens_per_s": 12.652494954923652
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4518.206021750018,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.236224173710578
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1964.56090449999,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.301220815208476
+          }
+        },
+        "peak_gpu_mib": 17858,
+        "peak_process_tree_pss_mib": 9909.2265625,
+        "estimated_host_cost_usd": 0.03017140917444157,
+        "slo_good_requests_per_dollar": 2021.7816028186567
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r2/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1051.81754035018,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.87029517760612
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 752.2761891000869,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.10279039132581
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 122.74311900006296,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.74333062815752
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1976.1106637500347,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.259205635862099
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6290.880859375,
+        "estimated_host_cost_usd": 0.028603587178479956,
+        "slo_good_requests_per_dollar": 2307.4028997892756
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r3/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1033.252541650029,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.0076418022793
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 777.0041727000034,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.44409487413591
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2875.822618999962,
+            "slo_good_requests": 1,
+            "slo_misses": 5,
+            "output_tokens_per_s": 12.704983885814581
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4514.430215000175,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.210482436993152
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1966.5135905000852,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.309428528914278
+          }
+        },
+        "peak_gpu_mib": 17858,
+        "peak_process_tree_pss_mib": 10016.4375,
+        "estimated_host_cost_usd": 0.02995190940644734,
+        "slo_good_requests_per_dollar": 2036.5980402861849
+      }
+    },
+    {
+      "variant": "horizon",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r3/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/horizon/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1059.642042199971,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 77.94995212819082
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 774.8014902500017,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.20307127036683
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 127.1535630002063,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.434547124840535
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1970.4076284998564,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.279123230458984
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6272.35546875,
+        "estimated_host_cost_usd": 0.02862778704413613,
+        "slo_good_requests_per_dollar": 2305.452387858211
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r1/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r1/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1078.5985130999961,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.44500588968697
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 753.6356482497013,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.25063660643337
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2786.353012750169,
+            "slo_good_requests": 2,
+            "slo_misses": 4,
+            "output_tokens_per_s": 12.574398743659746
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4537.408122999977,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.156206125152599
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1972.2013550002657,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.27512273084575
+          }
+        },
+        "peak_gpu_mib": 18126,
+        "peak_process_tree_pss_mib": 9757.3212890625,
+        "estimated_host_cost_usd": 0.029999880323176336,
+        "slo_good_requests_per_dollar": 2066.6749111029635
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 1,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r1/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r1/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 1,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1053.6210049998772,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 77.77848034971457
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 777.5740027498614,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 78.94608526718721
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 121.62299349984096,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 55.015166156930775
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1983.1622827497313,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.25939431454617
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6293.525390625,
+        "estimated_host_cost_usd": 0.028662922463094445,
+        "slo_good_requests_per_dollar": 2302.6263314558973
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r2/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r2/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1077.5498695000351,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.0833911413708
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 759.4640732997959,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.635222142427
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2877.1371922501885,
+            "slo_good_requests": 1,
+            "slo_misses": 5,
+            "output_tokens_per_s": 12.66495323719226
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4569.101257999932,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.156326675135778
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1980.8079675002546,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.242972942203608
+          }
+        },
+        "peak_gpu_mib": 17858,
+        "peak_process_tree_pss_mib": 9971.6796875,
+        "estimated_host_cost_usd": 0.030014820768642286,
+        "slo_good_requests_per_dollar": 2032.3293105827638
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 2,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r2/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r2/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 2,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1055.2448161501388,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 77.45494424562813
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 784.0078053000752,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 78.81603417968566
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 120.51974875009819,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.83552020881297
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1971.857226499992,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.264526102064485
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6305.556640625,
+        "estimated_host_cost_usd": 0.028688684427470378,
+        "slo_good_requests_per_dollar": 2300.558611073946
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "burst"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r3/targeted/joint/burst/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": true,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r3/targeted/baseline/burst/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "burst"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1058.6725038497207,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.17437341026513
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 762.7071618499031,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 79.89248153472556
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 2874.5040562499753,
+            "slo_good_requests": 1,
+            "slo_misses": 5,
+            "output_tokens_per_s": 12.764921807653316
+          },
+          "skewed-llama": {
+            "requested": 16,
+            "succeeded": 16,
+            "failed": 0,
+            "ttft_p95_ms": 4513.751832000025,
+            "slo_good_requests": 0,
+            "slo_misses": 16,
+            "output_tokens_per_s": 11.156593097831747
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1976.7566075001923,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.26707255009051
+          }
+        },
+        "peak_gpu_mib": 17858,
+        "peak_process_tree_pss_mib": 10009.91796875,
+        "estimated_host_cost_usd": 0.030004627462827456,
+        "slo_good_requests_per_dollar": 2033.0197425571278
+      }
+    },
+    {
+      "variant": "combined",
+      "case": {
+        "trial": 3,
+        "suite": "targeted",
+        "mode": "joint",
+        "model": "",
+        "condition": "idle"
+      },
+      "actual": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "run": "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r3/targeted/joint/idle/multi/joint",
+        "matched_geometry_verified": true,
+        "matched_gpu_and_store_budgets_verified": true,
+        "cross_model_reclaim_verified": false,
+        "idle_control_verified": true,
+        "valid": true,
+        "failures": [],
+        "evidence": [
+          "geometry-llama.json",
+          "geometry-qwen.json",
+          "benchmarks/results/retention_20261105/l4/raw/results/retention-l4/combined/r3/targeted/baseline/idle/multi/baseline",
+          "hybrid_metrics_after_warm.json",
+          "hybrid_metrics_after_skewed.json",
+          "hybrid_metrics_after_return.json",
+          "master_metrics_after_return.prom"
+        ]
+      },
+      "measurement": {
+        "case": {
+          "trial": 3,
+          "suite": "targeted",
+          "mode": "joint",
+          "model": "",
+          "condition": "idle"
+        },
+        "valid": true,
+        "invalid_reasons": [],
+        "phases": {
+          "both-llama": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 1082.2510776003128,
+            "slo_good_requests": 28,
+            "slo_misses": 4,
+            "output_tokens_per_s": 78.45691583970034
+          },
+          "both-qwen": {
+            "requested": 32,
+            "succeeded": 32,
+            "failed": 0,
+            "ttft_p95_ms": 760.7910007500777,
+            "slo_good_requests": 32,
+            "slo_misses": 0,
+            "output_tokens_per_s": 80.01861866967674
+          },
+          "return-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 122.86444474989366,
+            "slo_good_requests": 6,
+            "slo_misses": 0,
+            "output_tokens_per_s": 54.342641447004176
+          },
+          "warm-qwen": {
+            "requested": 6,
+            "succeeded": 6,
+            "failed": 0,
+            "ttft_p95_ms": 1976.6271347497195,
+            "slo_good_requests": 0,
+            "slo_misses": 6,
+            "output_tokens_per_s": 12.249676073457369
+          }
+        },
+        "peak_gpu_mib": 17574,
+        "peak_process_tree_pss_mib": 6294.890625,
+        "estimated_host_cost_usd": 0.028668076699058583,
+        "slo_good_requests_per_dollar": 2302.212342070626
+      }
+    }
+  ]
+}

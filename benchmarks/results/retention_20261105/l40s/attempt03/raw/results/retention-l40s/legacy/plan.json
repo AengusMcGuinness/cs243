@@ -1,0 +1,218 @@
+{
+  "seed": 243,
+  "configuration": {
+    "output": "/home/ubuntu/results/retention-l40s/legacy",
+    "runners": "/home/ubuntu/cs243/benchmarks",
+    "suite": "targeted",
+    "repetitions": 3,
+    "modes": [
+      "baseline",
+      "independent",
+      "joint"
+    ],
+    "seed": 243,
+    "gpu_kv_bytes": 6442450944,
+    "gpu_total_limit_mib": 45000,
+    "gpu_utilization": 0.95,
+    "store_bytes": 12884901888,
+    "hourly_cost": 2.095734246575342,
+    "ttft_slo_ms": 1000.0
+  },
+  "runtime_sha256": {
+    "benchmarks/adapter_cuda_smoke.py": "9fc9b64df6776eb813916cc21cce1ded7b6d3b36ab730cdc9dd18d89866dee87",
+    "benchmarks/calibrate_costs.py": "1fc6052705ab573043cad6053b1b9c011b9fb42c03f5e2ed9954d2c027cda1da",
+    "benchmarks/calibration/l4-3b-8k.json": "633a121d5705914720bbc877339b862686b4724a188d6e1fb57e945ea3b6f9a7",
+    "benchmarks/calibration/l40s-8b7b-32k.json": "9b5da817b6732d9905a8fedf9b0848b0e12338860e2ebf906c2b1b535ebd1d78",
+    "benchmarks/calibration/l40s-8b7b-8k.json": "c6a5928ceeb7c5176c03c755f296917490e60687b70c200236a1434674fe7004",
+    "benchmarks/evaluate_hybrid.py": "a526259d745c7e32a46a7e89bbb5c153eec82379d8ae3fc7a590f4920c599414",
+    "benchmarks/hybrid_metrics.py": "d7d79151c2f08b4f920a03217c327549ade14133eeac1ccabf0f50195572c763",
+    "benchmarks/inject_store_failure.py": "3b124deff6d6db7195c4c7c20cd7ed2e0218e0e012d8b8ecccba205671b3ae1c",
+    "benchmarks/install_remote_safety.sh": "88aecd069923591b4feda963ee69ccf028ae6cd1fb755b9c26b688036538d65e",
+    "benchmarks/mooncake_smoke.py": "a5d9f0c320158378e45a76c385f5851b38a313a9c3776bf333c31706620b4d92",
+    "benchmarks/native_mapping_smoke.py": "07ef0f9b26013e7af5f28498d577a5f43094371d94adb666d130e633c09951a9",
+    "benchmarks/patch_native_metrics.py": "514690393ecccc72cb1ec0ecf12185a426b2560b54670b6eae2b8c98423a41bc",
+    "benchmarks/prepare_hybrid.py": "08910aa6b419397c7b511c4cb1f42c73ebcc85ebe50e7dbce639a3902d136d1e",
+    "benchmarks/resource_monitor.py": "e6e72971814b282d4bcd12cbb1865351c5efa0f3284268e0e0169e4ac5e5b7c3",
+    "benchmarks/restore_sweep.py": "ada170c0ed04ace7b43b8a256e7938d446bfd915d825b1c0a7d68768f9872422",
+    "benchmarks/run_all_single.sh": "8bc755d63231516928d96f5bcd423d385589587dafea8d470d595ec0b3df1920",
+    "benchmarks/run_config.sh": "fcfaccd7ea538f6eaeaa96a8d69158ed45516c7dacce3fc3d75faa6b73d83d4b",
+    "benchmarks/run_multi_remote.sh": "5bb562c6efa1d5f17f07c53a29963c55c36737ef002d241f55212e82df5e6419",
+    "benchmarks/run_one_remote.sh": "baae0502cf46c5a7ca4e73070dc63dd6570bdafb822d61f5c4d0b72af20dd7d1",
+    "benchmarks/run_retention_experiments.py": "c5d006364be7bc5a05cf61d883b0436a5616be8e65d46733a264d44cb9a1a298",
+    "benchmarks/serve_compare.py": "b2ae25bc5a687c91722f0651fe02c5ff0f9ac75c5bf450ee4935935e5af856db",
+    "benchmarks/summarize.py": "a8abdaca33623bcef73f0dce38b4dcc9d03ffec115575a0a93c30d4feea73269",
+    "benchmarks/summarize_profile.py": "49a88466574d6afc4c666e16a2e7eebb4159aa785d7773acb34f173d504ad89c",
+    "benchmarks/transfer_microbench.py": "6e604e29d57b2882126be6ea3135235df7d1918124355d45fcbe169fdba0d72e",
+    "benchmarks/validate_campaign.py": "40200121e8dfab761227c2051f67e2842733d56e86710aa575c8c2570a063c12",
+    "benchmarks/validate_restore_sweep.py": "5f6b4fc7ef8858b4256327a40bb1ecc878b0e00242d911f26d71f2ffa39331ec",
+    "benchmarks/verify_snapshot.py": "b8335c47075d26854b0e24f09f209ee3802071c3aae0246d0f39c1af841450be",
+    "hybrid_cache/__init__.py": "1a708268784458467052cf4a32dc9571a5c3fc7133c5027b282d94ec6098a216",
+    "hybrid_cache/connector.py": "377e751a911027917872978cfcc3c8f305f5a9b559404424161c247effe65d26",
+    "hybrid_cache/control.py": "1508741a08bcc9cdd1c5b52def011dd9b9fae1a732e97e5f441d79f0b67bd1f8",
+    "hybrid_cache/core.py": "c72b9f4535aa67315759d1e8b8927ce8e0d1f6254157321b3267ab66d85552a1",
+    "hybrid_cache/inspection.py": "2d874a62dff5b2542d60e59bd3dbbe2f60fecf384f7707f5dc5e5980d2b21e19",
+    "hybrid_cache/profiling.py": "6307349ad8c2b9c397189304cdad5f3d3b63914a5f9436dd0d986b5ad8019dc8"
+  },
+  "benchmark_environment": {
+    "BENCH_AUDIT_PREFIXES": "1",
+    "BENCH_BURST_CONCURRENCY": "4",
+    "BENCH_BURST_INPUT_TOKENS": "8192",
+    "BENCH_BURST_OUTPUT_TOKENS": "16",
+    "BENCH_BURST_REQUESTS": "16",
+    "BENCH_CASE_CHECKPOINT": "[\"/home/ubuntu/cs243-case-checkpoint\"]",
+    "BENCH_COSTS": "/home/ubuntu/cs243/benchmarks/calibration/l40s-8b7b-8k.json",
+    "BENCH_GET_TIMEOUT_S": "5",
+    "BENCH_GPU_KV_BYTES": "6442450944",
+    "BENCH_GPU_UTILIZATION": ".95",
+    "BENCH_HARD_GPU_BUDGET": "1",
+    "BENCH_INSPECT": "1",
+    "BENCH_LLAMA_LAYOUT": "BLNHC",
+    "BENCH_LLAMA_MODEL": "/home/ubuntu/weights/Llama-3.1-8B-Instruct",
+    "BENCH_MATCH_BLOCKS": "1",
+    "BENCH_MAX_CACHED_TOKENS": "200000",
+    "BENCH_MAX_MODEL_LEN": "16416",
+    "BENCH_MAX_NUM_SEQS": "8",
+    "BENCH_MODERATE_OUTPUT_TOKENS": "16",
+    "BENCH_MODERATE_REQUESTS": "32",
+    "BENCH_QWEN_BLOCK_SIZE": "16",
+    "BENCH_QWEN_LAYOUT": "LBNHC",
+    "BENCH_QWEN_MODEL": "/home/ubuntu/weights/Qwen2.5-7B-Instruct",
+    "BENCH_RESTORE_MODE": "packed",
+    "BENCH_RETURN_HORIZON_S": "60",
+    "BENCH_STAGING_BYTES": "2147483648",
+    "BENCH_STORE_ADMISSION_MODE": "free",
+    "BENCH_STORE_BYTES": "12884901888",
+    "BENCH_SYNC_SCHEDULING": "1",
+    "BENCH_WARM_CONCURRENCY": "2",
+    "BENCH_WARM_INPUT_TOKENS": "8192",
+    "BENCH_WARM_REQUESTS": "6"
+  },
+  "cases": [
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 2,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "independent",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "joint",
+      "model": "",
+      "condition": "idle"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "burst"
+    },
+    {
+      "trial": 3,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "idle"
+    }
+  ]
+}

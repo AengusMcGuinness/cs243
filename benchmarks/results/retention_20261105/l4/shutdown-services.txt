@@ -1,0 +1,880 @@
+Nov 05 15:34:39 ip-172-31-8-132 systemd[1]: Started cs243-bootstrap.service - /bin/bash /home/ubuntu/bootstrap_retention.sh.
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Requirement already satisfied: pip in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (24.0)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Collecting pip
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:   Downloading pip-26.3-py3-none-any.whl.metadata (4.6 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Collecting setuptools
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:   Downloading setuptools-84.2.1-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Collecting wheel
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:   Downloading wheel-0.48.0-py3-none-any.whl.metadata (2.3 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Collecting ninja
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:   Downloading ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.4 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Collecting packaging>=24.0 (from wheel)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:   Downloading packaging-26.3-py3-none-any.whl.metadata (3.5 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Downloading pip-26.3-py3-none-any.whl (2.0 MB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.0/2.0 MB 69.2 MB/s eta 0:00:00
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Downloading setuptools-84.2.1-py3-none-any.whl (876 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 876.3/876.3 kB 59.2 MB/s eta 0:00:00
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Downloading wheel-0.48.0-py3-none-any.whl (33 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Downloading ninja-1.13.2-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (183 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 183.4/183.4 kB 17.4 MB/s eta 0:00:00
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Downloading packaging-26.3-py3-none-any.whl (129 kB)
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 130.0/130.0 kB 12.5 MB/s eta 0:00:00
+Nov 05 15:34:40 ip-172-31-8-132 bash[2643]: Installing collected packages: setuptools, pip, packaging, ninja, wheel
+Nov 05 15:34:41 ip-172-31-8-132 bash[2643]:   Attempting uninstall: pip
+Nov 05 15:34:41 ip-172-31-8-132 bash[2643]:     Found existing installation: pip 24.0
+Nov 05 15:34:41 ip-172-31-8-132 bash[2643]:     Uninstalling pip-24.0:
+Nov 05 15:34:41 ip-172-31-8-132 bash[2643]:       Successfully uninstalled pip-24.0
+Nov 05 15:34:42 ip-172-31-8-132 bash[2643]: Successfully installed ninja-1.13.2 packaging-26.3 pip-26.3 setuptools-84.2.1 wheel-0.48.0
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]: Looking in indexes: https://pypi.org/simple, https://download.pytorch.org/whl/cu130
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]: Collecting torch==2.13.0+cu130
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]:   Downloading torch-2.13.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (38 kB)
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]: Collecting vllm==0.30.0
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]:   Downloading vllm-0.30.0-cp38-abi3-manylinux_2_28_x86_64.whl.metadata (11 kB)
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]: Collecting mooncake-transfer-engine-cuda13==0.3.13.post1
+Nov 05 15:34:42 ip-172-31-8-132 bash[2668]:   Downloading mooncake_transfer_engine_cuda13-0.3.13.post1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (34 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting numpy
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading numpy-2.5.4-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting posix_ipc
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading posix_ipc-1.3.2-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (2.5 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting wrapt
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (7.6 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting pytest
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading pytest-9.2.0-py3-none-any.whl.metadata (7.9 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Requirement already satisfied: boto3 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (1.43.124)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting filelock (from torch==2.13.0+cu130)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading filelock-4.2.9-py3-none-any.whl.metadata (2.3 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting typing-extensions>=4.10.0 (from torch==2.13.0+cu130)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading typing_extensions-4.16.0-py3-none-any.whl.metadata (3.3 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Requirement already satisfied: setuptools>=77.0.3 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from torch==2.13.0+cu130) (84.2.1)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting sympy>=1.13.3 (from torch==2.13.0+cu130)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading sympy-1.14.0-py3-none-any.whl.metadata (12 kB)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]: Collecting networkx>=2.5.1 (from torch==2.13.0+cu130)
+Nov 05 15:34:43 ip-172-31-8-132 bash[2668]:   Downloading networkx-3.7-py3-none-any.whl.metadata (6.7 kB)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]: Collecting jinja2 (from torch==2.13.0+cu130)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]:   Downloading jinja2-3.1.6-py3-none-any.whl.metadata (2.9 kB)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]: Collecting fsspec>=0.8.5 (from torch==2.13.0+cu130)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]:   Downloading fsspec-2026.9.0-py3-none-any.whl.metadata (10 kB)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]: Collecting cuda-toolkit==13.0.3 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]:   Downloading cuda_toolkit-13.0.3.0-py2.py3-none-any.whl (2.5 kB)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]: Collecting cuda-bindings<14,>=13.0.3 (from torch==2.13.0+cu130)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]:   Downloading cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (2.5 kB)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]: Collecting nvidia-cudnn-cu13==9.20.0.48 (from torch==2.13.0+cu130)
+Nov 05 15:34:44 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cudnn_cu13-9.20.0.48-py3-none-manylinux_2_27_x86_64.whl (366.2 MB)
+Nov 05 15:34:45 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 366.2/366.2 MB 359.6 MB/s  0:00:01
+Nov 05 15:34:45 ip-172-31-8-132 bash[2668]: Collecting nvidia-cusparselt-cu13==0.8.1 (from torch==2.13.0+cu130)
+Nov 05 15:34:45 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cusparselt_cu13-0.8.1-py3-none-manylinux2014_x86_64.whl (170.1 MB)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 170.1/170.1 MB 393.3 MB/s  0:00:00
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]: Collecting nvidia-nccl-cu13==2.29.7 (from torch==2.13.0+cu130)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:   Downloading nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl.metadata (2.1 kB)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]: Collecting nvidia-nvshmem-cu13==3.4.5 (from torch==2.13.0+cu130)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:   Downloading nvidia_nvshmem_cu13-3.4.5-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (60.4 MB)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 60.4/60.4 MB 419.5 MB/s  0:00:00
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]: Collecting triton==3.7.1 (from torch==2.13.0+cu130)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:   Downloading triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.7 kB)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]: Collecting regex (from vllm==0.30.0)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:   Downloading regex-2026.9.29-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (40 kB)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]: Collecting cachetools (from vllm==0.30.0)
+Nov 05 15:34:46 ip-172-31-8-132 bash[2668]:   Downloading cachetools-7.2.8-py3-none-any.whl.metadata (5.5 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting psutil (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl.metadata (22 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting sentencepiece (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (34 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting requests>=2.26.0 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading requests-2.34.2-py3-none-any.whl.metadata (4.8 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting tqdm (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading tqdm-4.70.1-py3-none-any.whl.metadata (57 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting blake3 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading blake3-1.0.11-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting py-cpuinfo (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading py_cpuinfo-9.0.0-py3-none-any.whl.metadata (794 bytes)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting transformers>=5.10.4 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading transformers-5.22.1-py3-none-any.whl.metadata (31 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting huggingface_hub>=1.31.0 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading huggingface_hub-2.4.0-py3-none-any.whl.metadata (16 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting tokenizers>=0.21.1 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (9.8 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting safetensors>=0.6.2 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]: Collecting protobuf!=6.30.*,!=6.31.*,!=6.32.*,!=6.33.0.*,!=6.33.1.*,!=6.33.2.*,!=6.33.3.*,!=6.33.4.*,>=5.29.6 (from vllm==0.30.0)
+Nov 05 15:34:47 ip-172-31-8-132 bash[2668]:   Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl.metadata (595 bytes)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting fastapi<0.137.0,>=0.133.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading fastapi-0.136.3-py3-none-any.whl.metadata (27 kB)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting starlette>=1.0.1 (from vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading starlette-1.10.0-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting aiohttp>=3.13.3 (from vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting openai>=2.25.0 (from vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading openai-3.46.0-py3-none-any.whl.metadata (45 kB)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting pydantic>=2.12.0 (from vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading pydantic-2.14.3-py3-none-any.whl.metadata (141 kB)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]: Collecting prometheus_client>=0.18.0 (from vllm==0.30.0)
+Nov 05 15:34:48 ip-172-31-8-132 bash[2668]:   Downloading prometheus_client-0.26.0-py3-none-any.whl.metadata (2.1 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting pillow (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.1 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting prometheus-fastapi-instrumentator>=8.0.0 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading prometheus_fastapi_instrumentator-8.1.0-py3-none-any.whl.metadata (13 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting tiktoken>=0.6.0 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.7 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting lm-format-enforcer==0.11.3 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading lm_format_enforcer-0.11.3-py3-none-any.whl.metadata (17 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting llguidance<1.8.0,>=1.7.0 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading llguidance-1.7.6-cp39-abi3-manylinux_2_31_x86_64.whl.metadata (10 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting outlines_core==0.2.14 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading outlines_core-0.2.14-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (7.6 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting lark==1.2.2 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading lark-1.2.2-py3-none-any.whl.metadata (1.8 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting xgrammar<1.0.0,>=0.2.1 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading xgrammar-0.2.8-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (10 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting partial-json-parser (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading partial_json_parser-0.2.1.1.post7-py3-none-any.whl.metadata (6.1 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting jsonschema>=4.23.0 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading jsonschema-4.26.0-py3-none-any.whl.metadata (7.6 kB)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]: Collecting pyzmq>=25.0.0 (from vllm==0.30.0)
+Nov 05 15:34:49 ip-172-31-8-132 bash[2668]:   Downloading pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl.metadata (3.8 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting msgspec (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading msgspec-0.22.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.0 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting mistral_common>=1.11.6 (from mistral_common[image]>=1.11.6->vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading mistral_common-1.13.1-py3-none-any.whl.metadata (5.9 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting opencv-python-headless>=4.13.0 (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl.metadata (19 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting pyyaml (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.4 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Requirement already satisfied: six>=1.16.0 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from vllm==0.30.0) (1.17.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting setuptools>=77.0.3 (from torch==2.13.0+cu130)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading setuptools-80.10.2-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting einops (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading einops-0.8.2-py3-none-any.whl.metadata (13 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting compressed-tensors==0.17.0 (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading compressed_tensors-0.17.0-py3-none-any.whl.metadata (4.7 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting depyf==0.20.0 (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading depyf-0.20.0-py3-none-any.whl.metadata (7.3 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting cloudpickle (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading cloudpickle-3.1.2-py3-none-any.whl.metadata (7.1 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting watchfiles (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.9 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting python-json-logger (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading python_json_logger-4.2.0-py3-none-any.whl.metadata (2.9 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Requirement already satisfied: ninja in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from vllm==0.30.0) (1.13.2)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting pybase64 (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading pybase64-1.5.1-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl.metadata (11 kB)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]: Collecting cbor2 (from vllm==0.30.0)
+Nov 05 15:34:50 ip-172-31-8-132 bash[2668]:   Downloading cbor2-6.2.0.post2-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting ijson (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (23 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting setproctitle (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading setproctitle-1.3.8-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (10 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting openai-harmony>=0.0.3 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading openai_harmony-0.0.8-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (8.0 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting anthropic>=0.71.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading anthropic-2.5.0-py3-none-any.whl.metadata (3.6 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting model-hosting-container-standards<1.0.0,>=0.1.14 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading model_hosting_container_standards-0.1.16-py3-none-any.whl.metadata (24 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting mcp<3.0.0,>=2.0.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading mcp-2.3.0-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-sdk>=1.27.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl.metadata (1.6 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-api>=1.27.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_api-1.45.2-py3-none-any.whl.metadata (1.4 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-otlp>=1.27.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_otlp-1.45.2-py3-none-any.whl.metadata (2.4 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-semantic-conventions-ai>=0.4.1 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_semantic_conventions_ai-0.5.1-py3-none-any.whl.metadata (997 bytes)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting numba==0.65.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading numba-0.65.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.9 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting torchaudio==2.11.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading torchaudio-2.11.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (6.9 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting torchvision==0.28.0 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading torchvision-0.28.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.6 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting torchcodec>=0.14 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading torchcodec-0.17.0%2Bcu130-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (9.9 kB)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]: Collecting PyNvVideoCodec==2.0.4 (from vllm==0.30.0)
+Nov 05 15:34:51 ip-172-31-8-132 bash[2668]:   Downloading pynvvideocodec-2.0.4-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (5.3 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting flashinfer-python==0.6.18.post1 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading flashinfer_python-0.6.18.post1-py3-none-any.whl.metadata (11 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting apache-tvm-ffi==0.1.11 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading apache_tvm_ffi-0.1.11-cp312-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting tilelang==0.1.12 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading tilelang-0.1.12-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (15 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting nvidia-cudnn-frontend>=1.19.1 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cudnn_frontend-1.32.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (20 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting nvtx==0.2.15 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading nvtx-0.2.15-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.8 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting fastsafetensors>=0.3.3 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading fastsafetensors-0.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (4.3 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting instanttensor>=0.1.9 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading instanttensor-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (27 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting nvidia-cutlass-dsl==4.7.1 (from nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cutlass_dsl-4.7.1-py3-none-any.whl.metadata (2.8 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting quack-kernels==0.6.5 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading quack_kernels-0.6.5-py3-none-any.whl.metadata (834 bytes)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting tokenspeed-mla==0.1.8 (from vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading tokenspeed_mla-0.1.8-py3-none-manylinux_2_28_x86_64.whl.metadata (10 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting humming-kernels==0.1.12 (from humming-kernels[cu13]==0.1.12->vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading humming_kernels-0.1.12-py3-none-manylinux_2_28_x86_64.whl.metadata (4.0 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting msgpack (from mooncake-transfer-engine-cuda13==0.3.13.post1)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (8.3 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting loguru (from compressed-tensors==0.17.0->vllm==0.30.0)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading loguru-0.7.3-py3-none-any.whl.metadata (22 kB)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]: Collecting nvidia-cublas==13.1.1.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:52 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cublas-13.1.1.3-py3-none-manylinux_2_27_x86_64.whl (423.1 MB)
+Nov 05 15:34:53 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 423.1/423.1 MB 475.8 MB/s  0:00:00
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-nvrtc==13.0.88.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_nvrtc-13.0.88-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (90.2 MB)
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 90.2/90.2 MB 400.1 MB/s  0:00:00
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-runtime==13.0.96.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_runtime-13.0.96-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.2 MB)
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.2/2.2 MB 442.7 MB/s  0:00:00
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]: Collecting nvidia-cufft==12.0.0.61.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:54 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cufft-12.0.0.61-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (214.1 MB)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 214.1/214.1 MB 293.4 MB/s  0:00:00
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]: Collecting nvidia-nvjitlink<14,>=13.0.88 (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:   Downloading nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.8 kB)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]: Collecting nvidia-cufile==1.15.1.6.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cufile-1.15.1.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (1.2 MB)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 611.5 MB/s  0:00:00
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-cupti==13.0.85.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_cupti-13.0.85-py3-none-manylinux_2_25_x86_64.whl (10.7 MB)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.7/10.7 MB 478.0 MB/s  0:00:00
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]: Collecting nvidia-curand==10.4.0.35.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:   Downloading nvidia_curand-10.4.0.35-py3-none-manylinux_2_27_x86_64.whl (59.5 MB)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 59.5/59.5 MB 459.4 MB/s  0:00:00
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]: Collecting nvidia-cusolver==12.0.4.66.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:55 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cusolver-12.0.4.66-py3-none-manylinux_2_27_x86_64.whl (200.9 MB)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 200.9/200.9 MB 443.3 MB/s  0:00:00
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]: Collecting nvidia-cusparse==12.6.3.3.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cusparse-12.6.3.3-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (145.9 MB)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:      ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 145.9/145.9 MB 460.6 MB/s  0:00:00
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]: Collecting nvidia-nvtx==13.0.85.* (from cuda-toolkit[cublas,cudart,cufft,cufile,cupti,curand,cusolver,cusparse,nvjitlink,nvrtc,nvtx]==13.0.3; platform_system == "Linux"->torch==2.13.0+cu130)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:   Downloading nvidia_nvtx-13.0.85-py3-none-manylinux1_x86_64.manylinux_2_5_x86_64.whl (148 kB)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]: Collecting astor (from depyf==0.20.0->vllm==0.30.0)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:   Downloading astor-0.8.1-py2.py3-none-any.whl.metadata (4.2 kB)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]: Collecting dill (from depyf==0.20.0->vllm==0.30.0)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:   Downloading dill-0.4.1-py3-none-any.whl.metadata (10 kB)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]: Collecting click (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:56 ip-172-31-8-132 bash[2668]:   Downloading click-8.5.0-py3-none-any.whl.metadata (2.6 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting cuda-python>=12.0 (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading cuda_python-13.5.0-py3-none-any.whl.metadata (6.8 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting cuda-tile>=1.4.0 (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading cuda_tile-1.8.0-cp312-cp312-manylinux2014_x86_64.whl.metadata (7.3 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nccl4py>=0.3.1 (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nccl4py-0.6.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.2 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-ml-py (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_ml_py-13.615.71-py3-none-any.whl.metadata (9.7 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Requirement already satisfied: packaging>=24.2 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from flashinfer-python==0.6.18.post1->vllm==0.30.0) (26.3)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting tabulate (from flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading tabulate-0.10.0-py3-none-any.whl.metadata (40 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-cccl (from humming-kernels[cu13]==0.1.12->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-nvcc (from humming-kernels[cu13]==0.1.12->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_nvcc-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.9 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting interegular>=0.3.2 (from lm-format-enforcer==0.11.3->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading interegular-0.3.3-py37-none-any.whl.metadata (3.0 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting llvmlite<0.48,>=0.47.0dev0 (from numba==0.65.0->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading llvmlite-0.47.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (5.0 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting numpy
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading numpy-2.4.6-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (6.6 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cutlass-dsl-libs-base==4.7.1 (from nvidia-cutlass-dsl==4.7.1->nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cutlass_dsl_libs_base-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (2.9 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cutlass-dsl-libs-cu12==4.7.1 (from nvidia-cutlass-dsl==4.7.1->nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cutlass_dsl_libs_cu12-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (2.9 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-nvdisasm<14,>=13.3 (from nvidia-cutlass-dsl-libs-base==4.7.1->nvidia-cutlass-dsl==4.7.1->nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_nvdisasm-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.9 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cutlass-dsl-libs-core==4.7.1 (from nvidia-cutlass-dsl-libs-base==4.7.1->nvidia-cutlass-dsl==4.7.1->nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cutlass_dsl_libs_core-4.7.1-py3-none-any.whl.metadata (2.8 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting nvidia-cutlass-dsl-libs-cu13==4.7.1 (from nvidia-cutlass-dsl[cu13]==4.7.1->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cutlass_dsl_libs_cu13-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl.metadata (2.9 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting torch-c-dlpack-ext (from quack-kernels==0.6.5->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading torch_c_dlpack_ext-0.1.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (14 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting ml-dtypes (from tilelang==0.1.12->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading ml_dtypes-0.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (8.8 kB)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting z3-solver<4.15.5,>=4.13.0 (from tilelang==0.1.12->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (602 bytes)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]: Collecting tokenspeed-triton>=3.7.10.post20260531 (from tokenspeed-mla==0.1.8->vllm==0.30.0)
+Nov 05 15:34:57 ip-172-31-8-132 bash[2668]:   Downloading tokenspeed_triton-3.9.10.post20261028-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (1.0 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting cuda-pathfinder>=1.4.2 (from cuda-bindings<14,>=13.0.3->torch==2.13.0+cu130)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading cuda_pathfinder-1.8.5-py3-none-any.whl.metadata (1.9 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting typing-inspection>=0.4.2 (from fastapi<0.137.0,>=0.133.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading typing_inspection-0.4.5-py3-none-any.whl.metadata (2.6 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting annotated-doc>=0.0.2 (from fastapi<0.137.0,>=0.133.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading annotated_doc-0.0.5-py3-none-any.whl.metadata (6.5 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting fastapi-cli>=0.0.8 (from fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading fastapi_cli-0.0.32-py3-none-any.whl.metadata (6.7 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting fastar>=0.9.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading fastar-0.12.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting httpx<1.0.0,>=0.23.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading httpx-0.28.1-py3-none-any.whl.metadata (7.1 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting python-multipart>=0.0.18 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading python_multipart-0.0.33-py3-none-any.whl.metadata (6.3 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting email-validator>=2.0.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading email_validator-2.3.0-py3-none-any.whl.metadata (26 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting uvicorn>=0.12.0 (from uvicorn[standard]>=0.12.0; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading uvicorn-0.54.0-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting pydantic-settings>=2.0.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading pydantic_settings-2.16.2-py3-none-any.whl.metadata (4.0 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting pydantic-extra-types>=2.0.0 (from fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading pydantic_extra_types-2.11.1-py3-none-any.whl.metadata (4.2 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting anyio (from httpx<1.0.0,>=0.23.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading anyio-4.16.0-py3-none-any.whl.metadata (4.7 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting certifi (from httpx<1.0.0,>=0.23.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading certifi-2026.10.23-py3-none-any.whl.metadata (2.5 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting httpcore==1.* (from httpx<1.0.0,>=0.23.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading httpcore-1.0.9-py3-none-any.whl.metadata (21 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting idna (from httpx<1.0.0,>=0.23.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading idna-3.20-py3-none-any.whl.metadata (7.2 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting h11>=0.16 (from httpcore==1.*->httpx<1.0.0,>=0.23.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading h11-0.16.0-py3-none-any.whl.metadata (8.3 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting httpx2>=2.10.0 (from mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading httpx2-2.16.0-py3-none-any.whl.metadata (10 kB)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]: Collecting mcp-types==2.3.0 (from mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:34:58 ip-172-31-8-132 bash[2668]:   Downloading mcp_types-2.3.0-py3-none-any.whl.metadata (1.9 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting pyjwt>=2.10.1 (from pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading pyjwt-2.15.1-py3-none-any.whl.metadata (3.5 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting sse-starlette>=3.0.0 (from mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading sse_starlette-3.6.0-py3-none-any.whl.metadata (15 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Requirement already satisfied: jmespath in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from model-hosting-container-standards<1.0.0,>=0.1.14->vllm==0.30.0) (1.1.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting supervisor>=4.2.0 (from model-hosting-container-standards<1.0.0,>=0.1.14->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading supervisor-4.3.0-py2.py3-none-any.whl.metadata (87 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting iniconfig>=2 (from pytest)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading iniconfig-2.3.1-py3-none-any.whl.metadata (2.8 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting pluggy<2,>=1.6 (from pytest)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading pluggy-1.7.0-py3-none-any.whl.metadata (5.0 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting pygments>=2.15 (from pytest)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading pygments-2.21.0-py3-none-any.whl.metadata (2.5 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Requirement already satisfied: botocore<1.44.0,>=1.43.124 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from boto3) (1.43.124)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Requirement already satisfied: s3transfer<0.20.0,>=0.19.0 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from boto3) (0.19.3)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Requirement already satisfied: python-dateutil<3.0.0,>=2.1 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from botocore<1.44.0,>=1.43.124->boto3) (2.9.0.post0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Requirement already satisfied: urllib3!=2.2.0,<3,>=1.25.4 in /home/ubuntu/cs243-venv/lib/python3.12/site-packages (from botocore<1.44.0,>=1.43.124->boto3) (2.8.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting aiohappyeyeballs>=2.5.0 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl.metadata (5.9 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting aiosignal>=1.4.0 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading aiosignal-1.4.0-py3-none-any.whl.metadata (3.7 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting attrs>=17.3.0 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading attrs-26.1.0-py3-none-any.whl.metadata (8.8 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting frozenlist>=1.1.1 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (20 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting multidict<8.0,>=4.5 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (6.1 kB)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]: Collecting propcache>=0.2.0 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:34:59 ip-172-31-8-132 bash[2668]:   Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (25 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting yarl<2.0,>=1.25.1 (from aiohttp>=3.13.3->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (111 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting docstring-parser<1,>=0.15 (from anthropic>=0.71.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading docstring_parser-0.18.0-py3-none-any.whl.metadata (3.5 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting jiter<1,>=0.4.0 (from anthropic>=0.71.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading jiter-0.18.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (5.2 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting sniffio<2,>=1 (from anthropic>=0.71.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading sniffio-1.3.1-py3-none-any.whl.metadata (3.9 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting httpcore2==2.16.0 (from httpx2>=2.10.0->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading httpcore2-2.16.0-py3-none-any.whl.metadata (27 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting truststore>=0.10 (from httpx2>=2.10.0->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading truststore-0.10.5-py3-none-any.whl.metadata (4.5 kB)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]: Collecting annotated-types>=0.6.0 (from pydantic>=2.12.0->vllm==0.30.0)
+Nov 05 15:35:00 ip-172-31-8-132 bash[2668]:   Downloading annotated_types-0.8.0-py3-none-any.whl.metadata (15 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting pydantic-core==2.50.4 (from pydantic>=2.12.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (6.6 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting cuda-core~=1.2.0 (from cuda-python>=12.0->flashinfer-python==0.6.18.post1->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading cuda_core-1.2.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl.metadata (3.4 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting dnspython>=2.0.0 (from email-validator>=2.0.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading dnspython-2.9.2-py3-none-any.whl.metadata (5.8 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting typer>=0.16.0 (from fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading typer-0.27.3-py3-none-any.whl.metadata (16 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting rich-toolkit>=0.14.8 (from fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading rich_toolkit-0.20.6-py3-none-any.whl.metadata (3.0 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting fastapi-cloud-cli>=0.1.1 (from fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading fastapi_cloud_cli-0.26.0-py3-none-any.whl.metadata (3.1 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting rignore>=0.5.1 (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading rignore-0.8.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.2 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting sentry-sdk>=2.20.0 (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading sentry_sdk-2.74.0-py3-none-any.whl.metadata (11 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting detect-installer>=0.1.0 (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading detect_installer-0.2.1-py3-none-any.whl.metadata (1.2 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting agent-detector>=1.1.0 (from fastapi-cloud-cli>=0.1.1->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading agent_detector-2.0.0-py3-none-any.whl.metadata (6.6 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting hf-xet<2.0.0,>=1.6.0 (from huggingface_hub>=1.31.0->vllm==0.30.0)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (4.9 kB)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]: Collecting MarkupSafe>=2.0 (from jinja2->torch==2.13.0+cu130)
+Nov 05 15:35:01 ip-172-31-8-132 bash[2668]:   Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (2.7 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting jsonschema-specifications>=2023.03.6 (from jsonschema>=4.23.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl.metadata (2.9 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting referencing>=0.28.4 (from jsonschema>=4.23.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading referencing-0.37.0-py3-none-any.whl.metadata (2.8 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting rpds-py>=0.25.0 (from jsonschema>=4.23.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl.metadata (4.1 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting numpy
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (62 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting nvidia-cudnn-frontend>=1.19.1 (from vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cudnn_frontend-1.32.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (20 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: INFO: pip is looking at multiple versions of nvidia-cudnn-frontend to determine which version is compatible with other requirements. This could take a while.
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cudnn_frontend-1.32.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (20 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cudnn_frontend-1.31.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl.metadata (17 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-otlp-proto-grpc==1.45.2 (from opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_otlp_proto_grpc-1.45.2-py3-none-any.whl.metadata (2.6 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-otlp-proto-http==1.45.2 (from opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl.metadata (3.0 kB)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]: Collecting googleapis-common-protos~=1.57 (from opentelemetry-exporter-otlp-proto-grpc==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:02 ip-172-31-8-132 bash[2668]:   Downloading googleapis_common_protos-1.76.0-py3-none-any.whl.metadata (8.5 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting grpcio<2.0.0,>=1.63.2 (from opentelemetry-exporter-otlp-proto-grpc==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading grpcio-1.85.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (3.8 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-otlp-common==0.66b2 (from opentelemetry-exporter-otlp-proto-grpc==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl.metadata (1.9 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-otlp-proto-common==1.45.2 (from opentelemetry-exporter-otlp-proto-grpc==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl.metadata (1.8 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-proto==1.45.2 (from opentelemetry-exporter-otlp-proto-grpc==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_proto-1.45.2-py3-none-any.whl.metadata (2.3 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-exporter-http-transport==0.66b2 (from opentelemetry-exporter-http-transport[requests]==0.66b2->opentelemetry-exporter-otlp-proto-http==1.45.2->opentelemetry-exporter-otlp>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl.metadata (2.3 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting opentelemetry-semantic-conventions==0.66b2 (from opentelemetry-sdk>=1.27.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl.metadata (2.4 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting charset_normalizer<4,>=2 (from requests>=2.26.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (46 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting pycountry>=23 (from pydantic-extra-types[pycountry]>=2.10.5->mistral_common>=1.11.6->mistral_common[image]>=1.11.6->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading pycountry-26.2.16-py3-none-any.whl.metadata (12 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting python-dotenv>=1.2.2 (from pydantic-settings>=2.0.0->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading python_dotenv-1.2.4-py3-none-any.whl.metadata (29 kB)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]: Collecting cryptography>=3.4.0 (from pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:35:03 ip-172-31-8-132 bash[2668]:   Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl.metadata (4.4 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting cffi>=2.0.0 (from cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (2.5 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting pycparser (from cffi>=2.0.0->cryptography>=3.4.0->pyjwt[crypto]>=2.10.1->mcp<3.0.0,>=2.0.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading pycparser-3.12-py3-none-any.whl.metadata (9.7 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting rich>=13.7.1 (from rich-toolkit>=0.14.8->fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading rich-15.0.0-py3-none-any.whl.metadata (18 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting markdown-it-py>=2.2.0 (from rich>=13.7.1->rich-toolkit>=0.14.8->fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading markdown_it_py-4.2.0-py3-none-any.whl.metadata (7.4 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting mdurl~=0.1 (from markdown-it-py>=2.2.0->rich>=13.7.1->rich-toolkit>=0.14.8->fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading mdurl-0.1.2-py3-none-any.whl.metadata (1.6 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting mpmath<1.4,>=1.1.0 (from sympy>=1.13.3->torch==2.13.0+cu130)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading mpmath-1.3.0-py3-none-any.whl.metadata (8.6 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting shellingham>=1.3.0 (from typer>=0.16.0->fastapi-cli>=0.0.8->fastapi-cli[standard]>=0.0.8; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading shellingham-1.5.4-py2.py3-none-any.whl.metadata (3.5 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting httptools>=0.8.0 (from uvicorn[standard]>=0.12.0; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (3.5 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting uvloop>=0.15.1 (from uvicorn[standard]>=0.12.0; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl.metadata (5.1 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting websockets>=13.0 (from uvicorn[standard]>=0.12.0; extra == "standard"->fastapi[standard]<0.137.0,>=0.133.0->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl.metadata (6.3 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting nvidia-nvvm (from nvidia-cuda-nvcc->humming-kernels[cu13]==0.1.12->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading nvidia_nvvm-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl.metadata (1.7 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Collecting nvidia-cuda-crt (from nvidia-cuda-nvcc->humming-kernels[cu13]==0.1.12->vllm==0.30.0)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]:   Downloading nvidia_cuda_crt-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl.metadata (1.7 kB)
+Nov 05 15:35:04 ip-172-31-8-132 bash[2668]: Downloading torch-2.13.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl (526.5 MB)
+Nov 05 15:35:12 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 526.5/526.5 MB 42.3 MB/s  0:00:07
+Nov 05 15:35:12 ip-172-31-8-132 bash[2668]: Downloading vllm-0.30.0-cp38-abi3-manylinux_2_28_x86_64.whl (314.9 MB)
+Nov 05 15:35:15 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 314.9/314.9 MB 81.0 MB/s  0:00:03
+Nov 05 15:35:15 ip-172-31-8-132 bash[2668]: Downloading mooncake_transfer_engine_cuda13-0.3.13.post1-cp312-cp312-manylinux_2_28_x86_64.whl (97.9 MB)
+Nov 05 15:35:17 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 97.9/97.9 MB 46.0 MB/s  0:00:02
+Nov 05 15:35:17 ip-172-31-8-132 bash[2668]: Downloading apache_tvm_ffi-0.1.11-cp312-abi3-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (2.7 MB)
+Nov 05 15:35:17 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 14.8 MB/s  0:00:00
+Nov 05 15:35:17 ip-172-31-8-132 bash[2668]: Downloading compressed_tensors-0.17.0-py3-none-any.whl (211 kB)
+Nov 05 15:35:17 ip-172-31-8-132 bash[2668]: Downloading depyf-0.20.0-py3-none-any.whl (39 kB)
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]: Downloading flashinfer_python-0.6.18.post1-py3-none-any.whl (18.3 MB)
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 18.3/18.3 MB 42.1 MB/s  0:00:00
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]: Downloading humming_kernels-0.1.12-py3-none-manylinux_2_28_x86_64.whl (322 kB)
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]: Downloading lark-1.2.2-py3-none-any.whl (111 kB)
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]: Downloading lm_format_enforcer-0.11.3-py3-none-any.whl (45 kB)
+Nov 05 15:35:18 ip-172-31-8-132 bash[2668]: Downloading numba-0.65.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (3.8 MB)
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.8/3.8 MB 20.7 MB/s  0:00:00
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]: Downloading nvidia_cutlass_dsl-4.7.1-py3-none-any.whl (10 kB)
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]: Downloading nvidia_cutlass_dsl_libs_base-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl (2.8 MB)
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.8/2.8 MB 14.2 MB/s  0:00:00
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]: Downloading nvidia_cutlass_dsl_libs_core-4.7.1-py3-none-any.whl (1.2 MB)
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 5.9 MB/s  0:00:00
+Nov 05 15:35:19 ip-172-31-8-132 bash[2668]: Downloading nvidia_cutlass_dsl_libs_cu12-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl (88.7 MB)
+Nov 05 15:35:21 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 88.7/88.7 MB 52.0 MB/s  0:00:01
+Nov 05 15:35:21 ip-172-31-8-132 bash[2668]: Downloading nvidia_cutlass_dsl_libs_cu13-4.7.1-cp312-cp312-manylinux_2_28_x86_64.whl (88.3 MB)
+Nov 05 15:35:22 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 88.3/88.3 MB 62.3 MB/s  0:00:01
+Nov 05 15:35:22 ip-172-31-8-132 bash[2668]: Downloading nvidia_nccl_cu13-2.29.7-py3-none-manylinux_2_18_x86_64.whl (206.0 MB)
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 206.0/206.0 MB 79.5 MB/s  0:00:02
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]: Downloading nvtx-0.2.15-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (806 kB)
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 806.2/806.2 kB 59.3 MB/s  0:00:00
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]: Downloading outlines_core-0.2.14-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (2.3 MB)
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 127.6 MB/s  0:00:00
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]: Downloading pynvvideocodec-2.0.4-cp312-cp312-manylinux_2_28_x86_64.whl (43.2 MB)
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 43.2/43.2 MB 114.1 MB/s  0:00:00
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]: Downloading quack_kernels-0.6.5-py3-none-any.whl (729 kB)
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 729.6/729.6 kB 59.0 MB/s  0:00:00
+Nov 05 15:35:25 ip-172-31-8-132 bash[2668]: Downloading tilelang-0.1.12-cp38-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (50.5 MB)
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 50.5/50.5 MB 110.5 MB/s  0:00:00
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]: Downloading tokenspeed_mla-0.1.8-py3-none-manylinux_2_28_x86_64.whl (755 kB)
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 755.8/755.8 kB 64.3 MB/s  0:00:00
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]: Downloading torchaudio-2.11.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl (1.7 MB)
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 153.3 MB/s  0:00:00
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]: Downloading torchvision-0.28.0%2Bcu130-cp312-cp312-manylinux_2_28_x86_64.whl (7.7 MB)
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.7/7.7 MB 214.7 MB/s  0:00:00
+Nov 05 15:35:26 ip-172-31-8-132 bash[2668]: Downloading triton-3.7.1-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (197.1 MB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 197.1/197.1 MB 151.1 MB/s  0:00:01
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading cuda_bindings-13.5.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (8.4 MB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.4/8.4 MB 117.1 MB/s  0:00:00
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading fastapi-0.136.3-py3-none-any.whl (117 kB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading httpx-0.28.1-py3-none-any.whl (73 kB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading httpcore-1.0.9-py3-none-any.whl (78 kB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading llguidance-1.7.6-cp39-abi3-manylinux_2_31_x86_64.whl (3.1 MB)
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.1/3.1 MB 129.3 MB/s  0:00:00
+Nov 05 15:35:27 ip-172-31-8-132 bash[2668]: Downloading llvmlite-0.47.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (56.3 MB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 56.3/56.3 MB 146.4 MB/s  0:00:00
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading mcp-2.3.0-py3-none-any.whl (368 kB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading mcp_types-2.3.0-py3-none-any.whl (69 kB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading model_hosting_container_standards-0.1.16-py3-none-any.whl (125 kB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading nvidia_cuda_nvdisasm-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (5.2 MB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 5.2/5.2 MB 179.5 MB/s  0:00:00
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading nvidia_nvjitlink-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (46.6 MB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 46.6/46.6 MB 134.7 MB/s  0:00:00
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading setuptools-80.10.2-py3-none-any.whl (1.1 MB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.1/1.1 MB 101.3 MB/s  0:00:00
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading xgrammar-0.2.8-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.3 MB)
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 74.3 MB/s  0:00:00
+Nov 05 15:35:28 ip-172-31-8-132 bash[2668]: Downloading z3_solver-4.15.4.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (29.3 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 29.3/29.3 MB 116.9 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading posix_ipc-1.3.2-cp312-cp312-manylinux_2_5_x86_64.manylinux1_x86_64.manylinux_2_17_x86_64.manylinux2014_x86_64.whl (52 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading wrapt-2.5.2-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (250 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading pytest-9.2.0-py3-none-any.whl (411 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading pluggy-1.7.0-py3-none-any.whl (27 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading aiohttp-3.14.5-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (1.9 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.9/1.9 MB 215.8 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading multidict-7.2.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (516 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading yarl-1.25.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (117 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading aiohappyeyeballs-2.7.1-py3-none-any.whl (15 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading aiosignal-1.4.0-py3-none-any.whl (7.5 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading annotated_doc-0.0.5-py3-none-any.whl (5.3 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading anthropic-2.5.0-py3-none-any.whl (2.4 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 223.2 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading anyio-4.16.0-py3-none-any.whl (134 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading docstring_parser-0.18.0-py3-none-any.whl (22 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading httpx2-2.16.0-py3-none-any.whl (97 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading httpcore2-2.16.0-py3-none-any.whl (85 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading jiter-0.18.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (336 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_api-1.45.2-py3-none-any.whl (60 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading pydantic-2.14.3-py3-none-any.whl (494 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading pydantic_core-2.50.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (2.3 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.3/2.3 MB 167.2 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading sniffio-1.3.1-py3-none-any.whl (10 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading typing_extensions-4.16.0-py3-none-any.whl (45 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading annotated_types-0.8.0-py3-none-any.whl (13 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading attrs-26.1.0-py3-none-any.whl (67 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading cuda_pathfinder-1.8.5-py3-none-any.whl (62 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading cuda_python-13.5.0-py3-none-any.whl (7.6 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading cuda_core-1.2.2-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (6.6 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 173.4 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading cuda_tile-1.8.0-cp312-cp312-manylinux2014_x86_64.whl (534 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 534.5/534.5 kB 62.5 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading email_validator-2.3.0-py3-none-any.whl (35 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading dnspython-2.9.2-py3-none-any.whl (360 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading fastapi_cli-0.0.32-py3-none-any.whl (14 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading fastapi_cloud_cli-0.26.0-py3-none-any.whl (108 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading agent_detector-2.0.0-py3-none-any.whl (9.4 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading detect_installer-0.2.1-py3-none-any.whl (5.4 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading fastar-0.12.0-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (808 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 808.1/808.1 kB 60.8 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading fastsafetensors-0.5.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (2.7 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.7/2.7 MB 142.1 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading filelock-4.2.9-py3-none-any.whl (164 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading frozenlist-1.8.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (242 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading fsspec-2026.9.0-py3-none-any.whl (221 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading h11-0.16.0-py3-none-any.whl (37 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading huggingface_hub-2.4.0-py3-none-any.whl (857 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 857.0/857.0 kB 85.9 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading click-8.5.0-py3-none-any.whl (125 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading hf_xet-1.8.0-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.3 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.3/4.3 MB 153.6 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading idna-3.20-py3-none-any.whl (69 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading iniconfig-2.3.1-py3-none-any.whl (7.6 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading instanttensor-0.2.2-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (6.5 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.5/6.5 MB 117.4 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading interegular-0.3.3-py37-none-any.whl (23 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading jinja2-3.1.6-py3-none-any.whl (134 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading jsonschema-4.26.0-py3-none-any.whl (90 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading jsonschema_specifications-2025.9.1-py3-none-any.whl (18 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading markupsafe-3.0.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (22 kB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading mistral_common-1.13.1-py3-none-any.whl (6.6 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.6/6.6 MB 88.5 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading numpy-2.3.5-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (16.6 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 16.6/16.6 MB 88.5 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading nccl4py-0.6.0-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (3.7 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.7/3.7 MB 112.8 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading networkx-3.7-py3-none-any.whl (2.1 MB)
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.1/2.1 MB 218.8 MB/s  0:00:00
+Nov 05 15:35:29 ip-172-31-8-132 bash[2668]: Downloading nvidia_cudnn_frontend-1.31.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (10.2 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.2/10.2 MB 171.6 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading openai-3.46.0-py3-none-any.whl (2.4 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 2.4/2.4 MB 120.3 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading openai_harmony-0.0.8-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.0 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.0/3.0 MB 57.2 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opencv_python_headless-5.0.0.93-cp37-abi3-manylinux_2_28_x86_64.whl (61.2 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 61.2/61.2 MB 271.0 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_otlp-1.45.2-py3-none-any.whl (6.7 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_otlp_proto_grpc-1.45.2-py3-none-any.whl (19 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_otlp_common-0.66b2-py3-none-any.whl (12 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_otlp_proto_common-1.45.2-py3-none-any.whl (15 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_otlp_proto_http-1.45.2-py3-none-any.whl (22 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_exporter_http_transport-0.66b2-py3-none-any.whl (12 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_proto-1.45.2-py3-none-any.whl (72 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading googleapis_common_protos-1.76.0-py3-none-any.whl (307 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading grpcio-1.85.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (7.4 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.4/7.4 MB 229.0 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_sdk-1.45.2-py3-none-any.whl (141 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_semantic_conventions-0.66b2-py3-none-any.whl (206 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading protobuf-7.36.2-cp310-abi3-manylinux2014_x86_64.whl (343 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading requests-2.34.2-py3-none-any.whl (73 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading charset_normalizer-3.5.2-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (257 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading certifi-2026.10.23-py3-none-any.whl (135 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading opentelemetry_semantic_conventions_ai-0.5.1-py3-none-any.whl (11 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pillow-13.0.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (7.1 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 7.1/7.1 MB 233.0 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading prometheus_client-0.26.0-py3-none-any.whl (64 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading prometheus_fastapi_instrumentator-8.1.0-py3-none-any.whl (19 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading starlette-1.10.0-py3-none-any.whl (80 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading propcache-0.5.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (250 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pydantic_extra_types-2.11.1-py3-none-any.whl (79 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pycountry-26.2.16-py3-none-any.whl (8.0 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 8.0/8.0 MB 243.2 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pydantic_settings-2.16.2-py3-none-any.whl (81 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pygments-2.21.0-py3-none-any.whl (1.3 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.3/1.3 MB 75.5 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pyjwt-2.15.1-py3-none-any.whl (33 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading cryptography-50.0.2-cp311-abi3-manylinux_2_34_x86_64.whl (4.8 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.8/4.8 MB 258.1 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading cffi-2.1.1-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (221 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading python_dotenv-1.2.4-py3-none-any.whl (23 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading python_multipart-0.0.33-py3-none-any.whl (32 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pyyaml-6.0.3-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.9/807.9 kB 94.8 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading pyzmq-27.3.0-cp312-abi3-manylinux_2_26_x86_64.manylinux_2_28_x86_64.whl (855 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 855.2/855.2 kB 101.1 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading referencing-0.37.0-py3-none-any.whl (26 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading rich_toolkit-0.20.6-py3-none-any.whl (39 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading rich-15.0.0-py3-none-any.whl (310 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading markdown_it_py-4.2.0-py3-none-any.whl (91 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading mdurl-0.1.2-py3-none-any.whl (10.0 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading rignore-0.8.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (927 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 927.8/927.8 kB 90.5 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading rpds_py-2026.9.1-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (371 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading safetensors-0.8.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (516 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading sentry_sdk-2.74.0-py3-none-any.whl (549 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 549.8/549.8 kB 55.4 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading sse_starlette-3.6.0-py3-none-any.whl (17 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading supervisor-4.3.0-py2.py3-none-any.whl (320 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading sympy-1.14.0-py3-none-any.whl (6.3 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 6.3/6.3 MB 161.0 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading mpmath-1.3.0-py3-none-any.whl (536 kB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 536.2/536.2 kB 28.4 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading tiktoken-0.14.0-cp312-cp312-manylinux_2_28_x86_64.whl (1.2 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.2/1.2 MB 108.2 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading tokenizers-0.23.3-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (3.4 MB)
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 3.4/3.4 MB 245.8 MB/s  0:00:00
+Nov 05 15:35:30 ip-172-31-8-132 bash[2668]: Downloading tokenspeed_triton-3.9.10.post20261028-cp312-abi3-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (94.9 MB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 94.9/94.9 MB 109.2 MB/s  0:00:00
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading torchcodec-0.17.0%2Bcu130-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (10.0 MB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 10.0/10.0 MB 143.6 MB/s  0:00:00
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading tqdm-4.70.1-py3-none-any.whl (80 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading transformers-5.22.1-py3-none-any.whl (13.1 MB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 13.1/13.1 MB 142.0 MB/s  0:00:00
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading regex-2026.9.29-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (807 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 807.8/807.8 kB 110.5 MB/s  0:00:00
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading truststore-0.10.5-py3-none-any.whl (19 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading typer-0.27.3-py3-none-any.whl (123 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading shellingham-1.5.4-py2.py3-none-any.whl (9.8 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading typing_inspection-0.4.5-py3-none-any.whl (14 kB)
+Nov 05 15:35:31 ip-172-31-8-132 bash[2668]: Downloading uvicorn-0.54.0-py3-none-any.whl (87 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading httptools-0.9.0-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (552 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 552.8/552.8 kB 58.6 MB/s  0:00:00
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading uvloop-0.23.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (4.5 MB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.5/4.5 MB 288.7 MB/s  0:00:00
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading watchfiles-1.3.0-cp310-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (458 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading websockets-17.4-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (226 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading astor-0.8.1-py2.py3-none-any.whl (27 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading blake3-1.0.11-cp312-cp312-manylinux_2_17_x86_64.manylinux2014_x86_64.whl (381 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading cachetools-7.2.8-py3-none-any.whl (19 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading cbor2-6.2.0.post2-cp312-cp312-manylinux_2_28_x86_64.whl (465 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading cloudpickle-3.1.2-py3-none-any.whl (22 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading dill-0.4.1-py3-none-any.whl (120 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading einops-0.8.2-py3-none-any.whl (65 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading ijson-3.6.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (150 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading loguru-0.7.3-py3-none-any.whl (61 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading ml_dtypes-0.6.0-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (409 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading msgpack-1.2.4-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (475 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading msgspec-0.22.0-cp312-cp312-manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_28_x86_64.whl (230 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading nvidia_cuda_cccl-13.3.5.0.6-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (4.1 MB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 4.1/4.1 MB 274.5 MB/s  0:00:00
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading nvidia_cuda_nvcc-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (47.0 MB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 47.0/47.0 MB 103.0 MB/s  0:00:00
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading nvidia_cuda_crt-13.5.37-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl (166 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading nvidia_ml_py-13.615.71-py3-none-any.whl (58 kB)
+Nov 05 15:35:32 ip-172-31-8-132 bash[2668]: Downloading nvidia_nvvm-13.5.37-py3-none-manylinux2010_x86_64.manylinux_2_12_x86_64.whl (75.1 MB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 75.1/75.1 MB 46.1 MB/s  0:00:01
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading partial_json_parser-0.2.1.1.post7-py3-none-any.whl (10 kB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading psutil-7.2.2-cp36-abi3-manylinux2010_x86_64.manylinux_2_12_x86_64.manylinux_2_28_x86_64.whl (155 kB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading py_cpuinfo-9.0.0-py3-none-any.whl (22 kB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading pybase64-1.5.1-cp312-cp312-manylinux1_x86_64.manylinux2014_x86_64.manylinux_2_17_x86_64.manylinux_2_5_x86_64.whl (94 kB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading pycparser-3.12-py3-none-any.whl (62 kB)
+Nov 05 15:35:34 ip-172-31-8-132 bash[2668]: Downloading python_json_logger-4.2.0-py3-none-any.whl (14 kB)
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]: Downloading sentencepiece-0.2.3-cp312-cp312-manylinux_2_27_x86_64.manylinux_2_28_x86_64.whl (1.7 MB)
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 1.7/1.7 MB 8.8 MB/s  0:00:00
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]: Downloading setproctitle-1.3.8-cp312-cp312-manylinux1_x86_64.manylinux_2_28_x86_64.manylinux_2_5_x86_64.whl (32 kB)
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]: Downloading tabulate-0.10.0-py3-none-any.whl (39 kB)
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]: Downloading torch_c_dlpack_ext-0.1.5-cp312-cp312-manylinux_2_24_x86_64.manylinux_2_28_x86_64.whl (897 kB)
+Nov 05 15:35:35 ip-172-31-8-132 bash[2668]:    ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ 897.8/897.8 kB 4.8 MB/s  0:00:00
+Nov 05 15:35:38 ip-172-31-8-132 bash[2668]: Installing collected packages: z3-solver, torchaudio, supervisor, py-cpuinfo, posix_ipc, nvtx, nvidia-ml-py, nvidia-cusparselt-cu13, mpmath, cuda-toolkit, wrapt, websockets, uvloop, typing-extensions, truststore, triton, tqdm, torchcodec, tokenspeed-triton, tabulate, sympy, sniffio, shellingham, setuptools, setproctitle, sentencepiece, safetensors, rpds-py, rignore, regex, pyzmq, pyyaml, python-multipart, python-json-logger, python-dotenv, PyNvVideoCodec, pyjwt, pygments, pycparser, pycountry, pybase64, psutil, protobuf, propcache, prometheus_client, pluggy, pillow, partial-json-parser, outlines_core, nvidia-nvvm, nvidia-nvtx, nvidia-nvshmem-cu13, nvidia-nvjitlink, nvidia-nccl-cu13, nvidia-curand, nvidia-cufile, nvidia-cuda-runtime, nvidia-cuda-nvrtc, nvidia-cuda-nvdisasm, nvidia-cuda-cupti, nvidia-cuda-crt, nvidia-cuda-cccl, numpy, networkx, multidict, msgspec, msgpack, mdurl, MarkupSafe, loguru, llvmlite, llguidance, lark, jiter, interegular, iniconfig, ijson, idna, httptools, hf-xet, h11, fsspec, frozenlist, filelock, fastar, einops, docstring-parser, dnspython, dill, detect-installer, cuda-pathfinder, cloudpickle, click, charset_normalizer, certifi, cbor2, cachetools, blake3, attrs, astor, annotated-types, annotated-doc, aiohappyeyeballs, agent-detector, yarl, uvicorn, typing-inspection, sentry-sdk, requests, referencing, pytest, pydantic-core, opentelemetry-proto, opentelemetry-api, opencv-python-headless, nvidia-cusparse, nvidia-cufft, nvidia-cuda-nvcc, nvidia-cublas, numba, ml-dtypes, markdown-it-py, jinja2, httpcore2, httpcore, grpcio, googleapis-common-protos, email-validator, depyf, cuda-tile, cuda-core, cuda-bindings, cffi, apache-tvm-ffi, anyio, aiosignal, watchfiles, tiktoken, starlette, rich, pydantic, opentelemetry-semantic-conventions, opentelemetry-exporter-otlp-proto-common, opentelemetry-exporter-http-transport, nvidia-cusolver, nvidia-cudnn-cu13, nccl4py, jsonschema-specifications, httpx2, httpx, cuda-python, cryptography, aiohttp, typer, sse-starlette, rich-toolkit, pydantic-settings, pydantic-extra-types, prometheus-fastapi-instrumentator, opentelemetry-sdk, openai-harmony, openai, nvidia-cutlass-dsl-libs-core, mooncake-transfer-engine-cuda13, mcp-types, lm-format-enforcer, jsonschema, huggingface_hub, fastapi, anthropic, torch, tokenizers, opentelemetry-semantic-conventions-ai, opentelemetry-exporter-otlp-common, nvidia-cutlass-dsl-libs-base, model-hosting-container-standards, mcp, fastsafetensors, fastapi-cloud-cli, fastapi-cli, transformers, torchvision, torch-c-dlpack-ext, opentelemetry-exporter-otlp-proto-http, opentelemetry-exporter-otlp-proto-grpc, nvidia-cutlass-dsl-libs-cu13, nvidia-cutlass-dsl-libs-cu12, mistral_common, instanttensor, humming-kernels, xgrammar, tilelang, opentelemetry-exporter-otlp, nvidia-cutlass-dsl, compressed-tensors, tokenspeed-mla, quack-kernels, nvidia-cudnn-frontend, flashinfer-python, vllm
+Nov 05 15:35:50 ip-172-31-8-132 bash[2668]:   Attempting uninstall: setuptools
+Nov 05 15:35:50 ip-172-31-8-132 bash[2668]:     Found existing installation: setuptools 84.2.1
+Nov 05 15:35:50 ip-172-31-8-132 bash[2668]:     Uninstalling setuptools-84.2.1:
+Nov 05 15:35:50 ip-172-31-8-132 bash[2668]:       Successfully uninstalled setuptools-84.2.1
+Nov 05 15:37:05 ip-172-31-8-132 bash[2668]: Successfully installed MarkupSafe-3.0.4 PyNvVideoCodec-2.0.4 agent-detector-2.0.0 aiohappyeyeballs-2.7.1 aiohttp-3.14.5 aiosignal-1.4.0 annotated-doc-0.0.5 annotated-types-0.8.0 anthropic-2.5.0 anyio-4.16.0 apache-tvm-ffi-0.1.11 astor-0.8.1 attrs-26.1.0 blake3-1.0.11 cachetools-7.2.8 cbor2-6.2.0.post2 certifi-2026.10.23 cffi-2.1.1 charset_normalizer-3.5.2 click-8.5.0 cloudpickle-3.1.2 compressed-tensors-0.17.0 cryptography-50.0.2 cuda-bindings-13.5.0 cuda-core-1.2.2 cuda-pathfinder-1.8.5 cuda-python-13.5.0 cuda-tile-1.8.0 cuda-toolkit-13.0.3.0 depyf-0.20.0 detect-installer-0.2.1 dill-0.4.1 dnspython-2.9.2 docstring-parser-0.18.0 einops-0.8.2 email-validator-2.3.0 fastapi-0.136.3 fastapi-cli-0.0.32 fastapi-cloud-cli-0.26.0 fastar-0.12.0 fastsafetensors-0.5.0 filelock-4.2.9 flashinfer-python-0.6.18.post1 frozenlist-1.8.0 fsspec-2026.9.0 googleapis-common-protos-1.76.0 grpcio-1.85.1 h11-0.16.0 hf-xet-1.8.0 httpcore-1.0.9 httpcore2-2.16.0 httptools-0.9.0 httpx-0.28.1 httpx2-2.16.0 huggingface_hub-2.4.0 humming-kernels-0.1.12 idna-3.20 ijson-3.6.0 iniconfig-2.3.1 instanttensor-0.2.2 interegular-0.3.3 jinja2-3.1.6 jiter-0.18.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 lark-1.2.2 llguidance-1.7.6 llvmlite-0.47.0 lm-format-enforcer-0.11.3 loguru-0.7.3 markdown-it-py-4.2.0 mcp-2.3.0 mcp-types-2.3.0 mdurl-0.1.2 mistral_common-1.13.1 ml-dtypes-0.6.0 model-hosting-container-standards-0.1.16 mooncake-transfer-engine-cuda13-0.3.13.post1 mpmath-1.3.0 msgpack-1.2.4 msgspec-0.22.0 multidict-7.2.1 nccl4py-0.6.0 networkx-3.7 numba-0.65.0 numpy-2.3.5 nvidia-cublas-13.1.1.3 nvidia-cuda-cccl-13.3.5.0.6 nvidia-cuda-crt-13.5.37 nvidia-cuda-cupti-13.0.85 nvidia-cuda-nvcc-13.5.37 nvidia-cuda-nvdisasm-13.5.37 nvidia-cuda-nvrtc-13.0.88 nvidia-cuda-runtime-13.0.96 nvidia-cudnn-cu13-9.20.0.48 nvidia-cudnn-frontend-1.31.0 nvidia-cufft-12.0.0.61 nvidia-cufile-1.15.1.6 nvidia-curand-10.4.0.35 nvidia-cusolver-12.0.4.66 nvidia-cusparse-12.6.3.3 nvidia-cusparselt-cu13-0.8.1 nvidia-cutlass-dsl-4.7.1 nvidia-cutlass-dsl-libs-base-4.7.1 nvidia-cutlass-dsl-libs-core-4.7.1 nvidia-cutlass-dsl-libs-cu12-4.7.1 nvidia-cutlass-dsl-libs-cu13-4.7.1 nvidia-ml-py-13.615.71 nvidia-nccl-cu13-2.29.7 nvidia-nvjitlink-13.5.37 nvidia-nvshmem-cu13-3.4.5 nvidia-nvtx-13.0.85 nvidia-nvvm-13.5.37 nvtx-0.2.15 openai-3.46.0 openai-harmony-0.0.8 opencv-python-headless-5.0.0.93 opentelemetry-api-1.45.2 opentelemetry-exporter-http-transport-0.66b2 opentelemetry-exporter-otlp-1.45.2 opentelemetry-exporter-otlp-common-0.66b2 opentelemetry-exporter-otlp-proto-common-1.45.2 opentelemetry-exporter-otlp-proto-grpc-1.45.2 opentelemetry-exporter-otlp-proto-http-1.45.2 opentelemetry-proto-1.45.2 opentelemetry-sdk-1.45.2 opentelemetry-semantic-conventions-0.66b2 opentelemetry-semantic-conventions-ai-0.5.1 outlines_core-0.2.14 partial-json-parser-0.2.1.1.post7 pillow-13.0.0 pluggy-1.7.0 posix_ipc-1.3.2 prometheus-fastapi-instrumentator-8.1.0 prometheus_client-0.26.0 propcache-0.5.4 protobuf-7.36.2 psutil-7.2.2 py-cpuinfo-9.0.0 pybase64-1.5.1 pycountry-26.2.16 pycparser-3.12 pydantic-2.14.3 pydantic-core-2.50.4 pydantic-extra-types-2.11.1 pydantic-settings-2.16.2 pygments-2.21.0 pyjwt-2.15.1 pytest-9.2.0 python-dotenv-1.2.4 python-json-logger-4.2.0 python-multipart-0.0.33 pyyaml-6.0.3 pyzmq-27.3.0 quack-kernels-0.6.5 referencing-0.37.0 regex-2026.9.29 requests-2.34.2 rich-15.0.0 rich-toolkit-0.20.6 rignore-0.8.1 rpds-py-2026.9.1 safetensors-0.8.0 sentencepiece-0.2.3 sentry-sdk-2.74.0 setproctitle-1.3.8 setuptools-80.10.2 shellingham-1.5.4 sniffio-1.3.1 sse-starlette-3.6.0 starlette-1.10.0 supervisor-4.3.0 sympy-1.14.0 tabulate-0.10.0 tiktoken-0.14.0 tilelang-0.1.12 tokenizers-0.23.3 tokenspeed-mla-0.1.8 tokenspeed-triton-3.9.10.post20261028 torch-2.13.0+cu130 torch-c-dlpack-ext-0.1.5 torchaudio-2.11.0+cu130 torchcodec-0.17.0+cu130 torchvision-0.28.0+cu130 tqdm-4.70.1 transformers-5.22.1 triton-3.7.1 truststore-0.10.5 typer-0.27.3 typing-extensions-4.16.0 typing-inspection-0.4.5 uvicorn-0.54.0 uvloop-0.23.0 vllm-0.30.0 watchfiles-1.3.0 websockets-17.4 wrapt-2.5.2 xgrammar-0.2.8 yarl-1.25.1 z3-solver-4.15.4.0
+Nov 05 15:37:06 ip-172-31-8-132 bash[2785]: Obtaining file:///home/ubuntu/cs243/kvcache
+Nov 05 15:37:06 ip-172-31-8-132 bash[2785]:   Checking if build backend supports build_editable: started
+Nov 05 15:37:06 ip-172-31-8-132 bash[2785]:   Checking if build backend supports build_editable: finished with status 'done'
+Nov 05 15:37:06 ip-172-31-8-132 bash[2785]:   Preparing editable metadata (pyproject.toml): started
+Nov 05 15:37:08 ip-172-31-8-132 bash[2785]:   Preparing editable metadata (pyproject.toml): finished with status 'done'
+Nov 05 15:37:08 ip-172-31-8-132 bash[2785]: Building wheels for collected packages: kvcached
+Nov 05 15:37:08 ip-172-31-8-132 bash[2785]:   Building editable for kvcached (pyproject.toml): started
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   Building editable for kvcached (pyproject.toml): finished with status 'done'
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   /home/ubuntu/cs243-venv/lib/python3.12/site-packages/setuptools/command/editable_wheel.py:352: BuildBackendWarning: Editable installation.
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   !!
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:           ********************************************************************************
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:           Please be careful with folders in your working directory with the same
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:           name as your package as they may take precedence during imports.
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:           ********************************************************************************
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   !!
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:     with strategy, WheelFile(wheel_path, "w") as wheel_obj:
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   Created wheel for kvcached: filename=kvcached-0.1.6-0.editable-cp312-cp312-linux_x86_64.whl size=14868 sha256=9043a0e6f0aabba0b7d6709c3e303dbc9df737d0260a62da13641154b5c70dd0
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]:   Stored in directory: /tmp/pip-ephem-wheel-cache-y5g371bx/wheels/a3/07/aa/70b86f68824ec77d6756c7e2c2f4e55fee4c2d0480efb5ecc1
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]: Successfully built kvcached
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]: Installing collected packages: kvcached
+Nov 05 15:37:27 ip-172-31-8-132 bash[2785]: Successfully installed kvcached-0.1.6
+Nov 05 15:37:28 ip-172-31-8-132 bash[2866]: CONFIG_ARCHIVE_ROOTS ['Llama-3.2-3B-Instruct', 'Qwen2.5-3B-Instruct']
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: WARNING: Logging before InitGoogleLogging() is written to STDERR
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.886485  3025 client_metric.cpp:102] Client metrics enabled (default enabled)
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.886505  3025 client_metric.cpp:103] Client bandwidth summary enabled via MC_STORE_CLIENT_METRIC_BANDWIDTH
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.887712  3025 client_service.cpp:423] client_id=165223793641911746-6709992413576548259
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.887722  3025 client_service.cpp:425] client_id=165223793641911746-6709992413576548259, host_id=172.31.8.132
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.887727  3025 client_service.cpp:437] Client metrics enabled but reporting disabled (interval=0)
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888319  3025 client_service.cpp:1077] Storage root directory is not set. persisting data is disabled.
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888355  3025 transfer_engine_impl.cpp:1046] Metrics reporting is disabled (set MC_TE_METRIC=1 to enable)
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888365  3025 transfer_engine_impl.cpp:116] Transfer Engine parseHostNameWithPort. server_name: 172.31.8.132 port: 14170
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888388  3025 transfer_engine_impl.cpp:183] Transfer Engine RPC using P2P handshake, listening on 172.31.8.132:15324
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888438  3025 client_service.cpp:872] Transfer engine auto discovery is disabled for protocol: tcp
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: E1105 15:39:08.888460  3025 transfer_metadata.cpp:1098] Local segment descriptor not found
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888474  3025 tcp_transport.cpp:391] TcpTransport: listen on port 15614
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888903  3025 transfer_task.cpp:965] MC_STORE_MEMCPY not set, auto-detected: TCP-only environment, memcpy enabled
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.888916  3025 real_client.cpp:851] Successfully created client on port 14170 after 1 attempt(s)
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.890882  3025 real_client.cpp:884] Registering local memory: 16777216 bytes
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.890913  3025 real_client.cpp:1026] Mounting segment: 67108864 bytes, 67108864 of 67108864
+Nov 05 15:39:08 ip-172-31-8-132 bash[3025]: I1105 15:39:08.890919  3025 registered_pinned_memory.cpp:98] Store segment pinned memory is disabled, max_bytes=0
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]: Hybrid restore failed for null-state; recomputing prefix
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]: Traceback (most recent call last):
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]:   File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 325, in start_load_kv
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]:     views = self._views([ids[load.start] for ids in load.block_ids])
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]:   File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 234, in _views
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]:     raise ValueError("a complete bundle requires non-null block destinations")
+Nov 05 15:39:10 ip-172-31-8-132 bash[3025]: ValueError: a complete bundle requires non-null block destinations
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: Hybrid restore failed for corrupt; recomputing prefix
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: Traceback (most recent call last):
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]:   File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 337, in start_load_kv
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]:     raise ValueError("Store batch miss or timeout")
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: ValueError: Store batch miss or timeout
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: Hybrid restore failed for missing; recomputing prefix
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: Traceback (most recent call last):
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]:   File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 337, in start_load_kv
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]:     raise ValueError("Store batch miss or timeout")
+Nov 05 15:39:11 ip-172-31-8-132 bash[3025]: ValueError: Store batch miss or timeout
+Nov 05 15:39:12 ip-172-31-8-132 bash[3025]: I1105 15:39:12.919548  3025 transfer_metadata.cpp:616] removeSegmentDesc 172.31.8.132:15324 finish
+Nov 05 15:39:15 ip-172-31-8-132 bash[2640]: BOOTSTRAP_READY
+Nov 05 15:39:15 ip-172-31-8-132 systemd[1]: cs243-bootstrap.service: Deactivated successfully.
+Nov 05 15:39:15 ip-172-31-8-132 systemd[1]: cs243-bootstrap.service: Consumed 3min 31.126s CPU time, 15.0G memory peak, 0B memory swap peak.
+Nov 05 15:39:54 ip-172-31-8-132 systemd[1]: Started cs243-retention-l4.service - /bin/bash /home/ubuntu/run_retention_campaign.sh.
+Nov 05 15:39:55 ip-172-31-8-132 bash[3160]: Running r1/targeted/independent/burst
+Nov 05 15:44:55 ip-172-31-8-132 bash[4995]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/independent/burst.tar.gz", "bytes": 5583324}
+Nov 05 15:44:55 ip-172-31-8-132 bash[3160]: Running r1/targeted/independent/idle
+Nov 05 15:47:39 ip-172-31-8-132 bash[6234]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/independent/idle.tar.gz", "bytes": 793966}
+Nov 05 15:47:40 ip-172-31-8-132 bash[3160]: Running r1/targeted/baseline/burst
+Nov 05 15:50:17 ip-172-31-8-132 bash[7286]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/baseline/burst.tar.gz", "bytes": 49086}
+Nov 05 15:50:17 ip-172-31-8-132 bash[3160]: Running r1/targeted/baseline/idle
+Nov 05 15:52:20 ip-172-31-8-132 bash[8157]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/baseline/idle.tar.gz", "bytes": 47045}
+Nov 05 15:52:20 ip-172-31-8-132 bash[3160]: Running r1/targeted/joint/burst
+Nov 05 15:54:35 ip-172-31-8-132 bash[9292]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/joint/burst.tar.gz", "bytes": 4167546}
+Nov 05 15:54:35 ip-172-31-8-132 bash[3160]: Running r1/targeted/joint/idle
+Nov 05 15:56:41 ip-172-31-8-132 bash[10373]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r1/targeted/joint/idle.tar.gz", "bytes": 801217}
+Nov 05 15:56:41 ip-172-31-8-132 bash[3160]: Running r2/targeted/joint/burst
+Nov 05 15:58:56 ip-172-31-8-132 bash[11508]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/joint/burst.tar.gz", "bytes": 4468808}
+Nov 05 15:58:56 ip-172-31-8-132 bash[3160]: Running r2/targeted/joint/idle
+Nov 05 16:01:02 ip-172-31-8-132 bash[12564]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/joint/idle.tar.gz", "bytes": 803292}
+Nov 05 16:01:02 ip-172-31-8-132 bash[3160]: Running r2/targeted/baseline/burst
+Nov 05 16:03:03 ip-172-31-8-132 bash[13456]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/baseline/burst.tar.gz", "bytes": 51754}
+Nov 05 16:03:03 ip-172-31-8-132 bash[3160]: Running r2/targeted/baseline/idle
+Nov 05 16:05:04 ip-172-31-8-132 bash[14327]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/baseline/idle.tar.gz", "bytes": 50298}
+Nov 05 16:05:04 ip-172-31-8-132 bash[3160]: Running r2/targeted/independent/burst
+Nov 05 16:07:46 ip-172-31-8-132 bash[15638]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/independent/burst.tar.gz", "bytes": 6294795}
+Nov 05 16:07:47 ip-172-31-8-132 bash[3160]: Running r2/targeted/independent/idle
+Nov 05 16:10:16 ip-172-31-8-132 bash[17195]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r2/targeted/independent/idle.tar.gz", "bytes": 794619}
+Nov 05 16:10:16 ip-172-31-8-132 bash[3160]: Running r3/targeted/independent/burst
+Nov 05 16:13:00 ip-172-31-8-132 bash[25206]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/independent/burst.tar.gz", "bytes": 8809838}
+Nov 05 16:13:01 ip-172-31-8-132 bash[3160]: Running r3/targeted/independent/idle
+Nov 05 16:15:30 ip-172-31-8-132 bash[26381]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/independent/idle.tar.gz", "bytes": 793227}
+Nov 05 16:15:30 ip-172-31-8-132 bash[3160]: Running r3/targeted/joint/burst
+Nov 05 16:17:45 ip-172-31-8-132 bash[27523]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/joint/burst.tar.gz", "bytes": 4435786}
+Nov 05 16:17:45 ip-172-31-8-132 bash[3160]: Running r3/targeted/joint/idle
+Nov 05 16:19:51 ip-172-31-8-132 bash[28570]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/joint/idle.tar.gz", "bytes": 809923}
+Nov 05 16:19:51 ip-172-31-8-132 bash[3160]: Running r3/targeted/baseline/burst
+Nov 05 16:21:54 ip-172-31-8-132 bash[29455]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/baseline/burst.tar.gz", "bytes": 51898}
+Nov 05 16:21:54 ip-172-31-8-132 bash[3160]: Running r3/targeted/baseline/idle
+Nov 05 16:23:56 ip-172-31-8-132 bash[30324]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/legacy/r3/targeted/baseline/idle.tar.gz", "bytes": 50119}
+Nov 05 16:23:56 ip-172-31-8-132 bash[3160]: Assessed 18/18 cases; performance claim ready: False
+Nov 05 16:23:56 ip-172-31-8-132 bash[30327]: {"planned": 18, "valid": 18}
+Nov 05 16:23:56 ip-172-31-8-132 bash[30328]: Assessed 18/18 cases; performance claim ready: True
+Nov 05 16:23:56 ip-172-31-8-132 bash[30329]: Running r1/targeted/independent/burst
+Nov 05 16:26:43 ip-172-31-8-132 bash[31656]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r1/targeted/independent/burst.tar.gz", "bytes": 6112089}
+Nov 05 16:26:44 ip-172-31-8-132 bash[30329]: Running r1/targeted/independent/idle
+Nov 05 16:29:13 ip-172-31-8-132 bash[32833]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r1/targeted/independent/idle.tar.gz", "bytes": 2749334}
+Nov 05 16:29:13 ip-172-31-8-132 bash[30329]: Running r1/targeted/joint/burst
+Nov 05 16:31:29 ip-172-31-8-132 bash[33968]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r1/targeted/joint/burst.tar.gz", "bytes": 4485463}
+Nov 05 16:31:29 ip-172-31-8-132 bash[30329]: Running r1/targeted/joint/idle
+Nov 05 16:33:35 ip-172-31-8-132 bash[35024]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r1/targeted/joint/idle.tar.gz", "bytes": 806430}
+Nov 05 16:33:35 ip-172-31-8-132 bash[30329]: Running r2/targeted/joint/burst
+Nov 05 16:35:51 ip-172-31-8-132 bash[36181]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r2/targeted/joint/burst.tar.gz", "bytes": 4331145}
+Nov 05 16:35:51 ip-172-31-8-132 bash[30329]: Running r2/targeted/joint/idle
+Nov 05 16:37:58 ip-172-31-8-132 bash[37253]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r2/targeted/joint/idle.tar.gz", "bytes": 792330}
+Nov 05 16:37:58 ip-172-31-8-132 bash[30329]: Running r2/targeted/independent/burst
+Nov 05 16:40:41 ip-172-31-8-132 bash[38547]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r2/targeted/independent/burst.tar.gz", "bytes": 6760500}
+Nov 05 16:40:41 ip-172-31-8-132 bash[30329]: Running r2/targeted/independent/idle
+Nov 05 16:43:09 ip-172-31-8-132 bash[39718]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r2/targeted/independent/idle.tar.gz", "bytes": 805265}
+Nov 05 16:43:09 ip-172-31-8-132 bash[30329]: Running r3/targeted/independent/burst
+Nov 05 16:45:57 ip-172-31-8-132 bash[41032]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r3/targeted/independent/burst.tar.gz", "bytes": 10300900}
+Nov 05 16:45:57 ip-172-31-8-132 bash[30329]: Running r3/targeted/independent/idle
+Nov 05 16:48:28 ip-172-31-8-132 bash[42196]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r3/targeted/independent/idle.tar.gz", "bytes": 818560}
+Nov 05 16:48:28 ip-172-31-8-132 bash[30329]: Running r3/targeted/joint/burst
+Nov 05 16:50:43 ip-172-31-8-132 bash[43332]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r3/targeted/joint/burst.tar.gz", "bytes": 2428214}
+Nov 05 16:50:43 ip-172-31-8-132 bash[30329]: Running r3/targeted/joint/idle
+Nov 05 16:52:49 ip-172-31-8-132 bash[44387]: {"checkpoint": "runs/retention-20261105/l4/cases/retention-l4/headroom/r3/targeted/joint/idle.tar.gz", "bytes": 807606}
+Nov 05 16:52:49 ip-172-31-8-132 bash[30329]: Assessed 12/12 cases; performance claim ready: False
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]: Traceback (most recent call last):
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:   File "/home/ubuntu/cs243/benchmarks/validate_campaign.py", line 136, in <module>
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:     main()
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:   File "/home/ubuntu/cs243/benchmarks/validate_campaign.py", line 127, in main
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:     rows = [assess_run(a.root, case, plan['configuration']) for case in plan['cases']]
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:   File "/home/ubuntu/cs243/benchmarks/validate_campaign.py", line 118, in assess_run
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:     (run / 'validation.json').write_text(json.dumps(validation, indent=2) + '\n')
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:   File "/usr/lib/python3.12/pathlib.py", line 1049, in write_text
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:     with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:   File "/usr/lib/python3.12/pathlib.py", line 1015, in open
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:     return io.open(self, mode, buffering, encoding, errors, newline)
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]:            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Nov 05 16:52:49 ip-172-31-8-132 bash[44390]: PermissionError: [Errno 13] Permission denied: '/home/ubuntu/results/retention-l4/headroom/r1/targeted/independent/burst/multi/independent/validation.json'
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]: Traceback (most recent call last):
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:   File "/home/ubuntu/cs243/benchmarks/run_retention_experiments.py", line 97, in <module>
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:     main()
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:   File "/home/ubuntu/cs243/benchmarks/run_retention_experiments.py", line 85, in main
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:     subprocess.run([sys.executable, str(script.with_name("validate_campaign.py")), str(root)],
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:   File "/usr/lib/python3.12/subprocess.py", line 571, in run
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]:     raise CalledProcessError(retcode, process.args,
+Nov 05 16:52:49 ip-172-31-8-132 bash[3159]: subprocess.CalledProcessError: Command '['/home/ubuntu/cs243-venv/bin/python', '/home/ubuntu/cs243/benchmarks/validate_campaign.py', '/home/ubuntu/results/retention-l4/headroom']' returned non-zero exit status 1.
+Nov 05 16:52:58 ip-172-31-8-132 bash[44391]: FINAL_ARCHIVE_ACKNOWLEDGED 106571979
+Nov 05 16:52:58 ip-172-31-8-132 sudo[44409]:   ubuntu : PWD=/home/ubuntu/cs243 ; USER=root ; COMMAND=/usr/bin/systemctl start --no-block cs243-expiry.service
+Nov 05 16:52:58 ip-172-31-8-132 sudo[44409]: pam_unix(sudo:session): session opened for user root(uid=0) by (uid=1000)
+Nov 05 16:52:58 ip-172-31-8-132 sudo[44409]: pam_unix(sudo:session): session closed for user root
+Nov 05 16:52:58 ip-172-31-8-132 systemd[1]: cs243-retention-l4.service: Main process exited, code=exited, status=1/FAILURE
+Nov 05 16:52:58 ip-172-31-8-132 systemd[1]: cs243-retention-l4.service: Failed with result 'exit-code'.
+Nov 05 16:52:58 ip-172-31-8-132 systemd[1]: cs243-retention-l4.service: Consumed 1h 17min 19.626s CPU time, 15.3G memory peak, 0B memory swap peak.

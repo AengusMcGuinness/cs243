@@ -1,0 +1,149 @@
+{
+  "instance": {
+    "Architecture": "x86_64",
+    "BlockDeviceMappings": [],
+    "ClientToken": "cs243-retention-l40s-attempt03-c-5449c64",
+    "EbsOptimized": false,
+    "EnaSupport": true,
+    "Hypervisor": "xen",
+    "IamInstanceProfile": {
+      "Arn": "arn:aws:iam::060795944533:instance-profile/cs243/cs243-hybrid-ssm-20261104",
+      "Id": "AIPAQ4J5YPZKRNPCBWQ4J"
+    },
+    "InstanceLifecycle": "spot",
+    "NetworkInterfaces": [
+      {
+        "Attachment": {
+          "AttachTime": "2026-11-05T18:00:02+00:00",
+          "AttachmentId": "eni-attach-072a00b89b9334de9",
+          "DeleteOnTermination": true,
+          "DeviceIndex": 0,
+          "Status": "attaching",
+          "NetworkCardIndex": 0
+        },
+        "Description": "",
+        "Groups": [
+          {
+            "GroupId": "sg-0857bfe27c7ea6798",
+            "GroupName": "cs243-codex-bench-20261102"
+          }
+        ],
+        "Ipv6Addresses": [],
+        "MacAddress": "0a:ff:ff:98:c1:8f",
+        "NetworkInterfaceId": "eni-0cda7c3d51d708b62",
+        "OwnerId": "060795944533",
+        "PrivateDnsName": "ip-172-31-31-130.ec2.internal",
+        "PrivateIpAddress": "172.31.31.130",
+        "PrivateIpAddresses": [
+          {
+            "Primary": true,
+            "PrivateDnsName": "ip-172-31-31-130.ec2.internal",
+            "PrivateIpAddress": "172.31.31.130"
+          }
+        ],
+        "SourceDestCheck": true,
+        "Status": "in-use",
+        "SubnetId": "subnet-04945f9cd43ac4aa2",
+        "VpcId": "vpc-09cac69f2520bda77",
+        "InterfaceType": "interface",
+        "Operator": {
+          "Managed": false
+        }
+      }
+    ],
+    "RootDeviceName": "/dev/sda1",
+    "RootDeviceType": "ebs",
+    "SecurityGroups": [
+      {
+        "GroupId": "sg-0857bfe27c7ea6798",
+        "GroupName": "cs243-codex-bench-20261102"
+      }
+    ],
+    "SourceDestCheck": true,
+    "SpotInstanceRequestId": "sir-k6rfnnqh",
+    "StateReason": {
+      "Code": "pending",
+      "Message": "pending"
+    },
+    "Tags": [
+      {
+        "Key": "Experiment",
+        "Value": "retention-20261105"
+      },
+      {
+        "Key": "Owner",
+        "Value": "codex"
+      },
+      {
+        "Key": "Project",
+        "Value": "cs243"
+      },
+      {
+        "Key": "Attempt",
+        "Value": "03"
+      },
+      {
+        "Key": "Name",
+        "Value": "cs243-retention-l40s"
+      }
+    ],
+    "VirtualizationType": "hvm",
+    "CpuOptions": {
+      "CoreCount": 8,
+      "ThreadsPerCore": 2
+    },
+    "CapacityReservationSpecification": {
+      "CapacityReservationPreference": "open"
+    },
+    "MetadataOptions": {
+      "State": "pending",
+      "HttpTokens": "required",
+      "HttpPutResponseHopLimit": 2,
+      "HttpEndpoint": "enabled",
+      "HttpProtocolIpv6": "disabled",
+      "InstanceMetadataTags": "disabled"
+    },
+    "EnclaveOptions": {
+      "Enabled": false
+    },
+    "BootMode": "uefi-preferred",
+    "PrivateDnsNameOptions": {
+      "HostnameType": "ip-name",
+      "EnableResourceNameDnsARecord": false,
+      "EnableResourceNameDnsAAAARecord": false
+    },
+    "MaintenanceOptions": {
+      "AutoRecovery": "default",
+      "RebootMigration": "default"
+    },
+    "CurrentInstanceBootMode": "uefi",
+    "Operator": {
+      "Managed": false
+    },
+    "InstanceId": "i-0e532b22eb5dec654",
+    "ImageId": "ami-04d7347cf1033bb39",
+    "State": {
+      "Code": 0,
+      "Name": "pending"
+    },
+    "PrivateDnsName": "ip-172-31-31-130.ec2.internal",
+    "PublicDnsName": "",
+    "StateTransitionReason": "",
+    "AmiLaunchIndex": 0,
+    "ProductCodes": [],
+    "InstanceType": "g6e.4xlarge",
+    "LaunchTime": "2026-11-05T18:00:02+00:00",
+    "Placement": {
+      "AvailabilityZoneId": "use1-az4",
+      "GroupName": "",
+      "Tenancy": "default",
+      "AvailabilityZone": "us-east-1c"
+    },
+    "Monitoring": {
+      "State": "disabled"
+    },
+    "SubnetId": "subnet-04945f9cd43ac4aa2",
+    "VpcId": "vpc-09cac69f2520bda77",
+    "PrivateIpAddress": "172.31.31.130"
+  }
+}

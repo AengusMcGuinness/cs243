@@ -1,0 +1,41 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1105 01:21:05.285249 22456 client_metric.cpp:102] Client metrics enabled (default enabled)
+I1105 01:21:05.285279 22456 client_metric.cpp:103] Client bandwidth summary enabled via MC_STORE_CLIENT_METRIC_BANDWIDTH
+I1105 01:21:05.286525 22456 client_service.cpp:423] client_id=11404831228807120591-5463713635455779240
+I1105 01:21:05.286556 22456 client_service.cpp:425] client_id=11404831228807120591-5463713635455779240, host_id=172.31.28.36
+I1105 01:21:05.286564 22456 client_service.cpp:437] Client metrics enabled but reporting disabled (interval=0)
+I1105 01:21:05.287256 22456 client_service.cpp:1077] Storage root directory is not set. persisting data is disabled.
+I1105 01:21:05.287293 22456 transfer_engine_impl.cpp:1046] Metrics reporting is disabled (set MC_TE_METRIC=1 to enable)
+I1105 01:21:05.287303 22456 transfer_engine_impl.cpp:116] Transfer Engine parseHostNameWithPort. server_name: 172.31.28.36 port: 12429
+I1105 01:21:05.287326 22456 transfer_engine_impl.cpp:183] Transfer Engine RPC using P2P handshake, listening on 172.31.28.36:16586
+I1105 01:21:05.287380 22456 client_service.cpp:872] Transfer engine auto discovery is disabled for protocol: tcp
+E1105 01:21:05.287400 22456 transfer_metadata.cpp:1098] Local segment descriptor not found
+I1105 01:21:05.287421 22456 tcp_transport.cpp:391] TcpTransport: listen on port 15179
+I1105 01:21:05.287843 22456 transfer_task.cpp:965] MC_STORE_MEMCPY not set, auto-detected: TCP-only environment, memcpy enabled
+I1105 01:21:05.287855 22456 real_client.cpp:851] Successfully created client on port 12429 after 1 attempt(s)
+I1105 01:21:05.289834 22456 real_client.cpp:884] Registering local memory: 16777216 bytes
+I1105 01:21:05.289862 22456 real_client.cpp:1026] Mounting segment: 67108864 bytes, 67108864 of 67108864
+I1105 01:21:05.289868 22456 registered_pinned_memory.cpp:98] Store segment pinned memory is disabled, max_bytes=0
+Hybrid restore failed for null-state; recomputing prefix
+Traceback (most recent call last):
+  File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 305, in start_load_kv
+    views = self._views([ids[i] for ids in load.block_ids])
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 227, in _views
+    raise ValueError("a complete bundle requires non-null block destinations")
+ValueError: a complete bundle requires non-null block destinations
+Hybrid restore failed for corrupt; recomputing prefix
+Traceback (most recent call last):
+  File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 312, in start_load_kv
+    buffers = unpack(key, value, expected)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/ubuntu/cs243/hybrid_cache/core.py", line 59, in unpack
+    raise ValueError("bundle identity, groups, layout, length, or checksum mismatch")
+ValueError: bundle identity, groups, layout, length, or checksum mismatch
+Hybrid restore failed for missing; recomputing prefix
+Traceback (most recent call last):
+  File "/home/ubuntu/cs243/hybrid_cache/connector.py", line 310, in start_load_kv
+    raise ValueError("Store miss or timeout")
+ValueError: Store miss or timeout
+{"cuda": "NVIDIA L4", "vllm": "0.30.0", "mooncake": "0.3.13.post1", "dense_multi_group_restore": true, "neighbor_blocks_unchanged": true, "null_group_recomputed": true, "corruption_recomputed": true, "missing_object_recomputed": true, "model_isolation": true, "catalog": {"capacity_bytes": 33554432, "model_floor_bytes": 0, "occupied_and_reserved_bytes": 0, "objects_by_state": {}, "counters": {"325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.staging_bytes": 0.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.blocks_demoted_total": 1.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.bytes_demoted_total": 525.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.pages_demoted_total": 1.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.blocks_restored_total": 1.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.pages_restored_total": 1.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.restore_page_bundles_touched_total": 1.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.bytes_restored_total": 256.0, "325c003989f248193e6e49dc8aee9492f28cfed7a8f14c46171c9663d100d30e.recomputations_total": 3.0}}}
+I1105 01:21:07.292309 22456 transfer_metadata.cpp:616] removeSegmentDesc 172.31.28.36:16586 finish

@@ -1,0 +1,106 @@
+{
+  "checked_at_utc": "2026-11-04T18:45:58.708662+00:00",
+  "region": "us-east-1",
+  "lookup_window_utc": {
+    "start": "2026-11-03T00:00:00Z",
+    "end": "2026-11-05T00:00:00Z"
+  },
+  "records": [
+    {
+      "instance_id": "i-0a2028f27079a5495",
+      "events": [
+        {
+          "event_id": "aebc36b7-4c6a-4ba6-b8a6-e6fbb1ee8533",
+          "event_name": "TerminateInstances",
+          "event_time": "2026-11-03T15:23:01+00:00",
+          "request_parameters": {
+            "instancesSet": {
+              "items": [
+                {
+                  "instanceId": "i-0a2028f27079a5495"
+                }
+              ]
+            },
+            "force": false,
+            "skipOsShutdown": false
+          },
+          "response_elements": {
+            "requestId": "a5d875c5-0e16-49ea-9283-c9c4c754ab78",
+            "instancesSet": {
+              "items": [
+                {
+                  "instanceId": "i-0a2028f27079a5495",
+                  "currentState": {
+                    "code": 32,
+                    "name": "shutting-down"
+                  },
+                  "previousState": {
+                    "code": 16,
+                    "name": "running"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "instance_id": "i-06a593e3dd90d5ecf",
+      "events": [
+        {
+          "event_id": "3b697bed-0961-4479-a021-90d1af03e9d0",
+          "event_name": "TerminateInstances",
+          "event_time": "2026-11-03T21:17:59+00:00",
+          "request_parameters": {
+            "instancesSet": {
+              "items": [
+                {
+                  "instanceId": "i-06a593e3dd90d5ecf"
+                }
+              ]
+            },
+            "force": false,
+            "skipOsShutdown": false
+          },
+          "response_elements": {
+            "requestId": "5ba05cfe-c949-40a0-80ee-523b4ea746e6",
+            "instancesSet": {
+              "items": [
+                {
+                  "instanceId": "i-06a593e3dd90d5ecf",
+                  "currentState": {
+                    "code": 32,
+                    "name": "shutting-down"
+                  },
+                  "previousState": {
+                    "code": 16,
+                    "name": "running"
+                  }
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "api_calls": [
+    {
+      "service": "cloudtrail",
+      "operation": "LookupEvents",
+      "status": "success",
+      "n_items": {
+        "Events": 2
+      }
+    },
+    {
+      "service": "cloudtrail",
+      "operation": "LookupEvents",
+      "status": "success",
+      "n_items": {
+        "Events": 2
+      }
+    }
+  ]
+}

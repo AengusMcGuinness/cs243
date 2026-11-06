@@ -1,0 +1,48 @@
+{
+  "config": {
+    "model": "/home/ubuntu/weights/Qwen2.5-7B-Instruct",
+    "host": "127.0.0.1",
+    "port": 8001,
+    "phase": "unique",
+    "requests": 2,
+    "concurrency": 1,
+    "input_tokens": 32736,
+    "output_tokens": 16,
+    "output": "/home/ubuntu/results/retention-l40s-32k/r2/targeted/baseline/burst/multi/baseline/warm-qwen.json",
+    "hybrid_failure": null
+  },
+  "summary": {
+    "requested": 2,
+    "succeeded": 2,
+    "failed": 0,
+    "wall_s": 7.495410162999178,
+    "requests_per_s": 0.2668299608036032,
+    "output_tokens_per_s": 4.2692793728576515,
+    "mean_input_tokens": 32736,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 3390.45963999979,
+    "ttft_p95_ms": 3397.6198662999195,
+    "e2e_p50_ms": 3747.3767305000365,
+    "e2e_p95_ms": 3754.0502633499273
+  },
+  "requests": [
+    {
+      "index": 0,
+      "ok": true,
+      "ttft_s": 3.382503832999646,
+      "e2e_s": 3.739961694000158,
+      "output_tokens": 16,
+      "input_tokens": 32736,
+      "output_sha256": "f7acc5e0d6ebf5b01c826b4f3717a3bfe3648c103b74e80e78ed5f12c81aa692"
+    },
+    {
+      "index": 1,
+      "ok": true,
+      "ttft_s": 3.398415446999934,
+      "e2e_s": 3.754791766999915,
+      "output_tokens": 16,
+      "input_tokens": 32736,
+      "output_sha256": "f7acc5e0d6ebf5b01c826b4f3717a3bfe3648c103b74e80e78ed5f12c81aa692"
+    }
+  ]
+}

@@ -1,0 +1,39 @@
+{
+  "scope": "first replacement-host static burst; five controls and twelve matrix cases remain",
+  "actual": {
+    "case": {
+      "trial": 1,
+      "suite": "targeted",
+      "mode": "baseline",
+      "model": "",
+      "condition": "burst"
+    },
+    "run": "benchmarks/results/retention_20261105/l4-resume/raw/results/l4-recovery-baseline/r1/targeted/baseline/burst/multi/baseline",
+    "matched_geometry_verified": true,
+    "matched_gpu_and_store_budgets_verified": true,
+    "cross_model_reclaim_verified": false,
+    "idle_control_verified": true,
+    "valid": true,
+    "failures": [],
+    "evidence": [
+      "geometry-llama.json",
+      "geometry-qwen.json",
+      "benchmarks/results/retention_20261105/l4-resume/raw/results/l4-recovery-baseline/r1/targeted/baseline/burst/multi/baseline"
+    ]
+  },
+  "measurement_valid": true,
+  "invalid_reasons": [],
+  "cross_host_checks": {
+    "llama_geometry": true,
+    "llama_worker_source": true,
+    "qwen_geometry": true,
+    "qwen_worker_source": true,
+    "both-llama_cross_host_parity": true,
+    "both-qwen_cross_host_parity": true,
+    "warm-qwen_cross_host_parity": true,
+    "skewed-llama_cross_host_parity": true,
+    "return-qwen_cross_host_parity": true
+  },
+  "peak_gpu_mib": 18462,
+  "return_p95_ttft_ms": 90.88327550000486
+}

@@ -1,0 +1,52 @@
+[transformers] Ignoring clean_up_tokenization_spaces=True for BPE tokenizer TokenizersBackend. The clean_up_tokenization post-processing step is designed for WordPiece tokenizers and is destructive for BPE (it strips spaces before punctuation). Set clean_up_tokenization_spaces=False to suppress this warning, or set clean_up_tokenization_spaces_for_bpe_even_though_it_will_corrupt_output=True to force cleanup anyway.
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1105 01:03:22.416498 14106 client_metric.cpp:102] Client metrics enabled (default enabled)
+I1105 01:03:22.416525 14106 client_metric.cpp:103] Client bandwidth summary enabled via MC_STORE_CLIENT_METRIC_BANDWIDTH
+I1105 01:03:22.417819 14106 client_service.cpp:423] client_id=1967030170794956186-10630424222654461060
+I1105 01:03:22.417837 14106 client_service.cpp:425] client_id=1967030170794956186-10630424222654461060, host_id=172.31.28.36
+I1105 01:03:22.417841 14106 client_service.cpp:437] Client metrics enabled but reporting disabled (interval=0)
+I1105 01:03:22.418504 14106 client_service.cpp:1077] Storage root directory is not set. persisting data is disabled.
+I1105 01:03:22.418568 14106 transfer_engine_impl.cpp:1046] Metrics reporting is disabled (set MC_TE_METRIC=1 to enable)
+I1105 01:03:22.418583 14106 transfer_engine_impl.cpp:116] Transfer Engine parseHostNameWithPort. server_name: 172.31.28.36 port: 12410
+I1105 01:03:22.418606 14106 transfer_engine_impl.cpp:183] Transfer Engine RPC using P2P handshake, listening on 172.31.28.36:16130
+I1105 01:03:22.418658 14106 client_service.cpp:872] Transfer engine auto discovery is disabled for protocol: tcp
+E1105 01:03:22.418679 14106 transfer_metadata.cpp:1098] Local segment descriptor not found
+I1105 01:03:22.418697 14106 tcp_transport.cpp:391] TcpTransport: listen on port 16580
+I1105 01:03:22.419081 14106 transfer_task.cpp:965] MC_STORE_MEMCPY not set, auto-detected: TCP-only environment, memcpy enabled
+I1105 01:03:22.419090 14106 real_client.cpp:851] Successfully created client on port 12410 after 1 attempt(s)
+I1105 01:03:22.421052 14106 real_client.cpp:884] Registering local memory: 16777216 bytes
+I1105 01:03:22.421072 14106 real_client.cpp:1088] Global segment size is 0, skip mounting segment
+I1105 01:03:27.643433 14106 transfer_metadata.cpp:616] removeSegmentDesc 172.31.28.36:16130 finish
+{"mode": "corrupt", "native_objects_changed": 3579, "catalog_entries_left_ready": true, "scope": "correctness fault injection"}
+{
+  "summary_round1": {
+    "requested": 64,
+    "succeeded": 64,
+    "failed": 0,
+    "wall_s": 11.339803353999969,
+    "requests_per_s": 5.643836846379248,
+    "output_tokens_per_s": 90.30138954206797,
+    "mean_input_tokens": 1537,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 256.8718224999884,
+    "ttft_p95_ms": 379.7834787001193,
+    "e2e_p50_ms": 771.3912175000814,
+    "e2e_p95_ms": 906.5225191999161
+  }
+}
+{
+  "summary": {
+    "requested": 64,
+    "succeeded": 64,
+    "failed": 0,
+    "wall_s": 16.19322018800017,
+    "requests_per_s": 3.9522713368293845,
+    "output_tokens_per_s": 63.23634138927015,
+    "mean_input_tokens": 1537,
+    "mean_output_tokens": 16,
+    "ttft_p50_ms": 454.52990699993734,
+    "ttft_p95_ms": 793.8334258999475,
+    "e2e_p50_ms": 924.7935975000701,
+    "e2e_p95_ms": 1436.5702117499495
+  }
+}
