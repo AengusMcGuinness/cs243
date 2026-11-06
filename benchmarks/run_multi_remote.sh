@@ -74,7 +74,14 @@ start_server() {
   fi
   if [[ -n ${BENCH_GPU_KV_BYTES:-} ]]; then
     local capacity=$BENCH_GPU_KV_BYTES
-    if [[ $mode == baseline || $mode == mooncake ]]; then capacity=$((capacity / 2)); fi
+    if [[ $mode == baseline || $mode == mooncake ]]; then
+      # Fixed split. BENCH_STATIC_LLAMA_FRACTION (default 0.5) gives Llama that
+      # share of the total and Qwen the rest.
+      local llama_bytes
+      llama_bytes=$(python3 -c "import sys; print(int(int(sys.argv[1]) * float(sys.argv[2])))" \
+        "$capacity" "${BENCH_STATIC_LLAMA_FRACTION:-0.5}")
+      if [[ $key == llama ]]; then capacity=$llama_bytes; else capacity=$((capacity - llama_bytes)); fi
+    fi
     vllm_args+=(--kv-cache-memory-bytes "$capacity")
   fi
   if [[ ${BENCH_MATCH_BLOCKS:-0} == 1 ]]; then
