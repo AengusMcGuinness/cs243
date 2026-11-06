@@ -31,11 +31,13 @@ Midterm project report.}
 When two language models share a GPU, the busy one can borrow memory from the idle
 one. Borrowing helps the busy model, but it erases the idle model's cached prompts,
 which must then be recomputed when its users come back. We build a system that
-decides, each time memory is requested, whether lending is worth it, and when it
-lends, saves the lender's cached prompts to CPU memory so they can be reloaded. On a
-workload where lending does not pay, the system declines and stays within 20\,ms of a
-fixed memory split. On a workload where it does, the busy model finishes 19\% sooner
-than with a fixed split, while the idle model reuses 88\% of its returning prompt tokens rather than recomputing them.
+decides whether to lend, and when it lends, saves the lender's cached prompts to CPU
+memory so they can be reloaded. Across three workloads on one GPU, lending cuts the
+average time users wait for a first token by 13--42\% compared with a fixed memory
+split. Saving the lender's cache halves the lender's wait and lets 4 of its 6
+returning requests start within a second instead of none. But because saving
+currently delays the borrower, it raises the average wait by 11--30\%. We identify
+what would remove that cost.
 \end{abstract}
 
 \section{Problem}
@@ -66,13 +68,12 @@ taken off the GPU. A controller handles every request for memory using three rul
 \begin{figure*}[!t]
 \centering
 \includegraphics[width=\textwidth]{figures/diagnosis_results.pdf}
-\caption{Qwen's returning-prompt latency (p95 time to first token, log scale) and
-Llama's burst time. Medians of three runs, with min/max bars; the $g{=}1$ point in (b)
-is one run.
-(a) Workload~1. Our system declines to lend and nearly matches the fixed split. The
-light bar forces it to always lend, showing what the lending decision avoids.
-(b) Workload~2. With $g{=}4$, our system lends: Llama finishes 19\% sooner and Qwen
-pays a reload. With $g{=}1$, it declines and protects Qwen.}
+\caption{Mean time to first token for Llama's burst requests and Qwen's returning
+requests (log scale), with the mean over all requests of both models above each
+group. Medians of three runs, with min/max bars. The three workloads differ only in
+Llama's burst: (a) 4 requests at a time with 16 output tokens, (b) 6 with 128,
+(c) 8 with 256. ``Decline'' is our system with $g{=}1$; ``Lend, save cache'' is
+$g{=}4$.}
 \label{fig:results}
 \end{figure*}
 
@@ -100,47 +101,64 @@ after it.
 \section{Evaluation}
 \paragraph{Setup.} We co-locate Llama-3.2-3B (the busy model) and Qwen2.5-3B (the idle
 model) on one NVIDIA L4 (24\,GB) with a 4\,GiB shared KV budget and a 6\,GiB CPU
-store. The baseline is a fixed split that gives each model 2\,GiB. Qwen first caches
-six prompts of 8K tokens. Llama then receives a burst of 16 new 8K-token prompts.
-Finally, Qwen's six prompts return. We report Llama's burst time and the p95 time to
-first token of Qwen's returning prompts. Every configuration runs three times.
+store. Qwen first caches six prompts of 8K tokens. Llama then receives a burst of 16
+new 8K-token prompts. Finally, Qwen's six prompts return. The three workloads vary
+only how hard Llama's burst is (Figure~\ref{fig:results}). We compare four
+configurations:
+\begin{itemize}
+\item a \emph{fixed split} of 2\,GiB per model;
+\item \emph{lend, drop cache}: memory moves freely and the lender's cache is
+discarded, as in Prism-style elastic memory;
+\item \emph{lend, save cache}: our system when it lends ($g{=}4$);
+\item \emph{decline}: our system when it refuses to lend ($g{=}1$).
+\end{itemize}
+For each request we measure the time to its first token, the wait a user sees. We
+report each model's mean and the mean over all 22 requests. Every configuration runs three times; the bars in Figure~\ref{fig:results} show the spread.
 
-We use two bursts. In \textbf{Workload~1}, Llama runs 4 requests at a time and writes
-16 tokens each, so extra memory barely helps it. In \textbf{Workload~2}, Llama runs 8
-at a time and writes 256 tokens each. A fixed 2\,GiB share fits only about two of
-these requests, so borrowing memory lets Llama run more of them at once.
+\paragraph{Lending pays on every workload.} Letting Llama borrow memory lowers the
+average wait compared with the fixed split on all three workloads: 2.9 to 2.5\,s,
+9.2 to 5.4\,s, and 19.7 to 11.8\,s. As the burst gets heavier, Llama's requests
+queue longer for memory under the fixed split, so borrowing helps more. The price is
+paid by Qwen: once its cache is discarded, its returning requests take 2.0\,s on
+average instead of 0.08\,s.
 
+\paragraph{Saving the cache helps the lender but costs the borrower.} Keeping Qwen's
+cache in CPU memory halves Qwen's wait, to about 0.95\,s, and lets 4 of its 6
+returning requests start within a second instead of none. But the save happens while
+Llama is waiting for that memory, so Llama's mean wait rises by 1.5--2.3\,s. Since Llama has more requests, the average over all requests rises by 11--30\%. Saving is
+worth it only if a second of Qwen's wait counts about 4--6 times as much as a second
+of Llama's, for example when Qwen serves interactive users under a latency target.
 
-\paragraph{When lending does not pay.} On Workload~1 (Figure~\ref{fig:results}a), the
-system correctly declines to lend. Qwen's returning prompts take 112\,ms against the
-fixed split's 93\,ms, and Llama's burst takes 23.7\,s against 22.4\,s. Forcing the
-system to lend anyway gives Llama nothing (28\,s) and costs Qwen 1.55\,s, even though saving works: Qwen reuses 87\% of its returning prompt tokens, from the CPU store and the GPU, instead of recomputing them.
-
-\paragraph{When lending pays.} On Workload~2 (Figure~\ref{fig:results}b), lending lets
-Llama finish its burst in 74\,s against 90\,s for the fixed split, 19\% sooner. Qwen pays for this when it returns: it reuses 88\% of its prompt tokens, mostly reloaded from the CPU store, but its p95 rises to 1.6\,s against 93\,ms. The factor $g$ chooses which
-model to favor. With $g{=}4$ the system lends; with $g{=}1$ it declines and keeps
-Qwen at 130\,ms.
+\paragraph{Declining protects the lender but is not free.} When our system declines
+to lend, Qwen's requests stay as fast as with the fixed split (0.09\,s). Llama,
+however, waits longer than it would with the fixed split (4.1 against 3.9\,s, and
+31.9 against 27.0\,s): the fixed split guarantees it 2\,GiB, while our system only
+gives it what Qwen is not holding.
 
 \section{Limitations and next steps}
-\paragraph{Reloading is slow.} A reloaded prompt takes about 1.6\,s against 93\,ms for
-one still on the GPU. The reload path copies data several times and does not overlap
-with computation. Making it fast would shrink the cost of lending on Workload~2 and is
-our next priority.
+\paragraph{Save without delaying the borrower.} The main cost of keeping the cache is
+that the copy to CPU memory finishes before the borrower gets the memory. Copying in
+the background, or copying the cache ahead of time while the model is idle, would
+remove most of Llama's added wait and make saving close to free.
 
-\paragraph{Declining should cost nothing.} With $g{=}1$ on Workload~2, Llama's burst
-takes 106\,s, longer than the fixed split's 90\,s. A fixed split guarantees Llama
-2\,GiB, but our system only gives it what Qwen is not holding. A guaranteed minimum
-share per model would fix this.
+\paragraph{Reload faster.} A reloaded prompt still takes about 1\,s against 0.08\,s
+for one left on the GPU. The reload path copies data several times and does not
+overlap with computation.
 
-\paragraph{The lending rule is coarse.} Qwen's pages all have about the same age, so
-the rule lends all of them or none. Its reuse estimate is a simple recency formula,
-and its estimate of the borrower's gain ignores how many requests are waiting.
-Learning both from the workload would give finer control.
+\paragraph{Decide from what each model actually needs.} Our rule estimates the
+borrower's gain from the prefill work a page enables. That estimate ignores how much
+the borrower is actually queueing, so one setting of $g$ cannot be right for every
+workload. Here, by average wait, lending was the better choice every time. A rule
+that sees each model's queue, latency target and true reuse rate would decide better
+than a fixed $g$.
 
-\paragraph{Small experiments.} Each p95 comes from six requests. In one run per
-workload, the share of Qwen's prompt recomputed rose from about 12\% to 45--50\% for a
-reason we have not yet found. We next plan larger and more realistic traces, more
-models, and longer runs.
+\paragraph{Guarantee a minimum share.} Declining should never leave a model worse off
+than a fixed split. A guaranteed minimum share per model would ensure that.
+
+\paragraph{Small experiments.} We use one model pair, synthetic prompts, and six
+returning requests per run. In two runs with saving on, the share of Qwen's
+prompt that was recomputed rose from about 12\% to 45--50\%, for a reason we have
+not yet found. We next plan larger and more realistic traces with more models.
 
 \paragraph{AI assistance.} Claude and OpenAI Codex helped write code, run experiments
 and draft this report. All numbers come from recorded runs in the project repository

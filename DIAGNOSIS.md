@@ -327,3 +327,46 @@ keeps its tail.
 - Issue 3 option: implemented, unit-tested, and benchmarked (E5).
 - Issue 4 floor: not yet tried.
 - Issue 10: under investigation.
+
+## Overnight results: whole-workload wait (3 runs per configuration)
+
+The earlier tables used Llama's burst time and Qwen's return p95. Burst time hides
+how long Llama's users wait. The time to first token of each request does not. Below
+are medians of three runs: the mean time to first token per model, and the mean over
+all 22 requests (16 Llama burst, 6 Qwen return). Workloads are ordered by burst
+intensity: W1 is 4 concurrent / 16 output tokens, W2 is 6 / 128 (run names `w3-*`),
+and W3 is 8 / 256 (run names `w2-*`).
+
+| Workload | Configuration | Llama mean (s) | Qwen mean (s) | Qwen ≤ 1 s | All requests (s) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| W1 | fixed split | 3.90 | 0.08 | 6/6 | 2.85 |
+| W1 | lend, drop cache | 2.65 | 2.00 | 0/6 | 2.47 |
+| W1 | lend, save cache (g = 4) | 4.11 | 0.98 | 4/6 | 3.22 |
+| W1 | decline (g = 1) | 4.11 | 0.09 | 6/6 | 3.01 |
+| W2 | fixed split | 12.59 | 0.08 | 6/6 | 9.18 |
+| W2 | lend, drop cache | 6.67 | 2.03 | 0/6 | 5.37 |
+| W2 | lend, save cache (g = 4) | 8.27 | 0.93 | 4/6 | 6.28 |
+| W3 | fixed split | 27.02 | 0.08 | 6/6 | 19.67 |
+| W3 | lend, drop cache | 15.45 | 2.00 | 0/6 | 11.78 |
+| W3 | lend, save cache (g = 4) | 17.71 | 0.95 | 4/6 | 13.14 |
+| W3 | decline (g = 1) | 31.89 | 0.09 | 6/6 | 23.22 |
+
+"Lend, drop cache" is the same system with saving disabled (`BENCH_RETURN_HORIZON_S=1`).
+
+- **Lending beats the fixed split on every workload** by the all-request mean: 13%,
+  42% and 40% with the cache dropped. This includes W1, where burst time had suggested
+  lending gives Llama nothing: Llama's median time to first token falls from 4.1 s to
+  1.9 s.
+- **Saving the cache halves Qwen's wait** (2.0 s to about 0.95 s), and 4 of 6 returns
+  meet 1 s instead of 0. It adds 1.5–2.3 s to Llama's mean, because the copy to CPU
+  completes before Llama gets the memory. Net, the all-request mean rises 11–30%. It
+  breaks even only if a second of Qwen's wait is weighted 3.8–5.7× a second of Llama's.
+- **Declining (g = 1) costs Llama more than the fixed split does.** Nothing guarantees
+  Llama a share of its own, so declining is worse on average than both the fixed split
+  and lending.
+- **No single g is right for every workload,** and by the all-request mean, lending was
+  the better choice on all three.
+
+Next steps in priority order: save asynchronously, or before the memory is needed;
+guarantee a minimum share; base the gain estimate on the borrower's actual queueing;
+make reloads faster.

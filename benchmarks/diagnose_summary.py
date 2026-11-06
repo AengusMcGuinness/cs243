@@ -33,6 +33,24 @@ def summary(run, phase):
     return json.loads(path.read_text())["summary"] if path.exists() else {}
 
 
+def ttfts(run, phase):
+    path = run / f"{phase}.json"
+    if not path.exists():
+        return []
+    return [r["ttft_s"] for r in json.loads(path.read_text()).get("requests", [])
+            if r.get("ok", True) and r.get("ttft_s") is not None]
+
+
+def mean(xs):
+    return sum(xs) / len(xs) if xs else None
+
+
+def median(xs):
+    xs = sorted(xs)
+    n = len(xs)
+    return None if not n else xs[n // 2] if n % 2 else (xs[n // 2 - 1] + xs[n // 2]) / 2
+
+
 def row(root):
     run = next(p for p in (root / "multi").iterdir() if p.is_dir())
     ret, burst = summary(run, "return-qwen"), summary(run, "skewed-llama")
@@ -69,6 +87,14 @@ def row(root):
         "q_ret_evicted": ret_c["blocks_evicted_total"],
         "q_restored": ret_c["blocks_restored_total"],
         "llama_saved_GB": llama.get("bytes_demoted_total", 0) / 1e9,
+        # Time to first token per request, in seconds: burst (Llama) and return (Qwen).
+        "llama_ttft_p50_s": median(ttfts(run, "skewed-llama")),
+        "qwen_ttft_p50_s": median(ttfts(run, "return-qwen")),
+        "mean_ttft_all_s": mean(ttfts(run, "skewed-llama") + ttfts(run, "return-qwen")),
+        "llama_ttft_mean_s": mean(ttfts(run, "skewed-llama")),
+        "qwen_ttft_mean_s": mean(ttfts(run, "return-qwen")),
+        "qwen_within_1s": sum(t <= 1.0 for t in ttfts(run, "return-qwen")),
+        "qwen_requests": len(ttfts(run, "return-qwen")),
     }
 
 
