@@ -348,6 +348,13 @@ def test_lending_bound_keeps_hot_donor_pages_and_lends_cold_ones():
     assert [d.candidate.page for d in choose([hot], 100, 100, "joint")] == ["hot"]
 
 
+def test_others_only_plan_never_picks_the_requesters_pages():
+    own = candidate("llama", "own", 0.01, age=50)
+    other = candidate("qwen", "other", 1, age=50)
+    picked = choose([own, other], 100, 100, "joint", requester="llama", others_only=True)
+    assert [d.candidate.page for d in picked] == ["other"]
+
+
 def test_control_declines_to_lend_when_the_donor_loses_more(catalog):
     control = Control(catalog, 200, "joint")
     control.publish("qwen", 100, [candidate("qwen", "hot", 1)])
@@ -649,6 +656,29 @@ def test_allocation_reuses_mapped_reserve_before_planning_donors(connector_modul
     assert planned == [0]
     state.allocate(65)
     assert planned == [0, 33554432]
+
+
+def test_global_first_asks_donors_before_reusing_own_cache(connector_module, catalog):
+    state = object.__new__(connector_module.EngineState)
+    state.model, state.catalog = "qwen", catalog
+    state.tick = lambda **kw: None
+    state.connector = types.SimpleNamespace(config={"global_first": True})
+    grants, queued, pending = [], [0], [0]
+    state.lend_plan = lambda additional, others_only=False: queued[0]
+    state.control = types.SimpleNamespace(
+        acquire_growth=lambda model, n: grants.pop(0) if grants else False,
+        pending_elsewhere=lambda model: pending[0])
+    grants[:] = [True]
+    assert state._global_first(100) == "granted"
+    queued[0] = 1
+    assert state._global_first(100) == "wait"       # a donor was just asked
+    queued[0], pending[0] = 0, 1
+    assert state._global_first(100) == "wait"       # a donor is still working
+    pending[0] = 0
+    assert state._global_first(100) == "local"      # nobody will give memory
+    state.connector.config["global_first"] = False
+    queued[0] = 1
+    assert state._global_first(100) == "local"      # off: original behavior
 
 
 def test_reclaim_unmaps_reserve_before_acknowledging_donor(connector_module, catalog):

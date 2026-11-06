@@ -617,7 +617,7 @@ class EngineState:
         pages = max(0, pages - self.manager.page_allocator.get_num_reserved_pages())
         return pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
 
-    def lend_plan(self, additional):
+    def lend_plan(self, additional, others_only=False):
         """Ask the controller for memory. With lend_gain_factor set, another
         model's page is reclaimed only if losing it costs less per byte than
         this model's prefill per byte times the factor; otherwise this model
@@ -626,10 +626,36 @@ class EngineState:
         c = connector.config if connector is not None else {}
         factor = c.get("lend_gain_factor")
         if factor is None:
+            if others_only:
+                return self.control.plan(additional, requester=self.model, others_only=True)
             return self.control.plan(additional)
         bundle_bytes = self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
         gain = factor * c.get("prefill_ms_per_page", 10) / bundle_bytes
-        return self.control.plan(additional, requester=self.model, gain_ms_per_byte=gain)
+        return self.control.plan(additional, requester=self.model, gain_ms_per_byte=gain,
+                                 others_only=others_only)
+
+    def _global_first(self, additional):
+        """With global_first, ask other models for memory before reusing this
+        model's own cached slots.
+
+        Returns "granted" (a growth lease for `additional` is now held), "wait"
+        (a donor's reclaim is pending: retry later instead of evicting this
+        model's own cache), or "local" (no donor will release memory: fall back
+        to reusing local cached slots). Commands older than 2 s go stale, so a
+        wait is bounded. Waiting while a command is pending avoids paying for
+        both a remote reclaim and a local eviction."""
+        connector = getattr(self, "connector", None)
+        if connector is None or not connector.config.get("global_first", False):
+            return "local"
+        # Only other models' pages: this model's own slots are the local fallback.
+        queued = self.lend_plan(additional, others_only=True)
+        self.tick(force=True)
+        if self.control.acquire_growth(self.model, additional):
+            return "granted"
+        if queued or self.control.pending_elsewhere(self.model):
+            self.catalog.count(self.model, global_first_waits_total=1)
+            return "wait"
+        return "local"
 
     def allocate(self, num_blocks):
         self.tick(force=True)
@@ -638,7 +664,12 @@ class EngineState:
             from kvcached.utils import KVCachePoolExhausted
             # Preserve cached prefixes while shared physical capacity is free.
             # Only fall back to local slot reuse when growth cannot be granted.
-            if not self.control.acquire_growth(self.model, additional):
+            state = "granted" if self.control.acquire_growth(self.model, additional) else None
+            if state is None:
+                state = self._global_first(additional)
+                if state == "wait":
+                    raise KVCachePoolExhausted("waiting for a donor to release GPU KV")
+            if state != "granted":
                 additional = self.growth_bytes(num_blocks, reuse_cached=True)
                 self.lend_plan(additional)
                 self.tick(force=True)
@@ -713,6 +744,18 @@ class EngineState:
             c = self.connector.config
             action = ("demote" if c.get("prefill_ms_per_page", 10) - c.get("restore_ms_per_page", 2)
                       > c.get("demote_ms_per_page", 1) else "drop")
+        trace_path = os.environ.get("HYBRID_EVICT_TRACE")
+        if trace_path:
+            # Diagnosis: which blocks each eviction touched and what happened to them.
+            keys = []
+            for bid in block_ids:
+                composite = self.pool._block_id_to_key.get(bid)
+                keys.append(None if composite is None else self.connector.key(composite[:-4]))
+            with open(trace_path, "a") as trace:
+                trace.write(json.dumps({
+                    "t": time.time(), "model": self.model[:8], "forced": self.forced_action is not None,
+                    "action": action or "demote", "blocks": len(block_ids),
+                    "keys": keys, "saveable": [k in all_bundles for k in keys]}) + "\n")
         if all_bundles and action != "drop":
             # Only RPC/transport failures propagate: freeing after an unconfirmed
             # worker RPC would leave GPU lifetime safety uncertain. Store misses

@@ -84,7 +84,7 @@ class Control:
             return True
 
     def plan(self, additional_bytes: int, *, requester: str | None = None,
-             gain_ms_per_byte: float | None = None) -> int:
+             gain_ms_per_byte: float | None = None, others_only: bool = False) -> int:
         """Queue a globally ranked plan. This does not grant an allocation lease.
 
         With gain_ms_per_byte, another model's page is reclaimed only if its
@@ -129,7 +129,7 @@ class Control:
             decisions = choose(pages, need, max(0, self.catalog.capacity - used - planned_store), self.policy,
                                min_residence_s=0.2, model_reclaim_limits=floors,
                                store_available_by_model=available, requester=requester,
-                               max_loss_ms_per_byte=gain_ms_per_byte)
+                               max_loss_ms_per_byte=gain_ms_per_byte, others_only=others_only)
             if gain_ms_per_byte is not None and sum(d.candidate.gpu_bytes for d in decisions) < need:
                 db.execute("INSERT INTO counters VALUES (?,?,1) ON CONFLICT(model,name) "
                            "DO UPDATE SET value=value+1", (requester or "", "lend_declined_total"))
@@ -142,6 +142,12 @@ class Control:
                     "created=excluded.created,state='pending' WHERE commands.state='stale'",
                     (p.model, p.page, p.version, decision.action, now)).rowcount
             return queued
+
+    def pending_elsewhere(self, model: str) -> int:
+        """Fresh reclaim commands queued for other models (donors still working)."""
+        with self.catalog.transaction() as db:
+            return db.execute("SELECT COUNT(*) FROM commands WHERE model!=? AND state='pending' "
+                              "AND created>=?", (model, time.time() - 2)).fetchone()[0]
 
     def commands(self, model: str):
         with self.catalog.transaction() as db:

@@ -30,6 +30,7 @@ bench_prepare() {
       args+=(--model-store-floor-bytes "$BENCH_MODEL_STORE_FLOOR_BYTES")
     fi
     if [[ -n ${BENCH_COSTS:-} ]]; then args+=(--costs "$BENCH_COSTS"); fi
+    if [[ ${BENCH_GLOBAL_FIRST:-0} == 1 ]]; then args+=(--global-first); fi
     if [[ -n ${BENCH_LEND_GAIN_FACTOR:-} ]]; then args+=(--lend-gain-factor "$BENCH_LEND_GAIN_FACTOR"); fi
     if [[ ${BENCH_HARD_GPU_BUDGET:-0} == 1 ]]; then args+=(--hard-gpu-budget); fi
     if [[ ${BENCH_AUDIT_PREFIXES:-0} == 1 ]]; then args+=(--audit-prefixes); fi

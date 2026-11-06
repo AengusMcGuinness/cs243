@@ -148,6 +148,8 @@ def main():
     p.add_argument("--staging-bytes", type=int, default=256 * 1024 * 1024)
     p.add_argument("--lend-gain-factor", type=float, default=None,
                    help="lend another model's page only if its expected loss per byte is below this factor times the requester's prefill per byte; default: always lend")
+    p.add_argument("--global-first", action="store_true",
+                   help="ask other models for memory before reusing this model's own cached slots")
     p.add_argument("--retain-own-evictions", type=int, choices=[0, 1], default=1,
                    help="1: demote blocks a model evicts under its own load; 0: only on cross-model reclaim")
     p.add_argument("--model", action="append", required=True)
@@ -187,6 +189,7 @@ def main():
               "store_admission_mode": args.store_admission_mode,
               "retain_own_evictions": bool(args.retain_own_evictions),
               "lend_gain_factor": args.lend_gain_factor,
+              "global_first": args.global_first,
               "prefill_ms_per_page": 10, "restore_ms_per_page": 2, "demote_ms_per_page": 1,
               "costs_are_calibrated": bool(args.costs),
               "model_costs": costs, "mooncake": mooncake}

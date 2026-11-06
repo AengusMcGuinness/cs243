@@ -494,7 +494,8 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
            model_reclaim_limits: dict[str, int] | None = None,
            store_available_by_model: dict[str, int] | None = None,
            requester: str | None = None,
-           max_loss_ms_per_byte: float | None = None) -> list[Decision]:
+           max_loss_ms_per_byte: float | None = None,
+           others_only: bool = False) -> list[Decision]:
     """Select donor model and block fate in one ranking of whole freeable pages.
 
     Independent uses oldest model/page first and demotes every affordable page.
@@ -511,7 +512,8 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
         raise ValueError("unknown policy")
     remaining = dict(model_reclaim_limits or {})
     available = None if store_available_by_model is None else dict(store_available_by_model)
-    candidates = [c for c in candidates if not c.pinned and c.age_s >= min_residence_s]
+    candidates = [c for c in candidates if not c.pinned and c.age_s >= min_residence_s
+                  and not (others_only and c.model == requester)]
     decisions, released = [], 0
     while candidates and released < needed_bytes:
         ranked = []
