@@ -1,6 +1,5 @@
 """Shared-host page plans; each engine executes commands on its scheduler thread."""
 
-from dataclasses import asdict
 import json
 import time
 
@@ -50,7 +49,9 @@ class Control:
         with self.catalog.transaction() as db:
             db.execute("INSERT INTO models VALUES (?,?,?,?) ON CONFLICT(model) DO UPDATE SET "
                        "resident=excluded.resident,updated=excluded.updated,pages=excluded.pages",
-                       (model, resident, time.time(), json.dumps([asdict(p) for p in pages])))
+                       # Candidate fields are immutable scalars; recursive
+                       # dataclass deep copies add no ownership protection.
+                       (model, resident, time.time(), json.dumps([vars(p) for p in pages])))
             db.execute("DELETE FROM growth_leases WHERE model=?", (model,))
             db.execute("UPDATE budget_audit SET peak_resident_bytes=MAX(peak_resident_bytes,"
                        "(SELECT COALESCE(SUM(resident),0) FROM models)) WHERE id=1")
@@ -120,8 +121,8 @@ class Control:
             planned_store = sum(p.store_bytes for p, action in pending if action == "demote")
             available = None
             if self.store_admission_mode == "reclaimable":
-                available = {model: max(0, self.catalog.admission_capacity(db, model) - planned_store)
-                             for model in {p.model for p in pages}}
+                hints = self.catalog.admission_capacities(db, {p.model for p in pages})
+                available = {model: max(0, capacity - planned_store) for model, capacity in hints.items()}
             decisions = choose(pages, need, max(0, self.catalog.capacity - used - planned_store), self.policy,
                                min_residence_s=0.2, model_reclaim_limits=floors,
                                store_available_by_model=available)
@@ -136,9 +137,20 @@ class Control:
             return queued
 
     def commands(self, model: str):
-        with self.catalog.transaction() as db:
+        with self.catalog.transaction(write=False) as db:
             return list(db.execute("SELECT id,page,version,action,created FROM commands "
                                    "WHERE model=? AND state='pending' ORDER BY id", (model,)))
+
+    def has_pending_commands(self):
+        """Whether actionable donor work is still in flight on this host.
+
+        A global-first requester must not evict local cache while a donor is
+        about to release the same required capacity. Expired commands cannot
+        execute successfully and do not prohibit local partial-page reuse.
+        """
+        with self.catalog.transaction(write=False) as db:
+            return db.execute("SELECT 1 FROM commands WHERE state='pending' "
+                              "AND created>=? LIMIT 1", (time.time() - 2,)).fetchone() is not None
 
     def ack(self, command_id: int, state: str):
         with self.catalog.transaction() as db:

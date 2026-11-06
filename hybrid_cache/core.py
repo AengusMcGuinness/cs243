@@ -11,6 +11,7 @@ from concurrent.futures import ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass
 import hashlib
+import heapq
 import json
 import math
 from pathlib import Path
@@ -111,11 +112,13 @@ class Catalog:
                 raise ValueError("engines disagree on Store budget or run namespace")
 
     @contextmanager
-    def transaction(self):
+    def transaction(self, *, write=True):
         db = sqlite3.connect(self.path, timeout=5, isolation_level=None)
         try:
             db.execute("PRAGMA synchronous=NORMAL")
-            db.execute("BEGIN IMMEDIATE")
+            # Read-only lookups use a WAL snapshot, without taking the writer
+            # lock needed by reservations, pins, and capacity planning.
+            db.execute("BEGIN IMMEDIATE" if write else "BEGIN")
             yield db
             if db.in_transaction:
                 db.execute("COMMIT")
@@ -138,7 +141,7 @@ class Catalog:
             anchor.close()
 
     def snapshot(self):
-        with self.transaction() as db:
+        with self.transaction(write=False) as db:
             return {"capacity_bytes": self.capacity,
                     "model_floor_bytes": self.model_floor_bytes,
                     "occupied_and_reserved_bytes": db.execute(
@@ -178,12 +181,27 @@ class Catalog:
             return row[:2] if row and row[2] == 0 else None
 
     def contains(self, keys: list[str]) -> set[str]:
-        with self.transaction() as db:
-            return {key for key in keys if db.execute(
-                "SELECT 1 FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()}
+        keys = list(dict.fromkeys(keys))
+        if not keys:
+            return set()
+        with self.transaction(write=False) as db:
+            return {row[0] for chunk in self._key_chunks(keys) for row in db.execute(
+                # The known schema's primary-key index avoids SQLite choosing
+                # a covering state index and scanning every ready object for
+                # every chunk. Demand lookup must scale with requested keys.
+                "SELECT key FROM objects INDEXED BY sqlite_autoindex_objects_1 "
+                f"WHERE state='ready' AND key IN ({','.join('?' for _ in chunk)})",
+                chunk)}
+
+    @staticmethod
+    def _key_chunks(keys):
+        # Stay below SQLite's portable variable limit. Large prefixes need
+        # many keys, but not one Python/SQLite round trip per token block.
+        for start in range(0, len(keys), 500):
+            yield keys[start:start + 500]
 
     def has_reservation(self, key: str) -> bool:
-        with self.transaction() as db:
+        with self.transaction(write=False) as db:
             return db.execute("SELECT 1 FROM objects WHERE key=?", (key,)).fetchone() is not None
 
     def pin(self, key: str) -> bool:
@@ -198,24 +216,48 @@ class Catalog:
                               "AND state='deleting' AND readers=0", (key,)).fetchone()
 
     def pin_many(self, keys, max_bytes):
+        return self.pin_many_status(keys, max_bytes) == "pinned"
+
+    def pin_many_status(self, keys, max_bytes):
+        """Atomically acquire the complete lease or explain its rejection.
+
+        ``missing`` includes unacknowledged/deleting entries; ``staging_bytes``
+        means the complete acknowledged batch exceeds this request's bound.
+        No partial pins survive either rejection. The bool pin_many API remains
+        available to callers which do not need the diagnostic distinction.
+        """
+        keys = list(keys)
         if len(set(keys)) != len(keys):
             raise ValueError("duplicate read keys")
         with self.transaction() as db:
-            rows = [db.execute("SELECT size FROM objects WHERE key=? AND state='ready'", (key,)).fetchone()
-                    for key in keys]
-            if any(row is None for row in rows) or sum(row[0] for row in rows) > max_bytes:
-                return False
-            db.executemany("UPDATE objects SET readers=readers+1,touched=? WHERE key=?",
-                           [(time.time(), key) for key in keys])
-            return True
+            rows = [row for chunk in self._key_chunks(keys) for row in db.execute(
+                "SELECT size FROM objects INDEXED BY sqlite_autoindex_objects_1 "
+                f"WHERE state='ready' AND key IN ({','.join('?' for _ in chunk)})",
+                chunk)]
+            if len(rows) != len(keys):
+                return "missing"
+            if sum(row[0] for row in rows) > max_bytes:
+                return "staging_bytes"
+            now = time.time()
+            for chunk in self._key_chunks(keys):
+                db.execute("UPDATE objects SET readers=readers+1,touched=? "
+                           f"WHERE key IN ({','.join('?' for _ in chunk)})", [now, *chunk])
+            return "pinned"
 
     def unpin_many(self, keys):
+        keys = list(keys)
+        if len(set(keys)) != len(keys):
+            raise ValueError("duplicate read keys")
         with self.transaction() as db:
-            db.executemany("UPDATE objects SET readers=readers-1 WHERE key=? AND readers>0",
-                           [(key,) for key in keys])
-            return [row for key in keys if (row := db.execute(
-                "SELECT key,ticket FROM objects WHERE key=? AND state='deleting' AND readers=0",
-                (key,)).fetchone())]
+            retired = {}
+            for chunk in self._key_chunks(keys):
+                placeholders = ','.join('?' for _ in chunk)
+                db.execute("UPDATE objects SET readers=readers-1 WHERE readers>0 "
+                           f"AND key IN ({placeholders})", chunk)
+                retired.update(db.execute("SELECT key,ticket FROM objects "
+                               "WHERE state='deleting' AND readers=0 "
+                               f"AND key IN ({placeholders})", chunk))
+            return [(key, retired[key]) for key in keys if key in retired]
 
     def deletion_candidate(self, incoming_owner: str | None = None) -> tuple[str, str] | None:
         with self.transaction() as db:
@@ -238,16 +280,30 @@ class Catalog:
         wait for native deletion. Pending/deleting objects cannot supply credit.
         Simulate LRU removal to respect floors at whole-object granularity.
         """
+        return self.admission_capacities(db, [incoming_owner])[incoming_owner]
+
+    def admission_capacities(self, db, incoming_owners) -> dict[str, int]:
+        """Compute every donor's admission hint in one catalog scan.
+
+        Each owner's LRU/floor simulation is independent: the incoming owner
+        can replace all its unpinned objects, while other owners retain their
+        floors. Pending/deleting objects occupy bytes but never provide credit.
+        These hints do not reserve capacity; queued demotions are still charged
+        by the planner and actual writes reserve only after native deletion.
+        """
         used = db.execute("SELECT COALESCE(SUM(size),0) FROM objects").fetchone()[0]
         retained = dict(db.execute("SELECT owner,SUM(size) FROM objects "
                                    "WHERE state='ready' GROUP BY owner"))
-        available = max(0, self.capacity - used)
+        own, protected = {}, {}
         for owner, size in db.execute("SELECT owner,size FROM objects "
                                       "WHERE state='ready' AND readers=0 ORDER BY touched,key"):
-            if owner == incoming_owner or retained[owner] - size >= self.model_floor_bytes:
+            own[owner] = own.get(owner, 0) + size
+            if retained[owner] - size >= self.model_floor_bytes:
                 retained[owner] -= size
-                available += size
-        return available
+                protected[owner] = protected.get(owner, 0) + size
+        shared = max(0, self.capacity - used) + sum(protected.values())
+        return {owner: shared - protected.get(owner, 0) + own.get(owner, 0)
+                for owner in incoming_owners}
 
     def observe_prefix(self, owner, prompt_digest, prompt_tokens, block_size, keys):
         """Optional benchmark audit; records identity without retaining any KV."""
@@ -406,47 +462,96 @@ class Tier:
     def get_many(self, keys, *, trace_id=None, validate=None):
         """One catalog lease per request; a timeout retains every native read pin."""
         with self._lock:
-            if self._reads >= 2:
-                return None
-            self._reads += 1
+            rejected = self._reads >= 2
+            if not rejected:
+                self._reads += 1
+        if rejected:
+            self.catalog.count(self.model, read_concurrency_rejections_total=1)
+            return None
         profile = recorder()
-        with profile.span("catalog_pin", trace_id=trace_id, blocks=len(keys)):
-            pinned = self.catalog.pin_many(keys, self.staging_bytes)
-        if not pinned:
+        try:
+            with profile.span("catalog_pin", trace_id=trace_id, blocks=len(keys)):
+                pin_status = self.catalog.pin_many_status(keys, self.staging_bytes)
+        except BaseException:
+            # No read task owns the gate yet. A failed transaction or invalid
+            # lease request must not permanently consume a read slot.
             with self._lock:
                 self._reads -= 1
+            raise
+        if pin_status != "pinned":
+            with self._lock:
+                self._reads -= 1
+            self.catalog.count(self.model, **{
+                "read_pin_missing_rejections_total" if pin_status == "missing"
+                else "read_pin_staging_rejections_total": 1})
             return None
 
         def read():
             def read_one(key):
-                with profile.span("native_get", trace_id=trace_id) as event:
-                    value = self.store.get(key)
-                    event["bytes"] = len(value) if isinstance(value, bytes) else 0
+                try:
+                    with profile.span("native_get", trace_id=trace_id) as event:
+                        value = self.store.get(key)
+                        event["bytes"] = len(value) if isinstance(value, bytes) else 0
+                except Exception:
+                    self.catalog.count(self.model, read_native_errors_total=1)
+                    raise
                 if not isinstance(value, bytes) or not value:
-                    self.catalog.count(self.model, store_misses_total=1)
+                    self.catalog.count(self.model, store_misses_total=1, read_native_misses_total=1)
                     return None
-                return validate(key, value) if validate else value
+                if validate is None:
+                    return value
+                try:
+                    result = validate(key, value)
+                except Exception:
+                    self.catalog.count(self.model, read_validation_failures_total=1)
+                    raise
+                if result is None:
+                    self.catalog.count(self.model, read_validation_failures_total=1)
+                return result
 
+            futures = []
             try:
-                futures = [self.copy_executor.submit(read_one, key) for key in keys]
+                for key in keys:
+                    try:
+                        futures.append(self.copy_executor.submit(read_one, key))
+                    except Exception:
+                        self.catalog.count(self.model, read_submission_failures_total=1)
+                        raise
                 # Even a validation failure must wait for every submitted
                 # native read before releasing the batch's catalog pins.
                 wait(futures)
                 values = [future.result() for future in futures]
                 return None if any(value is None for value in values) else values
             finally:
+                # Submission can fail after earlier native reads have started.
+                # They retain the same lease even on that partial-queue path.
+                wait(futures)
                 with profile.span("catalog_unpin", trace_id=trace_id, blocks=len(keys)):
                     deferred = self.catalog.unpin_many(keys)
                 for victim in deferred:
                     self.executor.submit(self._delete, *victim)
                 with self._lock:
                     self._reads -= 1
-        future = self.read_executor.submit(read)
+        try:
+            future = self.read_executor.submit(read)
+        except BaseException:
+            # Submission failed before any native operation started, so this
+            # caller still owns the lease and can release it synchronously.
+            deferred = self.catalog.unpin_many(keys)
+            for victim in deferred:
+                self.executor.submit(self._delete, *victim)
+            with self._lock:
+                self._reads -= 1
+            raise
         try:
             with profile.span("get_wait", trace_id=trace_id):
-                return future.result(timeout=self.timeout_s)
+                done, _ = wait([future], timeout=self.timeout_s)
+                if not done:
+                    self.catalog.count(self.model, get_failures_total=1, read_timeouts_total=1)
+                    return None
+                return future.result()
         except Exception:
-            self.catalog.count(self.model, get_failures_total=1)
+            self.catalog.count(self.model, get_failures_total=1, read_batch_failures_total=1)
             return None
 
     def invalidate(self, key):
@@ -504,27 +609,37 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
         raise ValueError("unknown policy")
     remaining = dict(model_reclaim_limits or {})
     available = None if store_available_by_model is None else dict(store_available_by_model)
-    candidates = [c for c in candidates if not c.pinned and c.age_s >= min_residence_s]
+
+    def rank(c):
+        worth_saving = c.probability * (c.prefill_ms - c.restore_ms) > c.demote_ms
+        space = store_free_bytes if available is None else available.get(c.model, 0)
+        action = "demote" if (c.store_bytes <= space and
+                              (policy == "independent" or worth_saving)) else "drop"
+        loss = c.probability * (c.restore_ms if action == "demote" else c.prefill_ms)
+        if action == "demote":
+            loss += c.demote_ms
+        return (loss / c.gpu_bytes if policy == "joint" else -c.age_s), action
+
+    ranked = []
+    for index, c in enumerate(candidates):
+        if not c.pinned and c.age_s >= min_residence_s:
+            score, action = rank(c)
+            ranked.append((score, c.model, c.page, index, c, action))
+    heapq.heapify(ranked)
     decisions, released = [], 0
-    while candidates and released < needed_bytes:
-        ranked = []
-        for c in candidates:
-            if c.gpu_bytes > remaining.get(c.model, math.inf):
-                continue
-            worth_saving = c.probability * (c.prefill_ms - c.restore_ms) > c.demote_ms
-            space = store_free_bytes if available is None else available.get(c.model, 0)
-            action = "demote" if (c.store_bytes <= space and
-                                  (policy == "independent" or worth_saving)) else "drop"
-            loss = c.probability * (c.restore_ms if action == "demote" else c.prefill_ms)
-            if action == "demote":
-                loss += c.demote_ms
-            score = loss / c.gpu_bytes if policy == "joint" else -c.age_s
-            ranked.append((score, c.model, c.page, c, action))
-        if not ranked:
-            break
-        _, _, _, c, action = min(ranked, key=lambda x: x[:3])
+    while ranked and released < needed_bytes:
+        score, _, _, index, c, action = heapq.heappop(ranked)
+        if c.gpu_bytes > remaining.get(c.model, math.inf):
+            continue
+        current_score, action = rank(c)
+        if current_score != score:
+            # Available Store space only falls. Thus a joint score can only
+            # increase, once, when a candidate changes from demote to drop.
+            # Lazy reranking preserves the original greedy order without
+            # rescoring every remaining page after every released page.
+            heapq.heappush(ranked, (current_score, c.model, c.page, index, c, action))
+            continue
         decisions.append(Decision(c, action))
-        candidates.remove(c)
         released += c.gpu_bytes
         if c.model in remaining:
             remaining[c.model] -= c.gpu_bytes

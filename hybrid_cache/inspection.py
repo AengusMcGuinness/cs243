@@ -3,6 +3,7 @@ import dataclasses
 import hashlib
 import json
 import math
+import os
 from pathlib import Path
 
 
@@ -31,7 +32,14 @@ class CacheInspectionExtension:
                    for view in views]
         sources = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
                    for p in Path(__file__).parent.glob('*.py')}
+        runtime = getattr(runner, 'vllm_config', getattr(self, 'vllm_config', None))
+        scheduler_config = getattr(runtime, 'scheduler_config', None)
         return {'num_blocks': config.num_blocks,
+                'scheduler': {name: plain(getattr(scheduler_config, name, None)) for name in
+                              ('enable_chunked_prefill', 'max_num_batched_tokens',
+                               'max_num_seqs', 'async_scheduling')},
+                'worker_cpu': {'visible_vcpus': os.cpu_count(),
+                               'allowed_cpus': sorted(os.sched_getaffinity(0))},
                 'groups': [{'kind': type(group.kv_cache_spec).__name__,
                             'spec': plain(group.kv_cache_spec), 'layers': group.layer_names}
                            for group in scheduler.kv_cache_groups],

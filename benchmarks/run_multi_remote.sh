@@ -20,6 +20,26 @@ out=${BENCH_OUT_ROOT:-/home/ubuntu/results}/multi/${mode}
 [[ ! -e $out ]] || { echo "Refusing to overwrite $out" >&2; exit 2; }
 mkdir -p "$out"
 source "$(dirname -- "${BASH_SOURCE[0]}")/run_config.sh"
+record_clock() {
+  "$venv/bin/python" - "$out" "$1" <<'PY'
+import json, sys, time
+from pathlib import Path
+out = Path(sys.argv[1])
+event = {"event": sys.argv[2], "wall_ns": time.time_ns(), "monotonic_ns": time.monotonic_ns()}
+with (out / "runner_clock.jsonl").open("a") as f:
+    f.write(json.dumps(event) + "\n")
+events = [json.loads(line) for line in (out / "runner_clock.jsonl").read_text().splitlines()]
+first, last = events[0], events[-1]
+summary = {"events": events, "runner_elapsed_s": (last["monotonic_ns"]-first["monotonic_ns"])/1e9}
+for model in ["llama", "qwen"]:
+    a = next((e for e in events if e["event"] == f"server_{model}_launch"), None)
+    b = next((e for e in events if e["event"] == f"server_{model}_healthy"), None)
+    if a and b:
+        summary[f"{model}_startup_s"] = (b["monotonic_ns"]-a["monotonic_ns"])/1e9
+(out / "runner_timings.json").write_text(json.dumps(summary, indent=2)+"\n")
+PY
+}
+record_clock runner_start || exit 1
 bench_engines=2
 bench_prepare 2 "$llama_model" "$qwen_model" || exit 1
 printf 'BENCH_GPU_UTILIZATION=%s\nBENCH_STATIC_GPU_FRACTION=%s\nBENCH_MAX_CACHED_TOKENS=%s\nBENCH_SKIP_SKEWED=%s\nBENCH_IDLE_WAIT_S=%s\n' \
@@ -32,6 +52,7 @@ monitor_pid=''
 resource_monitor_pid=''
 
 cleanup() {
+  record_clock cleanup_start || true
   if [[ -n $monitor_pid ]]; then kill "$monitor_pid" 2>/dev/null || true; fi
   if [[ -n $resource_monitor_pid ]]; then kill "$resource_monitor_pid" 2>/dev/null || true; fi
   for pid in "${pids[@]}"; do kill -- -"$pid" 2>/dev/null || true; done
@@ -40,6 +61,7 @@ cleanup() {
     kill -KILL -- -"$pid" 2>/dev/null || true
     wait "$pid" 2>/dev/null || true
   done
+  record_clock cleanup_complete || true
 }
 trap cleanup EXIT
 trap 'exit 130' INT
@@ -83,11 +105,15 @@ start_server() {
   bench_connector_args "$model" || return 1
   printf '%q ' env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" >> "$out/command.txt"
   printf '\n' >> "$out/command.txt"
+  record_clock "server_${key}_launch" || return 1
   setsid env "${env_args[@]}" "$venv/bin/vllm" "${vllm_args[@]}" > "$out/server-${key}.log" 2>&1 < /dev/null &
   pids+=($!)
   local pid=$!
   for ((i=0; i<600; i++)); do
-    if curl --silent --fail --max-time 2 "http://127.0.0.1:${port}/health" > /dev/null; then return 0; fi
+    if curl --silent --fail --max-time 2 "http://127.0.0.1:${port}/health" > /dev/null; then
+      record_clock "server_${key}_healthy" || return 1
+      return 0
+    fi
     if ! kill -0 "$pid" 2>/dev/null; then break; fi
     sleep 1
   done
@@ -135,6 +161,67 @@ capture_qwen_metrics() {
   curl --silent --fail --max-time 5 http://127.0.0.1:8001/metrics \
     > "$out/qwen_metrics_${1}.prom" || true
 }
+if [[ -n ${BENCH_TRACE_PLAN:-} ]]; then
+  # This optional path retains real arrivals/prefix identities from a sealed
+  # plan; it does not execute the synthetic warm/burst/return phases below.
+  [[ -f $BENCH_TRACE_PLAN ]] || { echo "Trace plan missing: $BENCH_TRACE_PLAN" >&2; exit 1; }
+  "$venv/bin/python" - "$BENCH_TRACE_PLAN" "$out" "$llama_model" "$qwen_model" <<'PY'
+import json, shutil, sys
+from pathlib import Path
+plan, out = Path(sys.argv[1]), Path(sys.argv[2])
+shutil.copyfile(plan, out / "trace-plan.json")
+endpoints = {name: {"base_url": f"http://127.0.0.1:{port}", "model": model, "tokenizer": model}
+             for name, model, port in [("llama", sys.argv[3], 8000), ("qwen", sys.argv[4], 8001)]}
+(out / "trace-endpoints.json").write_text(json.dumps(endpoints, indent=2)+"\n")
+PY
+  [[ $? == 0 ]] || exit 1
+  capture_master_metrics before_trace
+  capture_qwen_metrics before_trace
+  curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
+    > "$out/llama_metrics_before_trace.prom" || status=1
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits \
+    > "$out/trace_gpu_before_mib.txt" || status=1
+  record_clock trace_client_launch || exit 1
+  timeout --signal=TERM --kill-after=30 "${BENCH_TRACE_TIMEOUT_S:-600}" \
+    "$venv/bin/python" "$tools_dir/trace_replay.py" \
+    --plan "$out/trace-plan.json" --endpoints "$out/trace-endpoints.json" \
+    --output "$out/trace-replay" --label "${BENCH_TRACE_LABEL:-$mode}" \
+    --workers "${BENCH_TRACE_WORKERS:-16}" --max-pending "${BENCH_TRACE_MAX_PENDING:-64}" \
+    --request-deadline-s "${BENCH_TRACE_DEADLINE_S:-120}" \
+    --ttft-slo-s 5 --tpot-slo-s .1 > "$out/trace-replay.log" 2>&1
+  trace_exit=$?
+  record_clock trace_client_exit || status=1
+  [[ $trace_exit == 0 ]] || status=1
+  # Neither tag invokes bench_capture_adapter's optional write drain. Pending
+  # async work remains visible; no untimed wait changes the trace workload.
+  capture_master_metrics after_trace
+  capture_qwen_metrics after_trace
+  curl --silent --fail --max-time 5 http://127.0.0.1:8000/metrics \
+    > "$out/llama_metrics_after_trace.prom" || status=1
+  curl --silent --fail --max-time 5 http://127.0.0.1:8000/health \
+    > "$out/trace-health-llama.txt" || status=1
+  curl --silent --fail --max-time 5 http://127.0.0.1:8001/health \
+    > "$out/trace-health-qwen.txt" || status=1
+  bench_capture_geometry 8000 llama-after_trace || status=1
+  bench_capture_geometry 8001 qwen-after_trace || status=1
+  nvidia-smi --query-gpu=memory.used --format=csv,noheader,nounits \
+    > "$out/trace_gpu_after_mib.txt" || status=1
+  "$venv/bin/python" - "$out" "$trace_exit" "$status" <<'PY'
+import json, sys
+from pathlib import Path
+out = Path(sys.argv[1])
+result = out / "trace-replay/result.json"
+summary = json.loads(result.read_text())["summary"] if result.exists() else None
+(out / "trace-completion.json").write_text(json.dumps({
+    "client_process_exit_code": int(sys.argv[2]), "instrumentation_status": int(sys.argv[3]),
+    "summary": summary, "note": "Runner completion does not imply all offered requests met SLOs or succeeded."
+}, indent=2)+"\n")
+PY
+  [[ $? == 0 ]] || status=1
+  if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo TRACE_RUNNER_FAILED > "$out/status.txt"; fi
+  cat "$out/status.txt"
+  exit "$status"
+fi
 capture_master_metrics before
 client "$llama_model" 8000 unique both-llama "${moderate[@]}" &
 a=$!

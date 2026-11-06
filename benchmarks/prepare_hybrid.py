@@ -136,6 +136,10 @@ def main():
     p.add_argument("--hard-gpu-budget", action="store_true")
     p.add_argument("--audit-prefixes", action="store_true")
     p.add_argument("--restore-mode", choices=["legacy", "packed"], default="packed")
+    p.add_argument("--restore-staging-mode", choices=["fresh", "pooled"], default="pooled")
+    p.add_argument("--restore-assembly-mode", choices=["numpy", "buffer"], default="buffer")
+    p.add_argument("--restore-staging-prewarm-bytes", type=int, default=0)
+    p.add_argument("--reclaim-order", choices=["local_first", "global_first"], default="local_first")
     p.add_argument("--store-admission-mode", choices=["free", "reclaimable"], default="reclaimable")
     p.add_argument("--return-horizon-s", type=float, default=60,
                    help="recency time constant; a workload assumption, not a learned return probability")
@@ -154,6 +158,11 @@ def main():
         p.error("return horizon must be finite and positive")
     if not math.isfinite(args.get_timeout_s) or args.get_timeout_s <= 0:
         p.error("GET timeout must be finite and positive")
+    if not 0 <= args.restore_staging_prewarm_bytes <= args.staging_bytes:
+        p.error("restore staging prewarm must fit within the staging budget")
+    if args.restore_staging_prewarm_bytes and (args.restore_mode != "packed"
+                                              or args.restore_staging_mode != "pooled"):
+        p.error("restore staging prewarm requires packed restore with pooled staging")
     if args.store_bytes % args.engines:
         p.error("Store budget must divide evenly across engine contributions")
     admission = args.store_bytes * 4 // 5
@@ -172,6 +181,10 @@ def main():
     (args.out / "mooncake.json").write_text(json.dumps(mooncake, indent=2) + "\n")
     config = {"namespace": uuid.uuid4().hex, "catalog": str((args.out / "hybrid.sqlite").resolve()),
               "policy": args.policy, "restore_mode": args.restore_mode,
+              "restore_staging_mode": args.restore_staging_mode,
+              "restore_assembly_mode": args.restore_assembly_mode,
+              "restore_staging_prewarm_bytes": args.restore_staging_prewarm_bytes,
+              "reclaim_order": args.reclaim_order,
               "hard_gpu_budget": args.hard_gpu_budget, "gpu_kv_bytes": args.gpu_kv_bytes,
               "audit_prefixes": args.audit_prefixes,
               "store_segment_bytes_total": args.store_bytes,

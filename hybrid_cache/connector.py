@@ -33,6 +33,7 @@ from vllm.v1.core.kv_cache_utils import (
 from .core import Candidate, Catalog, Tier, block_key, digest, pack, unpack
 from .control import Control
 from .profiling import recorder
+from .staging import SlabPool, copy_segments
 
 _worker = None
 logger = logging.getLogger(__name__)
@@ -94,6 +95,18 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             raise ValueError("a stable SHA-256 prefix hash algorithm is required")
         self.config = json.loads(Path(os.environ["HYBRID_CONFIG_PATH"]).read_text())
         c = self.config
+        if c.get("restore_staging_mode", "pooled") not in {"pooled", "fresh"}:
+            raise ValueError("restore_staging_mode must be pooled or fresh")
+        if c.get("restore_assembly_mode", "buffer") not in {"buffer", "numpy"}:
+            raise ValueError("restore_assembly_mode must be buffer or numpy")
+        if c.get("reclaim_order", "local_first") not in {"local_first", "global_first"}:
+            raise ValueError("reclaim_order must be local_first or global_first")
+        prewarm = c.get("restore_staging_prewarm_bytes", 0)
+        if type(prewarm) is not int or not 0 <= prewarm <= c["staging_bytes_per_engine"]:
+            raise ValueError("restore_staging_prewarm_bytes must fit the host staging budget")
+        if prewarm and (c.get("restore_mode", "legacy") != "packed"
+                        or c.get("restore_staging_mode", "pooled") != "pooled"):
+            raise ValueError("restore staging prewarm requires packed restore and pooled staging")
         self.catalog = Catalog(c["catalog"], c["store_admission_bytes"], c["namespace"],
                                c.get("model_store_floor_bytes", 0))
         self.control = Control(self.catalog, c["gpu_kv_bytes"], c["policy"], c.get("model_floor_bytes", 0),
@@ -226,6 +239,20 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                     label = json.dumps([group_id, name, index, list(view.shape[1:]), str(view.dtype)])
                     entries.append((label, view))
             self.tensors[group_id] = entries
+        prewarm = self.config.get("restore_staging_prewarm_bytes", 0)
+        if prewarm:
+            device = next(tensor.device for group in self.group_ids for _, tensor in self.tensors[group])
+            with recorder().span("staging_prewarm", bytes=prewarm):
+                self._restore_staging_pool(device).prewarm(prewarm)
+
+    def _restore_staging_pool(self, device):
+        pool = getattr(self, "_restore_staging", None)
+        if pool is None:
+            pool = self._restore_staging = SlabPool(
+                self.config["staging_bytes_per_engine"], pin_memory=device.type == "cuda")
+        elif pool.pin_memory != (device.type == "cuda"):
+            raise RuntimeError("staging pool device mode changed")
+        return pool
 
     def _views(self, block_ids):
         if len(block_ids) != len(self.groups):
@@ -317,6 +344,8 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
         for load in metadata.loads:
             staged = []
             total = 0
+            staging_lease = None
+            staging_fenced = False
             started = time.perf_counter_ns()
             cuda_events = []
             packed_restore = self.config.get("restore_mode", "legacy") == "packed"
@@ -361,11 +390,22 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                 entries = [(group, label, tensor) for group in self.group_ids
                            for label, tensor in self.tensors[group]]
                 if packed_restore:
-                    owned_buffers = self._restore_packed(load, staged, entries, profile, cuda_events)
+                    host = None
+                    if self.config.get("restore_staging_mode", "pooled") == "pooled":
+                        pool = self._restore_staging_pool(entries[0][2].device)
+                        with profile.span("staging_acquire", trace_id=load.request_id, bytes=total):
+                            staging_lease = pool.acquire(total)
+                        profile.event("staging_pool", 0, trace_id=load.request_id,
+                                      reused=staging_lease.reused,
+                                      capacity_bytes=pool.capacity_bytes,
+                                      allocations=pool.allocations)
+                        host = staging_lease.tensor
+                    owned_buffers = self._restore_packed(load, staged, entries, profile, cuda_events, host=host)
                 else:
                     self._restore_legacy(load, staged, entries, profile, cuda_events)
                 with profile.span("cuda_fence", trace_id=load.request_id):
                     torch.cuda.synchronize()
+                staging_fenced = True
                 for begin, end, scatter_end in cuda_events:
                     profile.event("h2d_cuda", int(begin.elapsed_time(end) * 1e6), trace_id=load.request_id)
                     profile.event("scatter_cuda", int(end.elapsed_time(scatter_end) * 1e6), trace_id=load.request_id)
@@ -382,6 +422,20 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                 logger.warning("Hybrid restore failed for %s; recomputing prefix",
                                load.request_id, exc_info=True)
             finally:
+                if staging_lease is not None:
+                    if not staging_fenced:
+                        # A failing allocation/scatter can occur after H2D was
+                        # submitted. Never return the host slab to the pool
+                        # until its device users finish, including error paths.
+                        try:
+                            with profile.span("staging_failure_fence", trace_id=load.request_id):
+                                torch.cuda.synchronize()
+                            staging_fenced = True
+                        except Exception:
+                            logger.error("Retaining unfenced staging slab for %s", load.request_id,
+                                         exc_info=True)
+                    if staging_fenced:
+                        staging_lease.release()
                 profile.event("restore_request", time.perf_counter_ns() - started,
                               trace_id=load.request_id, bytes=total, blocks=len(load.keys))
             self.received.add(load.request_id)
@@ -410,23 +464,29 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
                 scatter_end.record()
                 cuda_events.append((begin, end, scatter_end))
 
-    def _restore_packed(self, load, staged, entries, profile, cuda_events):
+    def _restore_packed(self, load, staged, entries, profile, cuda_events, *, host=None):
         # All checksums/groups have passed before this method is called. Views
         # keep their immutable native payloads alive until the owned pinned
         # slab has been filled. One slab transfer replaces many pageable copies.
         device = entries[0][2].device
         size = sum(len(data) for _, data in staged)
         with profile.span("cpu_assemble", trace_id=load.request_id, bytes=size):
-            host = torch.empty(size, dtype=torch.uint8, pin_memory=device.type == "cuda")
+            if host is None:
+                host = torch.empty(size, dtype=torch.uint8, pin_memory=device.type == "cuda")
             target = host.numpy()
             regions = []
             offset = 0
             for j, (group, _, tensor) in enumerate(entries):
                 begin = offset
                 parts = staged[j::len(entries)]
-                for _, data in parts:
-                    target[offset:offset + len(data)] = np.frombuffer(data, dtype=np.uint8)
-                    offset += len(data)
+                if self.config.get("restore_assembly_mode", "buffer") == "buffer":
+                    end = offset + sum(len(data) for _, data in parts)
+                    copy_segments(target[offset:end], (data for _, data in parts))
+                    offset = end
+                else:
+                    for _, data in parts:
+                        target[offset:offset + len(data)] = np.frombuffer(data, dtype=np.uint8)
+                        offset += len(data)
                 regions.append((group, tensor, begin, offset, parts[0][0].shape))
         indices = {}
         with profile.span("index_metadata", trace_id=load.request_id):
@@ -490,6 +550,11 @@ class HybridConnector(KVConnectorBase_V1, SupportsHMA):
             self.tier.close()
             self.tier = None
             _worker = None
+        staging = getattr(self, "_restore_staging", None)
+        if staging is not None:
+            # close() deliberately refuses to free an unfenced outstanding
+            # lease. A failed CUDA context must not recycle its source bytes.
+            staging.close()
 
 
 class EngineState:
@@ -512,6 +577,7 @@ class EngineState:
         self.catalog, self.control, self.model = connector.catalog, connector.control, connector.model
         self.seen = {}
         self.last_tick = 0
+        self.allocation_audit = {}
         self.forced_action = None
         self.stop = threading.Event()
         self.original_evict = self.pool._evict_block_ids
@@ -576,6 +642,7 @@ class EngineState:
         self.seen = {p: data for p, data in self.seen.items() if p in live_pages}
         native = {"pool": self.manager.observability_snapshot_dict(integration="hybrid"),
                   "operations": self.manager.operation_snapshot_dict(integration="hybrid"),
+                  "allocation_path": dict(getattr(self, "allocation_audit", {})),
                   "physical_map_unmap_counters_available": False}
         get_mapping_counters = getattr(self.manager.page_allocator, "get_mapping_counters", None)
         if get_mapping_counters is not None:
@@ -622,15 +689,46 @@ class EngineState:
         additional = self.growth_bytes(num_blocks)
         if self.hard_budget:
             from kvcached.utils import KVCachePoolExhausted
+            # Keep these counters in the already published native sample;
+            # recording one SQL transaction per counter would slow decoding.
+            if not hasattr(self, "allocation_audit"):
+                self.allocation_audit = {}
+            audit = self.allocation_audit
+            audit["requests"] = audit.get("requests", 0) + 1
             # Preserve cached prefixes while shared physical capacity is free.
             # Only fall back to local slot reuse when growth cannot be granted.
             if not self.control.acquire_growth(self.model, additional):
-                additional = self.growth_bytes(num_blocks, reuse_cached=True)
+                audit["growth_denied"] = audit.get("growth_denied", 0) + 1
+                config = getattr(getattr(self, "connector", None), "config", {})
+                local_first = config.get("reclaim_order", "local_first") == "local_first"
+                # The old path counts local cached slots before global donor
+                # planning. A zero-growth result bypasses cross-model ranking
+                # even when an idle donor has cheaper pages to surrender.
+                # Global-first ranks the original growth requirement instead;
+                # commands can reclaim either local or remote eligible pages.
+                planned = self.growth_bytes(num_blocks, reuse_cached=local_first)
+                if planned < additional:
+                    audit["local_reuse_bytes_before_global"] = audit.get(
+                        "local_reuse_bytes_before_global", 0) + additional - planned
+                additional = planned
                 self.control.plan(additional)
                 self.tick(force=True)
-                additional = self.growth_bytes(num_blocks, reuse_cached=True)
+                additional = self.growth_bytes(num_blocks, reuse_cached=local_first)
                 if not self.control.acquire_growth(self.model, additional):
-                    raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
+                    # Avoid evicting both local and remote cache for the same
+                    # shortage. Pending global work must complete first. With
+                    # no actionable donor, local reuse still handles partial
+                    # pages that cannot be globally unmapped.
+                    reusable = self.growth_bytes(num_blocks, reuse_cached=True)
+                    if (not local_first and reusable < additional
+                            and not self.control.has_pending_commands()
+                            and self.control.acquire_growth(self.model, reusable)):
+                        additional = reusable
+                        audit["global_plan_then_local_reuse"] = audit.get(
+                            "global_plan_then_local_reuse", 0) + 1
+                    else:
+                        audit["waiting_for_reclaim"] = audit.get("waiting_for_reclaim", 0) + 1
+                        raise KVCachePoolExhausted("waiting for shared hybrid GPU KV budget")
             try:
                 # available_size() normally includes unmapped driver memory.
                 # Bound the native allocator too, so a zero-growth lease reuses
