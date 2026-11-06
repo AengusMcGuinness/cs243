@@ -142,6 +142,21 @@ prompt stayed on the GPU (512 GPU-hit tokens across 6 prompts in every policy), 
 those blocks are not in the Store, so a Store-only count from block 0 is always 0.
 The per-block maps below check this directly.
 
+## Cross-reference with `dylan-is-cool` (`report/analysis_issues.md`)
+
+| Dylan's issue | Here | Agreement |
+| --- | --- | --- |
+| 1. Synchronous demotion on the engine thread | D1, D2 | **Agree.** The snapshot stalls the reclaim. It hurts most because of D2: Llama snapshots 12.3 GB of its own blocks during its burst. Write-through demotion is a good larger fix. Saving only on cross-model reclaim (D2) is a one-line first step that removes most of those snapshots. |
+| 2. No GPU floor | D3 | **Agree on the setting, not on the sizing.** The burst runs at concurrency **4**, not 16 (`skewed-llama.json`: 16 requests, `concurrency: 4`). Llama's active KV is therefore about 3.5 GiB (4 × 8,192 × 112 KiB), not 14.68 GiB, so a floor does apply to this workload. The floor applies to every model, so 1 GiB each would leave Llama 3 GiB, less than its burst needs. About 512 MiB is the most that fits. |
+| 3. Prefix-unaware victim selection | D2, audit note | **Partly.** It explains holes in independent mode's prefixes. It does not explain joint's 84.4%: joint saved **no** Qwen pages during the burst (24 of 24 dropped), so there were no saved blocks to fragment. The audit's "0 contiguous blocks from block 0" is not evidence by itself, because blocks still on the GPU are not counted. |
+| 4. Restore path slow and serialized | D4 | **Agree that it is slow,** with two corrections. The `_reads >= 2` cap is real (`core.py:368`), but it is in `Tier.get()`. Check whether the packed restore path uses it before changing it. Mooncake 0.3.13 has no same-host shared-memory transport for host DRAM. The transports are tcp, rdma, nvlink, cxl and some vendor-specific ones (`multi_transport.cpp`), so "switch to shared memory" is not a config change on this hardware. |
+| 5. Calibrated costs may not be used | D1 | **Not the case.** The published runs have `costs_are_calibrated: true` and per-model `model_costs` in `hybrid-config.json`, and the connector merges them per model at startup (`connector.py:102`). Joint dropping all 24 Qwen pages matches the calibrated numbers, not the 10/2/1 defaults. With the defaults, it would have saved pages up to 125 s old. |
+| 6. Workload asymmetry | — | **Agree.** Qwen's warm set fits its static 2 GiB share, so static never pays a restore, and 16-token outputs give lending little to gain. A fair comparison needs a trace where static also runs out of memory. |
+
+**Not in Dylan's list:** D2, Llama saving its own evictions. It accounts for 12.3 GB of
+Store writes, 13 of Qwen's 23 dropped pages, and the burst slowing from about 22 s to
+42.8 s.
+
 ## Experiments
 
 Each run is one targeted burst case with the campaign's settings, launched with
