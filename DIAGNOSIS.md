@@ -256,9 +256,74 @@ Instrumentation still needed:
 - read-cap rejections in `Tier.get_many`, counted separately from real misses;
 - a GPU-side block map at the start of the return.
 
+## Results (L4 `g6.2xlarge`, one trial each)
+
+Each Qwen return row is six requests, so p95 is close to the maximum.
+
+| Run | Changes | Llama burst (s) | Qwen return p50 / p95 (ms) | Recomputed | Qwen pages taken / saved / dropped | Llama own blocks saved |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| static | – | 22.3 | 73 / 93 | 0.2% | 0 / 0 / 0 | 0 |
+| E0 independent | – | 43.9 | 1,796 / 3,148 | 97.6% | 24 / 10 / 14 | 12.3 GB |
+| E0 joint | – | 21.7 | 1,818 / 2,973 | 84.4% | 24 / 0 / 24 | 0 |
+| E1 independent | own evictions not saved | 22.7 | 1,467 / 1,795 | 83.4% | 18 / 18 / 0 | 0 |
+| E2 joint | own evictions not saved, H = 600 s | 22.8 | 1,452 / 1,996 | 94.9% | 18 / 18 / 0 | 0 |
+| E5 joint | lend bound (g = 1) | 23.0 | 99 / 143 | 0.2% | 0 / 0 / 0 | 0 |
+| E5 joint | lend bound, own evictions not saved | 22.9 | 91 / 116 | 0.2% | 0 / 0 / 0 | 0 |
+| E5 joint | lend bound, own evictions not saved, H = 600 s | 22.9 | 94 / 118 | 0.2% | 0 / 0 / 0 | 0 |
+
+**E0 reproduces the published runs.** Burst 43.9 vs 42.8 s and 21.7 vs 21.6 s; p95
+3,148 vs 3,266 ms and 2,973 vs 2,978 ms; recomputed 97.6% vs 95.2% and 84.4% vs 84.4%.
+The Qwen page counters match as well.
+
+**Issue 3 (lend or queue).** With the bound, the controller declined 77 of Llama's
+requests for Qwen's pages. Llama waited for its own memory, and Qwen kept its cache.
+- Return p95 fell from 2,973 ms to 116–143 ms, against static's 93 ms.
+- Llama's burst took 22.9–23.0 s, against static's 22.3 s and joint's 21.7 s.
+
+On this trace, the bound reproduces static allocation, which [F §3] argues is the
+right answer here. It does **not** yet show that the bound lends when lending is
+profitable. That needs a trace where the donor's pages are cold, or where the
+recipient needs the memory (issue 8).
+
+**Issue 1 (own evictions).** Confirmed by ablation. With own evictions not saved,
+Llama's independent-mode burst fell from 43.9 s to 22.7 s. All 18 Qwen pages taken
+were saved, against 10 of 24 before. So the earlier drops were from lack of Store
+space.
+
+**Retention still fails after issues 1 and 2 are fixed** (E1, E2): 83–95% of the
+return is still recomputed. The per-block map (`diagnose_prefixes.py`, catalog at the
+end of the burst) shows why:
+
+| Warm prompt | 1 | 2 | 3 | 4 | 5 | 6 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Blocks stored, of 511 (E1) | 478 | 479 | 447 | 256 | 0 | 0 |
+| First stored block | 32 | 32 | 32 | 254 | – | – |
+
+### 10. New: the first 32 blocks of every warm prompt never reach the Store
+
+**Verified (E0 and E1 catalogs).** Every warm prompt is missing blocks 0–31, its first
+512 tokens, in the Store, at the end of both the warm phase and the burst. Since a
+prefix hit must start at block 0, every later stored block is stranded. This, not
+the tail of the prompt, is why retention fails once issues 1 and 2 are fixed.
+
+**Cause of the shared heads (verified).** `serve_compare.py` builds every "unique"
+prompt as `"Unique benchmark request {i:05d}. " * 8 + corpus`. The moderate phase sends
+32 such prompts of 512 tokens just before the warm phase. Warm prompts i = 0–5 therefore
+begin with exactly the 31 full blocks of moderate prompts 0–5. Those head blocks are
+computed in the moderate phase, and the warm phase hits them in the GPU cache.
+
+**Not yet known:** why those head blocks are neither saved nor kept on the GPU. Only
+512 return tokens are GPU hits, about one prompt's head.
+
+**Next:** trace those head blocks through reclaim (which page held them, and whether
+that page was taken, saved, dropped or kept). Then check whether the workload's
+shared heads are intended. Either way, the system should keep a prefix's head when it
+keeps its tail.
+
 ## Status
 
-- E0 is running on the L4 (`g6.2xlarge`, us-east-1b).
-- The issue-1 option is implemented but untested.
-- The issue-4 floor is an existing setting, not yet tried here.
-- Issue 3 (queue instead of lend) is not implemented.
+- All runs above completed on the L4 (`g6.2xlarge`, us-east-1b).
+- Issue 1 option: implemented and tested (E1).
+- Issue 3 option: implemented, unit-tested, and benchmarked (E5).
+- Issue 4 floor: not yet tried.
+- Issue 10: under investigation.
