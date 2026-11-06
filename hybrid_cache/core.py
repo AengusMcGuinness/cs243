@@ -492,13 +492,20 @@ class Decision:
 def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int,
            policy: str, min_residence_s: float = 0,
            model_reclaim_limits: dict[str, int] | None = None,
-           store_available_by_model: dict[str, int] | None = None) -> list[Decision]:
+           store_available_by_model: dict[str, int] | None = None,
+           requester: str | None = None,
+           max_loss_ms_per_byte: float | None = None) -> list[Decision]:
     """Select donor model and block fate in one ranking of whole freeable pages.
 
     Independent uses oldest model/page first and demotes every affordable page.
     Joint minimizes expected latency loss per released GPU byte. A model floor
     caps reclaim; active pages never enter either plan. This is a heuristic,
     not an optimal knapsack solver or a learned return predictor.
+
+    With max_loss_ms_per_byte set, another model's page is lent only if its
+    expected loss per byte is below that bound, which the caller derives from
+    the requester's own gain per byte. Otherwise the requester waits for its
+    own memory, as under static allocation. The requester's own pages are exempt.
     """
     if policy not in {"independent", "joint"}:
         raise ValueError("unknown policy")
@@ -518,6 +525,9 @@ def choose(candidates: list[Candidate], needed_bytes: int, store_free_bytes: int
             loss = c.probability * (c.restore_ms if action == "demote" else c.prefill_ms)
             if action == "demote":
                 loss += c.demote_ms
+            if (max_loss_ms_per_byte is not None and c.model != requester
+                    and loss / c.gpu_bytes > max_loss_ms_per_byte):
+                continue  # lending this page costs its owner more than it gains
             score = loss / c.gpu_bytes if policy == "joint" else -c.age_s
             ranked.append((score, c.model, c.page, c, action))
         if not ranked:

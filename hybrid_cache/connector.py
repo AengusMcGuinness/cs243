@@ -617,6 +617,20 @@ class EngineState:
         pages = max(0, pages - self.manager.page_allocator.get_num_reserved_pages())
         return pages * self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
 
+    def lend_plan(self, additional):
+        """Ask the controller for memory. With lend_gain_factor set, another
+        model's page is reclaimed only if losing it costs less per byte than
+        this model's prefill per byte times the factor; otherwise this model
+        waits for its own memory instead of borrowing."""
+        connector = getattr(self, "connector", None)
+        c = connector.config if connector is not None else {}
+        factor = c.get("lend_gain_factor")
+        if factor is None:
+            return self.control.plan(additional)
+        bundle_bytes = self.manager.page_size * self.manager.num_layers * self.manager.num_kv_buffers
+        gain = factor * c.get("prefill_ms_per_page", 10) / bundle_bytes
+        return self.control.plan(additional, requester=self.model, gain_ms_per_byte=gain)
+
     def allocate(self, num_blocks):
         self.tick(force=True)
         additional = self.growth_bytes(num_blocks)
@@ -626,7 +640,7 @@ class EngineState:
             # Only fall back to local slot reuse when growth cannot be granted.
             if not self.control.acquire_growth(self.model, additional):
                 additional = self.growth_bytes(num_blocks, reuse_cached=True)
-                self.control.plan(additional)
+                self.lend_plan(additional)
                 self.tick(force=True)
                 additional = self.growth_bytes(num_blocks, reuse_cached=True)
                 if not self.control.acquire_growth(self.model, additional):
@@ -646,7 +660,7 @@ class EngineState:
                 self.tick(force=True)
         # Physical allocation/preemption remains kvcached's authority, including
         # a donor that is too busy to respond within this scheduler step.
-        self.control.plan(additional)
+        self.lend_plan(additional)
         self.tick(force=True)
         return self.original_allocate(num_blocks)
 

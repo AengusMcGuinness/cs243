@@ -83,8 +83,12 @@ class Control:
                        (committed + additional_bytes,))
             return True
 
-    def plan(self, additional_bytes: int) -> int:
+    def plan(self, additional_bytes: int, *, requester: str | None = None,
+             gain_ms_per_byte: float | None = None) -> int:
         """Queue a globally ranked plan. This does not grant an allocation lease.
+
+        With gain_ms_per_byte, another model's page is reclaimed only if its
+        expected loss per byte is smaller: otherwise the requester waits.
 
         kvcached's native physical allocator remains the final budget authority;
         the caller retries normal admission after donors process their commands.
@@ -124,7 +128,11 @@ class Control:
                              for model in {p.model for p in pages}}
             decisions = choose(pages, need, max(0, self.catalog.capacity - used - planned_store), self.policy,
                                min_residence_s=0.2, model_reclaim_limits=floors,
-                               store_available_by_model=available)
+                               store_available_by_model=available, requester=requester,
+                               max_loss_ms_per_byte=gain_ms_per_byte)
+            if gain_ms_per_byte is not None and sum(d.candidate.gpu_bytes for d in decisions) < need:
+                db.execute("INSERT INTO counters VALUES (?,?,1) ON CONFLICT(model,name) "
+                           "DO UPDATE SET value=value+1", (requester or "", "lend_declined_total"))
             queued = 0
             for decision in decisions:
                 p = decision.candidate

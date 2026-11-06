@@ -5,6 +5,7 @@ import enum
 import importlib.util
 import json
 from pathlib import Path
+import sqlite3
 import sys
 import threading
 import time
@@ -330,6 +331,33 @@ def test_policy_respects_pins_floors_residence_and_store_budget():
     result = choose(pages, 200, 0, "joint", min_residence_s=1,
                     model_reclaim_limits={"b": 0})
     assert [(d.candidate.page, d.action) for d in result] == [("eligible", "drop")]
+
+
+def test_lending_bound_keeps_hot_donor_pages_and_lends_cold_ones():
+    # Joint losses per byte: hot page 0.15 (demote 5 + restore 10), cold page 0.01 (drop).
+    hot = candidate("qwen", "hot", 1, age=50)
+    cold = candidate("qwen", "cold", 0.01, age=50)
+    own = candidate("llama", "own", 1, age=50)
+    assert choose([hot], 100, 100, "joint", requester="llama", max_loss_ms_per_byte=0.05) == []
+    lent = choose([hot, cold], 200, 100, "joint", requester="llama", max_loss_ms_per_byte=0.05)
+    assert [d.candidate.page for d in lent] == ["cold"]
+    # The requester's own pages are never held back by the bound.
+    assert [d.candidate.page for d in choose([own], 100, 100, "joint", requester="llama",
+                                              max_loss_ms_per_byte=0.0)] == ["own"]
+    # Without a bound, behavior is unchanged.
+    assert [d.candidate.page for d in choose([hot], 100, 100, "joint")] == ["hot"]
+
+
+def test_control_declines_to_lend_when_the_donor_loses_more(catalog):
+    control = Control(catalog, 200, "joint")
+    control.publish("qwen", 100, [candidate("qwen", "hot", 1)])
+    control.publish("llama", 100, [])
+    assert control.plan(100, requester="llama", gain_ms_per_byte=0.05) == 0
+    assert control.commands("qwen") == []
+    counters = dict(((m, n), v) for m, n, v in sqlite3.connect(catalog.path).execute(
+        "SELECT model,name,value FROM counters"))
+    assert counters[("llama", "lend_declined_total")] == 1
+    assert control.plan(100, requester="llama", gain_ms_per_byte=1.0) == 1
 
 
 def test_control_uses_both_models_and_rejects_mismatched_budgets(catalog):
