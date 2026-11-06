@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """One row per diagnose_case.sh run: latency, token sources and Qwen block counters.
 
-Usage: python benchmarks/diagnose_summary.py RUN_ROOT [RUN_ROOT ...]
+Usage: python benchmarks/diagnose_summary.py [--json OUT] RUN_ROOT [RUN_ROOT ...]
 RUN_ROOT is ~/results/diagnose/<name>; the mode directory is found inside it.
 """
 import json
@@ -79,7 +79,13 @@ def fmt(v):
 
 
 if __name__ == "__main__":
-    rows = [row(Path(p)) for p in sys.argv[1:]]
+    args = sys.argv[1:]
+    out = None
+    if args[:1] == ["--json"]:
+        out, args = Path(args[1]), args[2:]
+    rows = [row(Path(p)) for p in args]
+    if out:
+        out.write_text(json.dumps(rows, indent=2) + "\n")
     keys = list(rows[0])
     print(" | ".join(keys))
     for r in rows:
