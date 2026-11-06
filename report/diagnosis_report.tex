@@ -63,6 +63,19 @@ open-source memory layer behind Prism, lets GPU memory pages move between the en
 under a shared budget. A Mooncake store~\citep{mooncake} in CPU memory holds KV blocks
 taken off the GPU. A controller handles every request for memory using three rules.
 
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/diagnosis_results.pdf}
+\caption{Qwen's returning-prompt latency (p95 time to first token, log scale) and
+Llama's burst time. Medians of three runs, with min/max bars; the $g{=}1$ point in (b)
+is one run.
+(a) Workload~1. Our system declines to lend and nearly matches the fixed split. The
+light bar forces it to always lend, showing what the lending decision avoids.
+(b) Workload~2. With $g{=}4$, our system lends: Llama finishes 19\% sooner and Qwen
+pays a reload. With $g{=}1$, it declines and protects Qwen.}
+\label{fig:results}
+\end{figure*}
+
 \paragraph{Lend only when it pays.} When a model needs memory, the controller
 estimates, for each page it could take from another model, how much the owner would
 lose: the chance its prompts return (higher for recently used pages) times the cost of
@@ -97,18 +110,6 @@ We use two bursts. In \textbf{Workload~1}, Llama runs 4 requests at a time and w
 at a time and writes 256 tokens each. A fixed 2\,GiB share fits only about two of
 these requests, so borrowing memory lets Llama run more of them at once.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/diagnosis_results.pdf}
-\caption{Qwen's returning-prompt latency (p95 time to first token, log scale) and
-Llama's burst time. Medians of three runs, with min/max bars; the $g{=}1$ point in (b)
-is one run.
-(a) Workload~1. Our system declines to lend and nearly matches the fixed split. The
-light bar forces it to always lend, showing what the lending decision avoids.
-(b) Workload~2. With $g{=}4$, our system lends: Llama finishes 19\% sooner and Qwen
-pays a reload. With $g{=}1$, it declines and protects Qwen.}
-\label{fig:results}
-\end{figure*}
 
 \paragraph{When lending does not pay.} On Workload~1 (Figure~\ref{fig:results}a), the
 system correctly declines to lend. Qwen's returning prompts take 112\,ms against the
