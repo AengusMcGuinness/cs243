@@ -370,3 +370,37 @@ and W3 is 8 / 256 (run names `w2-*`).
 Next steps in priority order: save asynchronously, or before the memory is needed;
 guarantee a minimum share; base the gain estimate on the borrower's actual queueing;
 make reloads faster.
+
+## Fair baselines: fixed-split sweep and a larger Qwen cache
+
+Llama needs 112 KiB of KV per token and Qwen 36 KiB. An even 2/2 GiB split gives Llama
+18,720 tokens, room for two of its 8K requests, while Qwen's six warm prompts (49,152
+tokens) fit in its 58,240. The even split is therefore an arbitrary baseline. We swept
+Llama's share (2, 2.25, 2.5, 3 GiB of 4). A 1 GiB Llama share cannot start: one
+maximum-length request needs about 1.75 GiB. We also added a workload where Qwen caches
+12 prompts (3.4 GiB), more than any split gives it (`big-*` runs, medium burst).
+
+Mean time to first token over all requests (s). Elastic rows are medians of three runs.
+
+| Configuration | Light | Medium | Heavy | Big Qwen cache |
+| --- | ---: | ---: | ---: | ---: |
+| Fixed 2/2 GiB | 2.85 | 9.18 | 19.67 | 7.80 |
+| Fixed 2.25/1.75 GiB | 2.8 | 9.2 | 19.9 | – |
+| Fixed 2.5/1.5 GiB | 3.1 | 9.5 | 20.2 | – |
+| **Fixed 3/1 GiB (best)** | **2.47** | **6.66** | **14.12** | **5.55** |
+| Lend, drop cache | 2.47 | 5.37 | 11.78 | 4.8 |
+| Lend, save cache (g = 4) | 3.22 | 6.28 | 13.14 | 5.7 |
+| Decline (g = 1) | 3.01 | – | 23.22 | did not finish |
+
+- **Elastic memory beats the best fixed split** by 19%, 17% and 14% on the medium, heavy
+  and big-cache workloads, and ties on the light burst. Most of the gain over 2/2 comes
+  from choosing a better split.
+- **Saving the cache helps Qwen's users most when its cache is larger than any split.**
+  In the big-cache workload, Qwen's mean wait is 0.64 s with 10 of 12 requests within
+  1 s. The best split gives 1.29 s with 0 of 12, and lend-and-drop about 2.0 s with 0 of
+  12. Saving still costs Llama about 2.5 s of mean wait, so the all-request mean
+  (5.7 s) is close to the best split (5.55 s).
+- **Declining can starve the borrower.** In `big-decline-t1`, Qwen held about 3.4 GiB
+  and Llama could not fit one request, so the burst did not finish (the runner
+  reported `BENCHMARK_FAILED` after about 540 s). A guaranteed minimum share is needed
+  before declining is safe.

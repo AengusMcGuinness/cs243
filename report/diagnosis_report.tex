@@ -32,12 +32,13 @@ When two language models share a GPU, the busy one can borrow memory from the id
 one. Borrowing helps the busy model, but it erases the idle model's cached prompts,
 which must then be recomputed when its users come back. We build a system that
 decides whether to lend, and when it lends, saves the lender's cached prompts to CPU
-memory so they can be reloaded. Across three workloads on one GPU, lending cuts the
-average time users wait for a first token by 13--42\% compared with a fixed memory
-split. Saving the lender's cache halves the lender's wait and lets 4 of its 6
-returning requests start within a second instead of none. But because saving
-currently delays the borrower, it raises the average wait by 11--30\%. We identify
-what would remove that cost.
+memory so they can be reloaded. We compare it against the best fixed memory split we
+found, not just an even one. Lending cuts the average time users wait for a first
+token by 14--19\% on three of four workloads and ties on the fourth. Saving the
+lender's cache makes the lender's users much faster: when the lender caches 12
+prompts, 10 of them start within a second, against none with any fixed split. But
+saving currently delays the borrower, so the average wait is no better than the best
+fixed split. We identify what would remove that cost.
 \end{abstract}
 
 \section{Problem}
@@ -70,10 +71,11 @@ taken off the GPU. A controller handles every request for memory using three rul
 \includegraphics[width=\textwidth]{figures/diagnosis_results.pdf}
 \caption{Mean time to first token for Llama's burst requests and Qwen's returning
 requests (log scale), with the mean over all requests of both models above each
-group. Medians of three runs, with min/max bars. The three workloads differ only in
-Llama's burst: (a) 4 requests at a time with 16 output tokens, (b) 6 with 128,
-(c) 8 with 256. ``Decline'' is our system with $g{=}1$; ``Lend, save cache'' is
-$g{=}4$.}
+group. Bars are medians of three runs with min/max whiskers, except the best split and the 50/50 split in (d), which were run once; fixed splits vary by under 1\% between runs.
+(a)--(c) differ only in Llama's burst: 4 requests at a time with 16 output tokens,
+6 with 128, and 8 with 256. In (d), Qwen caches 12 prompts instead of 6. ``Best
+split'' gives Llama 3\,GiB and Qwen 1\,GiB, the best of the splits we tried on every
+workload.}
 \label{fig:results}
 \end{figure*}
 
@@ -102,38 +104,49 @@ after it.
 \paragraph{Setup.} We co-locate Llama-3.2-3B (the busy model) and Qwen2.5-3B (the idle
 model) on one NVIDIA L4 (24\,GB) with a 4\,GiB shared KV budget and a 6\,GiB CPU
 store. Qwen first caches six prompts of 8K tokens. Llama then receives a burst of 16
-new 8K-token prompts. Finally, Qwen's six prompts return. The three workloads vary
-only how hard Llama's burst is (Figure~\ref{fig:results}). We compare four
-configurations:
+new 8K-token prompts. Finally, Qwen's prompts return. Llama needs three times as much
+memory per token as Qwen, so an even split leaves Llama room for only two of its
+requests at a time, while Qwen's six prompts fit comfortably in its half. To avoid
+comparing against an arbitrary split, we tried four (Llama's share of 2, 2.25, 2.5
+and 3\,GiB). Giving Llama 3\,GiB was best on every workload, and we call it the
+\emph{best split}. We vary how hard Llama's burst is, and in a fourth workload Qwen
+caches 12 prompts (3.4\,GiB), more than any split can give it. We compare:
 \begin{itemize}
-\item a \emph{fixed split} of 2\,GiB per model;
+\item the \emph{50/50} and \emph{best} fixed splits;
 \item \emph{lend, drop cache}: memory moves freely and the lender's cache is
 discarded, as in Prism-style elastic memory;
 \item \emph{lend, save cache}: our system when it lends ($g{=}4$);
 \item \emph{decline}: our system when it refuses to lend ($g{=}1$).
 \end{itemize}
-For each request we measure the time to its first token, the wait a user sees. We
-report each model's mean and the mean over all 22 requests. Every configuration runs three times; the bars in Figure~\ref{fig:results} show the spread.
+For each request we measure the time to its first token, the wait a user sees, and
+report each model's mean and the mean over all requests.
 
-\paragraph{Lending pays on every workload.} Letting Llama borrow memory lowers the
-average wait compared with the fixed split on all three workloads: 2.9 to 2.5\,s,
-9.2 to 5.4\,s, and 19.7 to 11.8\,s. As the burst gets heavier, Llama's requests
-queue longer for memory under the fixed split, so borrowing helps more. The price is
-paid by Qwen: once its cache is discarded, its returning requests take 2.0\,s on
-average instead of 0.08\,s.
+\paragraph{Lending beats the best fixed split.} Moving memory to whichever model needs
+it lowers the average wait below the best fixed split on three of the four workloads,
+by 19\%, 17\% and 14\% (Figure~\ref{fig:results}b--d), and ties on the light burst
+(2.47\,s each). Against the 50/50 split the gains are larger (13--42\%), but most of
+that gap can be closed just by choosing a better split. The remaining gain comes from
+memory following demand as it shifts between the models.
 
-\paragraph{Saving the cache helps the lender but costs the borrower.} Keeping Qwen's
-cache in CPU memory halves Qwen's wait, to about 0.95\,s, and lets 4 of its 6
-returning requests start within a second instead of none. But the save happens while
-Llama is waiting for that memory, so Llama's mean wait rises by 1.5--2.3\,s. Since Llama has more requests, the average over all requests rises by 11--30\%. Saving is
-worth it only if a second of Qwen's wait counts about 4--6 times as much as a second
-of Llama's, for example when Qwen serves interactive users under a latency target.
+\paragraph{Saving the cache helps the lender's users.} When Qwen's cache is discarded,
+its returning requests take 2.0\,s on average. Saving it to CPU memory cuts this to
+about 1\,s, and in the 12-prompt workload to 0.64\,s, with 10 of 12 requests starting
+within a second. No fixed split achieves that here: the best split gives Qwen only
+1\,GiB, and its requests take 1.3\,s with none under a second.
 
-\paragraph{Declining protects the lender but is not free.} When our system declines
-to lend, Qwen's requests stay as fast as with the fixed split (0.09\,s). Llama,
-however, waits longer than it would with the fixed split (4.1 against 3.9\,s, and
-31.9 against 27.0\,s): the fixed split guarantees it 2\,GiB, while our system only
-gives it what Qwen is not holding.
+\paragraph{But saving currently costs the borrower.} The copy to CPU memory finishes
+before Llama gets the memory, adding 1.5--2.5\,s to Llama's mean wait. Because Llama
+has more requests, the average over all requests ends up 6--7\% below the best split
+on the two heavier bursts, 3\% above it with the 12-prompt cache, and 30\% above it
+on the light burst. Saving pays off on average only if a second of Qwen's wait counts
+several times more than a second of Llama's, for example when Qwen serves interactive
+users under a latency target.
+
+\paragraph{Declining is not safe yet.} When our system declines to lend, Qwen's
+requests stay as fast as on the GPU, but Llama can be left with less memory than any
+fixed split gives it. On the heavy burst its average wait rises to 23\,s, against
+14\,s for the best split. With the 12-prompt cache, Qwen kept so much memory that
+Llama could not fit a single request, and its burst did not complete.
 
 \section{Limitations and next steps}
 \paragraph{Save without delaying the borrower.} The main cost of keeping the cache is
@@ -153,7 +166,8 @@ that sees each model's queue, latency target and true reuse rate would decide be
 than a fixed $g$.
 
 \paragraph{Guarantee a minimum share.} Declining should never leave a model worse off
-than a fixed split. A guaranteed minimum share per model would ensure that.
+than a fixed split, let alone unable to run. A guaranteed minimum share per model
+would ensure that.
 
 \paragraph{Small experiments.} We use one model pair, synthetic prompts, and six
 returning requests per run. In two runs with saving on, the share of Qwen's

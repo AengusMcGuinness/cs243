@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Figure for the report, from benchmarks/results/diagnosis_l4/summary.json.
 
-One panel per workload. For each configuration, bars give the mean time to first
+One panel per workload; the fixed-split bars with one run are deterministic to within
+1% across repeats. For each configuration, bars give the mean time to first
 token of Llama's burst requests and of Qwen's returning requests (median of three
 runs, min/max whiskers). The label above each group is the mean over all
 requests of both models.
@@ -17,22 +18,31 @@ import matplotlib.pyplot as plt
 ROOT = Path(__file__).resolve().parents[1]
 SUMMARY = ROOT / "benchmarks/results/diagnosis_l4/summary.json"
 
-CONFIGS = ["Fixed\nsplit", "Lend,\ndrop cache", "Lend, save\ncache (ours)", "Decline\n(ours)"]
+CONFIGS = ["50/50\nsplit", "Best split\n(3/1 GiB)", "Lend,\ndrop cache", "Lend, save\n(ours)",
+           "Decline\n(ours)"]
 WORKLOADS = [
-    ("(a) Workload 1 (light burst)", {
+    ("(a) Light burst", {
         CONFIGS[0]: ["static", "w1-static-t2", "w1-static-t3"],
-        CONFIGS[1]: ["w1-drop-t1", "w1-drop-t2", "w1-drop-t3"],
-        CONFIGS[2]: ["w1-joint-fix-g4-t1", "w1-joint-fix-g4-t2", "w1-joint-fix-g4-t3"],
-        CONFIGS[3]: ["w1-joint-fix-g1-t1", "w1-joint-fix-g1-t2", "w1-joint-fix-g1-t3"]}),
-    ("(b) Workload 2 (medium)", {
+        CONFIGS[1]: ["sweep-w1-static-0.75"],
+        CONFIGS[2]: ["w1-drop-t1", "w1-drop-t2", "w1-drop-t3"],
+        CONFIGS[3]: ["w1-joint-fix-g4-t1", "w1-joint-fix-g4-t2", "w1-joint-fix-g4-t3"],
+        CONFIGS[4]: ["w1-joint-fix-g1-t1", "w1-joint-fix-g1-t2", "w1-joint-fix-g1-t3"]}),
+    ("(b) Medium burst", {
         CONFIGS[0]: ["w3-static-t1", "w3-static-t2", "w3-static-t3"],
-        CONFIGS[1]: ["w3-drop-t1", "w3-drop-t2", "w3-drop-t3"],
-        CONFIGS[2]: ["w3-joint-fix-g4-t1", "w3-joint-fix-g4-t2", "w3-joint-fix-g4-t3"]}),
-    ("(c) Workload 3 (heavy)", {
+        CONFIGS[1]: ["sweep-w2-static-0.75"],
+        CONFIGS[2]: ["w3-drop-t1", "w3-drop-t2", "w3-drop-t3"],
+        CONFIGS[3]: ["w3-joint-fix-g4-t1", "w3-joint-fix-g4-t2", "w3-joint-fix-g4-t3"]}),
+    ("(c) Heavy burst", {
         CONFIGS[0]: ["w2-static", "w2-static-t2", "w2-static-t3"],
-        CONFIGS[1]: ["w2-drop-t1", "w2-drop-t2", "w2-drop-t3"],
-        CONFIGS[2]: ["w2-joint-fix-g4", "w2-joint-fix-g4-t2", "w2-joint-fix-g4-t3"],
-        CONFIGS[3]: ["w2-joint-fix-g1", "w2-joint-fix-g1-t2", "w2-joint-fix-g1-t3"]}),
+        CONFIGS[1]: ["sweep-w3-static-0.75"],
+        CONFIGS[2]: ["w2-drop-t1", "w2-drop-t2", "w2-drop-t3"],
+        CONFIGS[3]: ["w2-joint-fix-g4", "w2-joint-fix-g4-t2", "w2-joint-fix-g4-t3"],
+        CONFIGS[4]: ["w2-joint-fix-g1", "w2-joint-fix-g1-t2", "w2-joint-fix-g1-t3"]}),
+    ("(d) Medium burst, Qwen caches 12 prompts", {
+        CONFIGS[0]: ["big-static-0.5"],
+        CONFIGS[1]: ["big-static-0.75"],
+        CONFIGS[2]: ["big-drop-t1", "big-drop-t2", "big-drop-t3"],
+        CONFIGS[3]: ["big-save-t1", "big-save-t2", "big-save-t3"]}),
 ]
 LLAMA, QWEN = "#c47a2c", "#326b9d"
 
@@ -48,8 +58,8 @@ def main():
     plt.rcParams.update({"pdf.use14corefonts": True, "font.family": "sans-serif",
                          "font.sans-serif": ["Helvetica", "DejaVu Sans"], "font.size": 7.5,
                          "axes.spines.top": False, "axes.spines.right": False})
-    fig, axes = plt.subplots(1, 3, figsize=(6.9, 2.35), layout="constrained", sharey=True,
-                             gridspec_kw={"width_ratios": [4, 3, 4]})
+    fig, grid = plt.subplots(2, 2, figsize=(6.9, 4.1), layout="constrained", sharey=True)
+    axes = grid.ravel()
     width = .36
     for ax, (title, configs) in zip(axes, WORKLOADS):
         names = [c for c in CONFIGS if c in configs]
@@ -67,7 +77,8 @@ def main():
         ax.set_yscale("log")
         ax.set_ylim(.04, 200)
         ax.set_title(title, fontsize=7.5, loc="left")
-    axes[0].set_ylabel("Mean time to first token (s)")
+    for ax in grid[:, 0]:
+        ax.set_ylabel("Mean time to first token (s)")
     axes[0].legend(loc="upper left", fontsize=6.5, frameon=False)
     out = ROOT / "report/figures/diagnosis_results.pdf"
     fig.savefig(out)
