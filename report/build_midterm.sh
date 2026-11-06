@@ -14,6 +14,7 @@ cleanup() {
 }
 trap cleanup EXIT
 cd "$report_dir"
+python3 make_midterm_architecture.py
 python3 make_midterm_figure.py
 export TEXINPUTS="$report_dir/icml2025/:$report_dir/:${TEXINPUTS:-}"
 export BIBINPUTS="$report_dir/:${BIBINPUTS:-}"
@@ -25,8 +26,8 @@ for pass in 2 3; do
   pdflatex -no-shell-escape -interaction=nonstopmode -halt-on-error \
     -output-directory="$midterm_build_dir" midterm_report.tex > "$midterm_build_dir/pass$pass.txt"
 done
-if rg -n 'Overfull|undefined|Citation .* undefined' "$midterm_build_dir/pass3.txt"; then
-  echo "Review the layout/citation warnings above." >&2
+if rg -n 'Overfull|undefined|destination with the same identifier' "$midterm_build_dir/pass3.txt"; then
+  echo "Review the layout/citation/link warnings above." >&2
   exit 1
 fi
 page_count=$(pdfinfo "$midterm_build_dir/midterm_report.pdf" | awk '/^Pages:/ {print $2}')

@@ -11,7 +11,9 @@ are removed. Historical probes and controlled comparisons are labeled separately
 For the class submission, read the **[four-page ICML midterm report](report/midterm_report.pdf)**
 ([LaTeX source](report/midterm_report.tex)). It summarizes the research question,
 implemented design, matched L4 evaluation, and remaining research plan.
-Rebuild its figure and PDF with `bash report/build_midterm.sh`.
+The [architecture diagram](report/figures/midterm_architecture.svg) is also
+available separately as editable vector artwork.
+Rebuild both figures and the PDF with `bash report/build_midterm.sh`.
 
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation

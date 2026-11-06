@@ -2,10 +2,10 @@
 \usepackage{microtype}
 \usepackage{graphicx}
 \usepackage{amsmath}
-\usepackage{hyperref}
 % Use the template's authored layout for a course report. This is not an
 % accepted ICML paper; replace the conference notice with the course identity.
 \usepackage[accepted]{icml2025}
+\usepackage{hyperref}
 \makeatletter
 \renewcommand{\Notice@String}{CS2430: Advanced Computer Networks. Fall 2026.
 Midterm project report, November 5, 2026.}
@@ -38,9 +38,8 @@ static allocation, independent elasticity and offload, and joint control under
 the same physical KV budget. Joint control reduces the median burst window
 from 42.8 to 21.6 seconds relative to independent composition, but its return
 p95 time to first token remains 2.98 seconds versus static allocation's
-91 milliseconds. The initial evaluation establishes a working implementation
-and exposes the central challenge: beneficial isolated restores do not imply
-that lending and retaining memory improves the complete workload.
+91 milliseconds. Beneficial isolated restores therefore do not establish a
+workload-level win.
 \end{abstract}
 
 \section{Problem and Research Question}
@@ -57,11 +56,10 @@ improves within-engine KV management \citep{vllm}; Prism implements multi-model
 GPU memory ballooning \citep{prism}. Mooncake and LMCache provide reusable
 KV storage and transfer mechanisms \citep{lmcache,mooncake}, while Aegaeon
 studies GPU pooling for concurrent serving \citep{aegaeon}. This project asks
-a narrower question: \emph{when physical GPU pages must move between models,
+a narrower question: \emph{when GPU pages must move between models,
 does choosing the donor and the fate of its completed prefixes together improve
 latency over choosing them independently?} The contribution at this stage is
-an integrated prototype and a controlled evaluation of that hypothesis, rather
-than a claim that GPU sharing or tiered caching is new.
+an integrated prototype and a controlled evaluation of that hypothesis.
 
 Three challenges make the question nontrivial. First, the donor's future
 reuse is unknown, and recomputation, demotion, and restoration have different
@@ -72,13 +70,24 @@ to form useful prefixes. Store occupancy or a successful GET does not show
 that the combined GPU and DRAM contents avoid prefill on a returning request.
 
 \section{Design and Implementation}
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/midterm_architecture.pdf}
+\caption{Implemented single-host architecture. Each engine runs the joint
+policy using shared catalog state; dashed arrows denote logical coordination.
+Demotion takes an owned, fenced CPU snapshot before GPU unmap; asynchronous
+PUT acknowledgment makes a Store object visible. Restore validates and fences
+the copy back to GPU. Freed capacity can change models, while KV contents
+remain model-specific. Weights and temporary GPU buffers are outside the KV cap.}
+\label{fig:architecture}
+\end{figure*}
+
 \subsection{Data path and ownership}
-The prototype connects vLLM to kvcached's native GPU virtual-memory allocator
-and a Mooncake DRAM Store. Each model has its own worker and scheduler;
+The prototype (Figure~\ref{fig:architecture}) connects vLLM to kvcached's native
+GPU virtual-memory allocator and a Mooncake DRAM Store. Each model has its own worker and scheduler;
 a shared SQLite catalog coordinates Store ownership, retention, and GPU
-growth leases. The current scope is one host and one GPU, with synchronous
-vLLM scheduling. It does not evaluate remote-memory transport or a distributed
-controller. Cache keys include the model revision, layout, and prefix hash:
+growth leases. The scope is one host and GPU with synchronous scheduling.
+Cache keys include the model revision, layout, and prefix hash:
 memory is shared across models, but their KV contents are not interchangeable.
 
 Only completed, unreferenced blocks are eligible for reclaim. Before a native
@@ -133,6 +142,18 @@ suite has 68 passing tests; separate native CUDA and fault-injection checks
 cover actual copies, multi-group restores, corruption, model isolation, and
 neighboring-block integrity.
 
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/midterm_policy.pdf}
+\caption{Same-host L4 comparison under a common 4-GiB GPU KV cap. (a) Elapsed
+Llama burst request window. (b) Qwen return p95 time to first token (TTFT);
+the dashed line marks a 1-second SLO. Bars show three-trial medians with
+minimum/maximum whiskers. The 18-case validation includes unplotted idle
+controls. Joint control improves the burst over independent composition
+but loses static allocation's fast returns.}
+\label{fig:policy}
+\end{figure*}
+
 \section{Initial Quantitative Evaluation}
 \subsection{Matched L4 experiment}
 Figure~\ref{fig:policy} isolates the original-settings cohort from the retention
@@ -159,23 +180,9 @@ controls return through GPU hits, with no physical reclaim or Store restores.
 There are three repetitions per policy and condition, with mode order
 randomized within each repetition. All 1,512 requests complete with exact
 baseline-output parity; actual worker geometry, budgets, and reclaim/idle
-behavior pass validation. Bars are medians of three burst cases, and whiskers
-show the full trial range, not confidence intervals. Return p95 is computed
-within each six-request return phase before aggregating trials. This small
-sample supports a mechanism comparison, not a production tail-latency claim.
-
-\begin{figure*}[t]
-\centering
-\includegraphics[width=\textwidth]{figures/midterm_policy.pdf}
-\caption{Same-host L4 comparison under a common 4-GiB GPU KV cap. (a) Elapsed
-Llama burst request window. (b) Qwen return p95 time to first token (TTFT);
-the dashed line marks a 1-second SLO. Each bar is the median of three trials,
-with minimum/maximum whiskers. Matched idle controls are included in the
-18-case validation scope but are not plotted. Joint control avoids much of
-independent composition's burst overhead while still losing the GPU-resident
-return performance of static allocation.}
-\label{fig:policy}
-\end{figure*}
+behavior pass validation. Return p95 is computed within each six-request
+return phase before aggregating trials. The small sample supports a mechanism
+comparison, not a production tail-latency claim.
 
 \subsection{Results and interpretation}
 Joint control reduces the median Llama burst window from 42.76 to 21.65 seconds
@@ -241,22 +248,20 @@ will be added only with matched budgets and reclaim semantics; until then,
 the comparison supports claims about this independent composition.
 
 \paragraph{Final deliverables.}
-Prepare a reproducible demonstration for the December 1--3 presentations,
-then freeze the workload and run the final repeated comparisons and ablations
-by December 15. The six-page final report and code are due December 16 at
-noon. If realistic traces still favor static allocation, the final result
-will characterize that boundary rather than assume joint control must win.
-The existing benchmark instances and disks have been removed.
+Prepare a demonstration for December 1--3, then finish repeated comparisons
+and ablations by December 15. The six-page final report and code are due
+December 16 at noon. If realistic traces favor static allocation, the final
+report will characterize that boundary. Existing benchmark instances and
+disks have been removed.
 
 \paragraph{Artifacts and AI assistance.}
 Source, raw measurements, validation scripts, and the longer engineering
 report are in \url{https://github.com/AengusMcGuinness/cs243}, branch
-\texttt{hybrid-kv-cache}. The figure is regenerated by
-\texttt{report/build\_midterm.sh} from the committed retention summary;
-its sidecar records the source hash, cohort, and metrics. OpenAI Codex
+\texttt{hybrid-kv-cache}. Run \texttt{report/build\_midterm.sh} to regenerate
+both figures and this PDF; the performance figure's sidecar records its
+data hash and cohort. OpenAI Codex
 \citep{codex} assisted with implementation, experiment orchestration,
-analysis, and drafting this report. Numerical claims are tied to recorded
-measurements and their stated controls and limitations.
+analysis, figures, and drafting this report.
 
 \bibliography{midterm_references}
 \bibliographystyle{icml2025}
