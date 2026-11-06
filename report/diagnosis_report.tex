@@ -64,7 +64,21 @@ what to keep, based on what the lender would lose.
 Each model is served by its own vLLM engine~\citep{vllm} on one GPU. kvcached, the
 open-source memory layer behind Prism, lets GPU memory pages move between the engines
 under a shared budget. A Mooncake store~\citep{mooncake} in CPU memory holds KV blocks
-taken off the GPU. A controller handles every request for memory using three rules.
+taken off the GPU. Our controller sits between them (Figure~\ref{fig:arch}): when one
+model needs memory, it decides whether to take pages from the other model, and if it
+does, whether to save that model's cache to CPU memory or drop it. It follows three
+rules.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture_simple.pdf}
+\caption{System overview. The engines and the two memory layers already exist; the
+controller is ours. When Llama needs memory, the controller decides whether to lend
+it Qwen's pages, and whether to save Qwen's cache to CPU memory so it can be reloaded
+when Qwen's users return.}
+\label{fig:arch}
+\end{figure}
+
 
 \begin{figure*}[!t]
 \centering
