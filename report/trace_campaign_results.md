@@ -135,6 +135,8 @@ observations matter; neither justifies claiming that every hybrid design fails.
 ## Next work
 
 1. Capture raw output text and token/logprob data in a separate diagnostic.
+   The [protocol and capture harness](TRACE_PARITY_PROTOCOL.md) are prepared,
+   with eight passing CPU tests; GPU execution remains unrun.
    Repeat static alone, vary batching with identical inputs, and compare cache
    paths under controlled schedules. Check first divergence and actual Store
    restores; a baseline variation alone would not exonerate the hybrid path.

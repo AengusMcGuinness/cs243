@@ -35,7 +35,9 @@ verified findings from hypotheses. The [new protocol and preservation record](be
 contains the experiment details.
 The [adaptive half-rate protocol](report/SUPPLEMENTAL_TRACE_PROTOCOL.md) is
 prepared but unrun. Output discrepancies must be diagnosed before proceeding
-with that performance comparison.
+with that performance comparison. A separate [raw-output diagnostic protocol](report/TRACE_PARITY_PROTOCOL.md)
+and capture tool are prepared; their eight CPU checks pass, but no GPU diagnostic
+has been run yet.
 
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation

@@ -40,6 +40,12 @@ terminated independently. GitHub and AWS authentication now work.
   output differences. It uses a new physical cohort, fixed middle window,
   doubled arrival offsets, unchangedH600 (thus also different retention ages).
   Source-checkpoint03 artifact remains local/unuploaded and has no results.
+- A separate raw-output diagnostic is prepared in report/TRACE_PARITY_PROTOCOL.md
+  and report/diagnose_trace_parity.py. Eight focused CPU tests pass; no GPU
+  execution yet. Uses exact primary window2 prompt hashes, raw SSE/text, and
+  separately labeled token/logprob instrumentation after live API schema checks.
+  Requires existing endpoints and operator-supplied server provenance; it
+  neither launches servers nor proves cold/restore state itself.
 - Runtime/config were frozen throughout primary. Any new diagnostic must have
   separate IDs, provenance, raw text/tokens and bounded archival/termination.
   Do not alter archived evidence or claim output variation exonerates the cache.
