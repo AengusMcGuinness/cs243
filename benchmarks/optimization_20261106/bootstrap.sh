@@ -57,5 +57,20 @@ python benchmarks/native_mapping_smoke.py > "$out/native-mapping.txt"
 python benchmarks/adapter_cuda_smoke.py --out "$out/cuda-smoke" > "$out/cuda-smoke.txt"
 python -m pip freeze > "$out/pip-freeze.txt"
 nvidia-smi -q > "$out/nvidia-smi.txt"
+# Deploy the tested optimization checkpoint after the baseline environment gate.
+python - <<'DEPLOY'
+import boto3
+from botocore.config import Config
+s3=boto3.client('s3',region_name='us-east-1',config=Config(connect_timeout=10,read_timeout=120,retries={'mode':'standard','total_max_attempts':4}))
+s3.download_file('cs243-hybrid-060795944533-us-east-1','artifacts/optimization-20261106/source-checkpoint01.tar.gz','/tmp/cs243-optimization-source.tar.gz')
+DEPLOY
+tar -xzf /tmp/cs243-optimization-source.tar.gz -C /home/ubuntu/cs243
+out=/home/ubuntu/results/optimization-checks
+mkdir -p "$out"
+python -m pytest -q tests --basetemp=/dev/shm/cs243-optimization-tests > "$out/pytest.txt"
+python benchmarks/native_mapping_smoke.py > "$out/native-mapping.txt"
+python benchmarks/adapter_cuda_smoke.py --out "$out/cuda-smoke" > "$out/cuda-smoke.txt" 2>&1
+python benchmarks/benchmark_staging_cuda.py --profiles llama3b qwen3b --mib 64 256 1024 --trials 9 --output "$out/staging-cuda.json" > "$out/staging-cuda.log" 2>&1
 date -u > /home/ubuntu/CS243_READY
+date -u > /home/ubuntu/CS243_OPT_READY
 echo BOOTSTRAP_READY

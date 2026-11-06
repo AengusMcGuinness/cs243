@@ -93,6 +93,13 @@ Native geometry, physical GPU caps, staging bounds, and failure fallbacks still
 need separate system checks. A failed baseline request cannot establish output
 parity for a corresponding success in another policy.
 
+The campaign reuses the previously measured L4/3B cost coefficients from
+`benchmarks/calibration/l4-3b-8k.json`; it does not recalibrate them for the
+current 16-vCPU host or the optimized transfer path. Both joint variants use
+the same coefficients, horizon, and Store admission policy, isolating the
+implementation/reclaim-order comparison while retaining that calibration
+limitation.
+
 The separate BurstGPT adapter supports production arrivals, model labels, and
 lengths from [HPMLL/BurstGPT](https://github.com/HPMLL/BurstGPT), commit
 `d895a53bb7b8ec137d0d2fe203b335835a78c10a`, under CC-BY-4.0. Cite Wang et al.,

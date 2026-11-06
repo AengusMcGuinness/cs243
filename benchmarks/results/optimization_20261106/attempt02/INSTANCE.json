@@ -1,0 +1,27 @@
+{
+  "instance_id": "i-0e432f2c694e7ca2f",
+  "instance_type": "g6.4xlarge",
+  "gpu": "NVIDIA L4",
+  "visible_vcpus": 16,
+  "host_ram_gib": 64,
+  "availability_zone": "us-east-1f",
+  "launched_utc": "2026-11-06T02:45:05Z",
+  "archive_expiry_utc": "2026-11-06T06:36:05Z",
+  "root_volume": "vol-0d5f5c24612aac834",
+  "spot_usd_per_hour_at_launch": 1.0348,
+  "ebs_gib": 160,
+  "ebs_usd_per_gib_month": 0.08,
+  "hours_per_month": 730,
+  "ipv4_usd_per_hour": 0.005,
+  "estimated_launch_rate_usd_per_hour": 1.0573342465753426,
+  "note": "Launch-rate estimate, not invoice; all primary cases planned on this physical host. Prior8vCPUinterrupteddiagnosticseparate.",
+  "checkpoint_read_policy": {
+    "role": "cs243-hybrid-ssm-20261104",
+    "inline_policy": "cs243-optimization-checkpoint-read-20261106",
+    "action": "s3:GetObject",
+    "resource": "arn:aws:s3:::cs243-hybrid-060795944533-us-east-1/runs/optimization-20261106/attempt02/*",
+    "reason": "HeadObject verification of uploaded results requires GetObject",
+    "added_utc": "2026-11-06T03:07:21Z",
+    "cleanup_required": true
+  }
+}
