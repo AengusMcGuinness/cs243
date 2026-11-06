@@ -2,11 +2,29 @@
 
 Branch: `hybrid-diagnosis`, forked from `hybrid-kv-cache` at `8520ecd`.
 
+This combines three analyses of the same system and checks them against each other,
+the code, and the raw run data:
+
+- **[H]** this document (`hybrid-diagnosis`)
+- **[D]** Dylan, `report/analysis_issues.md` on `dylan-is-cool`
+- **[F]** Aengus, `FAILURE.md` on `failures`
+
+None of the three is taken as ground truth, including [H]. Each claim below is graded:
+
+- **Verified:** read directly from the code or the published run data.
+- **Supported:** consistent with the data, but resting on an inference that has not
+  been tested.
+- **Hypothesis:** plausible, with no direct evidence yet.
+- **Contradicted:** the code or data says otherwise.
+
+The goal is to find the issues worth fixing and the experiment that tests each fix.
+
 ## The result being explained
 
-In the midterm figure (`report/midterm_report.tex`, 18 L4 cases), static allocation
-returns Qwen's prompts with a p95 time to first token of 91 ms. Both hybrid policies
-take about 3 s:
+The midterm figure (`report/midterm_report.tex`) uses 18 L4 cases, Llama 3B and Qwen 3B,
+a 4 GiB shared GPU KV budget, and a 6 GiB Store. Qwen warms 6 prompts of 8,192 tokens.
+Llama then bursts with 16 new 8,192-token prompts at concurrency 4. The same 6 Qwen
+prompts then return at concurrency 2. All requests generate 16 tokens.
 
 | Policy | Llama burst (s) | Qwen return p95 TTFT (ms) | Return prefill recomputed |
 | --- | ---: | ---: | ---: |
@@ -14,193 +32,233 @@ take about 3 s:
 | Independent | 42.8 | 3,266 | 95.2% |
 | Joint | 21.6 | 2,978 | 84.4% |
 
-The point of the hybrid system is to keep Qwen's prefixes in the Mooncake Store
-while Llama borrows Qwen's GPU memory, so Qwen's returning prompts load instead of
-recomputing. In these runs that almost never happened: 84–95% of the returning
-prompt tokens were recomputed.
+Medians of three trials (`benchmarks/results/retention_20261105/l4-resume/RETENTION_SUMMARY.json`).
+Each p95 comes from only six return requests per trial [F §4].
 
-The workload: Qwen warms 6 prompts of 8,192 tokens. Llama then bursts with 16 new
-8,192-token prompts. The same 6 Qwen prompts then return. Both models share a 4 GiB
-GPU KV budget and a 6 GiB Store.
+## Where Qwen's blocks went (published data, trial 1)
 
-## Where Qwen's blocks went
-
-The catalog keeps counters for each model. Trial 1 of the legacy cohort
-(`benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/*/burst/multi/*/hybrid_metrics_*.json`):
+Catalog counters from `.../l4/raw/results/retention-l4/legacy/r1/targeted/*/burst/multi/*/hybrid_metrics_*.json`.
+**Verified.**
 
 | Qwen, during Llama's burst | Independent | Joint |
 | --- | ---: | ---: |
 | GPU pages taken from Qwen | 23 | 24 |
-| Pages saved to the Store | 10 | 0 |
-| Pages dropped | 13 | 24 |
+| Pages saved / partly saved / dropped | 10 / 0 / 13 | 0 / 0 / 24 |
 | Blocks evicted / blocks saved | 3,010 / 1,347 | 3,138 / 0 |
 
 | During the return phase | Independent | Joint |
 | --- | ---: | ---: |
 | More Qwen blocks evicted | 2,785 | 2,657 |
+| More Qwen blocks saved | 2,227 | 2,592 |
 | Qwen blocks restored | 390 | 446 |
 
-Llama, during its own burst in independent mode: 6,685 blocks (12.3 GB) saved to the
-Store, and 342 rejected because the Store was full.
+In independent mode, Llama saved 6,685 of its own blocks (12.3 GB) during its burst,
+and 342 more were rejected because the Store was full. At the end of the burst, the
+Store held 4.37 GB of Llama and 0.79 GB of Qwen. That is 5.15 GB, its whole admission
+budget (6 GiB × 4/5).
 
-## Findings
+## Issue register
 
-### D1. Joint's rule drops every page taken from Qwen
+Ordered by how much each issue plausibly contributes to the gap and how cheap it is
+to test.
 
-`hybrid_cache/core.py`, `choose()`, saves a page only if
+| # | Issue | [H] | [D] | [F] | Evidence | Test |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | The busy model saves its own evictions | D2 | – | §5.3 (code path only) | Supported | E1 |
+| 2 | Joint's recency rule drops every reclaimed Qwen page | D1 | #1 (in part) | §5.2 | Verified | E2 |
+| 3 | Lending is never weighed against queueing the recipient | – | #6 (in part) | §5.1 | Verified (code) | E5 |
+| 4 | The returning model has too little GPU memory and churns | D3 | #2 | – | Supported | E3 |
+| 5 | Demotion is synchronous and blocks the eviction | D1, D2 | #1 | §5.4 | Verified (code) | E1, profile |
+| 6 | The restore path is software-bound and serialized | D4 | #4 | §5.4 | Partly verified | profile |
+| 7 | Eviction and selection ignore prefix order | audit note | #3 | §10 P0 | Hypothesis | E0 map |
+| 8 | The workload gives lending little to gain | – | #6 | §3 | Verified | E6 |
+| 9 | The measurement is too small, and the client is closed-loop | – | – | §4 | Verified | E4 |
 
-    p × (prefill_ms − restore_ms) > demote_ms,   p = exp(−age / 60 s)
+### 1. The busy model saves its own evictions
 
-The L4 calibration (`benchmarks/calibration/l4-3b-8k.json`) gives, per page:
+**Mechanism (verified, `hybrid_cache/connector.py`, `evict()`).** Every eviction runs
+through the save-or-drop path, not only cross-model reclaim commands. Without a
+command, independent mode always saves. Joint mode applies the one-use rule at p = 1,
+so Qwen pages are saved and Llama pages are dropped. [F §5.3] describes the same path:
+"after ordinary growth is denied, local cached slots are counted before global planning".
+So Llama's burst first evicts and saves its *own* cached blocks.
 
-| Model | prefill − restore | demote | Saved when |
+**Effect (supported).** In independent mode, Llama saved 12.3 GB of its own burst
+blocks. Those burst prompts never return. The Store then reached its admission
+budget, and 13 of Qwen's 23 reclaimed pages were dropped.
+- That those 13 pages were dropped *for lack of Store space* is an inference. The
+  planner drops when `store_bytes > space`, and the Store was full, but no log ties
+  each drop to that branch.
+- That the snapshots alone stretched the burst from about 22 s to 42.8 s is also an
+  inference. Joint mode, which saves no Llama pages, takes 21.6 s, but the two modes
+  differ in other ways too.
+
+[F] says this path's "causal contribution … has not been established". That is fair:
+the counters strongly suggest it, but no ablation has been run. [D] does not mention it.
+
+**Fix.** Save only on cross-model reclaim: `retain_own_evictions`, env
+`BENCH_RETAIN_OWN_EVICTIONS=0`, on this branch. The default keeps the original
+behavior.
+
+### 2. Joint's recency rule drops every reclaimed Qwen page
+
+**Verified.** `choose()` in `core.py` saves a page only if
+`p × (prefill − restore) > demote`, with `p = exp(−age/60 s)`. The published runs used
+the calibrated per-model costs: `costs_are_calibrated: true` in `hybrid-config.json`,
+merged per model at `connector.py:102`.
+
+| Model | prefill − restore per page | demote per page | Saved when |
 | --- | ---: | ---: | --- |
-| Llama 3B | 68.9 − 37.2 = 31.7 ms | 127.0 ms | never, even at p = 1 |
-| Qwen 3B | 258.6 − 51.4 = 207.2 ms | 178.0 ms | p > 0.86, i.e. the page is under 9 s old |
+| Llama 3B | 31.7 ms | 127.0 ms | never |
+| Qwen 3B | 207.2 ms | 178.0 ms | p > 0.859, i.e. age < 9.12 s |
 
-Qwen's warm pages are older than 9 s when Llama's burst forces the reclaim, so joint
-drops all of them. This is the rule working as written, not a coding error. Two
-things about it are questionable:
+Joint dropped all 24 reclaimed Qwen pages. [F §5.2] reaches the same 9.12 s.
 
-- `p = exp(−age/60)` predicts that an idle model's prefixes are unlikely to be
-  reused. In this trace every one of them returns. The 600 s horizon variant
-  already tested a longer horizon. It cut repeated prefill to 28.4%, but the p95
-  stayed at about 2.87 s, so D1 is not the only problem.
-- `demote_ms` is a stall paid by the model that needs the memory, at reclaim time.
-  The benefit is paid back later, to a different model. Comparing them one-for-one
-  is a policy choice that should be stated, not a neutral cost.
+[D #5] suggests the calibrated costs might not have been used. **Contradicted:** with
+the 10/2/1 defaults, joint would have saved pages up to about 125 s old.
 
-### D2. The busy model saves its own evictions and fills the Store
+A longer horizon alone is not enough. With H = 600 s, repeated prefill fell to 28.4%,
+but p95 stayed at about 2.87 s [F §5.2]. Those runs were on a different host [F §8].
 
-`hybrid_cache/connector.py`, `evict()`, runs for every eviction, not only for
-cross-model reclaim commands. When Llama evicts its own blocks under its own load,
-independent mode saves them too. Those blocks belong to unique burst prompts that
-never come back.
+One more point about the rule. `demote_ms` is a stall paid by the model that needs
+the memory, at reclaim time. The saving goes to the other model, later. Comparing
+them one-for-one is a policy choice and should be stated as one.
 
-Effects in independent mode:
+### 3. Lending is never weighed against queueing the recipient
 
-- 12.3 GB of Llama blocks were written into a 6 GiB Store during the burst.
-- The planner then had no Store space for Qwen: 13 of Qwen's 23 reclaimed pages
-  were dropped.
-- The synchronous snapshots slowed Llama's burst from about 22 s to 42.8 s.
+**Verified (code), [F §5.1].** When the recipient needs memory, the controller always
+reclaims from a donor. It never considers holding the recipient's requests instead.
+On this trace, lending saves Llama 0.7 s (3%) and costs Qwen roughly 2.9 s of p95
+[F §2], so declining to lend is probably the best decision. Without that option, no
+retention tuning can beat static here. [H] missed this. [D #6] reaches part of it
+through the workload argument.
 
-Joint mode avoids this only by accident: its rule never saves Llama pages (D1).
+### 4. The returning model has too little GPU memory and churns
 
-This is the most damaging problem. It accounts for independent mode's slow burst and
-for most of its missing Qwen blocks.
+**Supported.** After the burst, Qwen has about 453 MB of KV mapped
+(`qwen_mapped_bytes_after_gap`). Two concurrent 8,192-token Qwen prompts need about
+576 MiB (2 × 8,192 × 36 KiB). During the return, about 2,700 more Qwen blocks were
+evicted in both modes. In joint mode, the 446 restored blocks come from this churn,
+not from blocks kept across the burst. How much of the return latency is waiting for
+memory to come back, and how much is restoring, has **not** been measured.
 
-**Fix:** save only on cross-model reclaim. Implemented on this branch as the
-option `retain_own_evictions` (env `BENCH_RETAIN_OWN_EVICTIONS=0`). The default is
-`1`, which keeps the original behavior.
+**Fix: the GPU floor setting** (`BENCH_MODEL_FLOOR_BYTES`, `0` in the published runs).
+[D #2] proposes the same fix, with two corrections:
+- **Contradicted:** [D] says the burst needs 14.68 GiB at 16-way concurrency. The burst
+  is 16 requests at concurrency **4** (`skewed-llama.json`), so Llama's active KV is
+  about 3.5 GiB.
+- **Overstated:** [D] says a 1 GiB floor lets Qwen avoid "1.43 s restore cost". The
+  1.43 s figure is the isolated 32K restore, not 8K. And the floor applies to both
+  models, so 1 GiB each leaves Llama 3 GiB, below its burst. About 512 MiB is the most
+  that fits.
 
-### D3. Qwen returns into too little GPU memory and evicts its own blocks
+### 5. Demotion is synchronous and blocks the eviction
 
-After the burst, Qwen has about 450 MB of GPU KV mapped. Two concurrent
-8,192-token Qwen prompts need about 576 MiB (16,384 tokens × 36 KiB). The returning
-prompts must reclaim memory back from Llama while restoring, and they evict each
-other's blocks: about 2,700 more Qwen evictions during the return, in both modes. In
-joint mode, the 446 restored blocks come from this churn, not from blocks kept across
-the burst.
+**Verified (code), [D #1], [F §5.4].** `evict()` calls `collective_rpc(worker_snapshot)`,
+and GPU blocks are freed only after it returns. The calibrated cost is 127–178 ms per
+page. Most of that cost in independent mode comes from issue 1. Fixing issue 1 first
+shows how much remains.
+- [D]'s fix, write-through demotion on a separate CUDA stream, is a reasonable larger
+  change. Its size (~180 lines) is unverified.
+- [F §5.4] notes that most of the cost is software (packing, ownership) rather than
+  copy bandwidth.
 
-**Not yet verified:** how much of the return latency is waiting for memory to come back
-from Llama, and how much is restore time.
+### 6. The restore path is software-bound and serialized
 
-**Fix to test:** the GPU floor that already exists (`BENCH_MODEL_FLOOR_BYTES`, `0` in
-the original runs). With a 4 GiB budget, Llama's burst needs about 3.5 GiB, so the
-floor can only be about 512 MiB per model. The budget is tight for this trace, which
-is itself worth reporting.
+- **Verified (code), [D #4]:** `Tier.get()` and `Tier.get_many()` both return `None`
+  when two reads are already active (`core.py`). The connector treats `None` as a
+  miss, so the request recomputes. Packed restore uses `get_many`.
+  - Whether the cap actually bound in the runs is **unknown**. The return runs at
+    concurrency 2.
+  - `None` is indistinguishable from a real miss in the counters. That is a
+    measurement gap in itself.
+- **Verified (code), [F §6]:** `wait_for_layer_load`, `save_kv_layer` and `wait_for_save`
+  are empty. The whole restore completes before the forward pass, with no layer-wise
+  overlap.
+- **Contradicted:** [D #4] adds "1.50 s read/validation + 1.42 s CPU assembly + 0.14 s
+  H2D = ~3 s p95". [F §5.4] notes these profile spans are inclusive and overlap, so they
+  must not be added.
+- **Contradicted:** [D #4] says Mooncake can switch from TCP to shared memory "with a
+  config change only". Mooncake 0.3.13's transports are tcp, rdma, nvlink, cxl and
+  several vendor-specific ones (`mooncake-transfer-engine/src/multi_transport.cpp`).
+  None is a same-host host-DRAM shared-memory transport on this hardware.
+- **[H] D4, with its scope stated:** on this host, the **stock** vLLM
+  `MooncakeStoreConnector` used Qwen2.5-3B and 32 prompts of 3,000 tokens:
 
-### D4. The Mooncake transfer path is slow and fails at its default limits
+  | Condition | Warm TTFT p50 | Return TTFT p50 |
+  | --- | ---: | ---: |
+  | No Mooncake | 870 ms | 872 ms |
+  | Mooncake, return loaded from the Store | 3,437 ms | 1,764 ms |
 
-Measured separately on this host. This was a stock vLLM `MooncakeStoreConnector`, not
-the hybrid connector: Qwen2.5-3B, 32 prompts of 3,000 tokens, Mooncake 0.3.13.post1
-over local TCP.
+  With default limits, every return failed: TCP lane queue full at 1,024 queued
+  transfers per peer, and leases expiring at 10 s. Raising
+  `MC_TCP_MAX_QUEUED_TRANSFERS_PER_PEER`, `MC_TCP_MAX_PENDING_ADMISSIONS_PER_PEER`,
+  `MC_TCP_ADMISSION_TIMEOUT_MS` and `--default_kv_lease_ttl` fixed the failures.
+  - The hybrid connector has its own path, so these numbers are **not** its numbers.
+  - Flaw in this run: the no-Mooncake condition also ran the busy-model burst.
+  - [F §5.4] warns against reading TCP throughput from bytes ÷ time. This run does
+    not do that; it compares end-to-end TTFT.
 
-| Condition | Warm TTFT p50 | Return TTFT p50 |
-| --- | ---: | ---: |
-| No Mooncake (recompute) | 870 ms | 872 ms |
-| Mooncake, return loaded from the Store (99.7% of tokens) | 3,437 ms | 1,764 ms |
+### 7. Eviction and selection ignore prefix order
 
-- With Mooncake's default limits, every returning request failed. The TCP lane queue
-  filled ("queue-full rejection", 1,024 transfers per peer by default), and leases
-  expired before reads finished (10 s default). Raising
-  `MC_TCP_MAX_QUEUED_TRANSFERS_PER_PEER` and `MC_TCP_MAX_PENDING_ADMISSIONS_PER_PEER`
-  to 65535, `MC_TCP_ADMISSION_TIMEOUT_MS` to 30000, and the master's
-  `--default_kv_lease_ttl` to 60000 removed the failures.
-- Even then, a Store hit was about 2× slower than recomputing at 3,000 tokens, and
-  saving made the first pass about 4× slower.
-- The hybrid connector uses its own packed restore path, so these numbers are not
-  its numbers. They do bound what Mooncake over local TCP gives. The hybrid report's
-  own isolated test shows a Store win only at about 32K tokens (1.43 s restore vs
-  6.62 s recompute).
+**Hypothesis, [D #3], [F §10 P0].** Neither the page selector nor the Store replacement
+(`deletion_candidate`, ordered by `touched`) knows block positions within a prefix.
+A prefix hit stops at the first missing block (`connector.py`, the `break` in
+`get_num_new_matched_tokens`). So a hole early in a prompt strands every later saved
+block.
+- **Contradicted as the explanation for joint's 84.4%** [D #3]: joint saved no Qwen
+  pages during the burst, so there was nothing to fragment.
+- **Plausible for independent mode,** which saved 10 of 23 pages.
+- **Store replacement probably did not evict Qwen blocks** in these runs. Qwen's Store
+  usage (0.79 GB) was below its 2.4 GiB floor, and `deletion_candidate` does not take
+  objects from a model under its floor.
 
-### Not a cause: the "0 contiguous blocks" audit
+The published prefix audit ("0 contiguous Store blocks from block 0") does not show
+lost prompt heads by itself. vLLM's GPU prefix hits are contiguous from block 0, and
+about 5 blocks per prompt stayed on the GPU (512 GPU-hit tokens across 6 prompts in
+every policy). The Store-side audit never counts those, so it is always 0.
+`diagnose_prefixes.py` maps the Store side per block. A GPU-side map is still needed
+[F §10].
 
-The prefix audit reports 0 Store blocks contiguous from block 0 for every prompt.
-This does not by itself mean the start of each prefix was lost. About 5 blocks per
-prompt stayed on the GPU (512 GPU-hit tokens across 6 prompts in every policy), and
-those blocks are not in the Store, so a Store-only count from block 0 is always 0.
-The per-block maps below check this directly.
+### 8. The workload gives lending little to gain
 
-## Cross-reference with `dylan-is-cool` (`report/analysis_issues.md`)
+**Verified, [D #6], [F §3].** Qwen's warm set (about 1.7 GiB) fits its static 2 GiB
+share, so static never restores. 16-token outputs give the recipient little use for
+extra KV. [F] argues for keeping this trace as a *regret test*, where a good controller
+should decline to lend, and adding a trace where static is genuinely constrained. That
+is the right framing: it ties directly to issue 3.
 
-| Dylan's issue | Here | Agreement |
-| --- | --- | --- |
-| 1. Synchronous demotion on the engine thread | D1, D2 | **Agree.** The snapshot stalls the reclaim. It hurts most because of D2: Llama snapshots 12.3 GB of its own blocks during its burst. Write-through demotion is a good larger fix. Saving only on cross-model reclaim (D2) is a one-line first step that removes most of those snapshots. |
-| 2. No GPU floor | D3 | **Agree on the setting, not on the sizing.** The burst runs at concurrency **4**, not 16 (`skewed-llama.json`: 16 requests, `concurrency: 4`). Llama's active KV is therefore about 3.5 GiB (4 × 8,192 × 112 KiB), not 14.68 GiB, so a floor does apply to this workload. The floor applies to every model, so 1 GiB each would leave Llama 3 GiB, less than its burst needs. About 512 MiB is the most that fits. |
-| 3. Prefix-unaware victim selection | D2, audit note | **Partly.** It explains holes in independent mode's prefixes. It does not explain joint's 84.4%: joint saved **no** Qwen pages during the burst (24 of 24 dropped), so there were no saved blocks to fragment. The audit's "0 contiguous blocks from block 0" is not evidence by itself, because blocks still on the GPU are not counted. |
-| 4. Restore path slow and serialized | D4 | **Agree that it is slow,** with two corrections. The `_reads >= 2` cap is real (`core.py:368`), but it is in `Tier.get()`. Check whether the packed restore path uses it before changing it. Mooncake 0.3.13 has no same-host shared-memory transport for host DRAM. The transports are tcp, rdma, nvlink, cxl and some vendor-specific ones (`multi_transport.cpp`), so "switch to shared memory" is not a config change on this hardware. |
-| 5. Calibrated costs may not be used | D1 | **Not the case.** The published runs have `costs_are_calibrated: true` and per-model `model_costs` in `hybrid-config.json`, and the connector merges them per model at startup (`connector.py:102`). Joint dropping all 24 Qwen pages matches the calibrated numbers, not the 10/2/1 defaults. With the defaults, it would have saved pages up to 125 s old. |
-| 6. Workload asymmetry | — | **Agree.** Qwen's warm set fits its static 2 GiB share, so static never pays a restore, and 16-token outputs give lending little to gain. A fair comparison needs a trace where static also runs out of memory. |
+### 9. The measurement is too small, and the client is closed-loop
 
-## Cross-reference with `failures` (`FAILURE.md`, Aengus's review of `cb747d9`)
-
-| `FAILURE.md` | Here | Agreement |
-| --- | --- | --- |
-| §5.2 The recency rule passes the Qwen threshold only for pages under 9.12 s old, so joint discards what the trace later requests | D1 | **Same finding, same numbers.** Both note that the 600 s horizon cut repeated prefill to 28.4% but left p95 near 2.87 s, so D1 is not the whole explanation. |
-| §5.3 Local evictions bypass the global plan and use a one-use cost comparison. "Their causal contribution … has not been established." | D2 | **Same code path.** The catalog counters give strong evidence of its effect in independent mode: 12.3 GB of Llama's own blocks saved, 342 Llama Store rejections, 13 of Qwen's 23 reclaimed pages dropped, and the burst 42.8 s instead of about 22 s. That 13 pages were dropped *for lack of Store space* is still an inference, and E1 tests it directly. |
-| §5.4 Restore and demotion are expensive in software (read/validation, pinned assembly, D2H snapshot), not at the hardware limit. Do not blame raw TCP from bytes ÷ time. | D4 | **Agree.** D4's Mooncake numbers come from the **stock** vLLM `MooncakeStoreConnector`, not the hybrid connector. They describe Mooncake over local TCP in general, not the hybrid path's own costs. The default-limit failures (queue-full, expired leases) are a separate, concrete problem with that path. |
-| §3 The workload makes lending optional and cache loss obvious; keep it as a regret test | — | **Agree,** as does Dylan's issue 6. |
-| §5.1 The controller never asks whether lending is worth doing. It always reclaims and never queues the recipient instead. | — | **Not covered here, and important.** Even with D1–D3 fixed, the best achievable result on this trace may be not lending. A "queue instead of reclaim" option is needed before the policy can win. |
-| §4 Return p95 comes from six requests per trial | — | **Agree.** Report every request and the trial range, not only p95. |
-| §10 P0: record GPU and Store block identities together | audit note | `diagnose_prefixes.py` covers the Store side only. A GPU-side block map is still needed to say exactly where each returning prompt's prefix breaks. |
-
-**In `FAILURE.md` but not here:** the controller doesn't model the recipient's benefit
-(§5.1), the open-loop vs closed-loop client issue (§4), host changes between cohorts
-(§8), and the trace-replay caveats (§9).
-
-**Here but not in `FAILURE.md`:** the return-phase churn (D3: about 2,700 more Qwen
-evictions while its prompts return), and the Mooncake default-limit failures (D4).
-
-`FAILURE.md` also mentions an unmerged `optimize-representative-workloads` branch
-(reusable slabs, batched metadata, faster assembly). It is not reviewed here.
-
-**Not in Dylan's list:** D2, Llama saving its own evictions. It accounts for 12.3 GB of
-Store writes, 13 of Qwen's 23 dropped pages, and the burst slowing from about 22 s to
-42.8 s.
+**Verified, [F §4].** Six return requests per trial make p95 essentially a maximum.
+`serve_compare.py` uses a fixed thread pool and starts each request's timer inside its
+worker, so queueing in the client is not counted. Fine for showing multi-second losses
+against 91 ms hits. Not fine for tail-latency claims.
 
 ## Experiments
 
-Each run is one targeted burst case with the campaign's settings, launched with
-`benchmarks/diagnose_case.sh MODE NAME [VAR=VALUE ...]`. It saves catalog snapshots
-(`catalog_<phase>.sqlite`) for `benchmarks/diagnose_prefixes.py`, which prints which
-blocks of each warm prompt are in the Store just before the return.
+Each run is one targeted case with the campaign's settings:
+`benchmarks/diagnose_case.sh MODE NAME [VAR=VALUE ...]`. Catalog snapshots
+(`catalog_<phase>.sqlite`) feed `benchmarks/diagnose_prefixes.py`.
 
-| Run | Settings | Question |
-| --- | --- | --- |
-| E0 | independent, joint (original settings) | Does this host reproduce the published numbers? Where are the holes in each prompt? |
-| E1 | independent, `BENCH_RETAIN_OWN_EVICTIONS=0` | Does fixing D2 restore Llama's burst time and keep Qwen's pages? |
-| E2 | joint, `BENCH_RETAIN_OWN_EVICTIONS=0`, `BENCH_RETURN_HORIZON_S=600` | D1 + D2 together |
-| E3 | E2 + `BENCH_MODEL_FLOOR_BYTES=536870912` | Does a GPU floor for the returning model remove the return-phase churn (D3)? |
-| E4 | the best variant + static baseline, 3 trials | Midterm figure |
+| Run | Change | Tests | Pass condition |
+| --- | --- | --- | --- |
+| E0 | none: independent, joint | Does this host reproduce the published counters? Where are the holes in each prompt? | Counters within the trial range; prefix map recorded |
+| E1 | independent, `BENCH_RETAIN_OWN_EVICTIONS=0` | Issues 1 and 5 | Llama burst near 22 s; Qwen pages saved instead of dropped |
+| E2 | joint, E1 + `BENCH_RETURN_HORIZON_S=600` | Issues 1 and 2 together | Qwen pages saved; recomputed fraction well below 28% |
+| E3 | E2 + `BENCH_MODEL_FLOOR_BYTES=536870912` | Issue 4 | Return-phase Qwen evictions near 0 |
+| E4 | best of E1–E3 + static, 3 trials, all requests reported | Size of the remaining gap | – |
+| E5 | queue-instead-of-lend option (to build) | Issue 3 | Matches static on this trace |
+| E6 | E4 with 512-token outputs, or a Qwen set larger than its static share | Issue 8 | Lending helps the recipient |
 
-For each run, report Qwen return TTFT (p50, p95), the fraction of return tokens
-recomputed, Llama's burst time, the counters above, and the prefix map.
+Instrumentation still needed:
+- the reason for each drop (no Store space, policy rule, staging full);
+- read-cap rejections in `Tier.get_many`, counted separately from real misses;
+- a GPU-side block map at the start of the return.
 
 ## Status
 
 - E0 is running on the L4 (`g6.2xlarge`, us-east-1b).
-- The D2 option is implemented but untested.
-- The D3 floor is an existing setting, not yet tried with this trace.
-- The D1 and D3 explanations come from the published counters and the code, not
-  from new measurements.
+- The issue-1 option is implemented but untested.
+- The issue-4 floor is an existing setting, not yet tried here.
+- Issue 3 (queue instead of lend) is not implemented.
