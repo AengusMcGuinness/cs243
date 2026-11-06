@@ -37,8 +37,19 @@ only to the November 5 campaigns.
   cases are published byte-for-byte without logs/catalogs; these are incomplete
   observations, not a policy ranking. Midterm/prose checkpoint `e7b5791` pushed.
 - Supplemental half-rate middle-window paired comparison is being prepared
-  after initial overload observations, clearly adaptive. Do not call it part
-  of the pre-outcome primary matrix or pool physical hosts.
+  after initial overload observations, clearly adaptive. Local preparation is
+  complete: report/SUPPLEMENTAL_TRACE_PROTOCOL.md, six-case runner/plan/helper,
+  and three passing CPU orchestration tests. Exact70primaryfrozenfiles plus
+  six report-only additions bundled outsideGit at
+  /home/aengus/.cache/cs243/optimization-source-checkpoint03.tar.gz,
+  SHA256 `7de38e4ed5fac88dfddf7323c820f9ad11af29ec973b9cada3ec408eca339d3d`.
+  PREPARED.json records artifact details; upload/launch await AWS auth.
+  Do not call it part of the pre-outcome primary matrix or pool physical hosts.
+  Half-rate also doubles prefix-return ages with H600 unchanged, affecting
+  retention decisions. All6newcases must run on one new16vCPU L4 after primary
+  termination. Existing GetObject inline policy covers ONLY attempt02; grant
+  equally narrow attempt03 access before verified uploads, then remove it
+  after cleanup. Preserve unrelated original role permissions.
 
 ---
 

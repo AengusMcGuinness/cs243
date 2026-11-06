@@ -75,13 +75,20 @@ def analyze(root, runtime, host_record=None):
     for case in order:
         directory = root / 'cases' / case['id']
         run = directory / 'multi' / case['mode']
-        manifest = read(directory / 'CASE.json')
+        manifest_error = None
+        try:
+            manifest = read(directory / 'CASE.json')
+        except (OSError, ValueError) as error:
+            manifest = {'status': 'manifest_unavailable'}
+            manifest_error = str(error)
         row = {'id': case['id'], 'window': case['window'], 'label': case['label'],
                'position': case['position'], 'status': manifest['status'],
                'runner_exit_code': manifest.get('runner_exit_code'),
                'runner_elapsed_s': manifest.get('runner_elapsed_s'),
                'system_valid': evidence.get(case['id'], {}).get('valid', False),
                'system_fully_observed': evidence.get(case['id'], {}).get('fully_observed', False)}
+        if manifest_error:
+            row['manifest_error'] = manifest_error
         path = run / 'trace-replay/result.json'
         if path.exists():
             replay = read(path)
@@ -102,7 +109,10 @@ def analyze(root, runtime, host_record=None):
             except (OSError, ValueError, KeyError) as error:
                 row['server_counter_errors'] = [str(error)]
             row['observed_resources'] = evidence.get(case['id'], {}).get('sampling', {})
-            row['runner_timings'] = read(run / 'runner_timings.json')
+            try:
+                row['runner_timings'] = read(run / 'runner_timings.json')
+            except (OSError, ValueError) as error:
+                row['runner_timing_errors'] = [str(error)]
             rate = config['hourly_host_cost_usd']
             row['estimated_workload_usd'] = rate * summary['elapsed_including_drain_s'] / 3600
             row['slo_good_per_estimated_workload_dollar'] = summary['slo_good'] / row['estimated_workload_usd']

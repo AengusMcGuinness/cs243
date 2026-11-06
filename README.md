@@ -28,6 +28,8 @@ comparison with `dylan-is-cool:report/analysis_issues.md`. The
 [CUDA optimization readout](report/transfer_optimization_results.md) separate
 verified findings from hypotheses. The [new protocol and preservation record](benchmarks/optimization_20261106/README.md)
 contains the active experiment details.
+The [adaptive half-rate protocol](report/SUPPLEMENTAL_TRACE_PROTOCOL.md) is
+prepared for a separate paired comparison; it has not been run.
 
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation
