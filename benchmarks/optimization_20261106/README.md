@@ -1,7 +1,10 @@
 # Optimization and trace-backed evaluation
 
 Work is on `optimize-representative-workloads`, starting at main `cb747d9`.
-The deadline is November 6, 2026, noon US Eastern (17:00 UTC).
+The requested deadline was November 6, 2026, noon US Eastern (17:00 UTC).
+The primary campaign finished at 04:35 UTC. Expired local AWS authentication
+delayed final retrieval and reporting until the afternoon; the instance's role
+preserved all results independently. See the [final readout](../../report/trace_campaign_results.md).
 
 ## Problem being tested
 
@@ -33,7 +36,7 @@ unmodified production deployment. No GPU outcome was used to choose the plans.
 - Optional global planning before local cached-slot reuse. A requester waits
   for outstanding donor work rather than also evicting local cache for the
   same shortage. Native byte leases and mapping caps remain authoritative.
-- Open-loop trace replay with arrival-relative queue/TTFT/decoding timing,
+- Intended-arrival trace replay with arrival-relative queue/TTFT/decoding timing,
   bounded overload, explicit failures, actual token counts, and output hashes.
 
 The local integration suite passes 117 CPU tests. Actual L4 mapping, copy,
@@ -41,8 +44,11 @@ corruption, model-isolation, and neighboring-block checks pass. The paired
 CUDA staging diagnostic improves warm median assembly/copy times by about
 4--18%, depending on model geometry and payload size; it excludes Store GET,
 validation, and serving. CPU microbenchmarks and GPU diagnostics are in
-`benchmarks/results/optimization_20261106/`. End-to-end trace results remain
-pending; diagnostic speedups do not establish a service improvement.
+`benchmarks/results/optimization_20261106/`. All twelve primary runs completed,
+but exact output parity failed in 116/518 common-success comparisons. Native
+checks pass; performance observations remain provisional. Static met the SLO
+for 43/263 requests, versus 26/263 for joint-pooled. Diagnostic speedups did
+not establish a service improvement.
 
 ## Fixed primary comparison
 
@@ -70,15 +76,18 @@ and reports its coverage. Native geometry, budget, and fallback checks are
 separate from the client-comparison gate. The three source windows are workload
 samples, not repeated independent trials of an identical trace.
 
-## Active compute and preservation
+## Completed compute and preservation
 
-The primary campaign uses one L4 on `g6.4xlarge` (16 vCPUs, 64 GiB RAM),
+The primary campaign used one L4 on `g6.4xlarge` (16 vCPUs, 64 GiB RAM),
 instance `i-0e432f2c694e7ca2f` in `us-east-1f`, launched at 02:45 UTC November 6.
 Root volume: `vol-0d5f5c24612aac834`; terminate-on-shutdown and
 delete-on-termination are enabled. The independent archive/expiry deadline is
 06:36 UTC, with a four-hour boot shutdown and ten-minute idle guard.
-All twelve primary cases use this physical host. The campaign began at
-02:56 UTC and archives every case before proceeding.
+All twelve primary cases used this physical host. The campaign ran from
+02:56 to 04:35 UTC and archived every case before proceeding. At 19:52 UTC,
+EC2 confirmed that the instance and root volume were absent; the terminated
+instance record had aged out, so the exact shutdown time was not recovered.
+The unrelated `cs263` instance was untouched. No follow-up GPU is allocated.
 
 An earlier `g6.2xlarge`, `i-0d7707e443451a3ae`, was stopped by an idle guard
 that failed to recognize the diagnostic process. Its partial evidence was
@@ -102,14 +111,18 @@ native budgets, geometry, scheduler, CPU visibility, and source provenance.
 
 The first case uploaded successfully but could not verify its S3 object:
 the instance role allowed PUT of results and GET of source artifacts, without
-GET of results (required for HeadObject). A temporary inline policy grants
+GET of results (required for HeadObject). A temporary inline policy granted
 GET only on this attempt's result prefix. The original archive is verified
 against its downloaded SHA-256 without changing the case's original timing;
-the upload-verification failure remains recorded. Remove this additional
-inline policy after resource cleanup. See `attempt02/INSTANCE.json` in the
+the upload-verification failure remains recorded. The additional inline policy
+was removed at 19:52 UTC after resource cleanup. See `attempt02/INSTANCE.json` in the
 results directory for exact resource and permission provenance.
 
-Archive per case and at completion to the existing private project bucket,
-retrieve reviewable summaries, and verify instance/root-volume removal before
-calling the work complete. Keep raw logs/catalogs outside Git; commit compact
-request/results/provenance records and the updated report.
+The final 62,131,122-byte archive and all per-case checkpoints are preserved
+in the private project bucket. All twelve cases' compact request/results and
+provenance files are published under `benchmarks/results/optimization_20261106/attempt02/`.
+Full logs, catalogs, and frozen runtime remain in private S3. The campaign
+wrapper exit code is 1 because of the earlier checkpoint-verification error;
+all twelve runner exits are 0. This operational error is separate from the
+strict client parity failure. The prepared half-rate supplement remains unrun
+pending a separate output-discrepancy diagnostic.

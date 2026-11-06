@@ -1,72 +1,30 @@
 {
-  "scope": "Partial recovery; two of twelve cases; no matched policy comparison yet",
+  "scope": "Final primary campaign: all twelve runner cases complete; output parity failed, performance observations provisional.",
+  "archive": {
+    "bucket": "cs243-hybrid-060795944533-us-east-1",
+    "key": "runs/optimization-20261106/attempt02/final.tar.gz",
+    "bytes": 62131122,
+    "sha256": "fb6d9196c44f55bc9cdea0ff48907dd25ee825dbfcaee31374abf9b1ecc2adaa"
+  },
+  "exclusions": "Logs, SQLite catalogs and frozen runtime remain in the private final archive. Published files are byte-identical to that archive.",
   "cases": [
     {
-      "id": "w3-independent",
-      "bucket": "cs243-hybrid-060795944533-us-east-1",
-      "key": "runs/optimization-20261106/attempt02/cases/w3-independent.tar.gz",
-      "archive_sha256": "671e63c31293fe3be59d248347fb3d3610c579f22dcb473fd1598adf9723d6f8",
-      "archive_bytes": 6735235,
+      "id": "w1-independent",
       "public_files": [
         {
           "path": "CASE.json",
-          "bytes": 3444,
-          "sha256": "d19145ec12d28f676feb8001f5e4e1875ea3d99408e98f10f9ffc8d25b52ecf7"
-        },
-        {
-          "path": "runner-exit-code.txt",
-          "bytes": 2,
-          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+          "bytes": 3432,
+          "sha256": "892fd3575fcf00e6f582e29ca39d2cdb82cac265b99d2c3017072ef695eeedb9"
         },
         {
           "path": "launch.json",
           "bytes": 2095,
-          "sha256": "60dbb5effc599d3aec8052a53d65a0048f019f65cf980f7d5f40d3e6e4e60795"
+          "sha256": "3da3f9f3afd7b2ccc7f596bc2ba83f30212a2b95bad2aa910d3457fdbffe8717"
         },
         {
-          "path": "multi/independent/geometry-qwen-after_trace.json",
-          "bytes": 5184,
-          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
-        },
-        {
-          "path": "multi/independent/llama_metrics_before_trace.prom",
-          "bytes": 62731,
-          "sha256": "927de7c45f18248879a07f467bd40a3490cc064fd310397aa9271c30b4ba1e6d"
-        },
-        {
-          "path": "multi/independent/idle_gpu_mib.txt",
-          "bytes": 6,
-          "sha256": "7d9db4a702218ee797b72ef65e2e2ec843e1992b780a7ab68c4632296fe97b83"
-        },
-        {
-          "path": "multi/independent/hybrid-config.json",
-          "bytes": 2162,
-          "sha256": "392b86f1a207f7d89811976e8ae48611fec692729d0d15f2a0bbf6771b212798"
-        },
-        {
-          "path": "multi/independent/gpu_memory_mib.csv",
-          "bytes": 6902,
-          "sha256": "5d8a36b9d56f01c0c1d0ac73210bf3a69acf15fdbb6fef29db1623041ee89c09"
-        },
-        {
-          "path": "multi/independent/resources.jsonl",
-          "bytes": 75656,
-          "sha256": "4a9c676c5b14aad2117936b7a73976adfc954a9074dc71be8b66d53c0812247f"
-        },
-        {
-          "path": "multi/independent/mooncake.json",
-          "bytes": 200,
-          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
-        },
-        {
-          "path": "multi/independent/geometry-llama-after_trace.json",
-          "bytes": 4313,
-          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
-        },
-        {
-          "path": "multi/independent/qwen_metrics_after_trace.prom",
-          "bytes": 63734,
-          "sha256": "28a116a863f276061c4de7804275bf2fbb710fb157cb1766412342e3285d93b6"
+          "path": "multi/independent/command.txt",
+          "bytes": 2479,
+          "sha256": "e05fa483742c94a2fcfcf8023886400c76adba63371e58908e08416e4a2ffcf4"
         },
         {
           "path": "multi/independent/experiment.txt",
@@ -74,94 +32,9 @@
           "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
         },
         {
-          "path": "multi/independent/idle_apps.txt",
-          "bytes": 30,
-          "sha256": "0c0a22428e38b5a06ae441e0256443e964592e98e469d894aefc944cfe8b6bae"
-        },
-        {
-          "path": "multi/independent/trace-completion.json",
-          "bytes": 939,
-          "sha256": "b8bd8baa8db064a33443aff8ed12c31df948abdaf38286303a828e59a24554c4"
-        },
-        {
-          "path": "multi/independent/trace-health-qwen.txt",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        },
-        {
-          "path": "multi/independent/qwen_metrics_before_trace.prom",
-          "bytes": 62015,
-          "sha256": "c49d243183369a72762d555e9f6dd06a71acb57c837319da8846084482585062"
-        },
-        {
-          "path": "multi/independent/hybrid_metrics_before_trace.json",
-          "bytes": 6903,
-          "sha256": "4b3a5346937133f224b59c35c4e1fad2c29ab46e2e3db9a999865d19478b409b"
-        },
-        {
-          "path": "multi/independent/geometry-qwen.json",
-          "bytes": 5184,
-          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
-        },
-        {
-          "path": "multi/independent/llama_metrics_after_trace.prom",
-          "bytes": 64414,
-          "sha256": "e68bf1c0547ee2d51c5f69ea25995415ea0af2787e4913ce32ff33893df7bed1"
-        },
-        {
-          "path": "multi/independent/master_metrics_before_trace.prom",
-          "bytes": 25013,
-          "sha256": "d79e048147670895b132af6c673b79e146b7b392e831635e454507d34e3336e5"
-        },
-        {
-          "path": "multi/independent/master_metrics_after_trace.prom",
-          "bytes": 25700,
-          "sha256": "fe5b2041021e4ac37a8ed88d1badc680f8fc9e12fc36e91e941ee3e68f009eae"
-        },
-        {
-          "path": "multi/independent/trace_gpu_before_mib.txt",
-          "bytes": 6,
-          "sha256": "7d9db4a702218ee797b72ef65e2e2ec843e1992b780a7ab68c4632296fe97b83"
-        },
-        {
-          "path": "multi/independent/trace-endpoints.json",
-          "bytes": 358,
-          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
-        },
-        {
-          "path": "multi/independent/status.txt",
-          "bytes": 3,
-          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
-        },
-        {
-          "path": "multi/independent/model-fingerprints.json",
-          "bytes": 233,
-          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
-        },
-        {
-          "path": "multi/independent/runner_timings.json",
-          "bytes": 1227,
-          "sha256": "a92ee7bde154aad1facab00312dfc5ef872faf7a4581fcb2d301d0d788044ecf"
-        },
-        {
-          "path": "multi/independent/runner_clock.jsonl",
-          "bytes": 840,
-          "sha256": "49deddde206d7915888647599a2fcc5a697eaff7e79d6d4a198fe17cc0f0e319"
-        },
-        {
-          "path": "multi/independent/trace-health-llama.txt",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        },
-        {
-          "path": "multi/independent/trace_gpu_after_mib.txt",
-          "bytes": 6,
-          "sha256": "c2b278a5f67a1a372efc6acd403d02f4834f222c29bac5c1426ea251074ad371"
-        },
-        {
-          "path": "multi/independent/command.txt",
-          "bytes": 2479,
-          "sha256": "3f9a0386286fc45083334a432890bf3cfb8298436278448565c8497928dc8fcd"
+          "path": "multi/independent/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
         },
         {
           "path": "multi/independent/geometry-llama.json",
@@ -169,93 +42,174 @@
           "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
         },
         {
-          "path": "multi/independent/trace-plan.json",
-          "bytes": 62259,
-          "sha256": "8b8e8be0bcf097b9d565fb404c0967f9279a22974a38441c66818258dc41e827"
+          "path": "multi/independent/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/gpu_memory_mib.csv",
+          "bytes": 7004,
+          "sha256": "fcffe840cda24de6fd3dea04c97c91022c1ea8e49e91c7b0e42884172c483d31"
+        },
+        {
+          "path": "multi/independent/hybrid-config.json",
+          "bytes": 2162,
+          "sha256": "8c2d47985d011c608a93cf10828ea5a3629bc73ba702ac34716f0a3bb5baba7a"
         },
         {
           "path": "multi/independent/hybrid_metrics_after_trace.json",
-          "bytes": 43096,
-          "sha256": "d44a31af35c77f9aca9a9ab7d65b6b77de15bba8ef1a17ee1fc4bfa05f8de528"
+          "bytes": 32747,
+          "sha256": "674a14cbf6108685d7b972cc9495e70b4fa8cd6de5fb1965f5e8078fe50f033c"
         },
         {
-          "path": "multi/independent/trace-replay/result.json",
-          "bytes": 52200,
-          "sha256": "8502d61bb03b907ec10007fea1c35bc01ba2a6775bacc54b545132575602e36d"
+          "path": "multi/independent/hybrid_metrics_before_trace.json",
+          "bytes": 6904,
+          "sha256": "db57341c8497cc978159d426a0f2844f743cb47004b3df6a9a43f937e8c83532"
+        },
+        {
+          "path": "multi/independent/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "a58016d26cf7694804b4a3e87d1df1201c81d557d89b4bee2d46df993fa02640"
+        },
+        {
+          "path": "multi/independent/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/independent/llama_metrics_after_trace.prom",
+          "bytes": 64402,
+          "sha256": "b87385d1d160a77c0931a874a92a8243323fac6748d1e91b7b3ec172c644c29c"
+        },
+        {
+          "path": "multi/independent/llama_metrics_before_trace.prom",
+          "bytes": 62737,
+          "sha256": "6664dbbe8224b07f8e2bba02b4a518160e95c6238d150ad1a6c39c18b1891416"
+        },
+        {
+          "path": "multi/independent/master_metrics_after_trace.prom",
+          "bytes": 25700,
+          "sha256": "88642cf8afb6adb230a02b8883579cede6c9887b8c0396cc4c7a45f61f2380eb"
+        },
+        {
+          "path": "multi/independent/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "e237cda6028efca4dc2abfa43b529c20b47d3910eddcb38bcc679770cf612eff"
+        },
+        {
+          "path": "multi/independent/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/independent/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_after_trace.prom",
+          "bytes": 63731,
+          "sha256": "845dc052ab50dd4592b333a9b752813b5cf39199600cca82e56349fb798a56b1"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_before_trace.prom",
+          "bytes": 61997,
+          "sha256": "25cf07073e89b9683d67811acc870ae103a946372b108283392a1bac9b2f99b1"
+        },
+        {
+          "path": "multi/independent/resources.jsonl",
+          "bytes": 78901,
+          "sha256": "dc4ede38a67a2938486d10e33fcd07ab6f4af0b2652cbe4f418e3b896ebc73a8"
+        },
+        {
+          "path": "multi/independent/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "4716404b4060668f461231d4f3cc88ab2ef62b95daac740b6a507c7b82980853"
+        },
+        {
+          "path": "multi/independent/runner_timings.json",
+          "bytes": 1234,
+          "sha256": "22bc97dc6f2c915a2894df55d59baf483f5871e13945fc45285a8f9a0651e8f2"
+        },
+        {
+          "path": "multi/independent/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/independent/trace-completion.json",
+          "bytes": 926,
+          "sha256": "d27f4d5f23a3aef8b7f1053a6447ac865aaa6e766c26350440b9c3e91633211b"
+        },
+        {
+          "path": "multi/independent/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/independent/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-plan.json",
+          "bytes": 49023,
+          "sha256": "d917b2353c4a45da8ae0ef35b9238e8f357e3acf8e5a3ef87fc6b88b56fffd49"
         },
         {
           "path": "multi/independent/trace-replay/requests.jsonl",
-          "bytes": 28201,
-          "sha256": "cd3d5c5b228f38b7ee92e802e0a63bde63d32208caec8cdca28697260e2afe11"
-        }
-      ]
-    },
-    {
-      "id": "w1-joint-pooled",
-      "bucket": "cs243-hybrid-060795944533-us-east-1",
-      "key": "runs/optimization-20261106/attempt02/cases/w1-joint-pooled.tar.gz",
-      "archive_sha256": "6213a2b7ced62f220c73323aa96fd73e58a8d6559361b114689eabc646f80b5d",
-      "archive_bytes": 5039086,
-      "public_files": [
+          "bytes": 24307,
+          "sha256": "03bb86fea0eae5bf6c665370c9d18ec151f427300e9395fe25d1f93804ef2017"
+        },
         {
-          "path": "CASE.json",
-          "bytes": 3450,
-          "sha256": "b31dbeddd8606f7df40ac27094edcb9e12bff31ed004128fe301f785b2895b04"
+          "path": "multi/independent/trace-replay/result.json",
+          "bytes": 43511,
+          "sha256": "671c0e5f3ab0cb7cb55c0ea29f3df8b636f44df17a9d78fe0b4f0f995ec2eccf"
+        },
+        {
+          "path": "multi/independent/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "06a0b565a9ce80d10dedfd9dda663761eb4f987357c7b20e66a9e809d041b02b"
+        },
+        {
+          "path": "multi/independent/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
         },
         {
           "path": "runner-exit-code.txt",
           "bytes": 2,
           "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w1-joint-fresh",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3442,
+          "sha256": "184ac602e6907b1fe9faada2f3155c6d8aef28e4b6ca94fb4f57b3a1e788a2a0"
         },
         {
           "path": "launch.json",
-          "bytes": 2099,
-          "sha256": "66077bf5156fb04385244b5d66ff73e8e299044024f67ba8a03368412f6bf059"
+          "bytes": 2089,
+          "sha256": "8fa3ac2078027c756817033b1d7dc0860d985e5e05a5a717b88ee6ed5f8268dd"
         },
         {
-          "path": "multi/joint/geometry-qwen-after_trace.json",
-          "bytes": 5184,
-          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
-        },
-        {
-          "path": "multi/joint/llama_metrics_before_trace.prom",
-          "bytes": 62746,
-          "sha256": "4ee883c3afe774262bd23a15b1a96f89945edae729aaedfe8e246c20533eb8a0"
-        },
-        {
-          "path": "multi/joint/idle_gpu_mib.txt",
-          "bytes": 6,
-          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
-        },
-        {
-          "path": "multi/joint/hybrid-config.json",
-          "bytes": 2154,
-          "sha256": "a334a971babb09c52a35e581653680cc4796121cbcfecf3d756568cadd04ac54"
-        },
-        {
-          "path": "multi/joint/gpu_memory_mib.csv",
-          "bytes": 6851,
-          "sha256": "9427d99d8ea0bcd05277be9d48f212295655e0810a7ae50830aaaae0badfd742"
-        },
-        {
-          "path": "multi/joint/resources.jsonl",
-          "bytes": 76744,
-          "sha256": "8e27188996309fc5ff3346f965c47ba4dbdb8e24fe87c4475bd363739aff056d"
-        },
-        {
-          "path": "multi/joint/mooncake.json",
-          "bytes": 200,
-          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
-        },
-        {
-          "path": "multi/joint/geometry-llama-after_trace.json",
-          "bytes": 4313,
-          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
-        },
-        {
-          "path": "multi/joint/qwen_metrics_after_trace.prom",
-          "bytes": 63740,
-          "sha256": "aed63a196d6dc2802be3e886aec1bf475e895ee15b477838baf5c231e86d2663"
+          "path": "multi/joint/command.txt",
+          "bytes": 2467,
+          "sha256": "fb35ec70e40ea958cbcf96fd26245f1b5cdbfb2cd24363eb0469db78e2580088"
         },
         {
           "path": "multi/joint/experiment.txt",
@@ -263,94 +217,9 @@
           "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
         },
         {
-          "path": "multi/joint/idle_apps.txt",
-          "bytes": 30,
-          "sha256": "3238479b7f2da8cad8f7a1083d7101c6028b926b4bb9b920decf232403bed94e"
-        },
-        {
-          "path": "multi/joint/trace-completion.json",
-          "bytes": 940,
-          "sha256": "5005b8920a2da9685015799ea7b8de0296851e10aea7a96d8ae6ac158358879b"
-        },
-        {
-          "path": "multi/joint/trace-health-qwen.txt",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        },
-        {
-          "path": "multi/joint/qwen_metrics_before_trace.prom",
-          "bytes": 62008,
-          "sha256": "229510e394952270df7c20f2de20b3c27c2a9d993879019661b54ce8599be8d8"
-        },
-        {
-          "path": "multi/joint/hybrid_metrics_before_trace.json",
-          "bytes": 6904,
-          "sha256": "a0bec2895f2834289da5c576549788623795c20440c9a8df2a8a69a766f137f1"
-        },
-        {
-          "path": "multi/joint/geometry-qwen.json",
-          "bytes": 5184,
-          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
-        },
-        {
-          "path": "multi/joint/llama_metrics_after_trace.prom",
-          "bytes": 64389,
-          "sha256": "12bd61287e6ade84b98b376c99b899e28313ae6dd4b9cc88ddb413df92da15c5"
-        },
-        {
-          "path": "multi/joint/master_metrics_before_trace.prom",
-          "bytes": 25011,
-          "sha256": "22bddf8ce937102d6b63633e2cc46ffd9c098f93bad378cbc5d14f1903496ee4"
-        },
-        {
-          "path": "multi/joint/master_metrics_after_trace.prom",
-          "bytes": 25698,
-          "sha256": "cd6b5ecc62e69046f176653313c58f232925cdca91bbafea21836e2fdf207b29"
-        },
-        {
-          "path": "multi/joint/trace_gpu_before_mib.txt",
-          "bytes": 6,
-          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
-        },
-        {
-          "path": "multi/joint/trace-endpoints.json",
-          "bytes": 358,
-          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
-        },
-        {
-          "path": "multi/joint/status.txt",
-          "bytes": 3,
-          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
-        },
-        {
-          "path": "multi/joint/model-fingerprints.json",
-          "bytes": 233,
-          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
-        },
-        {
-          "path": "multi/joint/runner_timings.json",
-          "bytes": 1233,
-          "sha256": "aa74f9f15fa1b261d1ea5356cb0a1a33ad3e8769ad6c26a4baf35c694106b028"
-        },
-        {
-          "path": "multi/joint/runner_clock.jsonl",
-          "bytes": 846,
-          "sha256": "d8879b6eddccd62a85924ad56a981003448279ef34fd8c4668e3b9308e505c45"
-        },
-        {
-          "path": "multi/joint/trace-health-llama.txt",
-          "bytes": 0,
-          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
-        },
-        {
-          "path": "multi/joint/trace_gpu_after_mib.txt",
-          "bytes": 6,
-          "sha256": "5da658c788e1de5f4bfcc8546119571307dbd1662f77cc4ac68f2412bc3c0db1"
-        },
-        {
-          "path": "multi/joint/command.txt",
-          "bytes": 2469,
-          "sha256": "786dc6dd6717024a2d93db3578eb9dc3ce16069a0a75bdf63da4e92c5be735d2"
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
         },
         {
           "path": "multi/joint/geometry-llama.json",
@@ -358,9 +227,209 @@
           "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
         },
         {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6868,
+          "sha256": "aff1e65f9ec5f8a5c1a0556d40cedce9dd3d03ab713479064d8df201d0b5bfdb"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2150,
+          "sha256": "4905ca89fd6c4377116ae87ed20e1dd836e1f7df571f257a51b24aaedaf70931"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_after_trace.json",
+          "bytes": 31431,
+          "sha256": "f9291a75d7336e3c4e7b9e2241010b42ec9503fb3464a897835f353dd73e5073"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6903,
+          "sha256": "2a4de6b73a7e970d635723b6b1ca656ebd5ab58a0fd097cb0f46593037097471"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "db3a4b0f52b776539525dcf8419267558a77ff65560f42c8f6a08de8e6d6edd9"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64386,
+          "sha256": "df6b3ad25f7941a112314d0653ecea786d6e2b78de22cd7a565532c652f890f2"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62734,
+          "sha256": "932318704c30ba327f787cfff425ab6776ad0a6566d1d3e5e6b7bc6b9b3753ba"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25698,
+          "sha256": "2c8426976467a343ce1ac5a47c92d7371983a2bb575028f54a75d3dfcf65f15a"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "f24c21685ccc35f1891c06f05f967bc30fecb9048b7241ac9670c84f812d9c12"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63744,
+          "sha256": "fa96de88ce215049792d19b81e2cb50b11d08f045698e991460be0ebc3c8eb3f"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 62000,
+          "sha256": "c8e8f6e5ce0624ef3f526551b1d7e3ce6a3ea0859574a9040781e60a839b92e7"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 78824,
+          "sha256": "07fea7d60fe356adfb27828572ed316735a702cbfde417b6783de0bc092f2387"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "cb005068fd558351f780fc2c02dd4c2e3ee72cbd3fa8438f90421295bd1624a7"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "9b0827bd12f5d9b61b1deccfdcf781a03ba29a760ea9c5ba0038a69acebaa3e2"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 942,
+          "sha256": "695bbdf4d749b99eaae6f335fed768509f020e68f5565a1a1cd648f715e155a6"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
           "path": "multi/joint/trace-plan.json",
           "bytes": 49023,
           "sha256": "d917b2353c4a45da8ae0ef35b9238e8f357e3acf8e5a3ef87fc6b88b56fffd49"
+        },
+        {
+          "path": "multi/joint/trace-replay/requests.jsonl",
+          "bytes": 25379,
+          "sha256": "b0f0670a8b7d2936e0310406b1f60eb46cabdc1818fe93378a8befd5ff8a600e"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 44851,
+          "sha256": "17fd8d791651e4f12ab030ebc783f4f119ca6134276d1fd664b25f10b85b8796"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "01e1659c4a0f8e10967a3065b39892db8002528ff95e80dd16637cd2cd16db92"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w1-joint-pooled",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3450,
+          "sha256": "b31dbeddd8606f7df40ac27094edcb9e12bff31ed004128fe301f785b2895b04"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2099,
+          "sha256": "66077bf5156fb04385244b5d66ff73e8e299044024f67ba8a03368412f6bf059"
+        },
+        {
+          "path": "multi/joint/command.txt",
+          "bytes": 2469,
+          "sha256": "786dc6dd6717024a2d93db3578eb9dc3ce16069a0a75bdf63da4e92c5be735d2"
+        },
+        {
+          "path": "multi/joint/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6851,
+          "sha256": "9427d99d8ea0bcd05277be9d48f212295655e0810a7ae50830aaaae0badfd742"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "a334a971babb09c52a35e581653680cc4796121cbcfecf3d756568cadd04ac54"
         },
         {
           "path": "multi/joint/hybrid_metrics_after_trace.json",
@@ -368,14 +437,1746 @@
           "sha256": "e7c81154afc7180dd4bcda9a8255702e73d65a6573ea517fa5e5ec215e27d9a9"
         },
         {
-          "path": "multi/joint/trace-replay/result.json",
-          "bytes": 45181,
-          "sha256": "558207372c0328393d9228eecfd379e4454294de875a83b90d9b6558b53ad9db"
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6904,
+          "sha256": "a0bec2895f2834289da5c576549788623795c20440c9a8df2a8a69a766f137f1"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 30,
+          "sha256": "3238479b7f2da8cad8f7a1083d7101c6028b926b4bb9b920decf232403bed94e"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64389,
+          "sha256": "12bd61287e6ade84b98b376c99b899e28313ae6dd4b9cc88ddb413df92da15c5"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62746,
+          "sha256": "4ee883c3afe774262bd23a15b1a96f89945edae729aaedfe8e246c20533eb8a0"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25698,
+          "sha256": "cd6b5ecc62e69046f176653313c58f232925cdca91bbafea21836e2fdf207b29"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "22bddf8ce937102d6b63633e2cc46ffd9c098f93bad378cbc5d14f1903496ee4"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63740,
+          "sha256": "aed63a196d6dc2802be3e886aec1bf475e895ee15b477838baf5c231e86d2663"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 62008,
+          "sha256": "229510e394952270df7c20f2de20b3c27c2a9d993879019661b54ce8599be8d8"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 76744,
+          "sha256": "8e27188996309fc5ff3346f965c47ba4dbdb8e24fe87c4475bd363739aff056d"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "d8879b6eddccd62a85924ad56a981003448279ef34fd8c4668e3b9308e505c45"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "aa74f9f15fa1b261d1ea5356cb0a1a33ad3e8769ad6c26a4baf35c694106b028"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 940,
+          "sha256": "5005b8920a2da9685015799ea7b8de0296851e10aea7a96d8ae6ac158358879b"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-plan.json",
+          "bytes": 49023,
+          "sha256": "d917b2353c4a45da8ae0ef35b9238e8f357e3acf8e5a3ef87fc6b88b56fffd49"
         },
         {
           "path": "multi/joint/trace-replay/requests.jsonl",
           "bytes": 25651,
           "sha256": "a1307f6b9edff20059942e9d5de7117cba965830aa3f5f64a68550e7fd95c604"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 45181,
+          "sha256": "558207372c0328393d9228eecfd379e4454294de875a83b90d9b6558b53ad9db"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "5da658c788e1de5f4bfcc8546119571307dbd1662f77cc4ac68f2412bc3c0db1"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ],
+      "earlier_individual_archive": {
+        "bucket": "cs243-hybrid-060795944533-us-east-1",
+        "key": "runs/optimization-20261106/attempt02/cases/w1-joint-pooled.tar.gz",
+        "archive_sha256": "6213a2b7ced62f220c73323aa96fd73e58a8d6559361b114689eabc646f80b5d",
+        "archive_bytes": 5039086
+      }
+    },
+    {
+      "id": "w1-static",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3423,
+          "sha256": "8540ddd73c43ea5c06ee8e126dfe749996bbdb9d69a78c04c0ea57a022ee96a1"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2072,
+          "sha256": "c2e811967dd6c40fe5ea30a253c50b40ca115c5557e5ccfc5fffc3d61e50d3c5"
+        },
+        {
+          "path": "multi/baseline/command.txt",
+          "bytes": 1416,
+          "sha256": "50bb994c6d0e319611495c7e2529ecf11281cbd8a5b3dcbbb9c5614a74043f88"
+        },
+        {
+          "path": "multi/baseline/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/baseline/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/gpu_memory_mib.csv",
+          "bytes": 6987,
+          "sha256": "f57d9dda48fae0325f24f080f262ec39cf1f13099a5a6761d90a3feb64d52fcb"
+        },
+        {
+          "path": "multi/baseline/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "5227f48d683f27ecd5583b951b1e6d66624da51d916759155bc35ff414d9b582"
+        },
+        {
+          "path": "multi/baseline/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "9ce0ee67468a25f74b1c2e392012550eac2fa4a22be770da2a0195b60a209213"
+        },
+        {
+          "path": "multi/baseline/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "54ce7c8171cc8d60959fc27455fbddacf613be2a1e30596e72ad81b3fa2bb57e"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_after_trace.prom",
+          "bytes": 64363,
+          "sha256": "bb9e1e606caba95de14f4268dcd6262d67144081c5e86a66e8ec5339bd77209b"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_before_trace.prom",
+          "bytes": 62745,
+          "sha256": "194eced3bef961ec77fd1d76576c5af4e026ac113251b9081d4586cab2455d4b"
+        },
+        {
+          "path": "multi/baseline/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/baseline/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_after_trace.prom",
+          "bytes": 63706,
+          "sha256": "db6fe0fadf43ba4cd3971cb60e56dbd264ad92a70bef25f43b98eda2c4f0a4c2"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_before_trace.prom",
+          "bytes": 62008,
+          "sha256": "967fd621dba81417da1666ca20866ec3bbd21ca41a092eaf1c73719d0dc926e8"
+        },
+        {
+          "path": "multi/baseline/resources.jsonl",
+          "bytes": 82254,
+          "sha256": "0d9d214cdb87f05c43aced9b35bc7387f8bebdc9fcde6b14fff6efe416f2b1a5"
+        },
+        {
+          "path": "multi/baseline/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "9d5a77bdc8eb7ac3fa220133c8d566e24b21ef2cb051a13de5c10fa7b758f8af"
+        },
+        {
+          "path": "multi/baseline/runner_timings.json",
+          "bytes": 1234,
+          "sha256": "a4be68e6bbe12db9be0367f2743ce583e24543014712190855f95bf48f88e5ed"
+        },
+        {
+          "path": "multi/baseline/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/baseline/trace-completion.json",
+          "bytes": 940,
+          "sha256": "01b9f4d247bc9b36e0410baf342a2acd6a7f4f0eda9ac5a05955b82da31e7bea"
+        },
+        {
+          "path": "multi/baseline/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/baseline/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-plan.json",
+          "bytes": 49023,
+          "sha256": "d917b2353c4a45da8ae0ef35b9238e8f357e3acf8e5a3ef87fc6b88b56fffd49"
+        },
+        {
+          "path": "multi/baseline/trace-replay/requests.jsonl",
+          "bytes": 24881,
+          "sha256": "5ca1b1bbb7175f3fed8f2937c5760c80a1f4c26062a125d556ad834726f3d1b5"
+        },
+        {
+          "path": "multi/baseline/trace-replay/result.json",
+          "bytes": 44218,
+          "sha256": "63e24b0ca59681519ec8414bf33c2bc1cd146b6fe9aa8db95b1b57af95c0397c"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "cc40c5a07fb5bcdb7c63757e2344b9724d4c3ce12f051a4ae312959ae9e4d118"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "54ce7c8171cc8d60959fc27455fbddacf613be2a1e30596e72ad81b3fa2bb57e"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w2-independent",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3444,
+          "sha256": "f6c5bef56fd29b40fac7ef8b2c96cdcaccb5efd503d9f18f37f80febabf3f181"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2096,
+          "sha256": "bf178a8d80d202041e6fa4c6de1bce7b092bf397304e64678daf3d3f614ebe54"
+        },
+        {
+          "path": "multi/independent/command.txt",
+          "bytes": 2479,
+          "sha256": "5e5d2c6843fb3f16b3aea18e2251bcd725550d596869a181169c85707b439522"
+        },
+        {
+          "path": "multi/independent/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/independent/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/independent/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/independent/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/gpu_memory_mib.csv",
+          "bytes": 6579,
+          "sha256": "79008818388085b6369704ab8ec28988b2cba810c966758dd8ed3f11804a8878"
+        },
+        {
+          "path": "multi/independent/hybrid-config.json",
+          "bytes": 2162,
+          "sha256": "64be2d87f669e5378c046401ba9faeebd14f671aa318e711919f39678766395d"
+        },
+        {
+          "path": "multi/independent/hybrid_metrics_after_trace.json",
+          "bytes": 36462,
+          "sha256": "886bc998c7b95222b2a063c3efd46de2ebdd1e980543b69706f152a019d6712e"
+        },
+        {
+          "path": "multi/independent/hybrid_metrics_before_trace.json",
+          "bytes": 6903,
+          "sha256": "334d7e71e838fa6f55790915d9767c7ff2cf376fa1037b80f6260c5d24d62725"
+        },
+        {
+          "path": "multi/independent/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "47c23b662d8945368c3e1df48979bfdcff145544a6409713f38679aa0b6506cc"
+        },
+        {
+          "path": "multi/independent/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/independent/llama_metrics_after_trace.prom",
+          "bytes": 64413,
+          "sha256": "eeb760487895925a107ea2ebe935ef717be58e031109c32a25365380f14c29d0"
+        },
+        {
+          "path": "multi/independent/llama_metrics_before_trace.prom",
+          "bytes": 62748,
+          "sha256": "13f538eceea66e2d0ffe8a00731435d79678c9497181ae7496c1f1a0c532633f"
+        },
+        {
+          "path": "multi/independent/master_metrics_after_trace.prom",
+          "bytes": 25695,
+          "sha256": "358a913d5fb6c87e62bf19d07baace3a76c45e86cb620a9b9d5d9899c2b9b5af"
+        },
+        {
+          "path": "multi/independent/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "94683b79f69e001ab6a4c49ed540f2d02946c1203490fcd016c895470d43362d"
+        },
+        {
+          "path": "multi/independent/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/independent/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_after_trace.prom",
+          "bytes": 63726,
+          "sha256": "efa54262f9aee807604c33583e0cccd9e6801296d320b3bbf96d738009efebfa"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_before_trace.prom",
+          "bytes": 62000,
+          "sha256": "a575f2bd50eb872993e0eb9bf2c631f8ce99e16b5eab60c7b9d8316f5a4e5661"
+        },
+        {
+          "path": "multi/independent/resources.jsonl",
+          "bytes": 74867,
+          "sha256": "dd98571d79e54748e58edfe85b5e04cfa389788f3041f0076295e3bd10501bdc"
+        },
+        {
+          "path": "multi/independent/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "1eff441b6c678b123dc02e81f6d4dd74f8b27fa8ebd1ebe44772f0aea807aedb"
+        },
+        {
+          "path": "multi/independent/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "d39f3a66af2fcc4a8daf899c6a1fd9c0b3e692da568ecd4c2940a099a776c9b2"
+        },
+        {
+          "path": "multi/independent/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/independent/trace-completion.json",
+          "bytes": 937,
+          "sha256": "fd125239910dc3c9b7c02860170458207fe97659bd75f4ca16f735428e808aec"
+        },
+        {
+          "path": "multi/independent/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/independent/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-plan.json",
+          "bytes": 50637,
+          "sha256": "bc88b1098338b0b1b5adecaa2cfed7ec7f30d55d0cbe9aa4fa080b3be753f59e"
+        },
+        {
+          "path": "multi/independent/trace-replay/requests.jsonl",
+          "bytes": 26754,
+          "sha256": "0d9a5d1f1e6b4c4df0c886beeb890bb3375d32323dc6069094ba04b4ffc00d92"
+        },
+        {
+          "path": "multi/independent/trace-replay/result.json",
+          "bytes": 47467,
+          "sha256": "f9874eafadb1152bd4adad3c131da92cd884fb3c15f4cf9ece9eaeb96cb79abb"
+        },
+        {
+          "path": "multi/independent/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "cf6564cad25d0f454a8994da6146e645e9a3d64d5c9326ee1ca706d2ae478f79"
+        },
+        {
+          "path": "multi/independent/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w2-joint-fresh",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3438,
+          "sha256": "e11a89c10437133881850d758788221a14d5efb0f2a214aa02ea339922a7c47d"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2090,
+          "sha256": "ff0d774380f79edaf23641fb8ed5ce5ab4e33b83e658fbf5995e1b06ecaf3d76"
+        },
+        {
+          "path": "multi/joint/command.txt",
+          "bytes": 2467,
+          "sha256": "74136e2314bced7bc185bf325157d13fc880194fb270b45e236b949c5474267e"
+        },
+        {
+          "path": "multi/joint/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6460,
+          "sha256": "de8640239e9c60699033108499a84ff31bc8111500e8ceea04e66172645663dd"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2150,
+          "sha256": "e83606260c659082b153b21788dac06d28bd4e7ef9156f184fce7195df729fa3"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_after_trace.json",
+          "bytes": 35197,
+          "sha256": "ada53e9252832af0d4b00ee8a61518b9e3e14d465ecbc5f6ec9fa81c81f82292"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6902,
+          "sha256": "3a4dc8271fe4d47213d5f2a440d046ce0f05dba222327c297d0aeebf8d3e1506"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "f495e8e923b26fadfbb68dc31c5a10d54e4910ac988a576dde2dcd75deab2a80"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64397,
+          "sha256": "91c3daeb161c942f86733a89df26efb8f8807a1595200372fa552bf4da849424"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62745,
+          "sha256": "3691862a79b46a277a368c9ebd584087961beae303f028c52a76e6f199299a58"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25697,
+          "sha256": "728a0bf4aa72a33089cb7e8ff819f1289688304d26dcc34c7a150fd56246e37e"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "a9cac0cc1d03289aee6548794f496bfeee1072532095bd8c05cbda48ebd81b3c"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63736,
+          "sha256": "e7140c0c53157499d51d1896b6f867dd963fe2fdd679a3f1923e70f19b0e3a85"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 62000,
+          "sha256": "fe80c2aa624a3a012c553fd0df674c95ec0db39a6e28044b63bd7eb22c22a49f"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 75201,
+          "sha256": "cdf77c908e3c33afda66721503d6cc1567b689128eebc19b93f2dc20944b35ed"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "24609089a649394227b62d69dd47324fe973096ee6baacb7f8b7dcf27459571d"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1234,
+          "sha256": "07324dab148c556beb6df427b8f80503c29de1e16322321a22759b1fc3dcd45d"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 937,
+          "sha256": "c9c9d3599a0487b11f23b04bde295d81c331991ec92a0b24615a3f79792a2be4"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-plan.json",
+          "bytes": 50637,
+          "sha256": "bc88b1098338b0b1b5adecaa2cfed7ec7f30d55d0cbe9aa4fa080b3be753f59e"
+        },
+        {
+          "path": "multi/joint/trace-replay/requests.jsonl",
+          "bytes": 28891,
+          "sha256": "798782d579d54bea7188bbe57758bf0d7f30b15068ea7883de153e2038438392"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 50090,
+          "sha256": "e4ec108e749ec1be7d4ef2b754ae4be7bed1da5e3a54440314a482e5c1e6cdcc"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "6c41fc67b9607413fca3960f190d6c8ca0adab01acee2572920fd4a356b0cc97"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w2-joint-pooled",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3450,
+          "sha256": "df6329bd5aebd13ea63f4122b2e4c0600d862371792d76e1c7513c0c9cf326e5"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2099,
+          "sha256": "04789bf62ff4bf536d695e23f95bb24989d1a67e7696b9720dc5793757521275"
+        },
+        {
+          "path": "multi/joint/command.txt",
+          "bytes": 2469,
+          "sha256": "4d8fd284493b170bf5b7adc577906dd78a97c54880ca204ddf949de317d2827b"
+        },
+        {
+          "path": "multi/joint/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6681,
+          "sha256": "48cb4b02082d5f101e225daeaa4ee45ebc188faf97f222bb047da74f30619cf0"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "3ed1d3180359ac4b4f2e0b1bf94b76ef04876fad093853f2ba513470d9706445"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_after_trace.json",
+          "bytes": 35170,
+          "sha256": "df910c9412595bed4463fccaa8f7337fac568a376e7a4ac0b9ee9989c0a8ec03"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6903,
+          "sha256": "873161219d116f6d3f70cd4902fead2d5e9bea72d46a287a85acaaecf934562a"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "2f31aec9184b3141c0475a45899ccd327180808c0ac2c7b415d93f6e449c47ef"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64395,
+          "sha256": "272c6cbbf24530624cf0cb4975c6cd57d2e9f8375727bc6a6939554929ec9955"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62743,
+          "sha256": "bb5afc25637dac24949da079818133e037513153f27b44a5b7c7be244b53c4c7"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25697,
+          "sha256": "586b568b8a6a75481e758136a76b60152b93bbc3446170c8de3329f27e79e344"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "f85cb8550329fcfd1345ee4d8beb23842882ce38e9c95da0d3213f05fc470155"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63722,
+          "sha256": "15af8fb737457778f0f6de28e73620dc6e7b752c8af64a65243843df00515713"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 62001,
+          "sha256": "49ea566ffa9756f56bdd353946f4aa6d77e7d79190a2c72695b412841412d6dd"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 77844,
+          "sha256": "c9706c235e97302246eeb5c62aca2da24dd68d6b5cb3614b103af5564d65b17a"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "9d48745abcee375dcce5e52e4d9e6480e6e0e9a30492f691eab9b3943fe54459"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "16df38fe191f3bedc78ca4c7bc2e6970e753dae256eef143d3909d1d65a652cd"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 940,
+          "sha256": "cd5967d65b0bb0752419037724c9bff4ea200a38f9af205ee26cc9aef07ec481"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-plan.json",
+          "bytes": 50637,
+          "sha256": "bc88b1098338b0b1b5adecaa2cfed7ec7f30d55d0cbe9aa4fa080b3be753f59e"
+        },
+        {
+          "path": "multi/joint/trace-replay/requests.jsonl",
+          "bytes": 28395,
+          "sha256": "80cfca717066e10eba3a6992d3acf8e710cbdf7dc9910aecaa25e26aca717d01"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 49483,
+          "sha256": "036dddc970f44d1c423dea3fbbf202b3140bbf3737d689fa034771b82b299b2c"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "acd6afb8929c419614da42cd27e20cbe388953addd4485f1406c117914197396"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w2-static",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3421,
+          "sha256": "7a1910d1165ce07f78e1f3b50ac6107eb8d604507a92a89599324d5b3f135b54"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2072,
+          "sha256": "84c0af77a04a6f2194a9945d5f40da68cd842875816af56f3030ea26fa948d71"
+        },
+        {
+          "path": "multi/baseline/command.txt",
+          "bytes": 1416,
+          "sha256": "50bb994c6d0e319611495c7e2529ecf11281cbd8a5b3dcbbb9c5614a74043f88"
+        },
+        {
+          "path": "multi/baseline/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/baseline/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/gpu_memory_mib.csv",
+          "bytes": 6409,
+          "sha256": "99a6284f8f5304d25a077d76df1f389019b5e1f831f94f2c317220cf104d6300"
+        },
+        {
+          "path": "multi/baseline/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "13d09db8d6d9119cbf6dee8c2d79318fb67da4b434d6284a24055520b25bc96d"
+        },
+        {
+          "path": "multi/baseline/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "c763693eb6f236cdd2143904aefacbd73b5c3c21bd7133e201a14bad6b332144"
+        },
+        {
+          "path": "multi/baseline/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "2d1e93cd53b332a45c133c2b97f4235de82a68df2aa4230f85564b221ac5b194"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_after_trace.prom",
+          "bytes": 64384,
+          "sha256": "b781d603725e21d82d7c817653fe6aa79475ab51075865c99808973d68baf9cb"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_before_trace.prom",
+          "bytes": 62741,
+          "sha256": "543b2242fcacf64ff2f5bfed7c780909516594f2ae40129bf9acc33845890f20"
+        },
+        {
+          "path": "multi/baseline/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/baseline/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_after_trace.prom",
+          "bytes": 63693,
+          "sha256": "ba40efad4d2fbc81b65411e6e43aca4e0c65cec842a71e9eaf7d2d49e23d02cd"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_before_trace.prom",
+          "bytes": 61998,
+          "sha256": "6f82a1a393e2ccda1cdfcd023c9c54661717fc03bb23fb19319ed71d40c42930"
+        },
+        {
+          "path": "multi/baseline/resources.jsonl",
+          "bytes": 75129,
+          "sha256": "fa11fff8dbee0ebd9de9be554165b1e3f97fd9670aa146dacb819ade34653a82"
+        },
+        {
+          "path": "multi/baseline/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "1a417d9235428864092954a5da6be686759c005227eec0a6456300593d5ae655"
+        },
+        {
+          "path": "multi/baseline/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "e50f5574ef191673104849c864683496bd60a332d4a48ee514dd53b247e72b62"
+        },
+        {
+          "path": "multi/baseline/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/baseline/trace-completion.json",
+          "bytes": 938,
+          "sha256": "a9701b21c571a2b6e47a9eeaccdb9f375681fa12b7caa34c58b3717ee33fb7bc"
+        },
+        {
+          "path": "multi/baseline/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/baseline/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-plan.json",
+          "bytes": 50637,
+          "sha256": "bc88b1098338b0b1b5adecaa2cfed7ec7f30d55d0cbe9aa4fa080b3be753f59e"
+        },
+        {
+          "path": "multi/baseline/trace-replay/requests.jsonl",
+          "bytes": 28892,
+          "sha256": "fe1b894145952696dc2573af3c0bc61713d69f91c863b59d705978b534709314"
+        },
+        {
+          "path": "multi/baseline/trace-replay/result.json",
+          "bytes": 50080,
+          "sha256": "6ac44dc28deb518250154e2aac99d108d43f0ba2be798cd8d5ba1b8b4a50d130"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "9591149c066620c905e366d9b90da58d5c33684014720e7b70e0ee2415d54dcc"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "2d1e93cd53b332a45c133c2b97f4235de82a68df2aa4230f85564b221ac5b194"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w3-independent",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3444,
+          "sha256": "d19145ec12d28f676feb8001f5e4e1875ea3d99408e98f10f9ffc8d25b52ecf7"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2095,
+          "sha256": "60dbb5effc599d3aec8052a53d65a0048f019f65cf980f7d5f40d3e6e4e60795"
+        },
+        {
+          "path": "multi/independent/command.txt",
+          "bytes": 2479,
+          "sha256": "3f9a0386286fc45083334a432890bf3cfb8298436278448565c8497928dc8fcd"
+        },
+        {
+          "path": "multi/independent/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/independent/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/independent/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/independent/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/independent/gpu_memory_mib.csv",
+          "bytes": 6902,
+          "sha256": "5d8a36b9d56f01c0c1d0ac73210bf3a69acf15fdbb6fef29db1623041ee89c09"
+        },
+        {
+          "path": "multi/independent/hybrid-config.json",
+          "bytes": 2162,
+          "sha256": "392b86f1a207f7d89811976e8ae48611fec692729d0d15f2a0bbf6771b212798"
+        },
+        {
+          "path": "multi/independent/hybrid_metrics_after_trace.json",
+          "bytes": 43096,
+          "sha256": "d44a31af35c77f9aca9a9ab7d65b6b77de15bba8ef1a17ee1fc4bfa05f8de528"
+        },
+        {
+          "path": "multi/independent/hybrid_metrics_before_trace.json",
+          "bytes": 6903,
+          "sha256": "4b3a5346937133f224b59c35c4e1fad2c29ab46e2e3db9a999865d19478b409b"
+        },
+        {
+          "path": "multi/independent/idle_apps.txt",
+          "bytes": 30,
+          "sha256": "0c0a22428e38b5a06ae441e0256443e964592e98e469d894aefc944cfe8b6bae"
+        },
+        {
+          "path": "multi/independent/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "7d9db4a702218ee797b72ef65e2e2ec843e1992b780a7ab68c4632296fe97b83"
+        },
+        {
+          "path": "multi/independent/llama_metrics_after_trace.prom",
+          "bytes": 64414,
+          "sha256": "e68bf1c0547ee2d51c5f69ea25995415ea0af2787e4913ce32ff33893df7bed1"
+        },
+        {
+          "path": "multi/independent/llama_metrics_before_trace.prom",
+          "bytes": 62731,
+          "sha256": "927de7c45f18248879a07f467bd40a3490cc064fd310397aa9271c30b4ba1e6d"
+        },
+        {
+          "path": "multi/independent/master_metrics_after_trace.prom",
+          "bytes": 25700,
+          "sha256": "fe5b2041021e4ac37a8ed88d1badc680f8fc9e12fc36e91e941ee3e68f009eae"
+        },
+        {
+          "path": "multi/independent/master_metrics_before_trace.prom",
+          "bytes": 25013,
+          "sha256": "d79e048147670895b132af6c673b79e146b7b392e831635e454507d34e3336e5"
+        },
+        {
+          "path": "multi/independent/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/independent/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_after_trace.prom",
+          "bytes": 63734,
+          "sha256": "28a116a863f276061c4de7804275bf2fbb710fb157cb1766412342e3285d93b6"
+        },
+        {
+          "path": "multi/independent/qwen_metrics_before_trace.prom",
+          "bytes": 62015,
+          "sha256": "c49d243183369a72762d555e9f6dd06a71acb57c837319da8846084482585062"
+        },
+        {
+          "path": "multi/independent/resources.jsonl",
+          "bytes": 75656,
+          "sha256": "4a9c676c5b14aad2117936b7a73976adfc954a9074dc71be8b66d53c0812247f"
+        },
+        {
+          "path": "multi/independent/runner_clock.jsonl",
+          "bytes": 840,
+          "sha256": "49deddde206d7915888647599a2fcc5a697eaff7e79d6d4a198fe17cc0f0e319"
+        },
+        {
+          "path": "multi/independent/runner_timings.json",
+          "bytes": 1227,
+          "sha256": "a92ee7bde154aad1facab00312dfc5ef872faf7a4581fcb2d301d0d788044ecf"
+        },
+        {
+          "path": "multi/independent/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/independent/trace-completion.json",
+          "bytes": 939,
+          "sha256": "b8bd8baa8db064a33443aff8ed12c31df948abdaf38286303a828e59a24554c4"
+        },
+        {
+          "path": "multi/independent/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/independent/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/independent/trace-plan.json",
+          "bytes": 62259,
+          "sha256": "8b8e8be0bcf097b9d565fb404c0967f9279a22974a38441c66818258dc41e827"
+        },
+        {
+          "path": "multi/independent/trace-replay/requests.jsonl",
+          "bytes": 28201,
+          "sha256": "cd3d5c5b228f38b7ee92e802e0a63bde63d32208caec8cdca28697260e2afe11"
+        },
+        {
+          "path": "multi/independent/trace-replay/result.json",
+          "bytes": 52200,
+          "sha256": "8502d61bb03b907ec10007fea1c35bc01ba2a6775bacc54b545132575602e36d"
+        },
+        {
+          "path": "multi/independent/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "c2b278a5f67a1a372efc6acd403d02f4834f222c29bac5c1426ea251074ad371"
+        },
+        {
+          "path": "multi/independent/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "7d9db4a702218ee797b72ef65e2e2ec843e1992b780a7ab68c4632296fe97b83"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ],
+      "earlier_individual_archive": {
+        "bucket": "cs243-hybrid-060795944533-us-east-1",
+        "key": "runs/optimization-20261106/attempt02/cases/w3-independent.tar.gz",
+        "archive_sha256": "671e63c31293fe3be59d248347fb3d3610c579f22dcb473fd1598adf9723d6f8",
+        "archive_bytes": 6735235
+      }
+    },
+    {
+      "id": "w3-joint-fresh",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3440,
+          "sha256": "e203d9d98d5e77103be831509145f77b39753b9b126f3189e5b381299431b4fb"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2089,
+          "sha256": "0a6ba10cf9717b944835044fd4c2aa424369160a650b054e5f5dcf3a4b8827dd"
+        },
+        {
+          "path": "multi/joint/command.txt",
+          "bytes": 2467,
+          "sha256": "d63b013b3440968f73a58a4d7481791df78642ba38d2c0b89f200855e53ac996"
+        },
+        {
+          "path": "multi/joint/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6868,
+          "sha256": "60e4334489952851d0a0c71b33a995cc177e821e867e1e9ffba98f1b0f58996f"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2150,
+          "sha256": "a5dcb523813f1c64943fa9cb5110ef3cb6c951f83e78cbe515e62a4d8d9478b8"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_after_trace.json",
+          "bytes": 42049,
+          "sha256": "7873dbbe9f1548ea7e1553cbabe5653040277173f1622346ba9cc3d11914e701"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6901,
+          "sha256": "cec925853456864312e4d84cba8ebdd5bc7d0cc8d6c9edb484f69372cd968e63"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "9161e7f10ca2d131b93fdd48c44bd1f30db671ddcb03177b736401b1af50ee5c"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64439,
+          "sha256": "c658d8c70ba226568fbcd8809d75c33448891cd43eedf31bcaffb97106d90612"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62739,
+          "sha256": "2b06761d05f4610292d3d8177254cee881013c59868a1c17996af39c365ee532"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25698,
+          "sha256": "5fba28e5fecf36f6e7634c05fff86aeaf0a671f43a9bb9ad7684a3d07d4be439"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "758fcd65fd8993ab7a684b08e0cda8a2f3f8c15d8d29cc2cc8e4094790d3ab41"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63717,
+          "sha256": "e96f7ea62fce8f95f6412ea620a8b91cb47cf964bf96b783ee1fdb25dc9e0019"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 61998,
+          "sha256": "8034f866804ab7cbaf13eaaf96e376db5bac10a9f184e72c78bad4a71d723fa1"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 80246,
+          "sha256": "7de4a8845572a1cae1a9b5aa9d6b5425e16b7978198f2e1e3576b4e9767bf7ff"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "392ae8ffe1483d1944004b713c96609907a0742b81fe58d31e0c0e44e42078aa"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1233,
+          "sha256": "c202c65d771d9e48b5727f4c75180a0d6de2bdd0a153c409109633a7ae8124f9"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 940,
+          "sha256": "188c640bbfb4d34ed9ed62c479f743fb8232a10a448918db8ba543638005f0cd"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-plan.json",
+          "bytes": 62259,
+          "sha256": "8b8e8be0bcf097b9d565fb404c0967f9279a22974a38441c66818258dc41e827"
+        },
+        {
+          "path": "multi/joint/trace-replay/requests.jsonl",
+          "bytes": 29602,
+          "sha256": "319990dfbb71f87645596dead4448dacdd4598e6fd22a97609394290bc72e00c"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 53922,
+          "sha256": "2bb025d76e56221fd3393644ca60505b3f0a36dc91f04b988d81ca8ec921f51e"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "ba10e19256ac3b621391981d5a39cf1da8d00d1799f5926feaf995d05caf2f46"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w3-joint-pooled",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3438,
+          "sha256": "d7d85ff00d4e694d4cd5ceac66bab44893a58b2fac40d84a30a1c6aba6420e09"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2099,
+          "sha256": "71885c634234fd0ecb6e6e0ac8d6ba6e69e14d8d2d66d5d01f1f97042d46f509"
+        },
+        {
+          "path": "multi/joint/command.txt",
+          "bytes": 2469,
+          "sha256": "01ad2a6c2f584438030ef0aca93575a2952de7ee487ed96efb1492c825451768"
+        },
+        {
+          "path": "multi/joint/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/joint/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "cdacd739ab95b413b11d5be493f09dfb0019143e69910be4328dd02e1547fefc"
+        },
+        {
+          "path": "multi/joint/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "5950c9b55b5e3402d3ac0f7c36ba1caa92b5feaf9b57aad8bebd03e6860d4427"
+        },
+        {
+          "path": "multi/joint/gpu_memory_mib.csv",
+          "bytes": 6885,
+          "sha256": "11bd6ab010cb1690164527f50924deb6764e20c7f7b668c73b6958f91d1cdbae"
+        },
+        {
+          "path": "multi/joint/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "15338185fcfc01f8f362d00eade9402b52e7f5722e96701c8dcb57400e707883"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_after_trace.json",
+          "bytes": 42030,
+          "sha256": "09beaef5745d7f1f42d2bb77bfb1c0f1adc00fab35eb98a693f12550c44cd180"
+        },
+        {
+          "path": "multi/joint/hybrid_metrics_before_trace.json",
+          "bytes": 6902,
+          "sha256": "cb7948ea2aeca6f89bc6a5845036e8a25625a7bffe61cf50c8bd321fe7c6270c"
+        },
+        {
+          "path": "multi/joint/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "5478354c132741d4fb332ade7118b79b890857a4f15a2157bb1abb89cb4322eb"
+        },
+        {
+          "path": "multi/joint/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "multi/joint/llama_metrics_after_trace.prom",
+          "bytes": 64434,
+          "sha256": "7803417807975ecb3d9b64a9ccdcb7412f369f16c115e1c30e8df5d65c58ee60"
+        },
+        {
+          "path": "multi/joint/llama_metrics_before_trace.prom",
+          "bytes": 62737,
+          "sha256": "4aead760f7e7834e00d8b123c209af59cf8681b369c8b64e86e6f3cbe2f4ae70"
+        },
+        {
+          "path": "multi/joint/master_metrics_after_trace.prom",
+          "bytes": 25698,
+          "sha256": "0606a87357e79891c47ddac3b67fd70271d48c24fed62beda3b3cbd072b9b7ca"
+        },
+        {
+          "path": "multi/joint/master_metrics_before_trace.prom",
+          "bytes": 25011,
+          "sha256": "67fdf2ffeeaee2c228babddcc68718031a042acf38c7ba619788b36f578beac6"
+        },
+        {
+          "path": "multi/joint/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/joint/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_after_trace.prom",
+          "bytes": 63716,
+          "sha256": "6529529064c00d209e738909bcf05b615ce1a6a17ba201bc5e8af1b122d70fb8"
+        },
+        {
+          "path": "multi/joint/qwen_metrics_before_trace.prom",
+          "bytes": 62011,
+          "sha256": "e949ce1f019d65ba1d5b6668b13779c94f961dfac39169bb848343a7d71eb77c"
+        },
+        {
+          "path": "multi/joint/resources.jsonl",
+          "bytes": 80009,
+          "sha256": "a63ce07e9fc962806e2389374bec858037ab30298b0eda5fd2dd29e47150457b"
+        },
+        {
+          "path": "multi/joint/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "f795e73848f338dd59c175b9bd1a472379cfeb31097b39264917a5c376ebf9e2"
+        },
+        {
+          "path": "multi/joint/runner_timings.json",
+          "bytes": 1234,
+          "sha256": "2fe82c60703f300bca24d9d74f321487ea7deadb11946453e8333eeb5d8ed8a9"
+        },
+        {
+          "path": "multi/joint/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/joint/trace-completion.json",
+          "bytes": 928,
+          "sha256": "9b02c1a4858cc682ab8d922241f24bc521d15a372efd9f2878642db89feb0694"
+        },
+        {
+          "path": "multi/joint/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/joint/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/joint/trace-plan.json",
+          "bytes": 62259,
+          "sha256": "8b8e8be0bcf097b9d565fb404c0967f9279a22974a38441c66818258dc41e827"
+        },
+        {
+          "path": "multi/joint/trace-replay/requests.jsonl",
+          "bytes": 30131,
+          "sha256": "ddac8ea8a6e9060dea8f94dbc558ddc7e63d7a71e1113e3fa595133f60ee3639"
+        },
+        {
+          "path": "multi/joint/trace-replay/result.json",
+          "bytes": 54560,
+          "sha256": "8803d2884290344c7f3c02d2c272599ae7aaf50f3317806573fefae63ceb1b55"
+        },
+        {
+          "path": "multi/joint/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "65cfa3a9b09951709055ce6b7028aac3a97fa3ee22ada4adc7e487d9d8eb854e"
+        },
+        {
+          "path": "multi/joint/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "b12a3b5b401356d803891ab4b5ffb0c0ae2628f2f853fa5ebd4c59f8e6dca5ca"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
+        }
+      ]
+    },
+    {
+      "id": "w3-static",
+      "public_files": [
+        {
+          "path": "CASE.json",
+          "bytes": 3421,
+          "sha256": "299b9e34a3b06bdfd595062ba0a4c2b81766963d35117f13110441078b309f9f"
+        },
+        {
+          "path": "launch.json",
+          "bytes": 2073,
+          "sha256": "340b676c60ac107c30fdd1c8a7346e6103884a7fca084232319d12a706c2f917"
+        },
+        {
+          "path": "multi/baseline/command.txt",
+          "bytes": 1416,
+          "sha256": "50bb994c6d0e319611495c7e2529ecf11281cbd8a5b3dcbbb9c5614a74043f88"
+        },
+        {
+          "path": "multi/baseline/experiment.txt",
+          "bytes": 129,
+          "sha256": "0ddf40c039c50b40cbdecbc34da5864aecc3bb4b25b3adb0ee7dc173128374b2"
+        },
+        {
+          "path": "multi/baseline/geometry-llama-after_trace.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-llama.json",
+          "bytes": 4313,
+          "sha256": "9c9765ede45760db8ece6b2a3e81b7f795a17480f07d053e6bd623491a3221a5"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen-after_trace.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/geometry-qwen.json",
+          "bytes": 5184,
+          "sha256": "e67297e8245b3821ae4616d3d916911b5c496185c9fd00fec54013e406e42dd0"
+        },
+        {
+          "path": "multi/baseline/gpu_memory_mib.csv",
+          "bytes": 6783,
+          "sha256": "0906201829b1d9bfcf07b7357698004a200742e1185c6b6b79b55ee1a7010f01"
+        },
+        {
+          "path": "multi/baseline/hybrid-config.json",
+          "bytes": 2154,
+          "sha256": "795aa1a75466812c0295a5c6a4e9f359a4c5dabb747bc18e855a5910daecceef"
+        },
+        {
+          "path": "multi/baseline/idle_apps.txt",
+          "bytes": 32,
+          "sha256": "dc794992ea57c9a6c5499d730028ec4b26fbad5890ced4b0d0b04dd0f407a125"
+        },
+        {
+          "path": "multi/baseline/idle_gpu_mib.txt",
+          "bytes": 6,
+          "sha256": "54ce7c8171cc8d60959fc27455fbddacf613be2a1e30596e72ad81b3fa2bb57e"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_after_trace.prom",
+          "bytes": 64399,
+          "sha256": "7dc92550793ac6cd9b432ff045777d20fec3d6d8741f6d192751076dd32ccfb6"
+        },
+        {
+          "path": "multi/baseline/llama_metrics_before_trace.prom",
+          "bytes": 62747,
+          "sha256": "68b5ce4b839ef02e266e6cf6eb66ece3ba873d74e268bbfe035bfc6fdd0d43e3"
+        },
+        {
+          "path": "multi/baseline/model-fingerprints.json",
+          "bytes": 233,
+          "sha256": "a6fed2a2e15ceb4f7711d87007845485b3118075774d7f4cae46fdc6fb16a1ee"
+        },
+        {
+          "path": "multi/baseline/mooncake.json",
+          "bytes": 200,
+          "sha256": "ba28058608637d93b3dd2b43ddbe825820e7b57fa9f7ab24e1a0dbd763a6718b"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_after_trace.prom",
+          "bytes": 63698,
+          "sha256": "a0824df744efe348fa7fb2a9cce48c5b84170165b8da1a20d0d8a1afa473f622"
+        },
+        {
+          "path": "multi/baseline/qwen_metrics_before_trace.prom",
+          "bytes": 61996,
+          "sha256": "12dcde07eb6c8ec270d08f4ce17220b4b1eb80af68cd924e2c05d93e64eab4c6"
+        },
+        {
+          "path": "multi/baseline/resources.jsonl",
+          "bytes": 79713,
+          "sha256": "00796ba3a6c36e79f2e3c6b2d60cc2fe942a7e01021df41b047be8972dea68e9"
+        },
+        {
+          "path": "multi/baseline/runner_clock.jsonl",
+          "bytes": 846,
+          "sha256": "a3bded9a468d1f3f04ad1c83ecfbd23be3995a8df20708a286936a894ba06a79"
+        },
+        {
+          "path": "multi/baseline/runner_timings.json",
+          "bytes": 1234,
+          "sha256": "ac40fdf8d67a8e707f4666d54ab0f38650051e663457f5a6bc05d191b7263e4a"
+        },
+        {
+          "path": "multi/baseline/status.txt",
+          "bytes": 3,
+          "sha256": "a12b7cb43c9d9134b5bb1b35e9096b66775d9e92e7611d1cc92b02edd6782a87"
+        },
+        {
+          "path": "multi/baseline/trace-completion.json",
+          "bytes": 938,
+          "sha256": "c6ae9180519193df9f45156b54e01ea6efdee3712844e2e984472ee2f341b4ae"
+        },
+        {
+          "path": "multi/baseline/trace-endpoints.json",
+          "bytes": 358,
+          "sha256": "328a6cc1438acba99d90f8412996de3c87116b4c22e38016654d7babdb6ff1ca"
+        },
+        {
+          "path": "multi/baseline/trace-health-llama.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-health-qwen.txt",
+          "bytes": 0,
+          "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        {
+          "path": "multi/baseline/trace-plan.json",
+          "bytes": 62259,
+          "sha256": "8b8e8be0bcf097b9d565fb404c0967f9279a22974a38441c66818258dc41e827"
+        },
+        {
+          "path": "multi/baseline/trace-replay/requests.jsonl",
+          "bytes": 30994,
+          "sha256": "d38beb17eed2898570d803ac74c225718960e0767c21f0f56cb4f0d97847c999"
+        },
+        {
+          "path": "multi/baseline/trace-replay/result.json",
+          "bytes": 55623,
+          "sha256": "a59f4aa2162d3bfe1ad0ad84906328fe80eecfc8391f2ef252105f541b26d55a"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_after_mib.txt",
+          "bytes": 6,
+          "sha256": "33ebae4a30939318475ee0c79476c58b1479fce70023a528f5c0687c02757025"
+        },
+        {
+          "path": "multi/baseline/trace_gpu_before_mib.txt",
+          "bytes": 6,
+          "sha256": "54ce7c8171cc8d60959fc27455fbddacf613be2a1e30596e72ad81b3fa2bb57e"
+        },
+        {
+          "path": "runner-exit-code.txt",
+          "bytes": 2,
+          "sha256": "9a271f2a916b0b6ee6cecb2426f0b3206ef074578be55d9bc94f6f3fe3ab86aa"
         }
       ]
     }

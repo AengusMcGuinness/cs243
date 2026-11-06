@@ -1,55 +1,50 @@
-# Active optimization follow-up — November 6, 2026 UTC
+# Optimization results — November 6, 2026 UTC
 
 Current branch: `optimize-representative-workloads`, based on main `cb747d9`.
-Deadline: November 6 noon Eastern / 17:00 UTC. The old completion below applies
-only to the November 5 campaigns.
+The requested noon Eastern deadline has passed. Local AWS authentication
+expired during the primary run; the host continued, archived all results, and
+terminated independently. GitHub and AWS authentication now work.
 
-- Optimization checkpoint `e5ed7ce`; bounded campaign, independent validator,
-  and complete primary-host GPU diagnostics pushed in `62d5a87`.
-- CPU117 tests pass. Native CUDA mapping, multi-group copy, corruption,
-  missing data, model isolation, and neighboring-block checks pass. Paired warm
-  CUDA transfer-path latency falls 4.0–18.4%; excludes Store/serving work.
-- Primary12-case trace campaign active on one L4 `i-0e432f2c694e7ca2f`,
-  `g6.4xlarge`,16vCPU64GiB,us-east-1f. Root `vol-0d5f5c24612aac834`,
-  delete-on-terminate. Archive/expiry06:36UTC, shutdown four hours after boot,
-  ten-minute idle guard. Unrelated cs263 instance must remain untouched.
-- Private S3 `runs/optimization-20261106/attempt02/`: per-case archives,
-  CONFIG/RUN_ORDER/HOST, CAMPAIGN_STATE, GPU checks; final archive on completion.
-  Source checkpoint02 SHA256
-  `2b13355ba9c404173e6fc19c5a78ff82f515db0b58b6392c1d202aa1e021a88a`.
-- Runtime/source/config frozen during all12cases. Do not redeploy serving
-  changes mid-matrix. Report-side validators do not alter runtime roots.
-- Original first-case PUT succeeded; HeadObject403 revealed absent result-GET
-  permission. Narrow temporary role inline policy
-  `cs243-optimization-checkpoint-read-20261106` grants GET only this attempt's
-  result prefix. First archive SHA256 verified after repair, original timing
-  retained. Remove added inline policy after final resource cleanup.
-- Earlier attempt01 interrupted by idle process-recognition bug; archive
-  recovered, instance/root deleted. Its partial diagnostics remain separate.
-- New midterm is four pages; trace outcomes pending. FAILURE.md on `failures`
-  at `1ef8608` includes comparison with Dylan analysis pinned6afa665; that file
-  is unchanged in Dylan's newer60a3234. Architecture and experiment audits in
-  report/; complete CUDA readout in report/transfer_optimization_results.md.
-- AWS login credentials expired03:25UTC. Fresh `aws login --remote` is waiting
-  for the user's authorization code; no new instance can be launched meanwhile.
-  Existing host role, case checkpoints, deadline/idle shutdown remain active.
-  Last observed primary progress03:23UTC:3/12cases completed. Two recovered
-  cases are published byte-for-byte without logs/catalogs; these are incomplete
-  observations, not a policy ranking. Midterm/prose checkpoint `e7b5791` pushed.
-- Supplemental half-rate middle-window paired comparison is being prepared
-  after initial overload observations, clearly adaptive. Local preparation is
-  complete: report/SUPPLEMENTAL_TRACE_PROTOCOL.md, six-case runner/plan/helper,
-  and three passing CPU orchestration tests. Exact70primaryfrozenfiles plus
-  six report-only additions bundled outsideGit at
-  /home/aengus/.cache/cs243/optimization-source-checkpoint03.tar.gz,
-  SHA256 `7de38e4ed5fac88dfddf7323c820f9ad11af29ec973b9cada3ec408eca339d3d`.
-  PREPARED.json records artifact details; upload/launch await AWS auth.
-  Do not call it part of the pre-outcome primary matrix or pool physical hosts.
-  Half-rate also doubles prefix-return ages with H600 unchanged, affecting
-  retention decisions. All6newcases must run on one new16vCPU L4 after primary
-  termination. Existing GetObject inline policy covers ONLY attempt02; grant
-  equally narrow attempt03 access before verified uploads, then remove it
-  after cleanup. Preserve unrelated original role permissions.
+- All 12 primary trace cases finished at 04:35 UTC on one L4 g6.4xlarge,
+  16 visible vCPUs, 64 GiB. All runner exits are 0; wrapper exit 1 preserves an
+  earlier S3 HEAD-verification permission error. All final archives verified.
+- **Native/system comparison passes; exact client output parity fails.**
+  116/518 common-success pair comparisons differ across all nine adapter cases.
+  Cause unresolved; no repeated-baseline control or raw output tokens exist in
+  this campaign. Do not present it as a validated speedup or silently waive parity.
+- Provisional all-offered SLO counts: static43/263, independent25/263,
+  joint-fresh25/263, joint-pooled26/263. Completed counts188/168/185/186.
+  Failed/deadline requests remain in denominators; successful-only p95 excludes
+  them. Three different source windows are not identical-workload repetitions.
+- CPU117 and native CUDA smoke checks pass. Paired warm transfer-path latency
+  decreases4.0–18.4%; excludes StoreGET/validation/serving. This remains a valid
+  component result, separate from the trace parity failure.
+- Central report: report/midterm_report.pdf/tex (four pages). Detailed current
+  readout: report/trace_campaign_results.md. The longer engineering report
+  preserves historical validated studies and adds this provisional readout.
+  Separate audits cover output parity and measured allocation/cache behavior.
+- Final private archive: runs/optimization-20261106/attempt02/final.tar.gz,
+  62,131,122 bytes, SHA256
+  fb6d9196c44f55bc9cdea0ff48907dd25ee825dbfcaee31374abf9b1ecc2adaa.
+  Receipt verified04:35:13UTC. Raw archive locally under
+  /home/aengus/.cache/cs243/optimization-attempt02/final/.
+  All12compactcases, summary, separate gates and file hashes published in
+  benchmarks/results/optimization_20261106/attempt02/.
+- Cleanup verified19:52UTC in us-east-1: instance i-0e432f2c694e7ca2f and
+  rootvol-0d5f5c24612aac834 absent. Exact termination time not recovered.
+  Only unrelatedcs263 remains active there; untouched. Temporary inline role
+  policy cs243-optimization-checkpoint-read-20261106 removed; original
+  cs243-hybrid-artifacts policy preserved. RESOURCE_CLEANUP.json records this.
+- No new GPU is allocated. Six-case adaptive half-rate supplement is prepared
+  but unrun. Defer until baseline repeat/batching/cache diagnostics explain
+  output differences. It uses a new physical cohort, fixed middle window,
+  doubled arrival offsets, unchangedH600 (thus also different retention ages).
+  Source-checkpoint03 artifact remains local/unuploaded and has no results.
+- Runtime/config were frozen throughout primary. Any new diagnostic must have
+  separate IDs, provenance, raw text/tokens and bounded archival/termination.
+  Do not alter archived evidence or claim output variation exonerates the cache.
+- FAILURE.md on failures at1ef8608 compares the old study with Dylan's
+  report/analysis_issues.md pinned6afa665. That audit remains separate.
 
 ---
 

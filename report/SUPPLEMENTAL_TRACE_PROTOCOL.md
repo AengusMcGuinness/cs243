@@ -1,5 +1,10 @@
 # Adaptive half-rate supplement, separate physical cohort
 
+**Status, November 6:** prepared, not run. Final primary recovery found exact
+output-hash mismatches in 116/518 common-success comparisons. Defer this
+performance-only supplement until a separate baseline-repeat/batching/cache
+diagnostic explains those discrepancies. No supplemental GPU is allocated.
+
 This protocol was declared at **2026-11-06 03:20:37 UTC**, after inspecting
 the primary `w3-independent` and `w1-joint-pooled` overload outcomes and before
 any matched primary static comparison. It is an **adaptive supplemental

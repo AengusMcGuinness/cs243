@@ -11,16 +11,28 @@
 \setlist{nosep,leftmargin=*}
 \title{Hybrid KV Cache: Implementation, L4 and L40S Results}
 \author{Aengus McGuinness\\CS243}
-\date{November 5, 2026}
+\date{November 6, 2026}
 \begin{document}
 \maketitle
 
-\paragraph{Final status (November 5).}
+\paragraph{Current status (November 6).}
+All twelve primary trace runs completed and were archived at 04:35 UTC.
+Native system checks pass, but exact output parity fails in 116 of 518
+common-success comparisons; the cause is unresolved. Observed SLO-good counts
+are 43/263 for static and 26/263 for optimized hybrid, so there is no established
+serving-level improvement. Paired CUDA transfer diagnostics improve warm latency
+4.0--18.4\%, a separate component result. The L4 instance and root volume are
+gone, and its temporary result-read permission has been removed. The prepared
+six-case half-rate supplement remains unrun pending output-discrepancy diagnosis.
+The four-page \texttt{midterm\_report.pdf} is the class report; the detailed
+November 6 readout and audits accompany this engineering report in \texttt{report/}.
+
+\paragraph{Historical completion (November 5).}
 The follow-up is complete: all 42 L4 retention cases, 60 larger-model policy
 cases, and six replacement-host controls pass on-host checks and independent
 local replay. All 93 controlled prefix trials restore every expected full block
 with output parity; four separate larger-model profile trials also pass.
-The current 68-test CPU suite and native L4/L40S CUDA/fault checks pass. An audit
+The then-current 68-test CPU suite and native L4/L40S CUDA/fault checks pass. An audit
 at 22:03 UTC across all 17 enabled AWS regions finds no remaining benchmark
 instances or project root volumes. Source, report, and reviewable measurements
 are committed; full logs/catalogs/runtime archives remain in private S3.
@@ -28,7 +40,7 @@ are committed; full logs/catalogs/runtime archives remain in private S3.
 \begin{abstract}
 We implemented a vLLM adapter combining kvcached's elastic GPU pages, Mooncake's
 DRAM prefix Store, and a cross-model reclaim controller. Physical reclaim and
-output correctness work, and isolated restores can save time, but static
+output parity pass the controlled November 5 tests, and isolated restores can save time, but static
 allocation has the best measured SLO-good requests per dollar on these traces.
 Batching catalog read leases and packing transfers improved the diagnostic
 restore path from 167 to 661\,MB/s. Qwen 3B on L4 restores a roughly 32K prefix
@@ -42,11 +54,92 @@ timing drift but cannot eliminate the host/RAM confound. Larger-model joint
 return p95 is about 1.3\,s versus static's 79\,ms at 8K, and 5.01\,s versus
 116\,ms at 32K. Owned CPU staging, validation, demotion, and usable-prefix
 retention remain the relevant software problems; a larger model or GPU alone
-does not remove them.
+does not remove them. The November 6 trace-derived workload also shows no
+overall observed gain, but its output-hash mismatches prevent treating it as
+a correctness-qualified comparison. Its results and remaining validation work
+are reported separately below.
 \end{abstract}
 
+\section{November 6 optimization and trace evaluation}
+The optimization branch is \texttt{optimize-representative-workloads}; the original
+implementation was merged into \texttt{main}. The CPU suite now has 117 passing
+tests. Reusable staging slabs, direct buffer assembly, catalog improvements,
+heap-based donor selection and a global-first allocation option were implemented.
+Paired warm CUDA assembly/copy/scatter medians improve 4.0--18.4\% across six
+payload/geometry cases with nine trials each. All 216 diagnostic calls pass
+destination and neighboring-block checks. This excludes Store GET, validation,
+queueing and the serving loop. Prewarming makes startup plus first-call time
+worse in these measurements; it was disabled in the trace campaign.
+
+\paragraph{Fixed primary protocol.}
+All twelve runs used one physical L4 \texttt{g6.4xlarge} with 16 visible vCPUs and
+64\,GiB host RAM, two BF16 3B models, 4\,GiB aggregate GPU KV and a 6\,GiB Store.
+Static receives 2\,GiB per model. Each policy replays three distinct source
+windows containing 75, 82 and 106 requests. They are workload samples, not
+identical-workload repetitions. The inputs derive from sampled Mooncake
+conversation/tool-agent streams, composed onto proxy models with synthesized
+tokens, 3$\times$ time compression and length caps; 18.9--34.7\% of inputs are
+clipped. A 16-worker client bounds HTTP concurrency, with queueing included in
+arrival-relative timing and a 120-second deadline. This is transformed arrival
+demand, not an unmodified production deployment or faithful on-wire open loop.
+
+\begin{table}[htbp]
+\centering\small
+\begin{tabular}{lrrrr}
+\toprule
+Configuration & Completed & Deadlines & SLO-good & Attainment \\
+\midrule
+Static & 188 & 75 & 43 & 16.35\% \\
+Independent & 168 & 95 & 25 & 9.51\% \\
+Joint/fresh & 185 & 78 & 25 & 9.51\% \\
+Joint/optimized & 186 & 77 & 26 & 9.89\% \\
+\bottomrule
+\end{tabular}
+\caption{Provisional November 6 observations: 263 offered requests per policy.
+SLO: TTFT $\leq5$\,s and average decode time $\leq100$\,ms/token. Failures remain
+in the denominator. Strict output parity fails; these are not
+correctness-qualified performance comparisons.}
+\end{table}
+
+\paragraph{Observations and validation failure.}
+Native geometry, physical budgets, frozen source, scheduler and CPU checks pass
+all twelve cases. Exact output-text hashes differ in 116/518 common-success
+comparisons across all nine adapter cases (55 distinct request identities).
+Inputs and client settings match, but raw output tokens were not saved and
+no identical successful baseline prompt/output-length pair was repeated.
+Neither harmless numerical variation nor cache corruption is established.
+Successful-only p95 TTFT spans 73.2--106.4\,s; failures are excluded and response
+populations differ, so those percentiles cannot establish an all-offered tail
+improvement. The optimized row has 39.5\% fewer observed SLO-good responses
+than static. It changes staging, assembly and reclaim order together, preventing
+component attribution. All twelve runner exits are zero; the wrapper's exit one
+preserves an earlier S3 HEAD-permission warning, separate from client parity.
+
+Joint policies eliminate 80.66\,GiB of acknowledged Llama PUT traffic versus
+independent composition, but fewer writes do not imply less physical churn.
+Optimized joint has 1,144 executed donor commands versus 219 for joint/fresh,
+1,270 native page unmaps versus 462, and 276 model preemptions versus 172
+(static has 5). These are descriptive counters, including work on requests
+later cancelled by the client. They do not identify a single latency cause.
+
+\paragraph{Next experiments and preservation.}
+First capture raw outputs and token/logprob data while repeating static,
+varying batch composition and controlling actual cache restore paths. Resolve
+the discrepancy before running the prepared six-case half-rate comparison;
+do not silently relax the parity gate. Then evaluate admission that compares
+recipient queueing benefit with complete donor save/restore cost and the option
+to wait, over fixed load/capacity settings where static strands useful memory.
+No additional GPU or model access is needed for the immediate diagnostic.
+All twelve compact raw records and separate validation gates are committed
+under \texttt{benchmarks/results/optimization\_20261106/attempt02/}; full logs,
+catalogs and frozen source remain in the checksummed private final archive.
+EC2 showed the primary instance and root volume absent at 19:52 UTC; the exact
+shutdown time was not recovered. The unrelated \texttt{cs263} host was untouched.
+The following sections retain the distinct, validated November 5 measurements.
+
 \section{What was built}
-Code is on branch \texttt{hybrid-kv-cache} (not yet merged to \texttt{main}).
+The original implementation was developed on \texttt{hybrid-kv-cache} and merged
+into \texttt{main}; the November 6 changes are on the optimization branch above.
 
 \begin{itemize}
 \item \texttt{hybrid\_cache/core.py}: model-scoped keys of the form namespace/model/prefix-hash; checksummed multi-buffer bundles; a shared SQLite catalog that reserves Store capacity; acknowledged-write publication; bounded asynchronous PUTs from owned CPU buffers; GET timeouts and read pins; per-model DRAM retention floors.
@@ -58,7 +151,7 @@ Code is on branch \texttt{hybrid-kv-cache} (not yet merged to \texttt{main}).
 Two earlier fixes made the composition work at all. First, vLLM's default Store layout recorded the full interleaved stride as the transfer length, so each key carried 16$\times$ its real payload. Compact layout fixed this. Second, the first two-model run lost every Qwen entry to Llama's global-LRU churn. Per-model retention floors fixed this, and both policies now use them.
 
 \section{Experimental setup}
-The current controlled comparisons use BF16 Llama/Qwen 3B on an 8-vCPU,
+The November 5 controlled comparisons use BF16 Llama/Qwen 3B on an 8-vCPU,
 32-GiB L4 host with 4\,GiB aggregate GPU KV and 6\,GiB Store; the larger pair is
 BF16 Llama 8B/Qwen 7B on a 16-vCPU, 128-GiB L40S host with 6\,GiB GPU KV
 for 8K traces or 8.25\,GiB for 32K traces, and 12\,GiB Store. Static vLLM gets

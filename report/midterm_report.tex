@@ -37,10 +37,11 @@ relative to independent elasticity and offload, but return p95 remains 2.98
 seconds versus static allocation's 91 milliseconds: a 32.6-fold regression.
 The burst gains too little from lending to repay this loss.
 New bounded-buffer optimizations reduce warm CUDA transfer-path latency by
-4.0--18.4\%; their serving benefit remains unproven. A fixed twelve-case
-evaluation using sampled, transformed Mooncake production traces is running.
-The remaining question is when recipient capacity benefits exceed donor
-save/return costs, rather than whether offload is correct in isolation.
+4.0--18.4\%. A completed twelve-case evaluation using transformed Mooncake
+traces passes native-budget checks but fails strict output parity; its
+performance observations remain provisional and show no verified serving win.
+Resolve output discrepancies before evaluating recipient benefits against
+donor save/return costs.
 \end{abstract}
 
 \section{Problem and Research Question}
@@ -169,8 +170,7 @@ Qwen2.5-3B-Instruct use vLLM 0.30.0, kvcached 0.1.6, Mooncake 0.3.13.post1,
 and 16-token blocks. Static receives 2 GiB GPU KV/model; elastic modes share
 4 GiB. Store segments total 6 GiB, with approximately 5.15-GB free-space
 admission and 2.4-GiB retention floors/model; CPU staging is 2 GiB/engine.
-GPU floors are zero and joint uses $H=60$. These pressure-inducing caps
-are below usable device memory.
+GPU floors are zero and joint uses $H=60$.
 
 After 32 moderate requests/model, six 8,192-token Qwen prompts warm at
 concurrency two. Sixteen different 8,192-token Llama prompts burst at
@@ -198,16 +198,9 @@ Joint still repeats 84.4\% of return prefill tokens; independent repeats
 Using the same estimated host rate of \$0.8137/hour and a 1-second TTFT SLO,
 median workload-window SLO-good requests per dollar are 5,384 for static,
 2,899 for independent, and 4,070 for joint. This normalization excludes
-startup and cleanup and is not an AWS invoice. These measurements show a
-workload-level failure versus static for this trace. An individual donor's
-p95 need not improve if lending enables sufficiently more useful work, but
-neither the measured burst benefit nor combined SLO metric justifies this loss.
-
-Isolated Qwen3B 32K returns restore in 1.43 seconds versus 6.62 seconds cold,
-but prior save/drain lies outside timing. A longer horizon reduces repeated
-prefill to 28.4\% without beating static. Those follow-ups change host RAM;
-baseline controls cannot eliminate offload-specific confounds, so they are
-excluded from Figure~\ref{fig:policy}.
+startup/cleanup and is not an invoice. A donor may reasonably become slower
+if lending enables enough useful work, but neither the burst benefit nor
+combined SLO metric justifies this loss.
 
 \subsection{Implemented optimization: paired CUDA diagnostic}
 On the new campaign's L4, nine randomized warm pairs per geometry/size compare
@@ -221,10 +214,10 @@ remains expensive; explicit prewarm moves this cost into startup and increases
 startup plus first-call time in all six cases. Thus these are transfer-path
 improvements, not evidence of an end-to-end serving win.
 
-\subsection{Fixed trace evaluation: results pending}
-A twelve-case campaign is running on one \texttt{g6.4xlarge}: 16 vCPUs,
-64 GiB host RAM, and one 24-GB L4. This fits the approved 16-vCPU quota;
-it is a different host from Figure~\ref{fig:policy}. Three fixed Mooncake
+\subsection{Fixed trace evaluation: provisional observations}
+All twelve cases completed on one \texttt{g6.4xlarge}: 16 vCPUs,
+64 GiB host RAM, and one 24-GB L4, within the approved quota.
+This is a different host from Figure~\ref{fig:policy}. Three fixed Mooncake
 trace windows contain 75, 82, and 106 requests, each tested with static,
 independent, joint-fresh/local-first, and joint-pooled/global-first. GPU KV
 remains 4 GiB total, static shares remain 2 GiB, and adapters share a 6-GiB
@@ -248,21 +241,49 @@ The primary limits are 5-second TTFT and 100-ms average decode time per token,
 with a 1-second TTFT sensitivity. Successful-only p95 must accompany failure
 counts, and output parity covers shared successes only. The three windows
 are workload samples, not repeated trials. Plans and run order were fixed
-before outcomes; no trace performance result is claimed yet.
+before outcomes.
+
+\begin{table}[t]
+\centering
+\caption{Provisional counts, 263 offered/policy. Completion does not verify
+output correctness. SLO counts require 5-s TTFT and 100-ms/token;
+failures remain in the denominator.}
+\label{tab:trace}
+\small
+\begin{tabular}{lrrr}
+\hline
+Policy & Completed & Failed & SLO count \\
+\hline
+Static & 188 & 75 & 43 \\
+Independent & 168 & 95 & 25 \\
+Joint-fresh & 185 & 78 & 25 \\
+Joint-pooled & 186 & 77 & 26 \\
+\hline
+\end{tabular}
+\end{table}
+
+Native geometry, physical budgets, and frozen-source checks pass all cases.
+However, strict output hashes disagree in 116 of 518 common-success
+comparisons, across all nine adapter cases. The cause is unresolved;
+batch-dependent numerical variation is not an established explanation.
+Consequently, Table~\ref{tab:trace} cannot support a verified performance
+claim. Even its provisional latency counts favor static over joint-pooled
+(43 versus 26). Static/pooled successful-only p95 ranges are 85.8--105.8 and
+83.6--104.7 seconds; failed requests are excluded. These overloaded,
+censored measurements do not establish improved tail latency.
 
 \section{Remaining Challenges and Plan}
-\paragraph{Measure useful lending.}
-By November 6, finish every fixed case, including losses, with startup/workload/drain
-boundaries. Align prefix returns with GPU hits, acknowledged Store objects,
-recomputation, growth denials, and donor actions. Slab reuse and global-first
-planning are implemented; their end-to-end effect remains to be evaluated.
+\paragraph{Resolve output discrepancies first.}
+Reproduce a mismatching request under controlled batching, compare cache-off
+and restored execution, and inspect the first divergent output and restored
+tensors. Six prepared half-rate cases remain unrun and should wait for this
+diagnostic. Preserve the failed parity gate alongside all measurements.
 
 \paragraph{Compare waiting with lending.}
 During November 9--22, add recipient queueing benefit to donor loss and study
-admission when static is near capacity. Preserve prefixes whose next useful
-return can repay the full save/restore cost, accounting for an existing valid
-Store copy and repeated reuse. A matched elastic-drop control must retain the
-same aggregate growth leases. Higher return probability alone cannot repair
+admission near capacity. Account for existing Store copies and repeated reuse.
+A matched elastic-drop control must retain aggregate growth leases.
+Higher return probability alone cannot repair
 $C_d>C_p-C_r$ for a single return.
 
 \paragraph{Find the boundary and complete the report.}

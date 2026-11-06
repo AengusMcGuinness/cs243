@@ -4,14 +4,19 @@ Workspace for comparing two KV cache systems and developing a final class projec
 
 **Start here: [four-page project report (PDF)](report/midterm_report.pdf).**
 It explains the problem, implemented design, measured negative result, actual
-CUDA optimizations, and the new trace evaluation. Work continues on
-`optimize-representative-workloads`; the twelve-case primary trace campaign is
-running on one L4 with automatic archival and termination. Its outcomes remain
-pending in the report. The 117-test CPU suite and native CUDA checks pass.
+CUDA optimizations, and the completed twelve-case trace evaluation. Work is on
+`optimize-representative-workloads`. The primary campaign finished November 6;
+all results were recovered and its L4 instance and root disk are gone.
+The 117-test CPU suite and native CUDA checks pass, but the trace comparison
+fails exact output parity in 116 of 518 common-success comparisons. Its
+performance observations are provisional: static met the SLO for 43/263 offered
+requests, versus 26/263 for optimized hybrid. No serving-level win is established.
+Read the [final trace readout](report/trace_campaign_results.md) for counts,
+limitations, validation failures, and reproduction instructions.
 
 The longer [engineering report](report/hybrid_report.pdf) preserves the
-November 5 L4/L40S studies. Those earlier campaigns are complete and their
-resources were removed; they are separate from the active November 6 work.
+November 5 L4/L40S studies and includes the November 6 optimization readout.
+The earlier validated studies remain separate from the new parity failure.
 
 For the class submission, read the **[four-page ICML midterm report](report/midterm_report.pdf)**
 ([LaTeX source](report/midterm_report.tex)). It summarizes the research question,
@@ -27,9 +32,10 @@ comparison with `dylan-is-cool:report/analysis_issues.md`. The
 [Mooncake/Prism architecture audit](report/architecture_fidelity_audit.md), and
 [CUDA optimization readout](report/transfer_optimization_results.md) separate
 verified findings from hypotheses. The [new protocol and preservation record](benchmarks/optimization_20261106/README.md)
-contains the active experiment details.
+contains the experiment details.
 The [adaptive half-rate protocol](report/SUPPLEMENTAL_TRACE_PROTOCOL.md) is
-prepared for a separate paired comparison; it has not been run.
+prepared but unrun. Output discrepancies must be diagnosed before proceeding
+with that performance comparison.
 
 The [hybrid implementation](hybrid_cache/README.md) combines elastic GPU pages,
 Mooncake DRAM retention, and a cross-model reclaim controller. Its L4 validation
