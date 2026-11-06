@@ -153,6 +153,28 @@ The per-block maps below check this directly.
 | 5. Calibrated costs may not be used | D1 | **Not the case.** The published runs have `costs_are_calibrated: true` and per-model `model_costs` in `hybrid-config.json`, and the connector merges them per model at startup (`connector.py:102`). Joint dropping all 24 Qwen pages matches the calibrated numbers, not the 10/2/1 defaults. With the defaults, it would have saved pages up to 125 s old. |
 | 6. Workload asymmetry | — | **Agree.** Qwen's warm set fits its static 2 GiB share, so static never pays a restore, and 16-token outputs give lending little to gain. A fair comparison needs a trace where static also runs out of memory. |
 
+## Cross-reference with `failures` (`FAILURE.md`, Aengus's review of `cb747d9`)
+
+| `FAILURE.md` | Here | Agreement |
+| --- | --- | --- |
+| §5.2 The recency rule passes the Qwen threshold only for pages under 9.12 s old, so joint discards what the trace later requests | D1 | **Same finding, same numbers.** Both note that the 600 s horizon cut repeated prefill to 28.4% but left p95 near 2.87 s, so D1 is not the whole explanation. |
+| §5.3 Local evictions bypass the global plan and use a one-use cost comparison. "Their causal contribution … has not been established." | D2 | **Same code path.** The catalog counters give strong evidence of its effect in independent mode: 12.3 GB of Llama's own blocks saved, 342 Llama Store rejections, 13 of Qwen's 23 reclaimed pages dropped, and the burst 42.8 s instead of about 22 s. That 13 pages were dropped *for lack of Store space* is still an inference, and E1 tests it directly. |
+| §5.4 Restore and demotion are expensive in software (read/validation, pinned assembly, D2H snapshot), not at the hardware limit. Do not blame raw TCP from bytes ÷ time. | D4 | **Agree.** D4's Mooncake numbers come from the **stock** vLLM `MooncakeStoreConnector`, not the hybrid connector. They describe Mooncake over local TCP in general, not the hybrid path's own costs. The default-limit failures (queue-full, expired leases) are a separate, concrete problem with that path. |
+| §3 The workload makes lending optional and cache loss obvious; keep it as a regret test | — | **Agree,** as does Dylan's issue 6. |
+| §5.1 The controller never asks whether lending is worth doing. It always reclaims and never queues the recipient instead. | — | **Not covered here, and important.** Even with D1–D3 fixed, the best achievable result on this trace may be not lending. A "queue instead of reclaim" option is needed before the policy can win. |
+| §4 Return p95 comes from six requests per trial | — | **Agree.** Report every request and the trial range, not only p95. |
+| §10 P0: record GPU and Store block identities together | audit note | `diagnose_prefixes.py` covers the Store side only. A GPU-side block map is still needed to say exactly where each returning prompt's prefix breaks. |
+
+**In `FAILURE.md` but not here:** the controller doesn't model the recipient's benefit
+(§5.1), the open-loop vs closed-loop client issue (§4), host changes between cohorts
+(§8), and the trace-replay caveats (§9).
+
+**Here but not in `FAILURE.md`:** the return-phase churn (D3: about 2,700 more Qwen
+evictions while its prompts return), and the Mooncake default-limit failures (D4).
+
+`FAILURE.md` also mentions an unmerged `optimize-representative-workloads` branch
+(reusable slabs, batched metadata, faster assembly). It is not reviewed here.
+
 **Not in Dylan's list:** D2, Llama saving its own evictions. It accounts for 12.3 GB of
 Store writes, 13 of Qwen's 23 dropped pages, and the burst slowing from about 22 s to
 42.8 s.
