@@ -361,3 +361,96 @@ There are two acceptable outcomes after the decisive experiments:
 
 **The current project has earned a correctness claim. It has not yet earned a
 performance-success claim.**
+
+## 12. Comparison with `dylan-is-cool:report/analysis_issues.md`
+
+This comparison pins Dylan's analysis to
+[`6afa66598b2e70b5108ecadf9cc15e6dff126f9a`](https://github.com/AengusMcGuinness/cs243/blob/6afa66598b2e70b5108ecadf9cc15e6dff126f9a/report/analysis_issues.md).
+That commit adds the analysis document directly above the same `cb747d9`
+implementation reviewed here. The disagreements below therefore concern the
+interpretation of the same evidence, not different implementation versions.
+
+### Where the reviews agree
+
+Both identify the central experimental imbalance: static preserves Qwen's
+returning context on the GPU, and the recipient's short-output burst does not
+show a sufficient benefit from borrowing memory. Both identify synchronous
+demotion, fresh staging allocations, and a lack of explicit prefix-chain value
+in victim selection as useful places to investigate. Both correctly reject the
+idea that faster restoration automatically matches a GPU-resident hit.
+
+Those agreements are substantial. Dylan's document is a useful engineering
+hypothesis list. However, several of its strongest “root cause,” priority, and
+forecast statements go beyond the evidence or conflict with the recorded run.
+
+### Claims that need correction or qualification
+
+| Dylan's claim | Assessment against the reviewed evidence |
+| --- | --- |
+| Joint loses because it must restore from DRAM while static needs no restore. | **Incomplete diagnosis.** Static does get GPU hits, but joint repeats **84.4% of return prefill**. Much of the useful context was discarded, not successfully preserved and merely restored slowly. Normal cache-miss prefill must be separated from transfer latency and load-failure fallback. |
+| The current burst has 16 concurrent Llama requests and therefore needs about 14.68 GiB. | **Incorrect concurrency.** The [sealed manifest](benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/joint/burst/manifest.json) sets 16 requests at **concurrency 4**. Four 8K contexts at 112 KiB/token represent about **3.5 GiB** of prompt KV, before growth/headroom. The argument that the measured burst inherently requires 16 simultaneous contexts does not apply. |
+| Calibrated costs may not have been wired in and fabricated defaults may explain most of the regression. | **Resolved for the cited campaign: calibration is wired in.** The [sealed config](benchmarks/results/retention_20261105/l4/raw/results/retention-l4/legacy/r1/targeted/joint/burst/multi/joint/hybrid-config.json) contains `costs_are_calibrated: true` and the measured per-model entries. Connector initialization applies `c.update(c.get("model_costs", {}).get(self.model, {}))`. Top-level fallback values coexist with those overrides; finding defaults in source is not evidence that a measured run used them. Cost *quality and marginality* remain legitimate concerns. |
+| A zero GPU floor means Qwen gives everything and its whole GPU allocation is evicted. | **Permission is not the observed outcome.** Zero permits full reclaim, but all three original joint burst runs still report **432 MiB mapped to Qwen after the gap**. Those bytes do not prove useful warm prefixes survive, but they refute the stronger claim that every byte of its GPU allocation disappeared. |
+| A 1-GiB floor will preserve roughly 1 GiB of hot context and make returns GPU hits. | **Unverified proposal.** The floor protects an allocation amount, not particular complete hot prefix chains. One GiB is also smaller than the warm set. A floor can reduce lending and approach static behavior; its benefit, chosen value, and donor/recipient trade must be measured. It does not guarantee the claimed hit pattern or latency. |
+| Prefix fragmentation explains the measured 84.4% repeated prefill, and the longer horizon confirms this. | **Causality is unproven.** Prefix-unaware selection and stopping at a Store gap are code facts. The audit excludes GPU blocks, however, and the recency/cost rule already drops valuable Qwen data after about 9.1 seconds. Matching can also start after an existing local prefix, not necessarily position zero. Changing the horizon changes retention without adding prefix awareness, and its later host/RAM change is a confound. A joint GPU/Store identity audit and an isolated victim-selection ablation are needed. |
+| The two-restore cap causes queueing under ordinary concurrent requests. | **Wrong description of the code path.** The reviewed gate returns `None`; that is a failed load/recompute path, not an explicit queue. It also bounds native reads left running after timeouts. Worker loads are processed serially in `start_load_kv`. Crucially, the original joint return runs report **zero load-failure recomputations**. The gate is a diagnostic target, but it is not an established explanation of their 84.4% ordinary prefill. |
+| A 1.50 s read/validation + 1.42 s assembly + 0.14 s H2D breakdown explains roughly 3 s p95. | **Mixed experiment and invalid aggregation.** These figures are from a separate, instrumented **Qwen 7B/L40S 32K** diagnostic, not the L4 3B/8K return comparison. The report explicitly says spans overlap and must not be summed. An instrumented request's path time is also not the six-request cohort's p95. |
+| The isolated 1.43 s Qwen restore shows the L4 8K return path is about 15 times slower than its 91 ms GPU hit. | **Mismatched lengths.** The 1.43 s figure is a roughly **32K** isolated request; the 91 ms result is the **8K** co-location return. The qualitative point that a ready GPU hit is cheaper is sound; the ratio is not a matched-path comparison. |
+| `protocol="tcp"` means all same-host payloads traverse loopback, and switching to shared memory is a configuration-only fix. | **Not established.** A TCP configuration does not identify the native path of every local read. The reported native microbenchmark enables local memcpy, while that benchmark does not establish all cross-client behavior either. Verify the actual transfer path and the exact pinned Mooncake build's shared-memory allocation/registration requirements before calling this a drop-in fix. |
+| Raising the read cap, pooling, and transport changes should reduce latency by 35–45%; combining fixes should reach roughly 300–500 ms. | **Unmeasured forecasts.** No matched GPU/request experiment in that document supports those numbers. Raising concurrency can increase CPU contention and outstanding read memory. A large fraction of the workload recomputes instead of loading, so a transfer-only percentage cannot be applied directly to return p95. |
+
+The [retry readout](benchmarks/results/retention_20261105/l4-resume/LOAD_RETRY_READOUT.json)
+is particularly important when evaluating the concurrency/TCP explanation:
+seven generic batch-miss/timeout events affect two independent-policy requests
+across the full L4 matrix, and native GET-failure/Store-miss counter deltas are
+zero in those windows. It does not identify a transport timeout and does not
+explain the joint policy's principal ordinary cache misses.
+
+### Useful proposals, with their costs restored
+
+**Pre-copy/write-through:** Moving ownership acquisition before urgent reclaim
+is a reasonable idea, not an established 180-line optimization. A dedicated
+stream still needs producer ordering, a stable block generation, reserved host
+capacity, completion tracking before GPU unmap, and safe failure handling.
+Proactive copying can also write many prefixes never reused, consume bandwidth
+during useful computation, and increase Store churn. Measure the complete work
+and wasted-copy fraction. The cheap-unmap claim applies only when the required
+safe copy is already complete.
+
+**Prefix-aware retention:** Preserving useful contiguous prefixes is relevant,
+but “keep heads, evict tails” needs a well-defined objective under whole native
+pages and shared prefix trees. A physical page may contain several prefixes;
+retaining heads can strand bytes or give one model disproportionate protection.
+The existing fragmentation hypothesis merits an identity audit before a large
+new policy implementation is treated as the cure.
+
+**More demanding workloads:** Longer outputs and a larger reusable working set
+are sensible tests. Requiring static to restore as well is not a fairness rule:
+the original case remains a legitimate test of whether lending was worthwhile.
+Include both regimes. The proposed new trace replay already has much longer
+outputs; its transformed working set and actual pressure still need inspection.
+
+### What each review covers that the other largely misses
+
+Dylan prioritizes a compact list of possible engineering changes and their
+rough implementation effort. This review puts more weight on:
+
+- The missing decision to **queue rather than lend**, including the recipient's
+  benefit in the objective.
+- The distinction between an unvalidated recency estimate, calibrated marginal
+  cost, and a useful complete prefix.
+- The local-allocation path that bypasses global victim ranking.
+- Six-request p95, closed-loop hidden queue delay, and failure denominators.
+- Missing matched elastic/drop-only and static/tiered baselines.
+- Architecture omissions, prior-art boundaries, and why a standalone router or
+  enabling already-enabled compute chunking is not an immediate remedy.
+- Confounded hardware/RAM cohorts, isolated timing boundaries, and the limits
+  of the new heavily sampled production-derived composition.
+
+**Recommended synthesis:** retain Dylan's synchronous-copy, staging-pool, GPU
+floor, and prefix-awareness ideas as testable candidates; remove unsupported
+latency forecasts and the contradicted calibration/concurrency explanations.
+First demonstrate the static bottleneck and audit useful prefixes, then run
+matched ablations with complete workload metrics. Treat the current negative
+result as a real failure to avoid, not an obstacle to making the system look
+successful.
