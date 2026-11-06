@@ -24,7 +24,8 @@ bench_prepare() {
       --return-horizon-s "${BENCH_RETURN_HORIZON_S:-60}"
       --get-timeout-s "${BENCH_GET_TIMEOUT_S:-5}"
       --staging-bytes "${BENCH_STAGING_BYTES:-268435456}"
-      --model-floor-bytes "${BENCH_MODEL_FLOOR_BYTES:-0}")
+      --model-floor-bytes "${BENCH_MODEL_FLOOR_BYTES:-0}"
+      --retain-own-evictions "${BENCH_RETAIN_OWN_EVICTIONS:-1}")
     if [[ -n ${BENCH_MODEL_STORE_FLOOR_BYTES:-} ]]; then
       args+=(--model-store-floor-bytes "$BENCH_MODEL_STORE_FLOOR_BYTES")
     fi
@@ -75,6 +76,11 @@ bench_capture_adapter() {
     local args=()
     if [[ $1 == after || $1 == after_return || $1 == after_warm || $1 == after_skewed ]]; then args+=(--wait-idle 30); fi
     "$venv/bin/python" "$tools_dir/hybrid_metrics.py" "$out/hybrid.sqlite" "$out/hybrid_metrics_${1}.json" "${args[@]}" || return 1
+    # Diagnosis: a consistent copy of the whole catalog, for per-block prefix maps.
+    if [[ ${BENCH_CATALOG_SNAPSHOTS:-0} == 1 ]]; then
+      "$venv/bin/python" -c 'import sqlite3,sys; s=sqlite3.connect(sys.argv[1]); d=sqlite3.connect(sys.argv[2]); s.backup(d); d.close()' \
+        "$out/hybrid.sqlite" "$out/catalog_${1}.sqlite" || return 1
+    fi
   fi
 }
 

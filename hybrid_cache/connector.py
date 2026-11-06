@@ -690,6 +690,11 @@ class EngineState:
             if current and set(current[0]) <= chosen:
                 pages[str(page_id)] = [key_by_bid.get(b, f"missing:{b}") for b in current[0]]
         action = self.forced_action
+        if action is None and not self.connector.config.get("retain_own_evictions", True):
+            # Only a controller command (cross-model reclaim) demotes. A model
+            # evicting its own blocks under its own load drops them: those are
+            # mostly blocks of requests it is still serving or just finished.
+            action = "drop"
         if action is None and self.connector.config["policy"] == "joint":
             c = self.connector.config
             action = ("demote" if c.get("prefill_ms_per_page", 10) - c.get("restore_ms_per_page", 2)
