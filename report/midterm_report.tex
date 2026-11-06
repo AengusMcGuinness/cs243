@@ -8,7 +8,7 @@
 \usepackage{hyperref}
 \makeatletter
 \renewcommand{\Notice@String}{CS2430: Advanced Computer Networks. Fall 2026.
-Midterm project report, November 5, 2026.}
+Midterm project report, November 6, 2026.}
 \makeatother
 \hypersetup{hidelinks}
 \icmltitlerunning{Hybrid KV Caching for Co-located LLMs}
@@ -29,17 +29,18 @@ Midterm project report, November 5, 2026.}
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Serving several language models on one GPU creates a tension between lending
-idle KV-cache memory to a busy model and preserving reusable prefixes for the
-donor's next request. We implement a hybrid cache combining elastic GPU pages,
-a host-DRAM Store, and a controller that jointly chooses a donor and whether
-to retain or discard its completed prefixes. A controlled L4 experiment compares
-static allocation, independent elasticity and offload, and joint control under
-the same physical KV budget. Joint control reduces the median burst window
-from 42.8 to 21.6 seconds relative to independent composition, but its return
-p95 time to first token remains 2.98 seconds versus static allocation's
-91 milliseconds. Beneficial isolated restores therefore do not establish a
-workload-level win.
+Serving several models on one GPU creates tension between lending idle
+KV-cache memory and preserving reusable prefixes. We implement elastic GPU
+pages, a host-DRAM Store, and joint donor/retention control. Under matched
+budgets, joint control reduces a synthetic burst from 42.8 to 21.6 seconds
+relative to independent elasticity and offload, but return p95 remains 2.98
+seconds versus static allocation's 91 milliseconds: a 32.6-fold regression.
+The burst gains too little from lending to repay this loss.
+New bounded-buffer optimizations reduce warm CUDA transfer-path latency by
+4.0--18.4\%; their serving benefit remains unproven. A fixed twelve-case
+evaluation using sampled, transformed Mooncake production traces is running.
+The remaining question is when recipient capacity benefits exceed donor
+save/return costs, rather than whether offload is correct in isolation.
 \end{abstract}
 
 \section{Problem and Research Question}
@@ -50,61 +51,71 @@ idle and model B receives a burst, a fixed partition can strand A's capacity.
 Elastic allocation can lend it to B, yet deleting A's completed prefixes may
 make A's returning requests expensive. Host DRAM offers a third action:
 preserve the data outside the GPU and restore it later.
+This matters for conversational and agent services: a document prefix may be
+valuable after a user pause or tool call, while another model needs space
+immediately. Serving both models on one GPU can reduce provisioned capacity,
+but only if this sharing does not destroy useful work or violate latency limits.
 
-Neither elasticity nor offloading alone is a new contribution. PagedAttention
-improves within-engine KV management \citep{vllm}; Prism implements multi-model
-GPU memory ballooning \citep{prism}. Mooncake and LMCache provide reusable
-KV storage and transfer mechanisms \citep{lmcache,mooncake}, while Aegaeon
-studies GPU pooling for concurrent serving \citep{aegaeon}. This project asks
-a narrower question: \emph{when GPU pages must move between models,
+Elasticity and offloading are established techniques: PagedAttention manages
+within-engine KV \citep{vllm}, Prism balloons multi-model GPU memory
+\citep{prism}, and Mooncake stores reusable KV \citep{mooncake}.
+We ask: \emph{when GPU pages move between models,
 does choosing the donor and the fate of its completed prefixes together improve
 latency over choosing them independently?} The contribution at this stage is
 an integrated prototype and a controlled evaluation of that hypothesis.
 
-Three challenges make the question nontrivial. First, the donor's future
-reuse is unknown, and recomputation, demotion, and restoration have different
-costs for each model's KV geometry. Second, physical page reclamation races
-with asynchronous writes and reads: preserving a pointer is insufficient
-when the underlying GPU allocation can disappear. Third, retained bytes need
-to form useful prefixes. Store occupancy or a successful GET does not show
-that the combined GPU and DRAM contents avoid prefill on a returning request.
+The objective is more requests meeting latency limits per GPU, including
+both models' queueing and return costs. Lending must save enough recipient
+waiting to repay donor losses. The current controller ranks donor losses
+after a shortage; it does not yet compare lending against queueing.
+
+Future reuse is unknown; save, restore, and prefill costs vary with model
+geometry; and physical reclaim races with asynchronous transfers.
+Retained bytes must also form useful prefixes: occupancy or a
+successful GET does not establish avoided prefill on a returning request.
 
 \section{Design and Implementation}
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{figures/midterm_architecture.pdf}
-\caption{Implemented single-host architecture. Each engine runs the joint
-policy using shared catalog state; dashed arrows denote logical coordination.
-Demotion takes an owned, fenced CPU snapshot before GPU unmap; asynchronous
-PUT acknowledgment makes a Store object visible. Restore validates and fences
-the copy back to GPU. Freed capacity can change models, while KV contents
-remain model-specific. Weights and temporary GPU buffers are outside the KV cap.}
+\caption{Implemented single-host architecture. Engines coordinate through the
+catalog (dashed arrows). Demotion fences an owned CPU snapshot before GPU
+unmap; Store acknowledgment publishes it. Restore validates and fences the GPU
+copy. Freed capacity changes models; KV contents remain model-specific.
+Weights and temporary GPU buffers lie outside the KV cap.}
 \label{fig:architecture}
 \end{figure*}
 
 \subsection{Data path and ownership}
 The prototype (Figure~\ref{fig:architecture}) connects vLLM to kvcached's native
-GPU virtual-memory allocator and a Mooncake DRAM Store. Each model has its own worker and scheduler;
+GPU virtual-memory allocator and a Mooncake DRAM Store: a service retaining
+copied KV tensors in host RAM. Each model has its own worker and scheduler;
 a shared SQLite catalog coordinates Store ownership, retention, and GPU
 growth leases. The scope is one host and GPU with synchronous scheduling.
-Cache keys include the model revision, layout, and prefix hash:
-memory is shared across models, but their KV contents are not interchangeable.
+Chunked prefill is enabled in the measured engines; it splits compute across
+scheduler steps, without implementing layerwise KV transfer. Model weights
+remain resident. We do not implement Mooncake's distributed Conductor or
+Prism's full placement and slack-aware arbitration. With one replica per
+model, a network router has no alternative replica to choose; local
+cross-model admission can still matter.
+Cache keys include model revision, layout, and prefix hash.
 
-Only completed, unreferenced blocks are eligible for reclaim. Before a native
-GPU page is unmapped, an ordered worker RPC takes a dense, owned CPU snapshot
-of every cache group and fences the device-to-host copy. A bounded asynchronous
-PUT then publishes the object only after the native Store acknowledges it.
-Thus GPU reclaim need not wait for Store publication, but it must wait for
-ownership of the snapshot. Staging reservations bound the pending data.
+Only completed, unreferenced blocks are reclaimable. Before unmap, an ordered
+worker RPC takes an owned CPU snapshot of every cache group and fences the
+copy. A bounded asynchronous PUT publishes only acknowledged objects.
+Reclaim waits for snapshot ownership, while staging reservations bound
+pending publication.
 
-On a hit, the connector obtains a request-level catalog read lease, reads and
-checks objects with four bounded workers, and assembles an owned pinned slab.
-It checks checksums, shapes, dtypes, and every cache group before GPU writes,
-then copies, scatters, and fences completion. Read pins and generation tickets
-prevent deletion or stale reuse while operations remain outstanding. Missing,
-corrupt, or unavailable data falls back to recomputation. Request-level leases
-and packed transfers replace the original per-block catalog transactions and
-small-copy path, which profiling identified as major software costs.
+On a hit, the connector obtains a request-level read lease, reads objects with
+four bounded workers, and assembles an owned pinned slab. It validates
+checksums, shapes, dtypes, and every cache group before copying, scattering,
+and fencing GPU completion. Read pins and generation tickets prevent deletion
+or stale reuse during outstanding operations. Missing, corrupt, or unavailable
+data falls back to recomputation. Request-level leases and packed copies
+replace per-block catalog transactions and small transfers. The latest path
+adds bounded slab reuse after CUDA completion, direct buffer assembly,
+read-only catalog snapshots, batched lookups, and explicit failure counters.
+These optimizations preserve snapshot and buffer ownership.
 
 \subsection{Joint donor and retention policy}
 For each eligible page, let $p$ be its estimated probability of returning and
@@ -120,27 +131,23 @@ expected loss per released GPU byte. The independent comparison chooses older
 pages first and demotes whenever capacity permits, separating donor selection
 from retention value. Both use the same safety mechanisms and model floors.
 
-Costs are calibrated per model from measured prefix operations and normalized
-to native page bundles. This normalization assumes approximately linear cost;
-per-page RPC overhead and first-use allocation remain calibration limitations.
-The measured BF16 layouts require 112 KiB of KV per token for Llama 3B and
-36 KiB for Qwen 3B, so similar parameter counts do not imply similar transfer
-costs. Return probability is the recency heuristic $p=\exp(-a/H)$, with
-age $a$ and default horizon $H=60$ seconds; this is neither a learned predictor
-nor an optimal scheduling policy. GPU floors limit how much each donor can
-lose. Store floors protect existing acknowledged objects, rather than reserve
-unused space for future writes. A newer admission option credits safely
-evictable whole objects while excluding pinned or pending data and accounting
-for queued demotions.
+Costs come from prefix measurements normalized to native page bundles;
+linear scaling, per-page RPCs, and first-use allocation limit calibration.
+BF16 Llama 3B requires 112 KiB KV/token versus Qwen 3B's 36 KiB, despite
+similar parameter counts. Return probability is $p=\exp(-a/H)$, with
+age $a$ and horizon $H=60$ seconds originally, $600$ in the new campaign.
+This heuristic is not learned or optimal. GPU floors limit donor losses;
+Store floors protect acknowledged objects. New admission credits safely
+evictable whole objects and excludes pinned/pending data and queued claims.
 
 Atomic growth leases prevent two engines from spending the same physical
-headroom; the native allocator enforces the final mapped-KV cap. Worker
-schedulers revalidate queued commands before execution. Temporary transfer
-slabs, model weights, and runtime memory are outside that KV cap and must
-also fit the device. All these components are implemented. The latest CPU
-suite has 68 passing tests; separate native CUDA and fault-injection checks
-cover actual copies, multi-group restores, corruption, model isolation, and
-neighboring-block integrity.
+headroom; the native allocator enforces the final mapped-KV cap. A new global-first
+option plans donors before reusing the requester's local cached slots and
+waits for outstanding donor work rather than evicting twice for one shortage.
+Workers revalidate commands before execution. Weights and temporary GPU
+buffers lie outside the KV cap and must also fit the device. The 117-test CPU
+suite and native CUDA/fault checks cover ownership, actual copies,
+multi-group restore, corruption, model isolation, and neighboring blocks.
 
 \begin{figure*}[t]
 \centering
@@ -156,33 +163,26 @@ but loses static allocation's fast returns.}
 
 \section{Initial Quantitative Evaluation}
 \subsection{Matched L4 experiment}
-Figure~\ref{fig:policy} isolates the original-settings cohort from the retention
-study: all 18 cases ran on the same AWS \texttt{g6.2xlarge}, with one 24-GB
-NVIDIA L4, eight vCPUs, and 32 GiB host RAM. The models are BF16
-Llama-3.2-3B-Instruct and Qwen2.5-3B-Instruct. The software uses vLLM 0.30.0,
-kvcached 0.1.6, and Mooncake 0.3.13.post1 with a same-host TCP configuration.
-Both models use 16-token blocks. Static allocation receives 2 GiB of physical
-GPU KV per model; independent and joint control share the same 4-GiB total.
-The Store has 6 GiB of segments, with a roughly 5.15-GB admission budget;
-CPU staging is limited to 2 GiB per engine. Caps deliberately induce pressure
-and do not represent the maximum usable VRAM.
-Both elastic policies use free-space Store admission and a 2.4-GiB Store
-retention floor per model, with no GPU floor; joint uses $H=60$ seconds.
+Figure~\ref{fig:policy}'s 18 cases ran on one AWS \texttt{g6.2xlarge}:
+24-GB L4, eight vCPUs, and 32 GiB RAM. BF16 Llama-3.2-3B-Instruct and
+Qwen2.5-3B-Instruct use vLLM 0.30.0, kvcached 0.1.6, Mooncake 0.3.13.post1,
+and 16-token blocks. Static receives 2 GiB GPU KV/model; elastic modes share
+4 GiB. Store segments total 6 GiB, with approximately 5.15-GB free-space
+admission and 2.4-GiB retention floors/model; CPU staging is 2 GiB/engine.
+GPU floors are zero and joint uses $H=60$. These pressure-inducing caps
+are below usable device memory.
 
-Each case begins with 32 requests per model with 512 input tokens, followed by six Qwen
-warm requests with 8,192 input tokens at concurrency two. Llama then receives
-16 different 8,192-token requests at concurrency four. Finally, the same six
-Qwen prompts return at concurrency two. All requests generate 16 tokens.
-The matched idle condition replaces the Llama burst with a wait of the paired
-burst's measured duration. The Qwen warm set fits its static share: idle
-controls return through GPU hits, with no physical reclaim or Store restores.
+After 32 moderate requests/model, six 8,192-token Qwen prompts warm at
+concurrency two. Sixteen different 8,192-token Llama prompts burst at
+concurrency four; the six Qwen prompts then return. Outputs are 16 tokens.
+Paired idle controls replace the burst with an equally long wait.
+Qwen's warm set fits its static share: idle controls hit GPU cache without
+physical reclaim or Store restores.
 
-There are three repetitions per policy and condition, with mode order
-randomized within each repetition. All 1,512 requests complete with exact
-baseline-output parity; actual worker geometry, budgets, and reclaim/idle
-behavior pass validation. Return p95 is computed within each six-request
-return phase before aggregating trials. The small sample supports a mechanism
-comparison, not a production tail-latency claim.
+Three repetitions randomize mode order. All 1,512 requests complete with
+baseline-output parity; native geometry, budgets, and reclaim/idle behavior
+pass. Each trial's p95 uses six return requests: a mechanism comparison,
+not a production tail estimate.
 
 \subsection{Results and interpretation}
 Joint control reduces the median Llama burst window from 42.76 to 21.65 seconds
@@ -190,78 +190,95 @@ relative to independent composition, close to static's 22.36 seconds. It
 avoids low-value Llama demotions whose synchronous snapshot cost outweighs
 expected future reuse. However, the recipient receives little measured
 benefit over static in this short-output trace. Qwen return p95 is
-2,978 ms for joint and 3,266 ms for independent, versus 91 ms for static.
+2,978 ms for joint and 3,266 ms for independent, versus 91 ms for static:
+joint's return p95 is 32.6 times worse for only a 3.2\% shorter burst.
 Joint still repeats 84.4\% of return prefill tokens; independent repeats
 95.2\%, while static computes only the final uncached block, about 0.2\%.
-Four safe load-failure retry events affect one independent request in one
-trial; their costs remain included. The generic warning does not identify
-the failed pipeline stage, so it cannot establish a TCP timeout.
 
 Using the same estimated host rate of \$0.8137/hour and a 1-second TTFT SLO,
 median workload-window SLO-good requests per dollar are 5,384 for static,
 2,899 for independent, and 4,070 for joint. This normalization excludes
-setup time and is not an AWS invoice. These measurements show no net
-improvement over static allocation for this trace.
+startup and cleanup and is not an AWS invoice. These measurements show a
+workload-level failure versus static for this trace. An individual donor's
+p95 need not improve if lending enables sufficiently more useful work, but
+neither the measured burst benefit nor combined SLO metric justifies this loss.
 
-Separate experiments clarify what the result does and does not imply. Isolated
-Qwen 3B requests with approximately 32K-token prefixes restore in a median
-1.43 seconds versus 6.62 seconds for recomputation across three trials, but
-demotion and write-drain occur outside the timed return. A 600-second horizon
-reduces L4 repeated prefill to 28.4\%, yet return p95 remains about 2.87 seconds.
-Those horizon cases ran on a replacement L4 host with more RAM; static controls
-show under 1\% timing drift but cannot remove an offload-specific host confound.
-They are therefore excluded from Figure~\ref{fig:policy}.
+Isolated Qwen3B 32K returns restore in 1.43 seconds versus 6.62 seconds cold,
+but prior save/drain lies outside timing. A longer horizon reduces repeated
+prefill to 28.4\% without beating static. Those follow-ups change host RAM;
+baseline controls cannot eliminate offload-specific confounds, so they are
+excluded from Figure~\ref{fig:policy}.
 
-Larger models have also been tested: BF16 Llama-3.1-8B and Qwen2.5-7B fit on
-a 48-GB L40S with 128 GiB host RAM. At 32K, joint return p95 remains 5.01
-seconds versus static's 116 ms under a common 8.25-GiB KV cap. These are
-separate hardware/model experiments, not an isolated GPU comparison. A larger
-GPU makes the pair fit; it does not fix expensive demotion or poor retention.
+\subsection{Implemented optimization: paired CUDA diagnostic}
+On the new campaign's L4, nine randomized warm pairs per geometry/size compare
+fresh pinned allocation plus NumPy assembly against pooled slabs plus direct
+buffer assembly. Across Llama/Qwen layouts and approximately 64, 256, and
+1,024 MiB, median assembly/copy/scatter/fence latency falls by 4.0--18.4\%.
+At 1,024 MiB, Qwen falls from 281.4 to 237.9 ms; Llama from 213.1 to
+198.6 ms. All payload and neighboring-block checks pass. These timings exclude
+Store GET, validation, demotion, and model scheduling. First-use allocation
+remains expensive; explicit prewarm moves this cost into startup and increases
+startup plus first-call time in all six cases. Thus these are transfer-path
+improvements, not evidence of an end-to-end serving win.
+
+\subsection{Fixed trace evaluation: results pending}
+A twelve-case campaign is running on one \texttt{g6.4xlarge}: 16 vCPUs,
+64 GiB host RAM, and one 24-GB L4. This fits the approved 16-vCPU quota;
+it is a different host from Figure~\ref{fig:policy}. Three fixed Mooncake
+trace windows contain 75, 82, and 106 requests, each tested with static,
+independent, joint-fresh/local-first, and joint-pooled/global-first. GPU KV
+remains 4 GiB total, static shares remain 2 GiB, and adapters share a 6-GiB
+Store, the same costs, $H=600$, and reclaimable-object admission.
+Joint-fresh shares the improved catalog code; this compares transfer/allocation
+settings rather than reproducing the complete old runtime.
+
+The published conversation and tool-agent traces supply arrivals, lengths,
+and 512-token prefix identities. We sample prefix groups, reconstruct tokens,
+map the streams to the two 3B proxy models, compress each 900-second window
+to 300 seconds, and cap inputs/outputs at 15,360/1,024 tokens. Mean outputs
+are 349--381 tokens. This is a sampled, composed, transformed production-derived
+workload: original semantics, model identities, and cross-model correlations
+are unavailable. Input clipping affects 18.9--34.7\% of requests.
+
+Arrival-driven replay uses 16 HTTP workers and at most 64 pending requests.
+Dispatch is consequently constrained rather than a wire-faithful
+open-loop reproduction. TTFT includes waiting from intended arrival;
+overload and deadline failures count against all-offered SLO attainment.
+The primary limits are 5-second TTFT and 100-ms average decode time per token,
+with a 1-second TTFT sensitivity. Successful-only p95 must accompany failure
+counts, and output parity covers shared successes only. The three windows
+are workload samples, not repeated trials. Plans and run order were fixed
+before outcomes; no trace performance result is claimed yet.
 
 \section{Remaining Challenges and Plan}
-\paragraph{Identify useful retained prefixes.}
-The next audit will record GPU and Store block identities together and measure
-which allocations reuse local cached slots before global donor planning.
-That path exists, but its causal contribution to the observed losses is not
-yet measured. Separate rejection counters for catalog pins, read concurrency,
-and staging availability will replace ambiguous batch-miss warnings. These
-checks and a fully matched-host horizon ablation are the priorities for
-November 9--15, following midterm feedback.
+\paragraph{Measure useful lending.}
+By November 6, finish every fixed case, including losses, with startup/workload/drain
+boundaries. Align prefix returns with GPU hits, acknowledged Store objects,
+recomputation, growth denials, and donor actions. Slab reuse and global-first
+planning are implemented; their end-to-end effect remains to be evaluated.
 
-\paragraph{Reduce transfer cost without weakening ownership.}
-During November 16--22, separate first-use allocation from copy cost and reuse
-bounded pinned slabs. After the owned device-to-host snapshot is fenced,
-packing and checksum work can move off the eviction RPC while preserving its
-staging reservation. Correctness checks and the final GPU fence must remain.
-The success metric is complete return latency and workload SLO attainment,
-rather than native GET bandwidth alone.
+\paragraph{Compare waiting with lending.}
+During November 9--22, add recipient queueing benefit to donor loss and study
+admission when static is near capacity. Preserve prefixes whose next useful
+return can repay the full save/restore cost, accounting for an existing valid
+Store copy and repeated reuse. A matched elastic-drop control must retain the
+same aggregate growth leases. Higher return probability alone cannot repair
+$C_d>C_p-C_r$ for a single return.
 
-\paragraph{Evaluate when lending should help.}
-During November 23--30, compare queueing with lending under 256--512-token
-outputs and repeated shared-prefix returns. Charge recipient benefits as well
-as donor losses, and calibrate marginal demotion cost when a valid Store copy
-already exists. For the larger pair, measured one-use demotion costs exceed
-the corresponding prefill-minus-restore savings even at $p=1$; tuning return
-probability alone cannot repair that inequality. Repeated reuse is a distinct
-hypothesis requiring new measurements. An established tiered-cache baseline
-will be added only with matched budgets and reclaim semantics; until then,
-the comparison supports claims about this independent composition.
-
-\paragraph{Final deliverables.}
-Prepare a demonstration for December 1--3, then finish repeated comparisons
-and ablations by December 15. The six-page final report and code are due
-December 16 at noon. If realistic traces favor static allocation, the final
-report will characterize that boundary. Existing benchmark instances and
-disks have been removed.
+\paragraph{Find the boundary and complete the report.}
+During November 23--30, sweep fixed KV caps, offered load, and concurrency
+with short/long outputs and unchanged prefix returns. Repeat paired cases and
+measure per-model SLO attainment, rather than selecting a synthetic winner.
+Prepare the December 1--3 demonstration, complete ablations by December 15,
+and submit the final report/code December 16 at noon. A negative result will
+characterize when lending fails and what benefit a scheduler must justify.
 
 \paragraph{Artifacts and AI assistance.}
-Source, raw measurements, validation scripts, and the longer engineering
-report are in \url{https://github.com/AengusMcGuinness/cs243}, branch
-\texttt{hybrid-kv-cache}. Run \texttt{report/build\_midterm.sh} to regenerate
-both figures and this PDF; the performance figure's sidecar records its
-data hash and cohort. OpenAI Codex
-\citep{codex} assisted with implementation, experiment orchestration,
-analysis, figures, and drafting this report.
+Code and the central \texttt{report/hybrid\_report.tex} are at
+\url{https://github.com/AengusMcGuinness/cs243} on the optimization branch.
+\texttt{report/build\_midterm.sh} regenerates this PDF and both figures;
+the performance sidecar records its data hash/cohort. OpenAI Codex
+\citep{codex} assisted implementation, experiments, analysis, and writing.
 
 \bibliography{midterm_references}
 \bibliographystyle{icml2025}

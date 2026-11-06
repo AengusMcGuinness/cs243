@@ -205,6 +205,8 @@ def adapter_snapshot(run, tag, config, fingerprints, audit):
         audit.check(f'{tag} expected resident models', {r[0] for r in models} == set(fingerprints.values())
                     and len(models) == len(fingerprints))
         audit.check(f'{tag} nonnegative residency/leases', all(numeric(row[1]) for row in models + leases))
+        audit.check(f'{tag} growth lease owners', len({row[0] for row in leases}) == len(leases)
+                    and all(row[0] in fingerprints.values() for row in leases))
         committed = sum(row[1] for row in models + leases)
         audit.check(f'{tag} current committed fits KV cap', committed <= GPU_BYTES)
         native = value['native_samples']
@@ -326,7 +328,8 @@ def assess_case(root, case, campaign, runtime, expected_sources):
                       'get_timeout_s': float(env['BENCH_GET_TIMEOUT_S']),
                       'policy': 'joint' if case['mode'] == 'joint' else 'independent'}
             for name, value in checks.items():
-                audit.check(f'config {name}', configuration.get(name) == value)
+                audit.check(f'config {name}', configuration.get(name) is value if type(value) is bool
+                            else configuration.get(name) == value)
             audit.check('Store admission headroom', configuration['store_admission_bytes'] == STORE_BYTES * 4 // 5)
             audit.check('Store floors fit admission cap', configuration['model_store_floor_bytes'] * 2
                         <= configuration['store_admission_bytes'])
@@ -402,6 +405,8 @@ def validate(root, *, runtime_source=REPO, host_record=None):
     order = audit.read(root / 'RUN_ORDER.json')
     result = {'schema': 'optimization-trace-system-validation-v1', 'root': str(root),
               'runtime_source': str(runtime), 'validator_sha256': sha(__file__), 'cases': [],
+              'helper_sha256': {name: sha(REPO / name) for name in
+                               ['benchmarks/trace_workload.py', 'benchmarks/validate_campaign.py']},
               'limits': {'gpu_kv_bytes': GPU_BYTES, 'store_bytes': STORE_BYTES,
                          'staging_bytes_per_engine': STAGING_BYTES},
               'limitations': ['No GPU work is run by this validator.',
@@ -457,13 +462,24 @@ def validate(root, *, runtime_source=REPO, host_record=None):
                 result['cases'].append(row)
         except (KeyError, TypeError, ValueError, IndexError, OSError) as error:
             audit.check('campaign proof schema', False, str(error))
-    host_path = Path(host_record) if host_record else root / 'HOST.json'
+    host_path = root / 'HOST.json'
+    if not host_path.is_file() and host_record:
+        host_path = Path(host_record)
     if host_path.is_file():
         host = audit.read(host_path)
         result['host'] = host
         if host:
-            identity = host.get('instance_id', host.get('InstanceId'))
+            identity = host.get('instance_id', host.get('InstanceId', host.get('instanceId')))
             audit.check('recorded physical instance', isinstance(identity, str) and identity.startswith('i-'))
+            if host_record and Path(host_record) != host_path:
+                declared_host = audit.read(Path(host_record))
+                if declared_host:
+                    audit.check('on-host identity agrees with launch record',
+                                identity == declared_host.get('instance_id'))
+                    audit.check('on-host instance type agrees with launch record',
+                                host.get('instanceType', host.get('instance_type')) == declared_host.get('instance_type'))
+                    audit.check('on-host CPU agrees with launch record',
+                                host.get('visible_vcpus') == declared_host.get('visible_vcpus'))
             for row in result['cases']:
                 for model, value in row.get('actual_geometry', {}).items():
                     observed = value.get('worker_cpu', {}).get('visible_vcpus')
@@ -472,6 +488,16 @@ def validate(root, *, runtime_source=REPO, host_record=None):
                         audit.check(f'{row["case"]["id"]} {model} host CPU agrees', observed == declared)
     else:
         audit.unknown('physical host', 'HOST.json absent; pass --host-record for a separately captured instance record')
+    result['operational_warnings'] = []
+    if (root / 'CAMPAIGN_STATE.json').is_file():
+        state = audit.read(root / 'CAMPAIGN_STATE.json')
+        result['operational_campaign_state'] = state
+        if state and state.get('campaign_exit_code') not in (None, 0):
+            result['operational_warnings'].append(
+                'Campaign exit was nonzero; checkpoint/operational failure is separate from independently checked system evidence.')
+    if (root / 'FINAL_STATUS.txt').is_file():
+        result['operational_final_status'] = (root / 'FINAL_STATUS.txt').read_text()
+        audit.artifacts[str(root / 'FINAL_STATUS.txt')] = sha(root / 'FINAL_STATUS.txt')
     result['campaign'] = audit.report()
     result['planned_cases'] = len(order.get('cases', [])) if order else None
     result['terminal_cases'] = sum(row['terminal_case'] for row in result['cases'])

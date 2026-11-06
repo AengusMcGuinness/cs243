@@ -1,4 +1,42 @@
-# Final completion — November 5, 2026 UTC
+# Active optimization follow-up — November 6, 2026 UTC
+
+Current branch: `optimize-representative-workloads`, based on main `cb747d9`.
+Deadline: November 6 noon Eastern / 17:00 UTC. The old completion below applies
+only to the November 5 campaigns.
+
+- Optimization checkpoint `e5ed7ce`; bounded campaign, independent validator,
+  and complete primary-host GPU diagnostics pushed in `62d5a87`.
+- CPU117 tests pass. Native CUDA mapping, multi-group copy, corruption,
+  missing data, model isolation, and neighboring-block checks pass. Paired warm
+  CUDA transfer-path latency falls 4.0–18.4%; excludes Store/serving work.
+- Primary12-case trace campaign active on one L4 `i-0e432f2c694e7ca2f`,
+  `g6.4xlarge`,16vCPU64GiB,us-east-1f. Root `vol-0d5f5c24612aac834`,
+  delete-on-terminate. Archive/expiry06:36UTC, shutdown four hours after boot,
+  ten-minute idle guard. Unrelated cs263 instance must remain untouched.
+- Private S3 `runs/optimization-20261106/attempt02/`: per-case archives,
+  CONFIG/RUN_ORDER/HOST, CAMPAIGN_STATE, GPU checks; final archive on completion.
+  Source checkpoint02 SHA256
+  `2b13355ba9c404173e6fc19c5a78ff82f515db0b58b6392c1d202aa1e021a88a`.
+- Runtime/source/config frozen during all12cases. Do not redeploy serving
+  changes mid-matrix. Report-side validators do not alter runtime roots.
+- Original first-case PUT succeeded; HeadObject403 revealed absent result-GET
+  permission. Narrow temporary role inline policy
+  `cs243-optimization-checkpoint-read-20261106` grants GET only this attempt's
+  result prefix. First archive SHA256 verified after repair, original timing
+  retained. Remove added inline policy after final resource cleanup.
+- Earlier attempt01 interrupted by idle process-recognition bug; archive
+  recovered, instance/root deleted. Its partial diagnostics remain separate.
+- New midterm is four pages; trace outcomes pending. FAILURE.md on `failures`
+  at `1ef8608` includes comparison with Dylan analysis pinned6afa665; that file
+  is unchanged in Dylan's newer60a3234. Architecture and experiment audits in
+  report/; complete CUDA readout in report/transfer_optimization_results.md.
+- Supplemental half-rate middle-window paired comparison is being prepared
+  after initial overload observations, clearly adaptive. Do not call it part
+  of the pre-outcome primary matrix or pool physical hosts.
+
+---
+
+# Historical completion — November 5, 2026 UTC
 
 All requested implementation/evaluation follow-up is complete. No GPU work is
 active or pending. Earlier operational checkpoints below are historical.
