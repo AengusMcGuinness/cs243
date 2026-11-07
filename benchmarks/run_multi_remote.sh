@@ -142,6 +142,38 @@ capture_qwen_metrics() {
   curl --silent --fail --max-time 5 http://127.0.0.1:8001/metrics \
     > "$out/qwen_metrics_${1}.prom" || true
 }
+# Alternating workload: the two models take turns being busy. In each half of a
+# cycle one model gets a long-prompt burst while the other serves a light trickle
+# of short requests that lasts exactly as long as the burst. Both bursts need more
+# than half of the pool, so no fixed split covers both peaks.
+if [[ ${BENCH_WORKLOAD:-skewed} == alternating ]]; then
+  burst_with_trickle() {  # tag busy_model busy_port busy_key light_model light_port light_key burst_input
+    local tag=$1 bm=$2 bp=$3 bk=$4 lm=$5 lp=$6 lk=$7 input=$8
+    local stop=$out/stop-$tag
+    client "$lm" "$lp" unique "$tag-$lk-light" --tag "$tag-light" --stop-file "$stop" \
+      --concurrency "${BENCH_LIGHT_CONCURRENCY:-1}" --gap-s "${BENCH_LIGHT_GAP_S:-0.5}" \
+      --input-tokens "${BENCH_LIGHT_INPUT_TOKENS:-1024}" --output-tokens "${BENCH_LIGHT_OUTPUT_TOKENS:-32}" &
+    local light=$!
+    local started=$EPOCHREALTIME
+    client "$bm" "$bp" unique "$tag-$bk-burst" --tag "$tag-burst" \
+      --requests "${BENCH_BURST_REQUESTS:-16}" --concurrency "${BENCH_BURST_CONCURRENCY:-6}" \
+      --input-tokens "$input" --output-tokens "${BENCH_BURST_OUTPUT_TOKENS:-128}" || status=1
+    "$venv/bin/python" -c 'import sys; print(float(sys.argv[2])-float(sys.argv[1]))' \
+      "$started" "$EPOCHREALTIME" > "$out/$tag-$bk-burst_duration_s.txt"
+    touch "$stop"
+    wait $light || status=1
+    capture_master_metrics "after_$tag"
+  }
+  capture_master_metrics before
+  for ((c=1; c<=${BENCH_CYCLES:-2}; c++)); do
+    burst_with_trickle "c${c}a" "$llama_model" 8000 llama "$qwen_model" 8001 qwen "${BENCH_LLAMA_BURST_INPUT_TOKENS:-8192}"
+    burst_with_trickle "c${c}b" "$qwen_model" 8001 qwen "$llama_model" 8000 llama "${BENCH_QWEN_BURST_INPUT_TOKENS:-16000}"
+  done
+  if [[ $status == 0 ]]; then echo OK > "$out/status.txt"; else echo BENCHMARK_FAILED > "$out/status.txt"; fi
+  cat "$out/status.txt"
+  exit "$status"
+fi
+
 capture_master_metrics before
 client "$llama_model" 8000 unique both-llama "${moderate[@]}" &
 a=$!

@@ -33,8 +33,10 @@ one. Borrowing helps the busy model, but it erases the idle model's cached promp
 which must then be recomputed when its users come back. We build a system that
 decides whether to lend, and when it lends, saves the lender's cached prompts to CPU
 memory so they can be reloaded. We compare it against the best fixed memory split we
-found, not just an even one. Lending cuts the average time users wait for a first
-token by 14--19\% on three of four workloads and ties on the fourth. Saving the
+found, not just an even one. When the two models take turns being busy, lending
+halves the average time a burst request waits for its first token (22.4\,s to
+11.1\,s). When only one model is busy, lending cuts the average wait by 14--19\% on
+three of four workloads and ties on the fourth. Saving the
 lender's cache makes the lender's users much faster: when the lender caches 12
 prompts, 10 of them start within a second, against none with any fixed split. But
 saving currently delays the borrower, so the average wait is no better than the best
@@ -132,10 +134,38 @@ discarded, as in Prism-style elastic memory;
 \item \emph{lend, save cache}: our system when it lends ($g{=}4$);
 \item \emph{decline}: our system when it refuses to lend ($g{=}1$).
 \end{itemize}
-For each request we measure the time to its first token, the wait a user sees, and
+We also run an \emph{alternating} workload, described below, in which both
+models take turns being busy. For each request we measure the time to its first token, the wait a user sees, and
 report each model's mean and the mean over all requests.
 
-\paragraph{Lending beats the best fixed split.} Moving memory to whichever model needs
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/alternating_results.pdf}
+\caption{Alternating bursts. Mean time to first token of each model's burst
+requests; ``avg'' is over both models' burst requests. Fixed splits are one run each
+(they vary by under 1\%); lending is the median of three runs with min/max whiskers.
+Giving Llama less than 2\,GiB is infeasible: one full-length Llama request needs
+1.75\,GiB.}
+\label{fig:alternating}
+\end{figure}
+
+\paragraph{When both models take turns, lending halves the wait.} In this workload
+the models alternate, twice: Llama receives 16 prompts of 8K tokens (6 at a time)
+while Qwen serves a light stream of short 1K-token requests, then Qwen receives 16
+prompts of 16K tokens while Llama serves the light stream. Prompts never repeat, so
+there is no cache to keep, and each burst on its own wants more than half of the
+4\,GiB budget (about 5\,GiB for Llama, 3.4\,GiB for Qwen). A fixed split must size
+both models for their peaks at once. Shifting memory toward Llama only moves the wait
+onto Qwen, so the even split is the best fixed split here. Lending gives each burst
+most of the memory while it runs and cuts the mean wait of burst requests from 22.4
+to 11.1\,s for both models (Figure~\ref{fig:alternating}), and the mean over all
+requests from 6.4 to 3.8\,s. Bursts also finish sooner: Llama's two bursts take
+160\,s instead of 200\,s, and Qwen's 218\,s instead of 240\,s. The cost falls on
+the light streams, whose requests sometimes wait for memory to be handed back: 0.42
+instead of 0.28\,s for Llama and 0.29 instead of 0.25\,s for Qwen. The three
+repeats agree within 2\%.
+
+\paragraph{When one model bursts, lending still beats the best fixed split.} Moving memory to whichever model needs
 it lowers the average wait below the best fixed split on three of the four workloads,
 by 19\%, 17\% and 14\% (Figure~\ref{fig:results}b--d), and ties on the light burst
 (2.47\,s each). Against the 50/50 split the gains are larger (13--42\%), but most of

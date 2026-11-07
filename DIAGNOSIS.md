@@ -404,3 +404,32 @@ Mean time to first token over all requests (s). Elastic rows are medians of thre
   and Llama could not fit one request, so the burst did not finish (the runner
   reported `BENCHMARK_FAILED` after about 540 s). A guaranteed minimum share is needed
   before declining is safe.
+
+## Alternating bursts (2026-11-07)
+
+Workload (`BENCH_WORKLOAD=alternating`, `benchmarks/queue_alternating.sh`): two cycles of
+(a) Llama burst of 16 x 8K-token prompts, 6 at a time, 128 output tokens, while Qwen
+serves a light stream (1 at a time, 1K-token prompts, 32 output tokens, 0.5 s gap), then
+(b) Qwen burst of 16 x 16K-token prompts while Llama serves the light stream. Every
+phase uses its own prompt tag, so nothing repeats; the light stream runs exactly as
+long as the burst (`serve_compare.py --stop-file`). Each burst alone wants more than
+half of the 4 GiB pool (Llama ~5 GiB, Qwen ~3.4 GiB). Elastic runs use lend-and-drop
+(`joint`, `retain_own_evictions=0`, `global_first`, horizon 1 s).
+
+| Config | Llama burst TTFT | Qwen burst TTFT | Burst avg | All-request avg | Llama / Qwen burst time | Light TTFT (Llama / Qwen) |
+|---|---|---|---|---|---|---|
+| Llama 3 / Qwen 1 GiB | 14.90 s | 49.56 s | 32.23 s | 7.88 s | 176 / 366 s | 0.28 / 0.26 s |
+| Llama 2.5 / Qwen 1.5 GiB | 21.98 s | 31.07 s | 26.52 s | 7.24 s | 202 / 264 s | 0.28 / 0.26 s |
+| 50/50 (best fixed) | 21.70 s | 23.17 s | 22.43 s | 6.44 s | 200 / 240 s | 0.28 / 0.25 s |
+| Elastic lending (median of 3) | 11.42 s | 10.78 s | 11.09 s | 3.79 s | 160 / 218 s | 0.42 / 0.29 s |
+
+Llama 1.5 / Qwen 2.5 GiB failed to start: one full-length (16,416-token) Llama request
+needs 1.75 GiB. Lending halves burst waits against the best fixed split; the cost is a
+slightly slower light stream (memory has to be handed back first).
+
+Note: the server for this run had no Hugging Face login, so Llama weights came from the
+ungated mirror `unsloth/Llama-3.2-3B-Instruct`. Its config files differ, so its
+fingerprint differs; `benchmarks/calibration/l4-3b-8k.json` has an alias entry that
+copies the measured Llama costs (marked `alias_of`). Raw runs:
+`~/cs243-runs/2026-11-07-alternating/` (not in git); summary:
+`benchmarks/results/diagnosis_l4/alternating.json`.
