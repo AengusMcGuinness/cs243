@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 0/5 original-SLO comparisons and 0/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 1/5 original-SLO comparisons and 1/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -15,7 +15,7 @@ Original absolute SLOs are from the pinned public artifact. The paper-v3 per-mod
 | S-Partition adaptation | Not yet measured | — | — | — | — |
 | Prism policy adaptation | Not yet measured | — | — | — | — |
 | MuxServe port | Not yet measured | — | — | — | — |
-| QLM port | Not yet measured | — | — | — | — |
+| QLM port | 674/678 | 0.00% | 0.00% | 5016.72 ms | 28.88 ms |
 | ServerlessLLM port | Not yet measured | — | — | — | — |
 
 Failures remain in attainment denominators; latency means include successful requests only.
