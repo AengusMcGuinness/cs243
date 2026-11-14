@@ -11,6 +11,7 @@ import math
 import random
 import statistics
 import time
+import contextlib
 from pathlib import Path
 from benchmarks.prism.baseline_campaign import BASELINES,run_case as run_baseline
 from benchmarks.prism.campaign import Case,run_case
@@ -102,7 +103,7 @@ def two_workload(case):
     number=case['figure'];duration=case['duration']
     if number==14:
         return constant_workload(duration,case['request_rate'],2)
-    rate=2 if number==6 else 16
+    rate=case.get('request_rate',2 if number==6 else 16)
     rows=[]
     for i in range(int(duration*rate)):
         offset=i/rate
@@ -119,7 +120,7 @@ def two_workload(case):
                  'phase_change_s':20 if number==6 else None}
 
 
-def run_two(case,out,prefill_profile):
+def run_two(case,out,prefill_profile,*,use_mps=False):
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     rows,meta=two_workload(case);validate_context(rows)
     configs=native_configuration(2,1,case['mode']) if case['figure']==14 else two_config(case['mode'])
@@ -142,8 +143,11 @@ def run_two(case,out,prefill_profile):
                      model_profile='llama-two-model-mechanism',duration_s=case['duration'])
     (out/'case.json').write_text(json.dumps(dataclasses.asdict(description),indent=2)+'\n')
     (out/'adaptation.json').write_text(json.dumps(case,indent=2)+'\n')
-    with server(command(path.resolve(),1,case['mode']),out,env=env):
-        summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,out/'requests.jsonl',duration=case['duration']))
+    from benchmarks.prism.mps_runtime import mps,verify_clients
+    with mps(out) if use_mps else contextlib.nullcontext({}) as mps_env:
+        with server(command(path.resolve(),1,case['mode']),out,env={**env,**mps_env}):
+            if use_mps:verify_clients(out,mps_env)
+            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,out/'requests.jsonl',duration=case['duration']))
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 

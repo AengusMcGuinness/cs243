@@ -311,10 +311,12 @@
         "Only Model 2's TTFT scale changes; Model 1 stays at 8",
         "TPOT is not swept; the adapted queue implements Algorithm 2 with a declared late-work fallback"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure08-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "exact two-model priority trace",
-        "native engine and local queue telemetry"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -542,11 +544,12 @@
         "Paper uses A100-40G; L4 substitution is explicit",
         "Prompt/output lengths are unreported; 128/128 is a diagnostic choice"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure14-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "two Llama-3.2-3B instances",
-        "constant aggregate rate",
-        "static and elastic allocation"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -599,6 +602,8 @@
   ],
   "raw_gpu_diagnostics": [
     "l4-smoke-memory.json",
+    "l4-diagnostic-audit.json",
+    "l4-plot-points.json",
     "l4-controlled-slo-diagnostic.json",
     "l4-original-slo-diagnostic.json",
     "l4-activation-measurements.json"

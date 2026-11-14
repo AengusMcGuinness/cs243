@@ -139,13 +139,17 @@ def experiment_cases():
     return cases
 
 
-def build(output, data_root=None, trace_paths=(), measurement_paths=()):
+def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_only=False):
     from benchmarks.prism.schematics import draw_schematics
     from benchmarks.prism.trace_figures import bundled_diagnostics
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    draw_schematics(output)
-    diagnostics = bundled_diagnostics(output)
+    if gallery_only:
+        diagnostics={n:f'figure{n:02d}-bundled-diagnostic.svg' for n in (1,13)
+                     if (output/f'figure{n:02d}-bundled-diagnostic.svg').exists()}
+    else:
+        draw_schematics(output)
+        diagnostics = bundled_diagnostics(output)
     if trace_paths:
         from benchmarks.prism.trace_figures import load_trace, plot_overview, plot_distributions
         traces = [load_trace(p) for p in trace_paths]
@@ -242,9 +246,10 @@ def main():
     parser.add_argument("--results", type=Path)
     parser.add_argument("--trace", type=Path, action="append", default=[])
     parser.add_argument("--measurements", type=Path, action="append", default=[])
+    parser.add_argument("--gallery-only",action="store_true",help="Refresh coverage/HTML while preserving existing trace and schematic assets")
     args = parser.parse_args()
     if args.action == "build":
-        result = build(args.out, args.results, args.trace, args.measurements)
+        result = build(args.out, args.results, args.trace, args.measurements,args.gallery_only)
     else:
         result = catalog()
         args.out.parent.mkdir(parents=True, exist_ok=True)

@@ -279,3 +279,30 @@ The forced cancellation probe uses a deliberately shorter 10-second timeout,
 then verifies new admission and an empty final controller queue. It is a
 correctness test, not an SLO comparison. Native first/last-token clocks, every
 decode timestamp, and intended-arrival TTFT identities are audited before plots.
+
+## Post-primary mechanism diagnostics (selected at 05:53 UTC)
+
+The first 16 requests/s Figure 8 cases queued for tens of seconds. A separate
+optional sweep repeats all ten policy/SLO combinations at exactly 2 requests/s
+with the same two 3B models, lengths, duration and reference thresholds. The
+eightfold reduction is an exploratory response to measured overload, not an
+empirically verified H100-to-L4 equivalence or a replacement of the primary data.
+A second optional diagnostic enables MPS for the two native Figure 14 modes at
+8 requests/s and compares with the earlier MPS-off cases; timing/order effects
+remain uncontrolled. Both are queued after the primary matrix and full baseline
+retries, use the existing host, and refuse to start new cases after 12:00 UTC.
+`mechanism_sensitivity.py` records the complete protocol before execution.
+
+The public artifact's TTFT range (21.9–48.6 ms) does not match the v3 paper's
+reported 40–130 ms range. We retain the auditable artifact values unchanged and
+do not claim those are the unpublished v3 per-model thresholds.
+
+Figure 14 retains the native configuration: static pools charge 0.6 GiB per-engine
+working headroom, whereas elastic allocation uses native physical-free-memory
+accounting. Saturated latency differences therefore combine capacity, admission,
+queueing and allocator effects; they do not isolate mapping overhead. Every
+latency curve has a completion/throughput companion, including cap rejections.
+
+The policy adapter migrates by activating a destination then draining source
+requests. It does not reproduce the paper's in-flight KV transfer over NVLink.
+The measured L4 host has PCIe host-bridge links between GPUs.

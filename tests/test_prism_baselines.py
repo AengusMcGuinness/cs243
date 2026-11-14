@@ -146,6 +146,16 @@ def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance()
     from benchmarks.prism.workload import ARTIFACTS
     weight=ARTIFACTS['models']['medium']['weight_gib']
     assert sum(c['init_placements'][0]['max_memory_pool_size']+weight for c in configs)==pytest.approx(19)
+    from benchmarks.prism.mechanism_sensitivity import matrix as sensitivity
+    assert len(sensitivity())==12
+    for c in sensitivity():
+        rows,metadata=two_workload(c)
+        assert c['supplemental']
+        if c['figure']==8:
+            assert len(rows)==64 and metadata['aggregate_rate']==2
+            assert c['slo_scale'] in (1,2,3,4,5)
+        else:
+            assert c['use_mps'] and c['request_rate']==8
 
 
 def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_work(tmp_path):
@@ -182,3 +192,22 @@ def test_mps_guard_ignores_exited_children_but_rejects_live_or_unknown(tmp_path)
         p=tmp_path/pid;p.mkdir();(p/'comm').write_text(comm+'\n')
         (p/'status').write_text('State:\t'+state+'\n' if state else 'Name:\tnvidia-cuda-mps\n')
     assert set(live_controllers(tmp_path))=={str(tmp_path/'12'),str(tmp_path/'14')}
+
+
+def test_resource_audit_separates_offering_drain_and_dispatched_failure(tmp_path):
+    import json
+    from benchmarks.prism.resource_audit import audit
+    (tmp_path/'requests.replay.json').write_text(json.dumps({'wall_epoch_s':100}))
+    samples=[{'wall_s':t,'gpu_query_exit':0,'gpu_csv':[
+        f'0, uuid, {mem}, 23034, {util}', '1, unused, 20480, 23034, 100']}
+        for t,mem,util in [(99,22000,100),(102,1024,50),(112,2048,80)]]
+    (tmp_path/'memory.jsonl').write_text(''.join(json.dumps(x)+'\n' for x in samples))
+    rows=[{'sent_s':0,'end_s':5,'ok':True}, {'sent_s':2,'end_s':15,'ok':False},
+          {'end_s':3,'ok':False,'status':'client_overload'}]
+    result=audit(tmp_path,{'gpus':1},rows,[],10)['windows']
+    assert result['offering']['http_inflight']['time_mean']==pytest.approx(1.3)
+    assert result['including_drain']['http_inflight']['time_mean']==pytest.approx(18/15)
+    assert result['offering']['http_inflight']['peak']==2
+    assert set(result['offering']['gpus'])=={'0'}
+    assert result['offering']['gpus']['0']['memory_used_gib']['max']==1
+    assert result['including_drain']['gpus']['0']['memory_used_gib']['max']==2

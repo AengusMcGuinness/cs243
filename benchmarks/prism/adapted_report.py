@@ -75,6 +75,8 @@ def read_case(path):
            'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
            'adaptation':adaptation}
     if (path/'harness-sha256.json').exists():audit['harness_sha256']=json.loads((path/'harness-sha256.json').read_text())
+    from benchmarks.prism.resource_audit import audit as resource_audit
+    audit['resources']=resource_audit(path,case,requests,events,meta['duration_s'])
     if (path/'controlled-spec.json').exists() and any(e['kind']=='paper_tokens' for e in events):
         from benchmarks.prism.pressure_audit import samples
         spec=json.loads((path/'controlled-spec.json').read_text())
@@ -125,7 +127,12 @@ def render(cases,out):
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.size':9})
     out=Path(out);out.mkdir(parents=True,exist_ok=True);files=[];points=[]
+    from benchmarks.prism.figure_campaign import matrix
+    expected=collections.Counter(c['figure'] for c in matrix())
+    measured=collections.Counter(c['case'].get('figure') for c in cases)
     def save(fig,number,title,suffix=''):
+        if number in expected and measured[number]<expected[number]:
+            title+=f' [partial: {measured[number]}/{expected[number]} cases]'
         fig.suptitle(title,fontsize=11)
         fig.text(.5,.005,'L4 adaptation • single runs • concurrent output parity audited separately • fixed reference SLOs with declared factors',
                  ha='center',fontsize=7,color='#555555')
@@ -293,7 +300,12 @@ def main():
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('roots',type=Path,nargs='+');p.add_argument('--out',type=Path,required=True)
     args=p.parse_args();cases,invalid=collect(args.roots);args.out.mkdir(parents=True,exist_ok=True)
     checks=matching(cases)
+    from benchmarks.prism.figure_campaign import matrix
+    expected=collections.Counter(c['figure'] for c in matrix())
+    measured=collections.Counter(c['case'].get('figure') for c in cases)
     report={'status':'raw measured diagnostics; not a claim of faithful full-paper reproduction',
+            'sweep_coverage':{str(n):{'measured':measured[n],'planned':count,
+                                    'complete':measured[n]==count} for n,count in expected.items()},
             'cases':[c['audit'] for c in cases],'invalid':invalid,'output_parity':checks,
             'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
                            'Model/rate scaling does not establish matched observed KVPR or bottlenecks']}
@@ -306,6 +318,7 @@ def main():
             if rows and all(r.get('figure')==10 for r in rows):
                 for row in rows:
                     # Relocate provenance from container to the downloaded snapshot.
+                    row.setdefault('remote_source_file',row.get('source_file'))
                     row['source_file']=str(path.resolve())
                 activations.extend(rows)
     if activations:

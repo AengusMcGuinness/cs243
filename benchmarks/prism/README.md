@@ -105,6 +105,9 @@ empirical match to the paper. Tail slots have too few requests for robust tails.
 SLOs come directly from the pinned authors' eight-slot table. Original scale-1
 results ran first and remain intact. The full per-model v3 table is not printed
 in the paper, so numerical identity to that complete table is **not verified**.
+The mismatch is visible even in the published ranges: v3 reports 40–130 ms
+TTFT, whereas this public eight-slot table ranges from 21.9 to 48.6 ms. We use
+the pinned code values as an auditable reference, not as verified v3 thresholds.
 No L4 calibration has been substituted. Later sweeps explicitly vary reference
 factors as the paper does; unreported fixed factors use the artifact default 5.
 Figure 5 varies TTFT and TPOT independently. Figure 8 fixes Model 1 TTFT at
@@ -151,12 +154,17 @@ it caused many transitions. The subsequent declared default is 0.01, with a
 The controlled allocator disables speculative preallocation and serializes
 budget accounting. These costs are experimental adaptations, not claims about
 native Prism overhead. Figure 14 uses the native allocator without that adapter.
+Figure 14's native static configuration reserves 0.6 GiB of working headroom
+per engine, while native elastic allocation follows physical free memory. At
+saturation, queueing, capacity differences, and client-limit rejections can
+dominate its latency curves. These are not isolated allocator-overhead estimates;
+the companion completion/throughput plot must be read with the latency plot.
 CUDA graphs remain disabled consistently with the public artifact scripts.
 [FIGURE_PROTOCOL.md](FIGURE_PROTOCOL.md) records the detailed choices and changes.
 
 ## Validation and provenance
 
-The latest local suite has **65 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **66 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
