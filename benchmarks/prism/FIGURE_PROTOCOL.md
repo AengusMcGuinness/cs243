@@ -208,3 +208,14 @@ Do not duplicate the bundled trace into two named production datasets, extrapola
 32-GPU results from four GPUs, or infer production revenue from token throughput.
 All failures, output-parity deviations, client lag, startup/drain time, and source
 revisions remain in the evidence. A win is not a condition for retaining a run.
+
+Before executing the 92-case figure matrix, the default migration threshold
+was changed from 0 to 0.01. The zero-threshold original-SLO run remains intact:
+it completed 678 requests but caused 68 residency activations and 60 releases.
+The paper explicitly suppresses marginal migrations with a positive threshold,
+without publishing its value. 0.01 is a declared adaptation, not a recovered
+paper parameter or an optimum selected from a sweep. The separate 0/0.01/0.05/0.1
+sensitivity retains all four settings. Future runs also implement the paper's
+idle eviction under resident KV pressure, as well as blocked model activation;
+the earlier controlled run only checked blocked activation. Each new case records
+SHA-256 hashes of all harness modules so this distinction remains auditable.

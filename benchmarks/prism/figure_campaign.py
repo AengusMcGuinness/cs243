@@ -53,6 +53,7 @@ def matrix():
         for scale in (1,2,3,4,5):
             cases.append(dict(figure=8,panel='arbitration',mode=mode,slo_scale=scale,duration=32,two_model=True))
     for i,case in enumerate(cases):
+        if case['mode']=='prism':case.setdefault('migration_threshold',.01)
         case['name']=f"l4-fig{case['figure']:02d}-{case['panel']}-{case['mode']}-{i:03d}"
     return cases
 

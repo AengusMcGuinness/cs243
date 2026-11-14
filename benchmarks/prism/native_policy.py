@@ -274,14 +274,29 @@ def policy_class():
                 if active[m.name]:
                     action.source = active[m.name][0]
                 return [action]
-            # Idle eviction only if some requested model cannot be activated.
-            constrained = any(m in demanded and not active[m] for m in included)
+            # Section 6.1 also evicts idle weights when another resident model
+            # needs KV space, not only when an inactive model needs activation.
+            activation_blocked = any(m in demanded and not active[m] for m in included)
+            constrained_gpus = set()
+            for name in demanded:
+                if not active[name] or not queues[name].get_num_waiting_reqs():
+                    continue
+                gpu = active[name][0].gpu_ids[0]
+                cell = self.spec['slots'][name]['scaled_kv_bytes_per_token']
+                prompt = min((r.prompt_len or 1024) for r in queues[name].waiting_reqs)
+                # Same prompt plus 20-token reserve as native queue admission.
+                if (prompt + 20) * cell > free[gpu]:
+                    constrained_gpus.add(gpu)
             idle = float(os.environ.get("PRISM_IDLE_THRESHOLD_SECONDS", "45"))
-            if constrained:
+            if activation_blocked or constrained_gpus:
                 for name in sorted(included):
                     self.last_busy.setdefault(name, now)
                     if active[name] and name not in demanded and now - self.last_busy[name] >= idle:
                         s = active[name][0]
+                        if not activation_blocked and s.gpu_ids[0] not in constrained_gpus:
+                            continue
+                        emit('paper_idle_eviction',model=name,gpu=s.gpu_ids[0],
+                             reason='activation pressure' if activation_blocked else 'resident KV pressure')
                         return [ConfirmedDeactivate(model_name=name, instance_idx=s.instance_idx,
                                                  gpu_id=s.gpu_ids[0], preempt=False, evict_waiting_requests=True)]
             return []

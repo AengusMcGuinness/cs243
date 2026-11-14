@@ -96,6 +96,9 @@ def server(args, out, startup_timeout=600, *, env=None):
     out = Path(out)
     out.mkdir(parents=True, exist_ok=True)
     (out / "server-command.json").write_text(json.dumps(args, indent=2) + "\n")
+    sources = {p.name: hashlib.sha256(p.read_bytes()).hexdigest()
+               for p in Path(__file__).parent.glob("*.py")}
+    (out / "harness-sha256.json").write_text(json.dumps(sources, indent=2) + "\n")
     port = args[args.index("--port") + 1]
     config_path = Path(args[args.index("--model-config-file") + 1])
     expected_ready = sum(p.get("on", True) for c in json.loads(config_path.read_text())
