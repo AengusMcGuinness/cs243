@@ -193,7 +193,9 @@ the earlier mechanism/full-baseline trials retained it. See the
 [cleanup record](results/orphan-context-cleanup.json). No idle eviction
 occurred in the primary Figure 15 idle sweep, so its descriptive points do not
 establish the paper's idle-threshold tradeoff. A separate constrained correctness
-probe is queued only after the main grid and within the existing deadline.
+probe passed before the repaired Figure 5 retry: two requests completed, with
+one actual eviction and source release before destination activation. It does
+not replace the primary sweep or establish its latency tradeoff.
 Before those phases ran, input-only inspection selected source seconds 150–270
 for Figure 5 and 120–300 for Figures 7/15 to span the main demand shift. At rate
 1 these windows have four and five traffic-bearing slots, respectively, despite

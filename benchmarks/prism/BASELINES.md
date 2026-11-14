@@ -173,3 +173,14 @@ resumed final-token completion and one finished-batch filtering event. Both
 scale-1 attainments remained zero; mean TTFT was 4.713 s and mean TPOT 38.920 ms.
 The missing offline audit dependency was installed before Figure 5 resumed;
 completed summaries are audited again on resume rather than bypassing the gate.
+
+## Replica-state repair
+
+The first four-GPU ServerlessLLM point exposed a controller bookkeeping error:
+deactivation selected the first active replica instead of the replica on the
+target GPU. The GPU released the correct weights, but the wrong instance state
+was marked inactive. The port now selects by GPU and validates uniqueness.
+The failed point and interrupted follow-on MuxServe replay are retained, and
+the same four-GPU condition is retried with unchanged SLOs and workload.
+Earlier full two-GPU baseline logs contain no mismatched instance/GPU
+deactivation; see `results/baseline-replica-historical-audit.json`.

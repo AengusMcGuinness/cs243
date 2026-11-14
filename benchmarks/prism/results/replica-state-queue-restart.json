@@ -1,0 +1,21 @@
+{
+  "ssm_command": "e73d8027-a589-478f-a45d-628747e6599e",
+  "utc": "2026-11-14T09:42:27Z",
+  "reason": "Retry invalid four-GPU ServerlessLLM after replica-state fix; preserve interrupted MuxServe replay",
+  "moved": [
+    {
+      "case": "l4-fig05-gpu-serverless-port-064",
+      "records": 133
+    },
+    {
+      "case": "l4-fig05-rate-muxserve-port-028",
+      "records": 90
+    }
+  ],
+  "files": {
+    "run_verified_grid_v9.sh": "01946093cf179497d315196f4c63d520ec92948cb68d9b43edf70dc0496506fb",
+    "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898"
+  },
+  "budget_cutoff_utc": "2026-11-14T12:20:13Z",
+  "idle_probe_priority": "Validate the inactive primary Figure 15 idle path before continuing the unchanged grid"
+}

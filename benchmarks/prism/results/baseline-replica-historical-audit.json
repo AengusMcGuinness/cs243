@@ -1,0 +1,32 @@
+{
+  "basis": "Pinned worker-pool controller initializes one state per GPU with instance_idx=gpu; baseline activations preserve that mapping",
+  "source": "prism/python/sglang/multi_model/scheduling/controller_global.py:_init_model_instance_state_dict",
+  "cases": [
+    {
+      "case": "qlm-port-s1-interval1",
+      "deactivations": 112,
+      "mismatched_instance_gpu": []
+    },
+    {
+      "case": "serverless-port-s1-interval1",
+      "deactivations": 63,
+      "mismatched_instance_gpu": []
+    },
+    {
+      "case": "serverless-port-s1-r0",
+      "deactivations": 54,
+      "mismatched_instance_gpu": []
+    },
+    {
+      "case": "qlm-port-s1-r0",
+      "deactivations": 42,
+      "mismatched_instance_gpu": []
+    },
+    {
+      "case": "muxserve-port-s1-r0",
+      "deactivations": 0,
+      "mismatched_instance_gpu": []
+    }
+  ],
+  "all_recorded_deactivations_target_correct_state": true
+}

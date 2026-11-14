@@ -25,6 +25,14 @@ def atomic(path, value):
     temp.write_text(json.dumps(value)); temp.replace(path)
 
 
+def resident_instance(active, model, gpu):
+    """A model can briefly have replicas while a placement transition drains."""
+    matches = [state for state in active[model] if state.gpu_ids == [gpu]]
+    if len(matches) != 1:
+        raise RuntimeError(f'Ambiguous resident instance for {model} on GPU {gpu}')
+    return matches[0]
+
+
 def engine_state(engine, live_bytes):
     root=os.environ.get('PRISM_BASELINE_STATE')
     if root:
@@ -115,7 +123,8 @@ def policy_class():
                      elapsed_s=time.monotonic()-started)
                 return True
             except Exception as exc:
-                emit('baseline_error',operation=operation,error=str(exc)); raise
+                emit('baseline_error',operation=operation,model=self.model_name,
+                     instance_idx=self.instance_idx,gpu=self.gpu_id,error=str(exc)); raise
     class Activate(Confirmed,ActivateAction): pass
     class Deactivate(Confirmed,DeactivateAction): pass
 
@@ -189,7 +198,7 @@ def policy_class():
             # Drain before replacing weights; no dropped/truncated request output.
             for gpu,m in resident.items():
                 if heads.get(gpu)!=m:
-                    state=active[m][0]
+                    state=resident_instance(active,m,gpu)
                     if gpu in heads: self.pending_activate=(gpu,heads[gpu])
                     return [Deactivate(model_name=m,instance_idx=state.instance_idx,gpu_id=gpu,
                                        preempt=self.preempt,evict_waiting_requests=True)]

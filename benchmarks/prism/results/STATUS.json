@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T09:28:06Z",
+  "updated_utc": "2026-11-14T09:42:27Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -27,11 +27,12 @@
     "scope": "Conservative compute cutoff; not an account-wide hard billing cap"
   },
   "current_execution": {
-    "active_unit": "prism-verified-grid-v8.service",
-    "stage": "Repaired full QLM passed; Figure 5 grid running",
+    "active_unit": "prism-verified-grid-v9.service",
+    "stage": "Idle-eviction probe passed; repaired four-GPU ServerlessLLM retry and remaining grid",
     "next": [
-      "Figure 5: 55 independent trials supporting 65 plotted settings",
-      "optional diagnostics only if time remains before noon UTC"
+      "idle-eviction correctness probe",
+      "Figure 5 remaining unchanged grid",
+      "optional diagnostics before noon UTC"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
@@ -42,7 +43,8 @@
       "prism-mechanism-sensitivity-v2.service",
       "prism-remaining-campaign-v5.service",
       "prism-final-grid-v6.service",
-      "prism-verified-grid-v7.service"
+      "prism-verified-grid-v7.service",
+      "prism-verified-grid-v8.service"
     ]
   },
   "completed": {
@@ -115,11 +117,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 42,
+      "cases": 44,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T09:28:06Z"
+      "observed_utc": "2026-11-14T09:42:27Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -131,7 +133,7 @@
     "figure_sweeps_downloaded": {
       "cases": 42,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T08:58:21Z"
+      "checkpoint_utc": "2026-11-14T09:29:52Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -141,10 +143,18 @@
       "tpot_attainment": 0,
       "report": "full-qlm-eviction-repaired.json",
       "cpu_kv_offload_restore_pairs": 166
+    },
+    "idle_eviction_probe": {
+      "passed": true,
+      "requests": 2,
+      "successful": 2,
+      "observed_evictions": 1,
+      "release_before_destination_residency": true,
+      "scope": "Synthetic correctness probe; not primary Figure 15 performance evidence"
     }
   },
   "cpu_tests": {
-    "passed": 84,
+    "passed": 85,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"

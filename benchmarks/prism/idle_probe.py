@@ -70,3 +70,15 @@ def run(output,prefill_profile):
     if not passed:raise RuntimeError('Idle-eviction GPU validation failed; inspect saved records')
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     return validation
+
+
+if __name__ == '__main__':
+    import argparse
+    from benchmarks.prism.runtime import prepare_runtime
+    from benchmarks.prism.workload import ROOT
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out', type=Path, required=True)
+    parser.add_argument('--profile', type=Path, required=True)
+    args = parser.parse_args()
+    prepare_runtime(ROOT / 'prism', controlled=True)
+    run(args.out, args.profile)

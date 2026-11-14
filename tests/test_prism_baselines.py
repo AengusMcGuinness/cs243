@@ -392,3 +392,15 @@ def test_resumed_full_baseline_still_runs_audit(tmp_path, monkeypatch):
     monkeypatch.setattr(adapted_report, 'read_case', reject_bad_evidence)
     with pytest.raises(ValueError, match='Serving process died'):
         baseline_cadence.run_full(tmp_path, tmp_path / 'profile.json')
+
+
+def test_deactivation_updates_the_instance_on_the_requested_gpu():
+    from types import SimpleNamespace
+    from benchmarks.prism.native_baselines import resident_instance
+    old = SimpleNamespace(instance_idx=2, gpu_ids=[2])
+    new = SimpleNamespace(instance_idx=0, gpu_ids=[0])
+    active = {'model_5': [new, old]}
+    assert resident_instance(active, 'model_5', 2) is old
+    assert resident_instance(active, 'model_5', 0) is new
+    with pytest.raises(RuntimeError, match='Ambiguous'):
+        resident_instance(active, 'model_5', 1)
