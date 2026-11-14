@@ -9,7 +9,7 @@ tag=${4:-mem}
 end=$((2 * half))
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 for mode in static kvcached; do
-  PR_SCHEDULE_A="0:$half:$hi,$half:$end:$lo" PR_SCHEDULE_B="0:$half:$lo,$half:$end:$hi" PR_SEED=2 \
+  PR_SCHEDULE_A="0:$half:$hi,$half:$end:$lo" PR_SCHEDULE_B="0:$half:$lo,$half:$end:$hi" PR_SEED=${PR_SEED:-2} \
     bash "$here/run_pair.sh" $mode "$tag-$mode-h$hi-l$lo"
 done
 echo MEMTIME_DONE

@@ -9,7 +9,7 @@ tag=${3:-ovh}
 here=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 for r in $rates; do
   for mode in static kvcached; do
-    PR_SCHEDULE_A="0:$dur:$r" PR_SCHEDULE_B="0:$dur:$r" PR_SEED=1 \
+    PR_SCHEDULE_A="0:$dur:$r" PR_SCHEDULE_B="0:$dur:$r" PR_SEED=${PR_SEED:-1} \
       bash "$here/run_pair.sh" $mode "$tag-$mode-r$r"
   done
 done

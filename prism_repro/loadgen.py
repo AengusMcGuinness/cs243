@@ -31,16 +31,25 @@ def parse_schedule(text):
     return out
 
 
-def arrivals(schedule, rng):
-    """Poisson arrival times (seconds from start) for a piecewise rate schedule."""
+def gap(rng, rate, cv):
+    """One inter-arrival gap: exponential (Poisson) when cv == 1, else Gamma with that
+    coefficient of variation (cv > 1 is burstier), as in AlpaServe/MuxServe/Prism."""
+    if cv == 1:
+        return rng.expovariate(rate)
+    shape = 1 / cv**2
+    return rng.gammavariate(shape, 1 / (rate * shape))
+
+
+def arrivals(schedule, rng, cv=1.0):
+    """Arrival times (seconds from start) for a piecewise rate schedule."""
     times = []
     for start, end, rate in schedule:
         if rate <= 0:
             continue
-        t = start + rng.expovariate(rate)
+        t = start + gap(rng, rate, cv)
         while t < end:
             times.append(t)
-            t += rng.expovariate(rate)
+            t += gap(rng, rate, cv)
     return times
 
 
@@ -77,7 +86,7 @@ async def main_async(args):
     schedules = {k: parse_schedule(v) for k, v in (s.split("=", 1) for s in args.schedule)}
     plan = []
     for name, sched in schedules.items():
-        for t in arrivals(sched, rng):
+        for t in arrivals(sched, rng, args.cv):
             prompt = [rng.randrange(1000, 30000) for _ in range(args.input_len)]
             plan.append((t, name, prompt))
     plan.sort(key=lambda x: x[0])
@@ -115,6 +124,7 @@ def main():
     p.add_argument("--input-len", type=int, default=1913)
     p.add_argument("--output-len", type=int, default=162)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--cv", type=float, default=1.0, help="inter-arrival CV (1 = Poisson)")
     p.add_argument("--request-timeout", type=float, default=600)
     p.add_argument("--out", required=True)
     asyncio.run(main_async(p.parse_args()))
