@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T11:28:16Z",
+  "updated_utc": "2026-11-14T11:42:19Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -29,7 +29,7 @@
   },
   "current_execution": {
     "active_unit": "prism-verified-grid-v11.service",
-    "stage": "Figure 5 original TPOT-factor sweep; all five 32x-rate cases completed and independently audited",
+    "stage": "Figure 5 original TTFT-factor comparison; TPOT-factor sweep completed",
     "next": [
       "remaining Figure 5 grid",
       "optional diagnostics only if time remains before noon UTC"
@@ -120,11 +120,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 73,
+      "cases": 78,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T11:28:16Z"
+      "observed_utc": "2026-11-14T11:42:19Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -134,9 +134,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 69,
+      "cases": 76,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T11:15:51Z"
+      "checkpoint_utc": "2026-11-14T11:38:02Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -166,6 +166,12 @@
       "rate8_tpot_attainment": 0.930635838150289,
       "primary_results_replaced": false,
       "report": "../../../report/prism_figures/l4-accepted-set-followup.json"
+    },
+    "offline_report_rebuild": {
+      "archives": 84,
+      "metric_rows": 92,
+      "byte_identical_pngs": 11,
+      "report": "offline-report-rebuild.json"
     }
   },
   "cpu_tests": {
