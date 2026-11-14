@@ -4,6 +4,7 @@ import asyncio
 import dataclasses
 import json
 import statistics
+import contextlib
 from pathlib import Path
 from benchmarks.prism.activation import lifecycle
 from benchmarks.prism.campaign import Case
@@ -74,7 +75,7 @@ def profile(output,preflight):
 
 
 def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
-             preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None):
+             preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None,use_mps=False):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
@@ -101,9 +102,15 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
         env['PRISM_BASELINE_KV_TRANSPORT']='cpu-kv'
     (output/'baseline-method.json').write_text(json.dumps({'mode':mode,'preemption':preempt,
         'kv_transport':'CPU KV via host tmpfs' if preempt else 'drain',
-        'profile':str(profile_path)},indent=2)+'\n')
-    with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env=env):
-        summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
+        'profile':str(profile_path),'mps':use_mps},indent=2)+'\n')
+    from benchmarks.prism.mps_runtime import mps
+    if use_mps and mode!='muxserve-port':raise ValueError('MPS only for the MuxServe port')
+    with mps(output) if use_mps else contextlib.nullcontext({}) as mps_env:
+        with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env={**env,**mps_env}):
+            if use_mps:
+                from benchmarks.prism.mps_runtime import verify_clients
+                verify_clients(output,mps_env)
+            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
     errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
             if json.loads(l).get('kind')=='baseline_error']
     if errors: raise RuntimeError(f'Baseline control failure: {errors}')
@@ -165,12 +172,14 @@ def main():
     parser.add_argument('--duration',type=float,default=600)
     parser.add_argument('--modes',nargs='+',choices=BASELINES,default=list(BASELINES))
     parser.add_argument('--preempt-qlm',action='store_true')
+    parser.add_argument('--mps-mux',action='store_true')
     args=parser.parse_args()
     prepare_runtime(ROOT/'prism',controlled=True)
     if args.action=='profile': profile(args.out,args.preflight)
     elif args.action=='hardware-profile':hardware_profile(args.out,args.profile)
     else:
         for mode in args.modes: run_case(mode,args.out/f'{mode}-s1-r0',args.profile,args.duration,
-                                       preempt=args.preempt_qlm and mode=='qlm-port')
+                                       preempt=args.preempt_qlm and mode=='qlm-port',
+                                       use_mps=args.mps_mux and mode=='muxserve-port')
 
 if __name__=='__main__': main()

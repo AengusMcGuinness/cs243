@@ -147,7 +147,7 @@ def run_two(case,out,prefill_profile):
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 
-def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=False):
+def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=False,mps_mux=False):
     if case.get('two_model'):
         return run_two(case,out,two_profile)
     if case['mode'] in BASELINES:
@@ -155,7 +155,8 @@ def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=Fa
                             replication=case.get('replication',1),slo_scale=case.get('slo_scale',5),
                             figure=case['figure'],panel=case['panel'],
                             preempt=preempt_qlm and case['mode']=='qlm-port',
-                            ttft_scale=case.get('ttft_scale'),tpot_scale=case.get('tpot_scale'))
+                            ttft_scale=case.get('ttft_scale'),tpot_scale=case.get('tpot_scale'),
+                            use_mps=mps_mux and case['mode']=='muxserve-port')
     fields={f.name for f in dataclasses.fields(Case)}
     values={k:v for k,v in case.items() if k in fields}
     values.update(models=8,gpus=case.get('gpus',2),model_profile='controlled-pressure',duration_s=case['duration'])
@@ -172,6 +173,7 @@ def main():
     p.add_argument('--baseline-profile',default='results/baseline-profile/profile.json')
     p.add_argument('--two-profile',default='results/two-prefill/prefill-profile.json')
     p.add_argument('--preempt-qlm',action='store_true')
+    p.add_argument('--mps-mux',action='store_true')
     p.add_argument('--continue-on-error',action='store_true')
     args=p.parse_args();cases=matrix()
     if args.figures:cases=[c for c in cases if c['figure'] in args.figures]
@@ -188,7 +190,7 @@ def main():
         out=args.out/case['name']
         if (out/'summary.json').exists():continue
         try:
-            execute(case,out,args.prefill_profile,args.baseline_profile,args.two_profile,args.preempt_qlm)
+            execute(case,out,args.prefill_profile,args.baseline_profile,args.two_profile,args.preempt_qlm,args.mps_mux)
             result={'case':case['name'],'status':'complete'}
         except Exception as exc:
             result={'case':case['name'],'status':'invalid','error':str(exc)}

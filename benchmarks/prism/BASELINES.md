@@ -81,3 +81,14 @@ with no resident KV use an explicitly logged recompute fallback. Chunked-prefill
 transitions still drain when the native backend cannot safely hand them off.
 The full QLM campaign only enables this path after a forced-eviction GPU test
 confirms KV offload/restore, exact output parity, and complete token timing.
+
+An opt-in MPS runtime is also staged for a separate 60-second MuxServe smoke
+probe. It uses an isolated control pipe, verifies actual CUDA client connections
+after engine warmup, and shuts down its controller after its own serving
+processes exit. It refuses to start if another controller is present. The main
+comparison enables it only after all probe requests succeed. This adds concurrent
+model execution but does not implement MuxServe's separate prefill/decode CUDA
+contexts or dynamically profiled SM partitions; that limitation remains explicit.
+See NVIDIA's [MPS environment-variable documentation](https://docs.nvidia.com/deploy/mps/latest/appendix-environment-variables.html)
+for the process-start scope of active-thread limits. No changing a Python variable
+at each decode step is misrepresented as changing an existing CUDA context's SM allocation.
