@@ -30,9 +30,9 @@
       "complete": true
     },
     "14": {
-      "measured": 7,
+      "measured": 10,
       "planned": 16,
-      "supported_plot_points": 7,
+      "supported_plot_points": 10,
       "shared_plot_points": 0,
       "complete": false
     },
@@ -30709,6 +30709,755 @@
       }
     },
     {
+      "case": "l4-fig14-constant-elastic-093",
+      "mode": "elastic",
+      "figure": 14,
+      "panel": "constant",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-elastic-093",
+      "request_sha256": "ad7d1152018a8db59e3cbaaa94dd4c373f8235a7b189129f37b4cfa19e098ea5",
+      "materialized_plan_sha256": "5257bace51e3a8c5b0f0530fbe269ac6b3c2647bbbf0eb2f0019668f99c638a1",
+      "duration_s": 60,
+      "summary": {
+        "offered": 1200,
+        "successful": 1200,
+        "failed": 0,
+        "ttft_attainment": 0.9983333333333333,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 0.9983333333333333,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.02580208977463523,
+        "mean_tpot_s": 0.017159603586972855,
+        "p50_ttft_s": 0.02525354800036439,
+        "p95_ttft_s": 0.031825520651364056,
+        "p99_ttft_s": 0.032952436890846,
+        "p95_tpot_s": 0.017368544556024507,
+        "generated_tokens": 153600,
+        "wall_duration_s": 61.719275440000274,
+        "wall_tokens_per_s": 2488.6876734209327,
+        "wall_requests_per_s": 19.442872448601037,
+        "active_duration_s": 61.717461303000164,
+        "active_tokens_per_s": 2488.7608264686237,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 2.208935649175446,
+        "p95_e2e_s": 2.2397864074513563,
+        "p99_tpot_s": 0.017384457888565664,
+        "e2e_measured_successes": 1200,
+        "active_requests_per_s": 19.443443956786123
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 600,
+          "successful": 600,
+          "failed": 0,
+          "ttft_attainment": 0.9983333333333333,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.9983333333333333,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.025859032235481815,
+          "mean_tpot_s": 0.017157785050825183,
+          "p50_ttft_s": 0.025305099000433984,
+          "p95_ttft_s": 0.031807135200506306,
+          "p99_ttft_s": 0.03284205178990305,
+          "p95_tpot_s": 0.01737018983195147,
+          "generated_tokens": 76800,
+          "wall_duration_s": 61.67800922400056,
+          "wall_tokens_per_s": 1245.1763759280848,
+          "wall_requests_per_s": 9.727940436938162,
+          "active_duration_s": 61.67619508700045,
+          "active_tokens_per_s": 1245.2130014127154,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 600,
+          "successful": 600,
+          "failed": 0,
+          "ttft_attainment": 0.9983333333333333,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.9983333333333333,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.025745147313788644,
+          "mean_tpot_s": 0.017161422123120527,
+          "p50_ttft_s": 0.025188118500409473,
+          "p95_ttft_s": 0.031925780849724104,
+          "p99_ttft_s": 0.03310257421080678,
+          "p95_tpot_s": 0.017368313083498496,
+          "generated_tokens": 76800,
+          "wall_duration_s": 61.719275440000274,
+          "wall_tokens_per_s": 1244.3438367104663,
+          "wall_requests_per_s": 9.721436224300518,
+          "active_duration_s": 61.66786395999952,
+          "active_tokens_per_s": 1245.3812256220815,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": null,
+      "configured_model_instances": 2,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2"
+      ],
+      "client_lag_max_s": 0.004864082999120001,
+      "client_lag_p99_s": 0.0021893584011195345,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "engine_queue": 258,
+        "paper_tokens": 9584
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 0,
+        "logical_bound_binds": 0,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 1200,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {
+        "figure": 14,
+        "panel": "constant",
+        "mode": "elastic",
+        "request_rate": 20,
+        "duration": 60,
+        "two_model": true,
+        "name": "l4-fig14-constant-elastic-093",
+        "stage": "mechanisms",
+        "model_profile": "qwen-0.5b-two-model-mechanism",
+        "memory_budget_gib": 8,
+        "physical_usable_gib": 8
+      },
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": null,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 60,
+            "http_inflight": {
+              "peak": 49,
+              "time_mean": 43.508210319649216,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 107,
+                  "p50": 5.1337890625,
+                  "p95": 5.1337890625,
+                  "max": 5.1337890625
+                },
+                "utilization_percent": {
+                  "samples": 107,
+                  "p50": 94.0,
+                  "p95": 95.0,
+                  "max": 95.0
+                },
+                "device_memory_gib": {
+                  "samples": 107,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 119,
+                  "p50": 22.0,
+                  "p95": 22.0,
+                  "max": 23
+                },
+                "waiting": {
+                  "samples": 119,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 119,
+                  "p50": 0.04795074462890625,
+                  "p95": 0.0486602783203125,
+                  "max": 0.0504913330078125
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 119,
+                  "p50": 22.0,
+                  "p95": 22.0,
+                  "max": 23
+                },
+                "waiting": {
+                  "samples": 119,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 119,
+                  "p50": 0.048099517822265625,
+                  "p95": 0.04898529052734374,
+                  "max": 0.05126953125
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 61.719275440000274,
+            "http_inflight": {
+              "peak": 49,
+              "time_mean": 42.93082072581703,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 110,
+                  "p50": 5.1337890625,
+                  "p95": 5.1337890625,
+                  "max": 5.1337890625
+                },
+                "utilization_percent": {
+                  "samples": 110,
+                  "p50": 94.0,
+                  "p95": 95.0,
+                  "max": 95.0
+                },
+                "device_memory_gib": {
+                  "samples": 110,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 122,
+                  "p50": 22.0,
+                  "p95": 22.0,
+                  "max": 23
+                },
+                "waiting": {
+                  "samples": 122,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 122,
+                  "p50": 0.04795074462890625,
+                  "p95": 0.048659133911132815,
+                  "max": 0.0504913330078125
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 122,
+                  "p50": 22.0,
+                  "p95": 22.0,
+                  "max": 23
+                },
+                "waiting": {
+                  "samples": 122,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 122,
+                  "p50": 0.04809379577636719,
+                  "p95": 0.048841667175292966,
+                  "max": 0.05126953125
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          }
+        }
+      }
+    },
+    {
       "case": "l4-fig14-constant-static-080",
       "mode": "static",
       "figure": 14,
@@ -32945,6 +33694,1504 @@
                   "p50": 0.02419281005859375,
                   "p95": 0.02629852294921875,
                   "max": 0.02643585205078125
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-083",
+      "mode": "static",
+      "figure": 14,
+      "panel": "constant",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-static-083",
+      "request_sha256": "e46f9f29b98740db8d70895ced47b7d0680bd1968271cfcf3aecd6a51e30f120",
+      "materialized_plan_sha256": "5f69598a9465a265c0030400b939b5789ed58d6d92f5171a9b8f8c27d541dc6c",
+      "duration_s": 60,
+      "summary": {
+        "offered": 960,
+        "successful": 960,
+        "failed": 0,
+        "ttft_attainment": 0.9979166666666667,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 0.9979166666666667,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.024786876859394624,
+        "mean_tpot_s": 0.015487717700207954,
+        "p50_ttft_s": 0.024031811500208278,
+        "p95_ttft_s": 0.030297070850429007,
+        "p99_ttft_s": 0.031666412759859666,
+        "p95_tpot_s": 0.015682330469446858,
+        "generated_tokens": 122880,
+        "wall_duration_s": 61.69201748100022,
+        "wall_tokens_per_s": 1991.8298187904834,
+        "wall_requests_per_s": 15.561170459300651,
+        "active_duration_s": 61.69026527200003,
+        "active_tokens_per_s": 1991.8863933913533,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 1.9945241125677171,
+        "p95_e2e_s": 2.034374568699877,
+        "p99_tpot_s": 0.01586534263580803,
+        "e2e_measured_successes": 960,
+        "active_requests_per_s": 15.561612448369948
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 480,
+          "successful": 480,
+          "failed": 0,
+          "ttft_attainment": 0.9979166666666667,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.9979166666666667,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.025154802318767603,
+          "mean_tpot_s": 0.015487622459885953,
+          "p50_ttft_s": 0.024837111000124423,
+          "p95_ttft_s": 0.030145350749899078,
+          "p99_ttft_s": 0.03087657797963402,
+          "p95_tpot_s": 0.015662132661173663,
+          "generated_tokens": 61440,
+          "wall_duration_s": 61.581929232999755,
+          "wall_tokens_per_s": 997.6952779042898,
+          "wall_requests_per_s": 7.794494358627264,
+          "active_duration_s": 61.58017702399957,
+          "active_tokens_per_s": 997.7236664333567,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 480,
+          "successful": 480,
+          "failed": 0,
+          "ttft_attainment": 0.9979166666666667,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.9979166666666667,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.024418951400021646,
+          "mean_tpot_s": 0.015487812940529951,
+          "p50_ttft_s": 0.02282766200005426,
+          "p95_ttft_s": 0.030481803799193585,
+          "p99_ttft_s": 0.032663024670655426,
+          "p95_tpot_s": 0.01571285874824824,
+          "generated_tokens": 61440,
+          "wall_duration_s": 61.69201748100022,
+          "wall_tokens_per_s": 995.9149093952417,
+          "wall_requests_per_s": 7.780585229650326,
+          "active_duration_s": 61.62899333099995,
+          "active_tokens_per_s": 996.9333698185708,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": null,
+      "configured_model_instances": 2,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2"
+      ],
+      "client_lag_max_s": 0.10292501100047957,
+      "client_lag_p99_s": 0.0021274080995863187,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "engine_queue": 258,
+        "paper_tokens": 9855
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 0,
+        "logical_bound_binds": 0,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 960,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {
+        "figure": 14,
+        "panel": "constant",
+        "mode": "static",
+        "request_rate": 16,
+        "duration": 60,
+        "two_model": true,
+        "name": "l4-fig14-constant-static-083",
+        "stage": "mechanisms",
+        "model_profile": "qwen-0.5b-two-model-mechanism",
+        "memory_budget_gib": 8,
+        "physical_usable_gib": 8
+      },
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": null,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 60,
+            "http_inflight": {
+              "peak": 37,
+              "time_mean": 31.452882629016553,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 108,
+                  "p50": 10.1689453125,
+                  "p95": 10.1689453125,
+                  "max": 10.1689453125
+                },
+                "utilization_percent": {
+                  "samples": 108,
+                  "p50": 96.0,
+                  "p95": 96.0,
+                  "max": 97.0
+                },
+                "device_memory_gib": {
+                  "samples": 108,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 118,
+                  "p50": 16.0,
+                  "p95": 16.0,
+                  "max": 17
+                },
+                "waiting": {
+                  "samples": 118,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 118,
+                  "p50": 0.0347900390625,
+                  "p95": 0.03554878234863281,
+                  "max": 0.0379486083984375
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 118,
+                  "p50": 16.0,
+                  "p95": 16.0,
+                  "max": 17
+                },
+                "waiting": {
+                  "samples": 118,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 118,
+                  "p50": 0.0347900390625,
+                  "p95": 0.0355224609375,
+                  "max": 0.03870391845703125
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 61.69201748100022,
+            "http_inflight": {
+              "peak": 37,
+              "time_mean": 31.02257803775694,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 111,
+                  "p50": 10.1689453125,
+                  "p95": 10.1689453125,
+                  "max": 10.1689453125
+                },
+                "utilization_percent": {
+                  "samples": 111,
+                  "p50": 96.0,
+                  "p95": 96.0,
+                  "max": 97.0
+                },
+                "device_memory_gib": {
+                  "samples": 111,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 121,
+                  "p50": 16.0,
+                  "p95": 16.0,
+                  "max": 17
+                },
+                "waiting": {
+                  "samples": 121,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 121,
+                  "p50": 0.03476715087890625,
+                  "p95": 0.03554534912109375,
+                  "max": 0.0379486083984375
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 121,
+                  "p50": 16.0,
+                  "p95": 16.0,
+                  "max": 17
+                },
+                "waiting": {
+                  "samples": 121,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 121,
+                  "p50": 0.0347900390625,
+                  "p95": 0.0355224609375,
+                  "max": 0.03870391845703125
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          }
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-084",
+      "mode": "static",
+      "figure": 14,
+      "panel": "constant",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-static-084",
+      "request_sha256": "bd5db061d3dab14ab3eaff577120b1bcdeaa0a8aabec016f2a1484f83ee0be84",
+      "materialized_plan_sha256": "5257bace51e3a8c5b0f0530fbe269ac6b3c2647bbbf0eb2f0019668f99c638a1",
+      "duration_s": 60,
+      "summary": {
+        "offered": 1200,
+        "successful": 1200,
+        "failed": 0,
+        "ttft_attainment": 0.9991666666666666,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 0.9991666666666666,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.02516854452003675,
+        "mean_tpot_s": 0.01673323454506441,
+        "p50_ttft_s": 0.024563735500123585,
+        "p95_ttft_s": 0.031137559851049445,
+        "p99_ttft_s": 0.03174536219064976,
+        "p95_tpot_s": 0.016955534304220844,
+        "generated_tokens": 153600,
+        "wall_duration_s": 61.68455870999969,
+        "wall_tokens_per_s": 2490.08833348596,
+        "wall_requests_per_s": 19.453815105359062,
+        "active_duration_s": 61.68283259199961,
+        "active_tokens_per_s": 2490.1580155370852,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 2.153815669853396,
+        "p95_e2e_s": 2.1806971443508703,
+        "p99_tpot_s": 0.016986649468189147,
+        "e2e_measured_successes": 1200,
+        "active_requests_per_s": 19.45435949638348
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 600,
+          "successful": 600,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.025079718270038333,
+          "mean_tpot_s": 0.016735183491794457,
+          "p50_ttft_s": 0.024583745999734674,
+          "p95_ttft_s": 0.031137559851049445,
+          "p99_ttft_s": 0.03164432393938114,
+          "p95_tpot_s": 0.016953562000605066,
+          "generated_tokens": 76800,
+          "wall_duration_s": 61.643777993000185,
+          "wall_tokens_per_s": 1245.867831279271,
+          "wall_requests_per_s": 9.733342431869305,
+          "active_duration_s": 61.64205187500011,
+          "active_tokens_per_s": 1245.9027184192005,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 600,
+          "successful": 600,
+          "failed": 0,
+          "ttft_attainment": 0.9983333333333333,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.9983333333333333,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.025257370770035172,
+          "mean_tpot_s": 0.016731285598334363,
+          "p50_ttft_s": 0.0245332190006593,
+          "p95_ttft_s": 0.031131808849204388,
+          "p99_ttft_s": 0.03188958781045585,
+          "p95_tpot_s": 0.01695787512411283,
+          "generated_tokens": 76800,
+          "wall_duration_s": 61.68455870999969,
+          "wall_tokens_per_s": 1245.04416674298,
+          "wall_requests_per_s": 9.726907552679531,
+          "active_duration_s": 61.63332539399926,
+          "active_tokens_per_s": 1246.0791221152801,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": null,
+      "configured_model_instances": 2,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2"
+      ],
+      "client_lag_max_s": 0.006416008000087459,
+      "client_lag_p99_s": 0.0022197259896165633,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "engine_queue": 260,
+        "paper_tokens": 9781
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 0,
+        "logical_bound_binds": 0,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 1200,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {
+        "figure": 14,
+        "panel": "constant",
+        "mode": "static",
+        "request_rate": 20,
+        "duration": 60,
+        "two_model": true,
+        "name": "l4-fig14-constant-static-084",
+        "stage": "mechanisms",
+        "model_profile": "qwen-0.5b-two-model-mechanism",
+        "memory_budget_gib": 8,
+        "physical_usable_gib": 8
+      },
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": null,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 60,
+            "http_inflight": {
+              "peak": 48,
+              "time_mean": 42.43795202856693,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 108,
+                  "p50": 10.1767578125,
+                  "p95": 10.1767578125,
+                  "max": 10.1767578125
+                },
+                "utilization_percent": {
+                  "samples": 108,
+                  "p50": 96.0,
+                  "p95": 96.0,
+                  "max": 97.0
+                },
+                "device_memory_gib": {
+                  "samples": 108,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 119,
+                  "p50": 21.0,
+                  "p95": 22.0,
+                  "max": 22
+                },
+                "waiting": {
+                  "samples": 119,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 119,
+                  "p50": 0.046142578125,
+                  "p95": 0.048240280151367186,
+                  "max": 0.048397064208984375
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 119,
+                  "p50": 21.0,
+                  "p95": 22.0,
+                  "max": 22
+                },
+                "waiting": {
+                  "samples": 119,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 119,
+                  "p50": 0.0462799072265625,
+                  "p95": 0.048227691650390626,
+                  "max": 0.0484771728515625
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 61.68455870999969,
+            "http_inflight": {
+              "peak": 48,
+              "time_mean": 41.883076831320544,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 111,
+                  "p50": 10.1767578125,
+                  "p95": 10.1767578125,
+                  "max": 10.1767578125
+                },
+                "utilization_percent": {
+                  "samples": 111,
+                  "p50": 96.0,
+                  "p95": 96.0,
+                  "max": 97.0
+                },
+                "device_memory_gib": {
+                  "samples": 111,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 122,
+                  "p50": 21.0,
+                  "p95": 22.0,
+                  "max": 22
+                },
+                "waiting": {
+                  "samples": 122,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 122,
+                  "p50": 0.046142578125,
+                  "p95": 0.048236846923828125,
+                  "max": 0.048397064208984375
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 122,
+                  "p50": 21.0,
+                  "p95": 22.0,
+                  "max": 22
+                },
+                "waiting": {
+                  "samples": 122,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 122,
+                  "p50": 0.04625701904296875,
+                  "p95": 0.04822483062744141,
+                  "max": 0.0484771728515625
                 }
               }
             },
@@ -45071,6 +47318,963 @@
       "passed": false
     },
     {
+      "baseline": "l4-fig14-constant-static-083",
+      "candidate": "l4-fig14-constant-elastic-092",
+      "offered_ids_match": true,
+      "common_success": 960,
+      "common_success_coverage": 1.0,
+      "mismatches": [
+        "constant-100",
+        "constant-101",
+        "constant-102",
+        "constant-103",
+        "constant-104",
+        "constant-105",
+        "constant-106",
+        "constant-107",
+        "constant-108",
+        "constant-109",
+        "constant-110",
+        "constant-111",
+        "constant-112",
+        "constant-113",
+        "constant-114",
+        "constant-115",
+        "constant-116",
+        "constant-117",
+        "constant-118",
+        "constant-119",
+        "constant-120",
+        "constant-121",
+        "constant-122",
+        "constant-123",
+        "constant-124",
+        "constant-125",
+        "constant-126",
+        "constant-127",
+        "constant-128",
+        "constant-129",
+        "constant-130",
+        "constant-131",
+        "constant-132",
+        "constant-133",
+        "constant-134",
+        "constant-135",
+        "constant-136",
+        "constant-137",
+        "constant-138",
+        "constant-139",
+        "constant-140",
+        "constant-141",
+        "constant-142",
+        "constant-143",
+        "constant-144",
+        "constant-145",
+        "constant-146",
+        "constant-147",
+        "constant-148",
+        "constant-149",
+        "constant-150",
+        "constant-151",
+        "constant-152",
+        "constant-153",
+        "constant-154",
+        "constant-155",
+        "constant-156",
+        "constant-157",
+        "constant-158",
+        "constant-159",
+        "constant-160",
+        "constant-161",
+        "constant-162",
+        "constant-163",
+        "constant-164",
+        "constant-165",
+        "constant-166",
+        "constant-167",
+        "constant-168",
+        "constant-169",
+        "constant-170",
+        "constant-171",
+        "constant-172",
+        "constant-173",
+        "constant-174",
+        "constant-175",
+        "constant-176",
+        "constant-177",
+        "constant-178",
+        "constant-179",
+        "constant-180",
+        "constant-181",
+        "constant-182",
+        "constant-183",
+        "constant-184",
+        "constant-185",
+        "constant-186",
+        "constant-187",
+        "constant-188",
+        "constant-189",
+        "constant-190",
+        "constant-191",
+        "constant-192",
+        "constant-193",
+        "constant-194",
+        "constant-195",
+        "constant-196",
+        "constant-197",
+        "constant-198",
+        "constant-199",
+        "constant-200",
+        "constant-201",
+        "constant-202",
+        "constant-203",
+        "constant-204",
+        "constant-205",
+        "constant-206",
+        "constant-207",
+        "constant-208",
+        "constant-209",
+        "constant-210",
+        "constant-211",
+        "constant-212",
+        "constant-213",
+        "constant-214",
+        "constant-215",
+        "constant-216",
+        "constant-217",
+        "constant-218",
+        "constant-219",
+        "constant-220",
+        "constant-221",
+        "constant-222",
+        "constant-223",
+        "constant-224",
+        "constant-225",
+        "constant-226",
+        "constant-227",
+        "constant-228",
+        "constant-229",
+        "constant-230",
+        "constant-231",
+        "constant-232",
+        "constant-233",
+        "constant-234",
+        "constant-235",
+        "constant-236",
+        "constant-237",
+        "constant-238",
+        "constant-239",
+        "constant-240",
+        "constant-241",
+        "constant-242",
+        "constant-243",
+        "constant-244",
+        "constant-245",
+        "constant-246",
+        "constant-247",
+        "constant-248",
+        "constant-249",
+        "constant-250",
+        "constant-251",
+        "constant-252",
+        "constant-253",
+        "constant-254",
+        "constant-255",
+        "constant-256",
+        "constant-257",
+        "constant-258",
+        "constant-259",
+        "constant-260",
+        "constant-261",
+        "constant-262",
+        "constant-263",
+        "constant-264",
+        "constant-265",
+        "constant-266",
+        "constant-267",
+        "constant-268",
+        "constant-269",
+        "constant-270",
+        "constant-271",
+        "constant-272",
+        "constant-273",
+        "constant-274",
+        "constant-275",
+        "constant-276",
+        "constant-277",
+        "constant-278",
+        "constant-279",
+        "constant-280",
+        "constant-281",
+        "constant-282",
+        "constant-283",
+        "constant-284",
+        "constant-285",
+        "constant-286",
+        "constant-287",
+        "constant-288",
+        "constant-289",
+        "constant-290",
+        "constant-291",
+        "constant-292",
+        "constant-293",
+        "constant-294",
+        "constant-295",
+        "constant-296",
+        "constant-297",
+        "constant-298",
+        "constant-299",
+        "constant-300",
+        "constant-301",
+        "constant-302",
+        "constant-303",
+        "constant-304",
+        "constant-305",
+        "constant-306",
+        "constant-307",
+        "constant-308",
+        "constant-309",
+        "constant-310",
+        "constant-311",
+        "constant-312",
+        "constant-313",
+        "constant-314",
+        "constant-315",
+        "constant-316",
+        "constant-317",
+        "constant-318",
+        "constant-319",
+        "constant-320",
+        "constant-321",
+        "constant-322",
+        "constant-323",
+        "constant-324",
+        "constant-325",
+        "constant-326",
+        "constant-327",
+        "constant-328",
+        "constant-329",
+        "constant-330",
+        "constant-331",
+        "constant-332",
+        "constant-333",
+        "constant-334",
+        "constant-335",
+        "constant-336",
+        "constant-337",
+        "constant-338",
+        "constant-339",
+        "constant-340",
+        "constant-341",
+        "constant-342",
+        "constant-343",
+        "constant-344",
+        "constant-345",
+        "constant-346",
+        "constant-347",
+        "constant-348",
+        "constant-349",
+        "constant-350",
+        "constant-351",
+        "constant-352",
+        "constant-353",
+        "constant-354",
+        "constant-355",
+        "constant-356",
+        "constant-357",
+        "constant-358",
+        "constant-359",
+        "constant-360",
+        "constant-361",
+        "constant-362",
+        "constant-363",
+        "constant-364",
+        "constant-365",
+        "constant-366",
+        "constant-367",
+        "constant-368",
+        "constant-369",
+        "constant-370",
+        "constant-371",
+        "constant-372",
+        "constant-373",
+        "constant-374",
+        "constant-375",
+        "constant-376",
+        "constant-377",
+        "constant-378",
+        "constant-379",
+        "constant-380",
+        "constant-381",
+        "constant-382",
+        "constant-383",
+        "constant-384",
+        "constant-385",
+        "constant-386",
+        "constant-387",
+        "constant-388",
+        "constant-389",
+        "constant-39",
+        "constant-390",
+        "constant-391",
+        "constant-392",
+        "constant-393",
+        "constant-394",
+        "constant-395",
+        "constant-396",
+        "constant-397",
+        "constant-398",
+        "constant-399",
+        "constant-400",
+        "constant-401",
+        "constant-402",
+        "constant-403",
+        "constant-404",
+        "constant-405",
+        "constant-406",
+        "constant-407",
+        "constant-408",
+        "constant-409",
+        "constant-410",
+        "constant-411",
+        "constant-412",
+        "constant-413",
+        "constant-414",
+        "constant-415",
+        "constant-416",
+        "constant-417",
+        "constant-418",
+        "constant-419",
+        "constant-420",
+        "constant-421",
+        "constant-422",
+        "constant-423",
+        "constant-424",
+        "constant-425",
+        "constant-426",
+        "constant-427",
+        "constant-428",
+        "constant-429",
+        "constant-430",
+        "constant-431",
+        "constant-432",
+        "constant-433",
+        "constant-434",
+        "constant-435",
+        "constant-436",
+        "constant-437",
+        "constant-438",
+        "constant-439",
+        "constant-440",
+        "constant-441",
+        "constant-442",
+        "constant-443",
+        "constant-444",
+        "constant-445",
+        "constant-446",
+        "constant-447",
+        "constant-448",
+        "constant-449",
+        "constant-450",
+        "constant-451",
+        "constant-452",
+        "constant-453",
+        "constant-454",
+        "constant-455",
+        "constant-456",
+        "constant-457",
+        "constant-458",
+        "constant-459",
+        "constant-46",
+        "constant-460",
+        "constant-461",
+        "constant-462",
+        "constant-463",
+        "constant-464",
+        "constant-465",
+        "constant-466",
+        "constant-467",
+        "constant-468",
+        "constant-469",
+        "constant-470",
+        "constant-471",
+        "constant-472",
+        "constant-473",
+        "constant-474",
+        "constant-475",
+        "constant-476",
+        "constant-477",
+        "constant-478",
+        "constant-479",
+        "constant-48",
+        "constant-480",
+        "constant-481",
+        "constant-482",
+        "constant-483",
+        "constant-484",
+        "constant-485",
+        "constant-486",
+        "constant-487",
+        "constant-488",
+        "constant-489",
+        "constant-49",
+        "constant-490",
+        "constant-491",
+        "constant-492",
+        "constant-493",
+        "constant-494",
+        "constant-495",
+        "constant-496",
+        "constant-497",
+        "constant-498",
+        "constant-499",
+        "constant-50",
+        "constant-500",
+        "constant-501",
+        "constant-502",
+        "constant-503",
+        "constant-504",
+        "constant-505",
+        "constant-506",
+        "constant-507",
+        "constant-508",
+        "constant-509",
+        "constant-51",
+        "constant-510",
+        "constant-511",
+        "constant-512",
+        "constant-513",
+        "constant-514",
+        "constant-515",
+        "constant-516",
+        "constant-517",
+        "constant-518",
+        "constant-519",
+        "constant-52",
+        "constant-520",
+        "constant-521",
+        "constant-522",
+        "constant-523",
+        "constant-524",
+        "constant-525",
+        "constant-526",
+        "constant-527",
+        "constant-528",
+        "constant-529",
+        "constant-53",
+        "constant-530",
+        "constant-531",
+        "constant-532",
+        "constant-533",
+        "constant-534",
+        "constant-535",
+        "constant-536",
+        "constant-537",
+        "constant-538",
+        "constant-539",
+        "constant-54",
+        "constant-540",
+        "constant-541",
+        "constant-542",
+        "constant-543",
+        "constant-544",
+        "constant-545",
+        "constant-546",
+        "constant-547",
+        "constant-548",
+        "constant-549",
+        "constant-55",
+        "constant-550",
+        "constant-551",
+        "constant-552",
+        "constant-553",
+        "constant-554",
+        "constant-555",
+        "constant-556",
+        "constant-557",
+        "constant-558",
+        "constant-559",
+        "constant-56",
+        "constant-560",
+        "constant-561",
+        "constant-562",
+        "constant-563",
+        "constant-564",
+        "constant-565",
+        "constant-566",
+        "constant-567",
+        "constant-568",
+        "constant-569",
+        "constant-57",
+        "constant-570",
+        "constant-571",
+        "constant-572",
+        "constant-573",
+        "constant-574",
+        "constant-575",
+        "constant-576",
+        "constant-577",
+        "constant-578",
+        "constant-579",
+        "constant-58",
+        "constant-580",
+        "constant-581",
+        "constant-582",
+        "constant-583",
+        "constant-584",
+        "constant-585",
+        "constant-586",
+        "constant-587",
+        "constant-588",
+        "constant-589",
+        "constant-59",
+        "constant-590",
+        "constant-591",
+        "constant-592",
+        "constant-593",
+        "constant-594",
+        "constant-595",
+        "constant-596",
+        "constant-597",
+        "constant-598",
+        "constant-599",
+        "constant-60",
+        "constant-600",
+        "constant-601",
+        "constant-602",
+        "constant-603",
+        "constant-604",
+        "constant-605",
+        "constant-606",
+        "constant-607",
+        "constant-608",
+        "constant-609",
+        "constant-61",
+        "constant-610",
+        "constant-611",
+        "constant-612",
+        "constant-613",
+        "constant-614",
+        "constant-615",
+        "constant-616",
+        "constant-617",
+        "constant-618",
+        "constant-619",
+        "constant-62",
+        "constant-620",
+        "constant-621",
+        "constant-622",
+        "constant-623",
+        "constant-624",
+        "constant-625",
+        "constant-626",
+        "constant-627",
+        "constant-628",
+        "constant-629",
+        "constant-63",
+        "constant-630",
+        "constant-631",
+        "constant-632",
+        "constant-633",
+        "constant-634",
+        "constant-635",
+        "constant-636",
+        "constant-637",
+        "constant-638",
+        "constant-639",
+        "constant-64",
+        "constant-640",
+        "constant-641",
+        "constant-642",
+        "constant-643",
+        "constant-644",
+        "constant-645",
+        "constant-646",
+        "constant-647",
+        "constant-648",
+        "constant-649",
+        "constant-65",
+        "constant-650",
+        "constant-651",
+        "constant-652",
+        "constant-653",
+        "constant-654",
+        "constant-655",
+        "constant-656",
+        "constant-657",
+        "constant-658",
+        "constant-659",
+        "constant-66",
+        "constant-660",
+        "constant-661",
+        "constant-662",
+        "constant-663",
+        "constant-664",
+        "constant-665",
+        "constant-666",
+        "constant-667",
+        "constant-668",
+        "constant-669",
+        "constant-67",
+        "constant-670",
+        "constant-671",
+        "constant-672",
+        "constant-673",
+        "constant-674",
+        "constant-675",
+        "constant-676",
+        "constant-677",
+        "constant-678",
+        "constant-679",
+        "constant-68",
+        "constant-680",
+        "constant-681",
+        "constant-682",
+        "constant-683",
+        "constant-684",
+        "constant-685",
+        "constant-686",
+        "constant-687",
+        "constant-688",
+        "constant-689",
+        "constant-69",
+        "constant-690",
+        "constant-691",
+        "constant-692",
+        "constant-693",
+        "constant-694",
+        "constant-695",
+        "constant-696",
+        "constant-697",
+        "constant-698",
+        "constant-699",
+        "constant-70",
+        "constant-700",
+        "constant-701",
+        "constant-702",
+        "constant-703",
+        "constant-704",
+        "constant-705",
+        "constant-706",
+        "constant-707",
+        "constant-708",
+        "constant-709",
+        "constant-71",
+        "constant-710",
+        "constant-711",
+        "constant-712",
+        "constant-713",
+        "constant-714",
+        "constant-715",
+        "constant-716",
+        "constant-717",
+        "constant-718",
+        "constant-719",
+        "constant-72",
+        "constant-720",
+        "constant-721",
+        "constant-722",
+        "constant-723",
+        "constant-724",
+        "constant-725",
+        "constant-726",
+        "constant-727",
+        "constant-728",
+        "constant-729",
+        "constant-73",
+        "constant-730",
+        "constant-731",
+        "constant-732",
+        "constant-733",
+        "constant-734",
+        "constant-735",
+        "constant-736",
+        "constant-737",
+        "constant-738",
+        "constant-739",
+        "constant-74",
+        "constant-740",
+        "constant-741",
+        "constant-742",
+        "constant-743",
+        "constant-744",
+        "constant-745",
+        "constant-746",
+        "constant-747",
+        "constant-748",
+        "constant-749",
+        "constant-75",
+        "constant-750",
+        "constant-751",
+        "constant-752",
+        "constant-753",
+        "constant-754",
+        "constant-755",
+        "constant-756",
+        "constant-757",
+        "constant-758",
+        "constant-759",
+        "constant-76",
+        "constant-760",
+        "constant-761",
+        "constant-762",
+        "constant-763",
+        "constant-764",
+        "constant-765",
+        "constant-766",
+        "constant-767",
+        "constant-768",
+        "constant-769",
+        "constant-77",
+        "constant-770",
+        "constant-771",
+        "constant-772",
+        "constant-773",
+        "constant-774",
+        "constant-775",
+        "constant-776",
+        "constant-777",
+        "constant-778",
+        "constant-779",
+        "constant-78",
+        "constant-780",
+        "constant-781",
+        "constant-782",
+        "constant-783",
+        "constant-784",
+        "constant-785",
+        "constant-786",
+        "constant-787",
+        "constant-788",
+        "constant-789",
+        "constant-79",
+        "constant-790",
+        "constant-791",
+        "constant-792",
+        "constant-793",
+        "constant-794",
+        "constant-795",
+        "constant-796",
+        "constant-797",
+        "constant-798",
+        "constant-799",
+        "constant-80",
+        "constant-800",
+        "constant-801",
+        "constant-802",
+        "constant-803",
+        "constant-804",
+        "constant-805",
+        "constant-806",
+        "constant-807",
+        "constant-808",
+        "constant-809",
+        "constant-81",
+        "constant-810",
+        "constant-811",
+        "constant-812",
+        "constant-813",
+        "constant-814",
+        "constant-815",
+        "constant-816",
+        "constant-817",
+        "constant-818",
+        "constant-819",
+        "constant-82",
+        "constant-820",
+        "constant-821",
+        "constant-822",
+        "constant-823",
+        "constant-824",
+        "constant-825",
+        "constant-826",
+        "constant-827",
+        "constant-828",
+        "constant-829",
+        "constant-83",
+        "constant-830",
+        "constant-831",
+        "constant-832",
+        "constant-833",
+        "constant-834",
+        "constant-835",
+        "constant-836",
+        "constant-837",
+        "constant-838",
+        "constant-839",
+        "constant-84",
+        "constant-840",
+        "constant-841",
+        "constant-842",
+        "constant-843",
+        "constant-844",
+        "constant-845",
+        "constant-846",
+        "constant-847",
+        "constant-848",
+        "constant-849",
+        "constant-85",
+        "constant-850",
+        "constant-851",
+        "constant-852",
+        "constant-853",
+        "constant-854",
+        "constant-855",
+        "constant-856",
+        "constant-857",
+        "constant-858",
+        "constant-859",
+        "constant-86",
+        "constant-860",
+        "constant-861",
+        "constant-862",
+        "constant-863",
+        "constant-864",
+        "constant-865",
+        "constant-866",
+        "constant-867",
+        "constant-868",
+        "constant-869",
+        "constant-87",
+        "constant-870",
+        "constant-871",
+        "constant-872",
+        "constant-873",
+        "constant-874",
+        "constant-875",
+        "constant-876",
+        "constant-877",
+        "constant-878",
+        "constant-879",
+        "constant-88",
+        "constant-880",
+        "constant-881",
+        "constant-882",
+        "constant-883",
+        "constant-884",
+        "constant-885",
+        "constant-886",
+        "constant-887",
+        "constant-888",
+        "constant-889",
+        "constant-89",
+        "constant-890",
+        "constant-891",
+        "constant-892",
+        "constant-893",
+        "constant-894",
+        "constant-895",
+        "constant-896",
+        "constant-897",
+        "constant-898",
+        "constant-899",
+        "constant-90",
+        "constant-900",
+        "constant-901",
+        "constant-902",
+        "constant-903",
+        "constant-904",
+        "constant-905",
+        "constant-906",
+        "constant-907",
+        "constant-908",
+        "constant-909",
+        "constant-91",
+        "constant-910",
+        "constant-911",
+        "constant-912",
+        "constant-913",
+        "constant-914",
+        "constant-915",
+        "constant-916",
+        "constant-917",
+        "constant-918",
+        "constant-919",
+        "constant-92",
+        "constant-920",
+        "constant-921",
+        "constant-922",
+        "constant-923",
+        "constant-924",
+        "constant-925",
+        "constant-926",
+        "constant-927",
+        "constant-928",
+        "constant-929",
+        "constant-93",
+        "constant-930",
+        "constant-931",
+        "constant-932",
+        "constant-933",
+        "constant-934",
+        "constant-935",
+        "constant-936",
+        "constant-937",
+        "constant-938",
+        "constant-939",
+        "constant-94",
+        "constant-940",
+        "constant-941",
+        "constant-942",
+        "constant-943",
+        "constant-944",
+        "constant-945",
+        "constant-946",
+        "constant-947",
+        "constant-948",
+        "constant-949",
+        "constant-95",
+        "constant-950",
+        "constant-951",
+        "constant-952",
+        "constant-953",
+        "constant-954",
+        "constant-955",
+        "constant-956",
+        "constant-957",
+        "constant-958",
+        "constant-959",
+        "constant-96",
+        "constant-97",
+        "constant-98",
+        "constant-99"
+      ],
+      "missing_token_ids": [],
+      "passed": false
+    },
+    {
+      "baseline": "l4-fig14-constant-static-084",
+      "candidate": "l4-fig14-constant-elastic-093",
+      "offered_ids_match": true,
+      "common_success": 1200,
+      "common_success_coverage": 1.0,
+      "mismatches": [
+        "constant-1",
+        "constant-1170",
+        "constant-1172",
+        "constant-1174",
+        "constant-1176",
+        "constant-1182",
+        "constant-1183",
+        "constant-1185",
+        "constant-1186",
+        "constant-1187",
+        "constant-1188",
+        "constant-1190",
+        "constant-1191",
+        "constant-1194",
+        "constant-1195",
+        "constant-1197",
+        "constant-1198",
+        "constant-1199",
+        "constant-28",
+        "constant-8",
+        "constant-9"
+      ],
+      "missing_token_ids": [],
+      "passed": false
+    },
+    {
       "baseline": "qwen-original-static",
       "candidate": "qwen-original-muxserve-port",
       "offered_ids_match": true,
@@ -45926,6 +49130,1027 @@
       "peak_physical_gpu_gib_during_offering": {
         "static": 10.1259765625,
         "elastic": 5.0732421875
+      },
+      "interpretation": "Single runs; saturated cases mix queueing, capacity and allocator effects; native static/elastic budgets differ"
+    },
+    {
+      "rate": 16,
+      "static_case": "l4-fig14-constant-static-083",
+      "elastic_case": "l4-fig14-constant-elastic-092",
+      "materialized_plan_sha256": "5f69598a9465a265c0030400b939b5789ed58d6d92f5171a9b8f8c27d541dc6c",
+      "request_sha256": {
+        "static": "e46f9f29b98740db8d70895ced47b7d0680bd1968271cfcf3aecd6a51e30f120",
+        "elastic": "7ef9b80dfc521baf3ad3e67a49b312171e0239cb7fa96252a640e0f08f4d5af4"
+      },
+      "sources": {
+        "static": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-static-083",
+        "elastic": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-elastic-092"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 960,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "constant-100",
+          "constant-101",
+          "constant-102",
+          "constant-103",
+          "constant-104",
+          "constant-105",
+          "constant-106",
+          "constant-107",
+          "constant-108",
+          "constant-109",
+          "constant-110",
+          "constant-111",
+          "constant-112",
+          "constant-113",
+          "constant-114",
+          "constant-115",
+          "constant-116",
+          "constant-117",
+          "constant-118",
+          "constant-119",
+          "constant-120",
+          "constant-121",
+          "constant-122",
+          "constant-123",
+          "constant-124",
+          "constant-125",
+          "constant-126",
+          "constant-127",
+          "constant-128",
+          "constant-129",
+          "constant-130",
+          "constant-131",
+          "constant-132",
+          "constant-133",
+          "constant-134",
+          "constant-135",
+          "constant-136",
+          "constant-137",
+          "constant-138",
+          "constant-139",
+          "constant-140",
+          "constant-141",
+          "constant-142",
+          "constant-143",
+          "constant-144",
+          "constant-145",
+          "constant-146",
+          "constant-147",
+          "constant-148",
+          "constant-149",
+          "constant-150",
+          "constant-151",
+          "constant-152",
+          "constant-153",
+          "constant-154",
+          "constant-155",
+          "constant-156",
+          "constant-157",
+          "constant-158",
+          "constant-159",
+          "constant-160",
+          "constant-161",
+          "constant-162",
+          "constant-163",
+          "constant-164",
+          "constant-165",
+          "constant-166",
+          "constant-167",
+          "constant-168",
+          "constant-169",
+          "constant-170",
+          "constant-171",
+          "constant-172",
+          "constant-173",
+          "constant-174",
+          "constant-175",
+          "constant-176",
+          "constant-177",
+          "constant-178",
+          "constant-179",
+          "constant-180",
+          "constant-181",
+          "constant-182",
+          "constant-183",
+          "constant-184",
+          "constant-185",
+          "constant-186",
+          "constant-187",
+          "constant-188",
+          "constant-189",
+          "constant-190",
+          "constant-191",
+          "constant-192",
+          "constant-193",
+          "constant-194",
+          "constant-195",
+          "constant-196",
+          "constant-197",
+          "constant-198",
+          "constant-199",
+          "constant-200",
+          "constant-201",
+          "constant-202",
+          "constant-203",
+          "constant-204",
+          "constant-205",
+          "constant-206",
+          "constant-207",
+          "constant-208",
+          "constant-209",
+          "constant-210",
+          "constant-211",
+          "constant-212",
+          "constant-213",
+          "constant-214",
+          "constant-215",
+          "constant-216",
+          "constant-217",
+          "constant-218",
+          "constant-219",
+          "constant-220",
+          "constant-221",
+          "constant-222",
+          "constant-223",
+          "constant-224",
+          "constant-225",
+          "constant-226",
+          "constant-227",
+          "constant-228",
+          "constant-229",
+          "constant-230",
+          "constant-231",
+          "constant-232",
+          "constant-233",
+          "constant-234",
+          "constant-235",
+          "constant-236",
+          "constant-237",
+          "constant-238",
+          "constant-239",
+          "constant-240",
+          "constant-241",
+          "constant-242",
+          "constant-243",
+          "constant-244",
+          "constant-245",
+          "constant-246",
+          "constant-247",
+          "constant-248",
+          "constant-249",
+          "constant-250",
+          "constant-251",
+          "constant-252",
+          "constant-253",
+          "constant-254",
+          "constant-255",
+          "constant-256",
+          "constant-257",
+          "constant-258",
+          "constant-259",
+          "constant-260",
+          "constant-261",
+          "constant-262",
+          "constant-263",
+          "constant-264",
+          "constant-265",
+          "constant-266",
+          "constant-267",
+          "constant-268",
+          "constant-269",
+          "constant-270",
+          "constant-271",
+          "constant-272",
+          "constant-273",
+          "constant-274",
+          "constant-275",
+          "constant-276",
+          "constant-277",
+          "constant-278",
+          "constant-279",
+          "constant-280",
+          "constant-281",
+          "constant-282",
+          "constant-283",
+          "constant-284",
+          "constant-285",
+          "constant-286",
+          "constant-287",
+          "constant-288",
+          "constant-289",
+          "constant-290",
+          "constant-291",
+          "constant-292",
+          "constant-293",
+          "constant-294",
+          "constant-295",
+          "constant-296",
+          "constant-297",
+          "constant-298",
+          "constant-299",
+          "constant-300",
+          "constant-301",
+          "constant-302",
+          "constant-303",
+          "constant-304",
+          "constant-305",
+          "constant-306",
+          "constant-307",
+          "constant-308",
+          "constant-309",
+          "constant-310",
+          "constant-311",
+          "constant-312",
+          "constant-313",
+          "constant-314",
+          "constant-315",
+          "constant-316",
+          "constant-317",
+          "constant-318",
+          "constant-319",
+          "constant-320",
+          "constant-321",
+          "constant-322",
+          "constant-323",
+          "constant-324",
+          "constant-325",
+          "constant-326",
+          "constant-327",
+          "constant-328",
+          "constant-329",
+          "constant-330",
+          "constant-331",
+          "constant-332",
+          "constant-333",
+          "constant-334",
+          "constant-335",
+          "constant-336",
+          "constant-337",
+          "constant-338",
+          "constant-339",
+          "constant-340",
+          "constant-341",
+          "constant-342",
+          "constant-343",
+          "constant-344",
+          "constant-345",
+          "constant-346",
+          "constant-347",
+          "constant-348",
+          "constant-349",
+          "constant-350",
+          "constant-351",
+          "constant-352",
+          "constant-353",
+          "constant-354",
+          "constant-355",
+          "constant-356",
+          "constant-357",
+          "constant-358",
+          "constant-359",
+          "constant-360",
+          "constant-361",
+          "constant-362",
+          "constant-363",
+          "constant-364",
+          "constant-365",
+          "constant-366",
+          "constant-367",
+          "constant-368",
+          "constant-369",
+          "constant-370",
+          "constant-371",
+          "constant-372",
+          "constant-373",
+          "constant-374",
+          "constant-375",
+          "constant-376",
+          "constant-377",
+          "constant-378",
+          "constant-379",
+          "constant-380",
+          "constant-381",
+          "constant-382",
+          "constant-383",
+          "constant-384",
+          "constant-385",
+          "constant-386",
+          "constant-387",
+          "constant-388",
+          "constant-389",
+          "constant-39",
+          "constant-390",
+          "constant-391",
+          "constant-392",
+          "constant-393",
+          "constant-394",
+          "constant-395",
+          "constant-396",
+          "constant-397",
+          "constant-398",
+          "constant-399",
+          "constant-400",
+          "constant-401",
+          "constant-402",
+          "constant-403",
+          "constant-404",
+          "constant-405",
+          "constant-406",
+          "constant-407",
+          "constant-408",
+          "constant-409",
+          "constant-410",
+          "constant-411",
+          "constant-412",
+          "constant-413",
+          "constant-414",
+          "constant-415",
+          "constant-416",
+          "constant-417",
+          "constant-418",
+          "constant-419",
+          "constant-420",
+          "constant-421",
+          "constant-422",
+          "constant-423",
+          "constant-424",
+          "constant-425",
+          "constant-426",
+          "constant-427",
+          "constant-428",
+          "constant-429",
+          "constant-430",
+          "constant-431",
+          "constant-432",
+          "constant-433",
+          "constant-434",
+          "constant-435",
+          "constant-436",
+          "constant-437",
+          "constant-438",
+          "constant-439",
+          "constant-440",
+          "constant-441",
+          "constant-442",
+          "constant-443",
+          "constant-444",
+          "constant-445",
+          "constant-446",
+          "constant-447",
+          "constant-448",
+          "constant-449",
+          "constant-450",
+          "constant-451",
+          "constant-452",
+          "constant-453",
+          "constant-454",
+          "constant-455",
+          "constant-456",
+          "constant-457",
+          "constant-458",
+          "constant-459",
+          "constant-46",
+          "constant-460",
+          "constant-461",
+          "constant-462",
+          "constant-463",
+          "constant-464",
+          "constant-465",
+          "constant-466",
+          "constant-467",
+          "constant-468",
+          "constant-469",
+          "constant-470",
+          "constant-471",
+          "constant-472",
+          "constant-473",
+          "constant-474",
+          "constant-475",
+          "constant-476",
+          "constant-477",
+          "constant-478",
+          "constant-479",
+          "constant-48",
+          "constant-480",
+          "constant-481",
+          "constant-482",
+          "constant-483",
+          "constant-484",
+          "constant-485",
+          "constant-486",
+          "constant-487",
+          "constant-488",
+          "constant-489",
+          "constant-49",
+          "constant-490",
+          "constant-491",
+          "constant-492",
+          "constant-493",
+          "constant-494",
+          "constant-495",
+          "constant-496",
+          "constant-497",
+          "constant-498",
+          "constant-499",
+          "constant-50",
+          "constant-500",
+          "constant-501",
+          "constant-502",
+          "constant-503",
+          "constant-504",
+          "constant-505",
+          "constant-506",
+          "constant-507",
+          "constant-508",
+          "constant-509",
+          "constant-51",
+          "constant-510",
+          "constant-511",
+          "constant-512",
+          "constant-513",
+          "constant-514",
+          "constant-515",
+          "constant-516",
+          "constant-517",
+          "constant-518",
+          "constant-519",
+          "constant-52",
+          "constant-520",
+          "constant-521",
+          "constant-522",
+          "constant-523",
+          "constant-524",
+          "constant-525",
+          "constant-526",
+          "constant-527",
+          "constant-528",
+          "constant-529",
+          "constant-53",
+          "constant-530",
+          "constant-531",
+          "constant-532",
+          "constant-533",
+          "constant-534",
+          "constant-535",
+          "constant-536",
+          "constant-537",
+          "constant-538",
+          "constant-539",
+          "constant-54",
+          "constant-540",
+          "constant-541",
+          "constant-542",
+          "constant-543",
+          "constant-544",
+          "constant-545",
+          "constant-546",
+          "constant-547",
+          "constant-548",
+          "constant-549",
+          "constant-55",
+          "constant-550",
+          "constant-551",
+          "constant-552",
+          "constant-553",
+          "constant-554",
+          "constant-555",
+          "constant-556",
+          "constant-557",
+          "constant-558",
+          "constant-559",
+          "constant-56",
+          "constant-560",
+          "constant-561",
+          "constant-562",
+          "constant-563",
+          "constant-564",
+          "constant-565",
+          "constant-566",
+          "constant-567",
+          "constant-568",
+          "constant-569",
+          "constant-57",
+          "constant-570",
+          "constant-571",
+          "constant-572",
+          "constant-573",
+          "constant-574",
+          "constant-575",
+          "constant-576",
+          "constant-577",
+          "constant-578",
+          "constant-579",
+          "constant-58",
+          "constant-580",
+          "constant-581",
+          "constant-582",
+          "constant-583",
+          "constant-584",
+          "constant-585",
+          "constant-586",
+          "constant-587",
+          "constant-588",
+          "constant-589",
+          "constant-59",
+          "constant-590",
+          "constant-591",
+          "constant-592",
+          "constant-593",
+          "constant-594",
+          "constant-595",
+          "constant-596",
+          "constant-597",
+          "constant-598",
+          "constant-599",
+          "constant-60",
+          "constant-600",
+          "constant-601",
+          "constant-602",
+          "constant-603",
+          "constant-604",
+          "constant-605",
+          "constant-606",
+          "constant-607",
+          "constant-608",
+          "constant-609",
+          "constant-61",
+          "constant-610",
+          "constant-611",
+          "constant-612",
+          "constant-613",
+          "constant-614",
+          "constant-615",
+          "constant-616",
+          "constant-617",
+          "constant-618",
+          "constant-619",
+          "constant-62",
+          "constant-620",
+          "constant-621",
+          "constant-622",
+          "constant-623",
+          "constant-624",
+          "constant-625",
+          "constant-626",
+          "constant-627",
+          "constant-628",
+          "constant-629",
+          "constant-63",
+          "constant-630",
+          "constant-631",
+          "constant-632",
+          "constant-633",
+          "constant-634",
+          "constant-635",
+          "constant-636",
+          "constant-637",
+          "constant-638",
+          "constant-639",
+          "constant-64",
+          "constant-640",
+          "constant-641",
+          "constant-642",
+          "constant-643",
+          "constant-644",
+          "constant-645",
+          "constant-646",
+          "constant-647",
+          "constant-648",
+          "constant-649",
+          "constant-65",
+          "constant-650",
+          "constant-651",
+          "constant-652",
+          "constant-653",
+          "constant-654",
+          "constant-655",
+          "constant-656",
+          "constant-657",
+          "constant-658",
+          "constant-659",
+          "constant-66",
+          "constant-660",
+          "constant-661",
+          "constant-662",
+          "constant-663",
+          "constant-664",
+          "constant-665",
+          "constant-666",
+          "constant-667",
+          "constant-668",
+          "constant-669",
+          "constant-67",
+          "constant-670",
+          "constant-671",
+          "constant-672",
+          "constant-673",
+          "constant-674",
+          "constant-675",
+          "constant-676",
+          "constant-677",
+          "constant-678",
+          "constant-679",
+          "constant-68",
+          "constant-680",
+          "constant-681",
+          "constant-682",
+          "constant-683",
+          "constant-684",
+          "constant-685",
+          "constant-686",
+          "constant-687",
+          "constant-688",
+          "constant-689",
+          "constant-69",
+          "constant-690",
+          "constant-691",
+          "constant-692",
+          "constant-693",
+          "constant-694",
+          "constant-695",
+          "constant-696",
+          "constant-697",
+          "constant-698",
+          "constant-699",
+          "constant-70",
+          "constant-700",
+          "constant-701",
+          "constant-702",
+          "constant-703",
+          "constant-704",
+          "constant-705",
+          "constant-706",
+          "constant-707",
+          "constant-708",
+          "constant-709",
+          "constant-71",
+          "constant-710",
+          "constant-711",
+          "constant-712",
+          "constant-713",
+          "constant-714",
+          "constant-715",
+          "constant-716",
+          "constant-717",
+          "constant-718",
+          "constant-719",
+          "constant-72",
+          "constant-720",
+          "constant-721",
+          "constant-722",
+          "constant-723",
+          "constant-724",
+          "constant-725",
+          "constant-726",
+          "constant-727",
+          "constant-728",
+          "constant-729",
+          "constant-73",
+          "constant-730",
+          "constant-731",
+          "constant-732",
+          "constant-733",
+          "constant-734",
+          "constant-735",
+          "constant-736",
+          "constant-737",
+          "constant-738",
+          "constant-739",
+          "constant-74",
+          "constant-740",
+          "constant-741",
+          "constant-742",
+          "constant-743",
+          "constant-744",
+          "constant-745",
+          "constant-746",
+          "constant-747",
+          "constant-748",
+          "constant-749",
+          "constant-75",
+          "constant-750",
+          "constant-751",
+          "constant-752",
+          "constant-753",
+          "constant-754",
+          "constant-755",
+          "constant-756",
+          "constant-757",
+          "constant-758",
+          "constant-759",
+          "constant-76",
+          "constant-760",
+          "constant-761",
+          "constant-762",
+          "constant-763",
+          "constant-764",
+          "constant-765",
+          "constant-766",
+          "constant-767",
+          "constant-768",
+          "constant-769",
+          "constant-77",
+          "constant-770",
+          "constant-771",
+          "constant-772",
+          "constant-773",
+          "constant-774",
+          "constant-775",
+          "constant-776",
+          "constant-777",
+          "constant-778",
+          "constant-779",
+          "constant-78",
+          "constant-780",
+          "constant-781",
+          "constant-782",
+          "constant-783",
+          "constant-784",
+          "constant-785",
+          "constant-786",
+          "constant-787",
+          "constant-788",
+          "constant-789",
+          "constant-79",
+          "constant-790",
+          "constant-791",
+          "constant-792",
+          "constant-793",
+          "constant-794",
+          "constant-795",
+          "constant-796",
+          "constant-797",
+          "constant-798",
+          "constant-799",
+          "constant-80",
+          "constant-800",
+          "constant-801",
+          "constant-802",
+          "constant-803",
+          "constant-804",
+          "constant-805",
+          "constant-806",
+          "constant-807",
+          "constant-808",
+          "constant-809",
+          "constant-81",
+          "constant-810",
+          "constant-811",
+          "constant-812",
+          "constant-813",
+          "constant-814",
+          "constant-815",
+          "constant-816",
+          "constant-817",
+          "constant-818",
+          "constant-819",
+          "constant-82",
+          "constant-820",
+          "constant-821",
+          "constant-822",
+          "constant-823",
+          "constant-824",
+          "constant-825",
+          "constant-826",
+          "constant-827",
+          "constant-828",
+          "constant-829",
+          "constant-83",
+          "constant-830",
+          "constant-831",
+          "constant-832",
+          "constant-833",
+          "constant-834",
+          "constant-835",
+          "constant-836",
+          "constant-837",
+          "constant-838",
+          "constant-839",
+          "constant-84",
+          "constant-840",
+          "constant-841",
+          "constant-842",
+          "constant-843",
+          "constant-844",
+          "constant-845",
+          "constant-846",
+          "constant-847",
+          "constant-848",
+          "constant-849",
+          "constant-85",
+          "constant-850",
+          "constant-851",
+          "constant-852",
+          "constant-853",
+          "constant-854",
+          "constant-855",
+          "constant-856",
+          "constant-857",
+          "constant-858",
+          "constant-859",
+          "constant-86",
+          "constant-860",
+          "constant-861",
+          "constant-862",
+          "constant-863",
+          "constant-864",
+          "constant-865",
+          "constant-866",
+          "constant-867",
+          "constant-868",
+          "constant-869",
+          "constant-87",
+          "constant-870",
+          "constant-871",
+          "constant-872",
+          "constant-873",
+          "constant-874",
+          "constant-875",
+          "constant-876",
+          "constant-877",
+          "constant-878",
+          "constant-879",
+          "constant-88",
+          "constant-880",
+          "constant-881",
+          "constant-882",
+          "constant-883",
+          "constant-884",
+          "constant-885",
+          "constant-886",
+          "constant-887",
+          "constant-888",
+          "constant-889",
+          "constant-89",
+          "constant-890",
+          "constant-891",
+          "constant-892",
+          "constant-893",
+          "constant-894",
+          "constant-895",
+          "constant-896",
+          "constant-897",
+          "constant-898",
+          "constant-899",
+          "constant-90",
+          "constant-900",
+          "constant-901",
+          "constant-902",
+          "constant-903",
+          "constant-904",
+          "constant-905",
+          "constant-906",
+          "constant-907",
+          "constant-908",
+          "constant-909",
+          "constant-91",
+          "constant-910",
+          "constant-911",
+          "constant-912",
+          "constant-913",
+          "constant-914",
+          "constant-915",
+          "constant-916",
+          "constant-917",
+          "constant-918",
+          "constant-919",
+          "constant-92",
+          "constant-920",
+          "constant-921",
+          "constant-922",
+          "constant-923",
+          "constant-924",
+          "constant-925",
+          "constant-926",
+          "constant-927",
+          "constant-928",
+          "constant-929",
+          "constant-93",
+          "constant-930",
+          "constant-931",
+          "constant-932",
+          "constant-933",
+          "constant-934",
+          "constant-935",
+          "constant-936",
+          "constant-937",
+          "constant-938",
+          "constant-939",
+          "constant-94",
+          "constant-940",
+          "constant-941",
+          "constant-942",
+          "constant-943",
+          "constant-944",
+          "constant-945",
+          "constant-946",
+          "constant-947",
+          "constant-948",
+          "constant-949",
+          "constant-95",
+          "constant-950",
+          "constant-951",
+          "constant-952",
+          "constant-953",
+          "constant-954",
+          "constant-955",
+          "constant-956",
+          "constant-957",
+          "constant-958",
+          "constant-959",
+          "constant-96",
+          "constant-97",
+          "constant-98",
+          "constant-99"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "latencies": {
+        "mean_ttft_s": {
+          "static": 0.024786876859394624,
+          "elastic": 0.02567229193916963,
+          "elastic_minus_static": 0.0008854150797750066,
+          "relative_percent": 3.572112310871556
+        },
+        "mean_tpot_s": {
+          "static": 0.015487717700207954,
+          "elastic": 0.016047708058529325,
+          "elastic_minus_static": 0.0005599903583213706,
+          "relative_percent": 3.6157061302444227
+        }
+      },
+      "peak_physical_gpu_gib_during_offering": {
+        "static": 10.1689453125,
+        "elastic": 5.0869140625
+      },
+      "interpretation": "Single runs; saturated cases mix queueing, capacity and allocator effects; native static/elastic budgets differ"
+    },
+    {
+      "rate": 20,
+      "static_case": "l4-fig14-constant-static-084",
+      "elastic_case": "l4-fig14-constant-elastic-093",
+      "materialized_plan_sha256": "5257bace51e3a8c5b0f0530fbe269ac6b3c2647bbbf0eb2f0019668f99c638a1",
+      "request_sha256": {
+        "static": "bd5db061d3dab14ab3eaff577120b1bcdeaa0a8aabec016f2a1484f83ee0be84",
+        "elastic": "ad7d1152018a8db59e3cbaaa94dd4c373f8235a7b189129f37b4cfa19e098ea5"
+      },
+      "sources": {
+        "static": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-static-084",
+        "elastic": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig14-constant-elastic-093"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 1200,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "constant-1",
+          "constant-1170",
+          "constant-1172",
+          "constant-1174",
+          "constant-1176",
+          "constant-1182",
+          "constant-1183",
+          "constant-1185",
+          "constant-1186",
+          "constant-1187",
+          "constant-1188",
+          "constant-1190",
+          "constant-1191",
+          "constant-1194",
+          "constant-1195",
+          "constant-1197",
+          "constant-1198",
+          "constant-1199",
+          "constant-28",
+          "constant-8",
+          "constant-9"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "latencies": {
+        "mean_ttft_s": {
+          "static": 0.02516854452003675,
+          "elastic": 0.02580208977463523,
+          "elastic_minus_static": 0.0006335452545984804,
+          "relative_percent": 2.5172105367241793
+        },
+        "mean_tpot_s": {
+          "static": 0.01673323454506441,
+          "elastic": 0.017159603586972855,
+          "elastic_minus_static": 0.0004263690419084448,
+          "relative_percent": 2.5480372055993517
+        }
+      },
+      "peak_physical_gpu_gib_during_offering": {
+        "static": 10.1767578125,
+        "elastic": 5.1337890625
       },
       "interpretation": "Single runs; saturated cases mix queueing, capacity and allocator effects; native static/elastic budgets differ"
     }
