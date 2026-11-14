@@ -1,0 +1,20 @@
+{
+  "checked_utc": "2026-11-14T19:37:02.115321+00:00",
+  "instance_id": "i-02f10a79e2c03b002",
+  "state": "activation_resumed",
+  "original_slo_trials_completed": 5,
+  "planned_inference_trials": 102,
+  "failure": "First activation had no alignment adapter; SmolLM 384-byte KV cells do not divide native 2 MiB slabs. No measurements were produced before this failure.",
+  "failed_evidence": "failures/activation-native-unaligned-20261114",
+  "repair_commit": "6c77efe",
+  "bundle_sha256": "6e63f8fe934654b586ead2a202bf41ea3e5928c27127444880021cbd9ee59627",
+  "repair_scope": "Activation only: same validated three-page alignment adapter as inference; actual model weights, no ballast. Adapter included in timing.",
+  "shared_inference_source_hashes": "Verified identical to every completed original-SLO trial for native_memory, native_cancel, replay, runtime, instrumentation, controlled, configure, metrics, native_preemption",
+  "cpu_tests_passed": 86,
+  "gpu_verification": "At least eight fresh startups completed: five SmolLM2-135M and three Qwen2.5-0.5B; service active",
+  "deployment_command": "bee414f5-546f-4cfd-be08-9a4e516af401",
+  "verification_command": "03f7ba9a-bfc7-4715-9ed6-6bfecf25c773",
+  "deadline_utc": "2026-11-15T01:53:51Z",
+  "budget_extended": false,
+  "new_instance_launched": false
+}
