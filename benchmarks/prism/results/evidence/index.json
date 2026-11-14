@@ -609,7 +609,7 @@
       "archive": "l4-fig06-memory-elastic-088.tar.gz",
       "archive_sha256": "7d954ef31b1a77dc0463a75abc45ffe88bed23b9b3efeb98f6b61f7895c205c6",
       "archive_bytes": 367038,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig06-memory-elastic-088",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig06-memory-elastic-088",
       "request_sha256": "7ea161f674ea698ebe21209deb765f123816e2822ffcbc54ae0f185f9a23fc7b",
       "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
       "offered": 120,
@@ -694,7 +694,7 @@
       "archive": "l4-fig06-memory-static-079.tar.gz",
       "archive_sha256": "3e9e8ce6a24561914c47a0acc1e8ce732e3593f53a05a4cc3a2f41200ca4b6ff",
       "archive_bytes": 355601,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig06-memory-static-079",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig06-memory-static-079",
       "request_sha256": "e5f334caee217f71260baeaf74a12f7834d2fa97efd082c22948ca410f7ef291",
       "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
       "offered": 120,
@@ -775,11 +775,96 @@
       }
     },
     {
+      "case": "l4-fig07-global-on-prism-068",
+      "archive": "l4-fig07-global-on-prism-068.tar.gz",
+      "archive_sha256": "3583b398466f02148405405f7d221842aad77e73ec3a5c212edea062c2a1c442",
+      "archive_bytes": 4406613,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig07-global-on-prism-068",
+      "request_sha256": "98674ba55c42ec72a0d872e94dfd80ea844e8b13b5d6f11187541259b3babd68",
+      "materialized_plan_sha256": "100ff6cc9d3400c94b54e6826a024409b1cb4d35bec81b44f9eed4f95a97b4d6",
+      "offered": 3498,
+      "successful": 3131,
+      "files": {
+        "case.json": {
+          "bytes": 550,
+          "sha256": "e8422e4c17f9285f538e74d18f567b0b8f9b2671a300f9bc4999a643d79d3244"
+        },
+        "controlled-spec.json": {
+          "bytes": 6548,
+          "sha256": "6b19e74b88cb1a1e4dc5ea9b605c019c3bb96266e0c17b7db8bd20e7b44dd3ea"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 3989008,
+          "sha256": "ce16bffcf1ddf1990c6eaa861b964dc8666b202a699b10eecac870ae83337ca7"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "2033651b0a99f4daf8830d2cf1181ac750a90da74410cd4557c401a323d135d9"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 8012165,
+          "sha256": "61f932b03637b52639c718a08f0dbc4535755d43de3574df31e8f5fc1dfb490d"
+        },
+        "memory.jsonl": {
+          "bytes": 182849,
+          "sha256": "7e0f476be003dcb5c9c242b233d4c729947a857c953b5fc69e42107f2dc85c5a"
+        },
+        "models.json": {
+          "bytes": 2007,
+          "sha256": "6e534b7a56d358f15c0502ddc69fa717c816980dfd38ec1dec4a7c879cc37c58"
+        },
+        "plan.jsonl": {
+          "bytes": 4061496,
+          "sha256": "074779c6258fa86201418c689b03dbe05e5b35ec5cf088f94f97f33f2789edba"
+        },
+        "plan.meta.json": {
+          "bytes": 1919,
+          "sha256": "afbea597886bc52a16e2b8999e8441bbbc9b33d7a1caf811d937263e34031f53"
+        },
+        "process-cleanup.json": {
+          "bytes": 134,
+          "sha256": "7e603533fa365ac3212c62d721befcd28c76219736147eef4243a92d9db238a3"
+        },
+        "requests.jsonl": {
+          "bytes": 21810655,
+          "sha256": "98674ba55c42ec72a0d872e94dfd80ea844e8b13b5d6f11187541259b3babd68"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "d6089d59163bc790cad8c3c488dd988bfa9e8ec9d2a18138bb7847705197972c"
+        },
+        "runtime-env.json": {
+          "bytes": 543,
+          "sha256": "f6753d248a600f4a974df141569f83d7dba25b4b0f5fc7c8e619a941798aead0"
+        },
+        "server-command.json": {
+          "bytes": 812,
+          "sha256": "a2a56a26c51fd77bf050509dc1b5b5f45e85dc9d0a9b7ff795a3304313809304"
+        },
+        "server.log": {
+          "bytes": 2037095,
+          "sha256": "86617fd050bd917d06c1c964b7f2e3184c8e11840b3f4e70f4864d35a5335a7b"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "2c39409114815e96d8cbb6fdb0c5541f9ccad1d061e0d1f1fc1822dd660bc712"
+        },
+        "summary.json": {
+          "bytes": 3559,
+          "sha256": "51990b01bd9b8f427b09fa95ea6e8564ec409d0d8070df5a328eeb0c7e1b41e6"
+        }
+      }
+    },
+    {
       "case": "l4-fig08-arbitration-elastic-097",
       "archive": "l4-fig08-arbitration-elastic-097.tar.gz",
       "archive_sha256": "13d2bfeaaa6edae916e63f455957c82552e3bb83ab1bfef719f3743dfdb09812",
       "archive_bytes": 396966,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-elastic-097",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-elastic-097",
       "request_sha256": "7f69d02ac8274e80e6d9fc1bb6e72fd1edf3ce1cf33ab6d7b01c7d04a3330694",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -864,7 +949,7 @@
       "archive": "l4-fig08-arbitration-elastic-098.tar.gz",
       "archive_sha256": "78cd5150350db2b7301555e5602bcda12608675e95141bc0de6599a186ae9832",
       "archive_bytes": 393835,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-elastic-098",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-elastic-098",
       "request_sha256": "a485db92ffd3ff8129b650b8fe07226bae3b6286e39d85c335aaeef11f83980e",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -949,7 +1034,7 @@
       "archive": "l4-fig08-arbitration-elastic-099.tar.gz",
       "archive_sha256": "fc915cb42d612441f30428e69be563c976221ca4de47c60848a7bd4e5acbab19",
       "archive_bytes": 395966,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-elastic-099",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-elastic-099",
       "request_sha256": "49bf3c0981050ad3b4557bc93948bb963d3804aff34591015f67d7d40a62003e",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1034,7 +1119,7 @@
       "archive": "l4-fig08-arbitration-elastic-100.tar.gz",
       "archive_sha256": "7d29403b081e078d5c23d931b1c8728e43de72715d1cc991655502eefaa375d7",
       "archive_bytes": 394628,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-elastic-100",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-elastic-100",
       "request_sha256": "40dc84dc1be0283e3e4a844a722d831fb6f0b79e98ee18a75de5117bae548882",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1119,7 +1204,7 @@
       "archive": "l4-fig08-arbitration-elastic-101.tar.gz",
       "archive_sha256": "1d10d197151804205cad52c5629b71880c0bb69ae21ad8b75c0627739b4a5160",
       "archive_bytes": 394458,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-elastic-101",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-elastic-101",
       "request_sha256": "6b63bec32bd56fc34ff0f0737d027a1e1f52ee8dd4ae86cd99dc7a9556547ff1",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1204,7 +1289,7 @@
       "archive": "l4-fig08-arbitration-local-102.tar.gz",
       "archive_sha256": "cbfd17cc361ca5fc81312aedd25b23fba79a0bab236ec1f9131f249b5bcbcf0c",
       "archive_bytes": 427395,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-local-102",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-local-102",
       "request_sha256": "8960fc3b31314fc6f164340100ebdb301df21fc55c925e10e6ec549f740d014a",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1289,7 +1374,7 @@
       "archive": "l4-fig08-arbitration-local-103.tar.gz",
       "archive_sha256": "421e045519244bcdc2d2b8b2df18f248892e97e3fae96860a0d43006ed7f5931",
       "archive_bytes": 427562,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-local-103",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-local-103",
       "request_sha256": "5e04bb165f8d756b7f603fa57c407968e4168170134aae921e3134d3fd29a2aa",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1374,7 +1459,7 @@
       "archive": "l4-fig08-arbitration-local-104.tar.gz",
       "archive_sha256": "c6a8d3c5c372fd22a6fb6f14791c83cc71f0aec306f978d38c19d19243b18c86",
       "archive_bytes": 426154,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-local-104",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-local-104",
       "request_sha256": "3704eede359b3f2789e56b01e74a5f65d71cfbc4a26f56d284e2f6acf74a9ea3",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1459,7 +1544,7 @@
       "archive": "l4-fig08-arbitration-local-105.tar.gz",
       "archive_sha256": "d2caaa6e5147428ecb2acdf4e603d9539bb426d45708606bf740d4a0543ec84d",
       "archive_bytes": 426810,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-local-105",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-local-105",
       "request_sha256": "61d442eab18f9b6cf34fbdd3fe567df6dbbe3006f00d00d3f08bd3d9c5e8a1a2",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1544,7 +1629,7 @@
       "archive": "l4-fig08-arbitration-local-106.tar.gz",
       "archive_sha256": "10030cdd16041b0fbfffe9527505de1dc16476cc293fdc8157e37437790aa971",
       "archive_bytes": 427356,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig08-arbitration-local-106",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig08-arbitration-local-106",
       "request_sha256": "68431e11cc5dd465c50b0f6388c79a43dae811cfaa88639258d66f167fb7a2ae",
       "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
       "offered": 512,
@@ -1629,7 +1714,7 @@
       "archive": "l4-fig14-constant-elastic-089.tar.gz",
       "archive_sha256": "5a046daf09b6dd607fd21db9d77ba9d161207039e5431e80ade50f4f3e126c6b",
       "archive_bytes": 213282,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-089",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-089",
       "request_sha256": "5c8a6d54398cdb23b890d2781d026e4a10b88a25fce997c821ad1e5bafb13738",
       "materialized_plan_sha256": "b597b2ce7e8dbb85d56b84f1855850c9f2b4ba4d790cc187d2ecb35cf5a5ee2a",
       "offered": 240,
@@ -1710,7 +1795,7 @@
       "archive": "l4-fig14-constant-elastic-090.tar.gz",
       "archive_sha256": "05a27838b8763857f5c02d28ae7224a5bc95f96b58deb81e873de9ad35c03dec",
       "archive_bytes": 367566,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-090",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-090",
       "request_sha256": "ec5d786096284755ab009c922eb18921292403afd5294430c8534c82b5e60b27",
       "materialized_plan_sha256": "501aea0f9d2c0d528d167c3e5671cab0692aeb5f979c10278af6f8bc22bf5633",
       "offered": 480,
@@ -1791,7 +1876,7 @@
       "archive": "l4-fig14-constant-elastic-091.tar.gz",
       "archive_sha256": "62fd630a2a91b5e7ebf9173df1172d1a992a8e9c8963d94e266f2cd41f7c0aa1",
       "archive_bytes": 526000,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-091",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-091",
       "request_sha256": "766c3477de8aebac3724d438746c98e7b1ef16dc775d67a04160a0007b411df8",
       "materialized_plan_sha256": "7228e22b72440b502b04ac58b59b58811940773cbf4b8c7041d683f05ae097f4",
       "offered": 720,
@@ -1872,7 +1957,7 @@
       "archive": "l4-fig14-constant-elastic-092.tar.gz",
       "archive_sha256": "891e88e296d00533c0a4adde6e435c4e10499ee55c0773ce393e0a381f2caa8a",
       "archive_bytes": 679344,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-092",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-092",
       "request_sha256": "16aed1069ac787a43714e9f065f451ce2f1d348fb8158787d6635cefe8ff684c",
       "materialized_plan_sha256": "0cc8b5e9bc754416eb98027a23dd69d8cea98d90955eaf8430e25abf0ec8e357",
       "offered": 960,
@@ -1953,7 +2038,7 @@
       "archive": "l4-fig14-constant-elastic-093.tar.gz",
       "archive_sha256": "457f4e0532bc436d26fb78b527b64958b47e462ef1d16837f806bbcfbceb7f9e",
       "archive_bytes": 741935,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-093",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-093",
       "request_sha256": "a6dbcd1ef2c510373c2ea32cb834ebc5be36dc02265cd7b3d5910da577c8e445",
       "materialized_plan_sha256": "a23dd4b19440fa5d45d91c45ed96f85ca6ba6c7d7608f041051f5fc545684b7d",
       "offered": 1200,
@@ -2034,7 +2119,7 @@
       "archive": "l4-fig14-constant-elastic-094.tar.gz",
       "archive_sha256": "61c6d0011d7d0e59cd7a33e4c8bae7b2f4e6be300578220430130e43a7e1389e",
       "archive_bytes": 767133,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-094",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-094",
       "request_sha256": "48c920c16bf45ae3eadae4eeb0b99365f7fd6249c8ee4539dcf97eef97044b36",
       "materialized_plan_sha256": "e447ab84564776a52e7075d40c36cf6f00dd010bfd210194410e492b5fabb777",
       "offered": 1440,
@@ -2115,7 +2200,7 @@
       "archive": "l4-fig14-constant-elastic-095.tar.gz",
       "archive_sha256": "4649d4ee44f1079b2b1d04ae1a1daf723243af9818809ce44b715bdaa54174d7",
       "archive_bytes": 798683,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-095",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-095",
       "request_sha256": "9f25d005c7ba696adb59694ff2690922ee818f6e84fa46d947f343a6508c06f5",
       "materialized_plan_sha256": "e52a4a8b2cddcba2e44f2906e0f81a0110f914991107e62b3e4283c889a5ad13",
       "offered": 1680,
@@ -2196,7 +2281,7 @@
       "archive": "l4-fig14-constant-elastic-096.tar.gz",
       "archive_sha256": "010fc3fa14a39195d3bc65727382a53e5073119c12f544db8ea3cc2c9ef151a7",
       "archive_bytes": 822033,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-elastic-096",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-elastic-096",
       "request_sha256": "58ed28b1e3915a998711a5fa57fd04daf8ee6a42617f4fb243e287c39fb582b9",
       "materialized_plan_sha256": "12ff1548f7de9dffcea6787134201f21a3e823c85edc4d041e24db401d2d3906",
       "offered": 1920,
@@ -2277,7 +2362,7 @@
       "archive": "l4-fig14-constant-static-080.tar.gz",
       "archive_sha256": "1ff08a34fba4f6f84021faa3af8f8b628de8a7d406c8fce52441cbffebd366ba",
       "archive_bytes": 212570,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-080",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-080",
       "request_sha256": "3c7bf09459290d79fc8d7775a88f3679d53e41f3a25f1c9431747ed35ed4419c",
       "materialized_plan_sha256": "b597b2ce7e8dbb85d56b84f1855850c9f2b4ba4d790cc187d2ecb35cf5a5ee2a",
       "offered": 240,
@@ -2358,7 +2443,7 @@
       "archive": "l4-fig14-constant-static-081.tar.gz",
       "archive_sha256": "d60732f1abdce2ad37190f1b50935c0d3f35e785abf6de7d752e96b32d6e88c8",
       "archive_bytes": 364853,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-081",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-081",
       "request_sha256": "8f63adf56a623c330b1fdb0a64837e5257a2b2707093218122fcb0fd0bd2b62f",
       "materialized_plan_sha256": "501aea0f9d2c0d528d167c3e5671cab0692aeb5f979c10278af6f8bc22bf5633",
       "offered": 480,
@@ -2439,7 +2524,7 @@
       "archive": "l4-fig14-constant-static-082.tar.gz",
       "archive_sha256": "f83158ca4b165abd22e4871258bf94bb1cade016478de2f63bec76f1aabd52bd",
       "archive_bytes": 522781,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-082",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-082",
       "request_sha256": "f36597beb0e1d080fbfc4a21e57d9689344ac84f27435af4d785576dad58dd6f",
       "materialized_plan_sha256": "7228e22b72440b502b04ac58b59b58811940773cbf4b8c7041d683f05ae097f4",
       "offered": 720,
@@ -2520,7 +2605,7 @@
       "archive": "l4-fig14-constant-static-083.tar.gz",
       "archive_sha256": "f13498f0d0f0fedb67ab8d0c8248419b3747e15a42a05d4374d0e151a64eb999",
       "archive_bytes": 667388,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-083",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-083",
       "request_sha256": "1941aa76c23d744a61de58409fdfd6c88536af8f1ec4011c995811959cf64d04",
       "materialized_plan_sha256": "0cc8b5e9bc754416eb98027a23dd69d8cea98d90955eaf8430e25abf0ec8e357",
       "offered": 960,
@@ -2601,7 +2686,7 @@
       "archive": "l4-fig14-constant-static-084.tar.gz",
       "archive_sha256": "f6d1593a9af34d8ad0693d916310fb5c983c1ff83fa10a29e4e374f39dc509f0",
       "archive_bytes": 750888,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-084",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-084",
       "request_sha256": "294922c59dd9e433031b928c46ed0e01a8e05e9275fba386108c1f97967c9e69",
       "materialized_plan_sha256": "a23dd4b19440fa5d45d91c45ed96f85ca6ba6c7d7608f041051f5fc545684b7d",
       "offered": 1200,
@@ -2682,7 +2767,7 @@
       "archive": "l4-fig14-constant-static-085.tar.gz",
       "archive_sha256": "e8d031f55b317e7417aab4aa34c6dfede25a3cf182f855130eae19d9fe03b0a3",
       "archive_bytes": 814978,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-085",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-085",
       "request_sha256": "0b0c2502b293998248e1ecd158c910e93f42f19e4de74d42cecd4e44eeb85d5f",
       "materialized_plan_sha256": "e447ab84564776a52e7075d40c36cf6f00dd010bfd210194410e492b5fabb777",
       "offered": 1440,
@@ -2763,7 +2848,7 @@
       "archive": "l4-fig14-constant-static-086.tar.gz",
       "archive_sha256": "947d5ad1bef5daec7754dfef9cb75ee6759cedf74209dd48818e756bcb783669",
       "archive_bytes": 824411,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-086",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-086",
       "request_sha256": "f10fb7a2ab490197100c6563a011a8c767721f643b323d345b0369605473f97d",
       "materialized_plan_sha256": "e52a4a8b2cddcba2e44f2906e0f81a0110f914991107e62b3e4283c889a5ad13",
       "offered": 1680,
@@ -2844,7 +2929,7 @@
       "archive": "l4-fig14-constant-static-087.tar.gz",
       "archive_sha256": "c2cf307165f489beec45606f1820de613e50ecb1561fb853f997d6d7e975794a",
       "archive_bytes": 821611,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/l4-figures/l4-fig14-constant-static-087",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig14-constant-static-087",
       "request_sha256": "15583818c6f8ecd0d9de6f3f880043f8a458e8ca5cbca7b82e6da9e2156fb08e",
       "materialized_plan_sha256": "12ff1548f7de9dffcea6787134201f21a3e823c85edc4d041e24db401d2d3906",
       "offered": 1920,
@@ -2921,11 +3006,274 @@
       }
     },
     {
+      "case": "l4-fig15-window-prism-076",
+      "archive": "l4-fig15-window-prism-076.tar.gz",
+      "archive_sha256": "9a6faee8f397c3cb1b68268cc2c4ab4fcb6dba04d6f331e6f72dbc7ded8d3ab7",
+      "archive_bytes": 4460733,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/l4-figures/l4-fig15-window-prism-076",
+      "request_sha256": "5972d10bdc4a2436bc6ded8f12f19083c4255864a41d66ffff068aa1504d2083",
+      "materialized_plan_sha256": "100ff6cc9d3400c94b54e6826a024409b1cb4d35bec81b44f9eed4f95a97b4d6",
+      "offered": 3498,
+      "successful": 3233,
+      "files": {
+        "case.json": {
+          "bytes": 546,
+          "sha256": "91798ed11587ffb9952f0dc3c388cae3ecf8e43012b7cb8ffa5955a1190cbee5"
+        },
+        "controlled-spec.json": {
+          "bytes": 6548,
+          "sha256": "6b19e74b88cb1a1e4dc5ea9b605c019c3bb96266e0c17b7db8bd20e7b44dd3ea"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 3810344,
+          "sha256": "4163c9af539cf00e73af36ddc96f0a76b4a0545ee5d161850ad4e04887f76163"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "2033651b0a99f4daf8830d2cf1181ac750a90da74410cd4557c401a323d135d9"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 8012165,
+          "sha256": "61f932b03637b52639c718a08f0dbc4535755d43de3574df31e8f5fc1dfb490d"
+        },
+        "memory.jsonl": {
+          "bytes": 181862,
+          "sha256": "7d67bcf956b6a59cce8806739e4be7c8375c3df42e67bc06d1691236833e63bc"
+        },
+        "models.json": {
+          "bytes": 2013,
+          "sha256": "88ff302169cd53d387ad44f01566b586744dd1995cf38a76ea3e8660fcf7fbb0"
+        },
+        "plan.jsonl": {
+          "bytes": 4061496,
+          "sha256": "074779c6258fa86201418c689b03dbe05e5b35ec5cf088f94f97f33f2789edba"
+        },
+        "plan.meta.json": {
+          "bytes": 1919,
+          "sha256": "afbea597886bc52a16e2b8999e8441bbbc9b33d7a1caf811d937263e34031f53"
+        },
+        "process-cleanup.json": {
+          "bytes": 134,
+          "sha256": "9497dd041ce58624102e214076d5502a43dd95eedff88a9ba24a2d9a93536834"
+        },
+        "requests.jsonl": {
+          "bytes": 22597229,
+          "sha256": "5972d10bdc4a2436bc6ded8f12f19083c4255864a41d66ffff068aa1504d2083"
+        },
+        "requests.replay.json": {
+          "bytes": 2124,
+          "sha256": "a5b6ed8f2831a02e6467ea31a3905754a56049eb29d0fcd68e797d98a81148cc"
+        },
+        "runtime-env.json": {
+          "bytes": 531,
+          "sha256": "2bbb81672e9d88e8358be38a6c0147a410fc89c6f5110f813a5d379749eb8d4b"
+        },
+        "server-command.json": {
+          "bytes": 809,
+          "sha256": "7c7324c93f6aa5fda7378072acb6a4980e2d23399fad2d618bc45e47da70b5cc"
+        },
+        "server.log": {
+          "bytes": 1872167,
+          "sha256": "23727916977d4bc040f61e38253ceba18a1175f9a53724f9c96ab2e876d7259a"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "cc38be4fb98e94808a7b5a3c426695fb9f9159b2cae12a379f7c96368b2baede"
+        },
+        "summary.json": {
+          "bytes": 3558,
+          "sha256": "e1d32bcbe1129b43823966fd08afe743af9c1f35288c617fa3fbfea61f8e3954"
+        }
+      }
+    },
+    {
+      "case": "muxserve-port-s1-r0",
+      "archive": "muxserve-port-s1-r0.tar.gz",
+      "archive_sha256": "598960538efdde8842b5dd403e2c345909c4ad3fa342c90cc092fac7e38c71db",
+      "archive_bytes": 2369096,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/baseline-full/muxserve-port-s1-r0",
+      "request_sha256": "fdc00d7ce283b627a39d624621ee75cc211930d8af801f8da715a2a727751780",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "baseline-method.json": {
+          "bytes": 149,
+          "sha256": "87d868f2e8fc0e810afb73fa03eb2681342e8979a674bad5dae39e82b27e8ea9"
+        },
+        "case.json": {
+          "bytes": 548,
+          "sha256": "a300ada3520e0fad00b35bd16804a40bac2e0abe6d1f6fa622c0d0f607d4b605"
+        },
+        "controlled-spec.json": {
+          "bytes": 6591,
+          "sha256": "d6a4bd8625db98999dfba919ea47ddae3d31905eb032155af5930a56d9c9f300"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 12697281,
+          "sha256": "b716cba19eb3522b4f92a0f89ce2d63690dbb9db788611170cd101b1fc27b3f9"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 596108,
+          "sha256": "774dec37c24567a190daae5760c5de14e0d9be8e0aa871529dcbae5d905b78ce"
+        },
+        "models.json": {
+          "bytes": 2007,
+          "sha256": "74237ce9ca6773261c5ca643685fde35069acaf21cdbb0eba2feef2e474d0233"
+        },
+        "mps-live-clients.json": {
+          "bytes": 225,
+          "sha256": "e8d6d7f9b6d69546f5a82f6208b24dd733cbfa0c82b128161748deecd8b603c3"
+        },
+        "mps.json": {
+          "bytes": 224,
+          "sha256": "baf7e2bfc1b40de9db480f2d1bfc0c3f61b3109a3ea6cd0cf5bd06da5e1e1fe8"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 2008,
+          "sha256": "568214acf044ff2340e31fdbd7a412193efa4c71e6139eafc3f276038b9fa79e"
+        },
+        "requests.jsonl": {
+          "bytes": 5164947,
+          "sha256": "fdc00d7ce283b627a39d624621ee75cc211930d8af801f8da715a2a727751780"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "0af70edbab1ad6a2bcf3b2eb87ae22817ca929d9712e2465bbb5db7ac73f6613"
+        },
+        "runtime-env.json": {
+          "bytes": 731,
+          "sha256": "6b11e1cc2d4eccf1fdd7875d730122747c5bd37446eed2142763c713d6340657"
+        },
+        "server-command.json": {
+          "bytes": 624,
+          "sha256": "c52a1ce41fda05cbc5334609e70c284baac5364ae6a3c8d7b855bc2e8f142b32"
+        },
+        "server.log": {
+          "bytes": 578703,
+          "sha256": "cff34651c6ffcca892b5500083bddd21c306d3de6359c7366a94d99853a5a6f5"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "44e05ae830758454a768e850461e429265471f23089de044a8687b26eac8abca"
+        },
+        "summary.json": {
+          "bytes": 3510,
+          "sha256": "8eedce8ab09ece3c32c6ef86e1559609d1fab77da9360e2b060f95954fbe9197"
+        }
+      }
+    },
+    {
+      "case": "qlm-port-s1-r0",
+      "archive": "qlm-port-s1-r0.tar.gz",
+      "archive_sha256": "8c805763956a7e4bc6591239a5f138c4ff6b4336ffd1128b9be7056a373b1e91",
+      "archive_bytes": 1867698,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/baseline-full/qlm-port-s1-r0",
+      "request_sha256": "9a49c4b1f35bb19e71d5ec84dddd8260eb01f6c2375bbf7f4798f6524399fa71",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 597,
+      "files": {
+        "baseline-method.json": {
+          "bytes": 160,
+          "sha256": "07a1e8e71f793ef0d4ae0d84948ca6d2ec2987f273cb4524993ec8ca5c12a175"
+        },
+        "case.json": {
+          "bytes": 538,
+          "sha256": "9f8147bbf107082492833249c9f8ba6734896fd1d0d49221beddd947530b68dd"
+        },
+        "controlled-spec.json": {
+          "bytes": 6584,
+          "sha256": "de103431a649518d0f6baf41c7f335bd03b5ef3b4626ae6fa39e4fcbb0f5577e"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 8551052,
+          "sha256": "dc23c394367a119878d0b053cbd2e6618248b4b277f519544a2c7e55f7669149"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 417964,
+          "sha256": "73054ccb6e7ed694ab263022bfae52141a6fc18e84cd6c847e8cd577ef6e41e3"
+        },
+        "models.json": {
+          "bytes": 2013,
+          "sha256": "88ff302169cd53d387ad44f01566b586744dd1995cf38a76ea3e8660fcf7fbb0"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 2008,
+          "sha256": "568214acf044ff2340e31fdbd7a412193efa4c71e6139eafc3f276038b9fa79e"
+        },
+        "requests.jsonl": {
+          "bytes": 4396968,
+          "sha256": "9a49c4b1f35bb19e71d5ec84dddd8260eb01f6c2375bbf7f4798f6524399fa71"
+        },
+        "requests.replay.json": {
+          "bytes": 2124,
+          "sha256": "5af613d76dc94f5899e914725af7bfa2787244a8c0c8b375ea1dfa72b75ae4f8"
+        },
+        "runtime-env.json": {
+          "bytes": 589,
+          "sha256": "db27b73e5fb8b8df433e943c59e15060f85ccc70708aec58283beb712981279a"
+        },
+        "server-command.json": {
+          "bytes": 801,
+          "sha256": "3ab114ef503c8d25559ccf31cbad5b7b8f43d6e498537da2fc531c93eb7a566a"
+        },
+        "server.log": {
+          "bytes": 1122269,
+          "sha256": "e9a8bad40ae7e58515ab9124e201930bfc5f17c95137df8f842b01bbca13436e"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "2785c6fa08454b0247da5d555745f92f7c767affb4b02026bbe149779f0566d1"
+        },
+        "summary.json": {
+          "bytes": 3491,
+          "sha256": "26f9c53892f9c99c093320ef7ff933f6f4eb6ce337eb4e849b9b174a49d38233"
+        }
+      }
+    },
+    {
       "case": "serverless-port-s1-r0",
       "archive": "serverless-port-s1-r0.tar.gz",
       "archive_sha256": "5870f147b097357c33e56c8df871a274e63acd7161303b958e458cb166d96794",
       "archive_bytes": 1931463,
-      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-065308/results/baseline-full/serverless-port-s1-r0",
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-072426/results/baseline-full/serverless-port-s1-r0",
       "request_sha256": "3d3f6314542a95048d56e8fdad1731750b83b284bfdbaa71a3709f270563e087",
       "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
       "offered": 678,
@@ -3006,11 +3354,6 @@
       }
     }
   ],
-  "rejected": [
-    {
-      "case": "qlm-port-s1-r0",
-      "reason": "Explicitly invalidated experiment: {\"status\":\"invalid\",\"reason\":\"Pinned frontend does not retire cancelled requests from global tracker; timed-out running IDs occupied QLM head groups while engine was idle.\",\"evidence\":\"314/678 successes; global model_1 running count 10 versus engine running/waiting zero; upstream abort_request omits controller FinishReq.\",\"action\":\"Retain this attempt and repeat after forced GPU cancellation validation.\"}\n"
-    }
-  ],
+  "rejected": [],
   "scope": "Audited live GPU case records; archives include full token IDs, timestamps, plans, SLOs, telemetry and runtime metadata. Successful accounting does not establish output parity or paper fidelity."
 }

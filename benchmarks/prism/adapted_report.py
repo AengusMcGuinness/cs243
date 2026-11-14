@@ -314,7 +314,10 @@ def render(cases,out):
             moves['Residency activations'].append((x,c['audit']['event_counts'].get('controlled_residency',0)))
         draw(axes[0],groups,'Migration threshold','Mean TTFT (ms)');draw(axes[1],moves,'Migration threshold','Activations (including startup)')
         save(fig,16,'Additional migration sensitivity — not an original paper figure')
-    time_case=next((c for c in cases if c['case']['mode']=='qlm-port' and c['meta']['duration_s']==600),None)
+    time_candidates=[c for c in cases if c['case']['mode']=='qlm-port' and c['meta']['duration_s']==600]
+    # Prefer the declared corrected driver, never the best observed performance.
+    time_case=next((c for c in time_candidates if c['audit']['controller_interval_s']==1),
+                   time_candidates[0] if time_candidates else None)
     space_case=next((c for c in cases if c['case']['mode']=='static' and c['meta']['duration_s']==600
                      and time_case and c['audit']['materialized_plan_sha256']==time_case['audit']['materialized_plan_sha256']),None)
     if time_case and space_case:
@@ -327,7 +330,7 @@ def render(cases,out):
                 t=e['wall_s']-epoch
                 if e['kind']=='paper_tokens' and 0<=t<bins*5:tokens[e['model'],int(t//5)]+=e['decode_tokens']
             groups={m:[(b*5,tokens[m,b]/5) for b in range(bins)] for m in sorted({r['model'] for r in c['plan']})}
-            draw(axes[0,col],groups,'Time (s)','Output tokens/s')
+            draw(axes[0,col],groups,'Time (s)','Engine output tokens/s\n(including cancelled work)')
             residents={};live={};cursor=0;memory=collections.defaultdict(list)
             for b in range(bins+1):
                 now=epoch+b*5

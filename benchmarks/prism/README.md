@@ -34,8 +34,12 @@ Rebuild it after updating the gallery with `python3 -m benchmarks.prism.atlas`.
 Three named-baseline ports also completed 52/52-request smoke runs. Those initial
 smokes used serial hardware profiles and drain-only QLM. They are preserved in
 [baseline-smoke-results.json](results/baseline-smoke-results.json), not substituted
-for the main comparisons. Batched hardware profiling is complete; the full baseline and figure campaigns
-are running. The [implementation audit](BASELINES.md) identifies
+for the main comparisons. Batched hardware profiling and the first full baseline
+runs are complete. MuxServe with MPS completed 678/678 requests; the time-sharing
+runs used an inherited five-second controller interval. Separate one-second
+ServerlessLLM and QLM runs are queued before Figure 5 to correct that driver
+limitation. The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
+retain the earlier results and cancellation audit. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
 
 The forced CPU-KV preemption test **passed**: a request was evicted after four
@@ -164,7 +168,7 @@ comparisons. Arrival gaps and token lengths are preserved within each window.
 | Figures | Available adaptation / limitation |
 |---|---|
 | 1 | Bundled-trace activity diagnostic; original Novita trace unavailable |
-| 2 | Matched static/QLM timelines from the full controlled comparisons, pending QLM run |
+| 2 | Full controlled static/QLM timelines; current QLM diagnostic uses the inherited five-second control interval, with the corrected one-second repeat queued |
 | 3–4 | Editable architecture and memory-ballooning redraws |
 | 5 | Five methods, independent SLO/rate/GPU sweeps; one bundled trace and eight models, not both private traces or the 18-model supply experiment |
 | 6 | Two 3B models, synthetic phase shift, common KV/throughput normalization |

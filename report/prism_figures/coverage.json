@@ -52,12 +52,12 @@
       "notes": [
         "QLM is an explicitly labelled common-backend port; elastic sharing is not relabelled as time sharing"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure02-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Figure 1(c) trace",
-        "QLM time-sharing baseline",
-        "static partition baseline",
-        "per-model memory and token events"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -270,11 +270,12 @@
         "Available-KV-at-arrival telemetry is a proxy for the paper's per-request headroom statistic",
         "Paper-v3 KVPR is implemented in the adapter; the migration threshold and smaller-model mapping are declared adaptations"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure07-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Arena-Chat eight-model trace",
-        "two GPUs",
-        "identical worker pools and initial placements with/without controller"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -594,10 +595,12 @@
         "Default idle threshold 45s and history window 60s follow paper text",
         "The L4 sweep uses observed admitted-input plus generated-decode rates in the paper's KVPR formula"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure15-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Hyperbolic/Arena-Chat traces",
-        "native global scheduler parameters"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     }
   ],

@@ -1,0 +1,525 @@
+{
+  "muxserve-port-s1-r0": {
+    "summary": {
+      "offered": 678,
+      "successful": 678,
+      "failed": 0,
+      "ttft_attainment": 0.17699115044247787,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1.0,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_2": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_3": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_4": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_5": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_6": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_7": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_8": {
+            "ttft": 1,
+            "tpot": 1
+          }
+        },
+        "base_thresholds": {
+          "model_1": {
+            "ttft_s": 0.04286971092,
+            "tpot_s": 0.01146289839
+          },
+          "model_2": {
+            "ttft_s": 0.04077239752,
+            "tpot_s": 0.009607242716
+          },
+          "model_3": {
+            "ttft_s": 0.02226704121,
+            "tpot_s": 0.006097079518000001
+          },
+          "model_4": {
+            "ttft_s": 0.04649914742,
+            "tpot_s": 0.01123110303
+          },
+          "model_5": {
+            "ttft_s": 0.04855853081,
+            "tpot_s": 0.01108433425
+          },
+          "model_6": {
+            "ttft_s": 0.03988536596,
+            "tpot_s": 0.008795845509
+          },
+          "model_7": {
+            "ttft_s": 0.03698700905,
+            "tpot_s": 0.006114510298
+          },
+          "model_8": {
+            "ttft_s": 0.02187654972,
+            "tpot_s": 0.005484097324000001
+          }
+        }
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 0.06183618063515552,
+      "mean_tpot_s": 0.02557552209160507,
+      "p50_ttft_s": 0.05847920407359197,
+      "p95_ttft_s": 0.09876125245027649,
+      "p99_ttft_s": 0.12751749073806432,
+      "p95_tpot_s": 0.03419361662933196,
+      "generated_tokens": 184086,
+      "wall_duration_s": 607.3784896600009,
+      "wall_tokens_per_s": 303.0828439496563,
+      "wall_requests_per_s": 1.1162726562469008,
+      "active_duration_s": 599.8320388890024,
+      "active_tokens_per_s": 306.8959109636101,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+      "mean_e2e_s": 6.907564541070277,
+      "p95_e2e_s": 16.09212042099043,
+      "p99_tpot_s": 0.03534945658979745,
+      "e2e_measured_successes": 678,
+      "active_requests_per_s": 1.1303164153348306
+    },
+    "controller_interval_s": null,
+    "failures": {},
+    "event_counts": {
+      "controlled_residency": 8,
+      "engine_queue": 9947,
+      "controlled_admission_budget": 2424,
+      "gpu_queue": 2424,
+      "gpu_arrival": 670,
+      "baseline_quota": 153,
+      "paper_tokens": 60935
+    },
+    "request_sha256": "fdc00d7ce283b627a39d624621ee75cc211930d8af801f8da715a2a727751780",
+    "plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+    "cancellation_audit": {
+      "failed_requests": 0,
+      "events": 0,
+      "exactly_matches_failed_request_ids": true,
+      "all_notified_controller": true
+    },
+    "resumed_requests_with_complete_verified_native_timelines": 0,
+    "resumed_requests_event_count": 0,
+    "interpretation": "Full 600-second unchanged artifact SLOs. QLM/ServerlessLLM used the inherited 5-second driver; separate 1-second reruns are queued. MuxServe uses its GPU-local scheduler."
+  },
+  "qlm-port-s1-r0": {
+    "summary": {
+      "offered": 678,
+      "successful": 597,
+      "failed": 81,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1.0,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_2": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_3": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_4": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_5": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_6": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_7": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_8": {
+            "ttft": 1,
+            "tpot": 1
+          }
+        },
+        "base_thresholds": {
+          "model_1": {
+            "ttft_s": 0.04286971092,
+            "tpot_s": 0.01146289839
+          },
+          "model_2": {
+            "ttft_s": 0.04077239752,
+            "tpot_s": 0.009607242716
+          },
+          "model_3": {
+            "ttft_s": 0.02226704121,
+            "tpot_s": 0.006097079518000001
+          },
+          "model_4": {
+            "ttft_s": 0.04649914742,
+            "tpot_s": 0.01123110303
+          },
+          "model_5": {
+            "ttft_s": 0.04855853081,
+            "tpot_s": 0.01108433425
+          },
+          "model_6": {
+            "ttft_s": 0.03988536596,
+            "tpot_s": 0.008795845509
+          },
+          "model_7": {
+            "ttft_s": 0.03698700905,
+            "tpot_s": 0.006114510298
+          },
+          "model_8": {
+            "ttft_s": 0.02187654972,
+            "tpot_s": 0.005484097324000001
+          }
+        }
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 41.066514753319645,
+      "mean_tpot_s": 0.02125862479457893,
+      "p50_ttft_s": 35.483955512383545,
+      "p95_ttft_s": 100.50573969435281,
+      "p99_ttft_s": 114.56549274990654,
+      "p95_tpot_s": 0.049875953099499014,
+      "generated_tokens": 155206,
+      "wall_duration_s": 668.7673137299971,
+      "wall_tokens_per_s": 232.07772989734013,
+      "wall_requests_per_s": 0.892687168980014,
+      "active_duration_s": 667.532343996998,
+      "active_tokens_per_s": 232.5070858299834,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+      "mean_e2e_s": 46.87667295481875,
+      "p95_e2e_s": 106.59587409108859,
+      "p99_tpot_s": 0.07767013013811185,
+      "e2e_measured_successes": 597,
+      "active_requests_per_s": 0.8943386869096561
+    },
+    "controller_interval_s": 5.0,
+    "failures": {
+      "request_failed": 81
+    },
+    "event_counts": {
+      "controlled_residency": 44,
+      "engine_queue": 2226,
+      "controlled_admission_budget": 2668,
+      "gpu_queue": 2668,
+      "gpu_arrival": 319,
+      "baseline_decision": 91,
+      "controlled_release": 42,
+      "baseline_transition": 84,
+      "paper_tokens": 43767,
+      "baseline_kv_offload": 44,
+      "baseline_request_evicted": 44,
+      "benchmark_cancelled": 81,
+      "baseline_kv_restore": 35,
+      "baseline_request_resumed": 35
+    },
+    "request_sha256": "9a49c4b1f35bb19e71d5ec84dddd8260eb01f6c2375bbf7f4798f6524399fa71",
+    "plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+    "cancellation_audit": {
+      "failed_requests": 81,
+      "events": 81,
+      "exactly_matches_failed_request_ids": true,
+      "all_notified_controller": true
+    },
+    "resumed_requests_with_complete_verified_native_timelines": 29,
+    "resumed_requests_event_count": 35,
+    "interpretation": "Full 600-second unchanged artifact SLOs. QLM/ServerlessLLM used the inherited 5-second driver; separate 1-second reruns are queued. MuxServe uses its GPU-local scheduler."
+  },
+  "serverless-port-s1-r0": {
+    "summary": {
+      "offered": 678,
+      "successful": 678,
+      "failed": 0,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1.0,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_2": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_3": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_4": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_5": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_6": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_7": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_8": {
+            "ttft": 1,
+            "tpot": 1
+          }
+        },
+        "base_thresholds": {
+          "model_1": {
+            "ttft_s": 0.04286971092,
+            "tpot_s": 0.01146289839
+          },
+          "model_2": {
+            "ttft_s": 0.04077239752,
+            "tpot_s": 0.009607242716
+          },
+          "model_3": {
+            "ttft_s": 0.02226704121,
+            "tpot_s": 0.006097079518000001
+          },
+          "model_4": {
+            "ttft_s": 0.04649914742,
+            "tpot_s": 0.01123110303
+          },
+          "model_5": {
+            "ttft_s": 0.04855853081,
+            "tpot_s": 0.01108433425
+          },
+          "model_6": {
+            "ttft_s": 0.03988536596,
+            "tpot_s": 0.008795845509
+          },
+          "model_7": {
+            "ttft_s": 0.03698700905,
+            "tpot_s": 0.006114510298
+          },
+          "model_8": {
+            "ttft_s": 0.02187654972,
+            "tpot_s": 0.005484097324000001
+          }
+        }
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 13.080292923415465,
+      "mean_tpot_s": 0.01895631021753012,
+      "p50_ttft_s": 9.761461415131635,
+      "p95_ttft_s": 32.66176708439607,
+      "p99_ttft_s": 40.765034055686996,
+      "p95_tpot_s": 0.020776112791564726,
+      "generated_tokens": 184086,
+      "wall_duration_s": 636.1246170949998,
+      "wall_tokens_per_s": 289.3866941365489,
+      "wall_requests_per_s": 1.065828898583163,
+      "active_duration_s": 634.8896445800001,
+      "active_tokens_per_s": 289.9496023781878,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+      "mean_e2e_s": 18.06022257870604,
+      "p95_e2e_s": 38.745575541295054,
+      "p99_tpot_s": 0.044193611145019546,
+      "e2e_measured_successes": 678,
+      "active_requests_per_s": 1.0679021240746789
+    },
+    "controller_interval_s": 5.0,
+    "failures": {},
+    "event_counts": {
+      "controlled_residency": 56,
+      "engine_queue": 1978,
+      "gpu_queue": 2549,
+      "gpu_arrival": 375,
+      "baseline_decision": 73,
+      "controlled_release": 54,
+      "baseline_transition": 108,
+      "paper_tokens": 40536
+    },
+    "request_sha256": "3d3f6314542a95048d56e8fdad1731750b83b284bfdbaa71a3709f270563e087",
+    "plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+    "cancellation_audit": {
+      "failed_requests": 0,
+      "events": 0,
+      "exactly_matches_failed_request_ids": true,
+      "all_notified_controller": true
+    },
+    "resumed_requests_with_complete_verified_native_timelines": 0,
+    "resumed_requests_event_count": 0,
+    "interpretation": "Full 600-second unchanged artifact SLOs. QLM/ServerlessLLM used the inherited 5-second driver; separate 1-second reruns are queued. MuxServe uses its GPU-local scheduler."
+  }
+}
