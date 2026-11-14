@@ -26,7 +26,10 @@ output-parity-gated exporter remains separate from the raw diagnostic plots.
 See the [original-profile diagnostic](../../report/prism_figures/l4-original-slo-diagnostic.png),
 [controlled-profile diagnostic](../../report/prism_figures/l4-controlled-slo-diagnostic.png),
 [controlled audit](results/controlled-validation.json), and
-[all-figure gallery](../../report/prism_figures/index.html).
+[all-figure gallery](../../report/prism_figures/index.html). The portable
+[measurement atlas](../../report/prism_l4_atlas.pdf) includes every paper figure
+number, measured adaptations where available, and explicit coverage gaps.
+Rebuild it after updating the gallery with `python3 -m benchmarks.prism.atlas`.
 
 Three named-baseline ports also completed 52/52-request smoke runs. Those initial
 smokes used serial hardware profiles and drain-only QLM. They are preserved in

@@ -7,6 +7,10 @@ has completed; it has not reproduced the paper's advantage. Baseline adaptations
 and further measurements are in progress. The earlier hybrid-cache work below
 is a separate experiment.
 
+The [PRISM measurement atlas (PDF)](report/prism_l4_atlas.pdf) collects the
+current figure adaptations and explicitly marks missing experiments. Its
+coverage count describes the saved snapshot, not the live campaign.
+
 Workspace for comparing two KV cache systems and developing a final class project.
 
 **Start here: [four-page project report (PDF)](report/midterm_report.pdf).**
