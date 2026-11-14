@@ -38,6 +38,21 @@
       "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
     },
     {
+      "case": "l4-fig07-global-off-prism-065",
+      "log_sha256": "91ecca40d3d8ae0a7d1394a9209adbd53223665402a74bd24fd5cbc272fe7701",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 4712,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig07-global-off-prism-066",
       "log_sha256": "8b38570d0bd96b6c1b7374c26122d5346a746301e4963399ad50a60d758a4e24",
       "counts": {
@@ -46,6 +61,31 @@
       "known_diagnostics": [
         {
           "line": 11431,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig07-global-on-prism-067",
+      "log_sha256": "90601c0e70ab457d2e28ea2506457e7cb1876b91e3d6a9e946e77c9ac60f688a",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 1,
+        "closed_redis_buffer_after_scheduler_cleanup": 1,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 4716,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5956,
+          "category": "closed_redis_buffer_after_scheduler_cleanup"
+        },
+        {
+          "line": 6015,
           "category": "upstream_async_cleanup_error"
         }
       ],
@@ -614,6 +654,30 @@
       "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
     },
     {
+      "case": "l4-fig15-idle-prism-073",
+      "log_sha256": "a858221fa239ae7972855d9450d24cc6b737842cee63bebab67f14ae44df430e",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 2,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 12013,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 13245,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 14374,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig15-idle-prism-074",
       "log_sha256": "974dddad66dd41d303369d0029127056f258ebf631cc70716c2cfbac0fba1b47",
       "counts": {
@@ -655,6 +719,95 @@
         },
         {
           "line": 14249,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig15-migration-prism-069",
+      "log_sha256": "fa8e209befe52280569628fedaaf2f09521452aa10ab61612cafcb79113ee491",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 7,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1589,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1794,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1915,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2135,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2250,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2335,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2536,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2930,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig15-migration-prism-070",
+      "log_sha256": "fd05ec71091f9d65c7ab0c8222070ab3b5ed8aa9a35fa3d0200aed0824aa35a4",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 2482,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig15-migration-prism-071",
+      "log_sha256": "66129e277d50cdfc07aca2f58eb24d30e9a4f53cc06b3c35994528da157f0e3a",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 2350,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig15-migration-prism-072",
+      "log_sha256": "4e24e5610354303dff4313726a5877b93727ecae7d2ef80e35dabd9e0b627ac4",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 2336,
           "category": "upstream_async_cleanup_error"
         }
       ],

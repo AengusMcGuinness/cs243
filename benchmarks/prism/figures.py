@@ -208,6 +208,9 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
                         '<p><a href="l4-completion-summary.csv">All-case completion and latency table</a></p>')
         if n==7 and (output/'l4-global-ablation.json').exists():
             preview+='<p><a href="l4-global-ablation.json">Matched placement audit and memory-per-request samples</a></p>'
+        if n==15 and (output/'l4-figure15-migration-diagnostic.png').exists():
+            preview+=('<p>Additional migration-threshold diagnostic, not a panel from the paper:</p>'
+                      '<img src="l4-figure15-migration-diagnostic.png" alt="Additional migration sensitivity">')
         if n==5 and (output/'l4-matched-comparisons.json').exists():
             preview+='<p><a href="l4-matched-comparisons.json">Every matched baseline comparison, including losses and parity limits</a></p>'
         cards.append(f'<article id="figure-{n}"><h2>Figure {n}: {html.escape(figure["title"])}</h2>'

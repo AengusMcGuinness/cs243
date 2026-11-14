@@ -33,8 +33,9 @@ def review(path):
             counts['closed_stream_after_scheduler_cleanup']+=1
             known.append({'line':i+1,'category':'closed_stream_after_scheduler_cleanup'})
             continue
-        if (line=="AttributeError: 'NoneType' object has no attribute 'seek'" and cleanup_seen
-                and 'redis/_parsers/socket.py' in '\n'.join(lines[max(0,i-6):i])):
+        if (line in ("AttributeError: 'NoneType' object has no attribute 'seek'",
+                     "AttributeError: 'NoneType' object has no attribute 'readline'") and cleanup_seen
+                and 'redis/_parsers/' in '\n'.join(lines[max(0,i-6):i])):
             counts['closed_redis_buffer_after_scheduler_cleanup']+=1
             known.append({'line':i+1,'category':'closed_redis_buffer_after_scheduler_cleanup'})
             continue

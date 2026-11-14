@@ -57,6 +57,28 @@ index a875b36..0fe434d 100644
 +# CS243 opt-in paper-v3 adapters
 +from benchmarks.prism.native_policy import install_handler
 +install_handler(RequestHandlerWorkerPool, ReqState)
+diff --git a/python/sglang/multi_model/scheduling/controller_global.py b/python/sglang/multi_model/scheduling/controller_global.py
+index 9f0dc7c..e54bba7 100644
+--- a/python/sglang/multi_model/scheduling/controller_global.py
++++ b/python/sglang/multi_model/scheduling/controller_global.py
+@@ -280,7 +280,7 @@ class GlobalController:
+         """Main scheduling loop that generates and executes scheduling actions."""
+         logger.info("Waiting for the first generate request to start model scheduling")
+         self._start_run_policy.wait()
+-        SCHEDULE_INTERVAL = 5
++        SCHEDULE_INTERVAL = float(os.environ.get("PRISM_CONTROLLER_INTERVAL_SECONDS", "5"))
+         logger.info(f"Schedule interval: {SCHEDULE_INTERVAL} seconds")
+ 
+         logger.info("Starting model scheduling")
+@@ -299,7 +299,7 @@ class GlobalController:
+                 if (exec_finish - exec_start) < SCHEDULE_INTERVAL:
+                     time.sleep(SCHEDULE_INTERVAL - (exec_finish - exec_start))
+             else:
+-                time.sleep(5)
++                time.sleep(SCHEDULE_INTERVAL)
+ 
+     def execute_actions(self, actions: List[BaseAction]):
+         """Execute a list of scheduling actions in parallel."""
 diff --git a/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py b/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py
 index 681fc35..2588f51 100644
 --- a/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py

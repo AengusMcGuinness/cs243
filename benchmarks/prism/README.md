@@ -37,8 +37,10 @@ smokes used serial hardware profiles and drain-only QLM. They are preserved in
 for the main comparisons. Batched hardware profiling and the first full baseline
 runs are complete. MuxServe with MPS completed 678/678 requests; the time-sharing
 runs used an inherited five-second controller interval. Separate one-second
-ServerlessLLM and QLM runs are queued before Figure 5 to correct that driver
-limitation. The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
+ServerlessLLM and QLM runs execute before Figure 5 to correct that driver
+limitation. The corrected ServerlessLLM run completed 677/678 requests with one
+timeout; both scale-1 attainments remained zero. QLM's corrected run is in progress.
+The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
 retain the earlier results and cancellation audit. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
 
@@ -79,6 +81,9 @@ thresholds and shared runtime code. Enabling global placement completed
 39.94% and TTFT attainment 10.66% versus 9.95%. These are single-run observations;
 exact concurrent output parity failed. The [matched audit](../../report/prism_figures/l4-global-ablation.json)
 retains that limitation and the reconstructed memory-per-request samples.
+At the lower rate, both modes completed 882/882: global placement improved TPOT
+attainment from 94.33% to 96.03%, but reduced TTFT attainment from 83.45% to 80.73%.
+Both rates are retained; the observed advantage is not uniform across metrics.
 
 Equivalent conditions already repeated across the figure panels are summarized
 in the [repeat audit](../../report/prism_figures/l4-repeat-audit.json). The first
@@ -172,6 +177,11 @@ of offered workload plus startup/drain. It uses a recorded seed and retains
 failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
+All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. The 65-case Figure 5
+grid follows the corrected original-SLO baseline repeats. No idle eviction
+occurred in the primary Figure 15 idle sweep, so its descriptive points do not
+establish the paper's idle-threshold tradeoff. A separate constrained correctness
+probe is queued only after the main grid and within the existing deadline.
 Before those phases ran, input-only inspection selected source seconds 150–270
 for Figure 5 and 120–300 for Figures 7/15 to span the main demand shift. At rate
 1 these windows have four and five traffic-bearing slots, respectively, despite
@@ -221,7 +231,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **75 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **76 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.

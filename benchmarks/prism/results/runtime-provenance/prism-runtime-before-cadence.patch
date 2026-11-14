@@ -1,0 +1,499 @@
+diff --git a/python/sglang/multi_model/multi_model_server.py b/python/sglang/multi_model/multi_model_server.py
+index d8e5235..7262076 100644
+--- a/python/sglang/multi_model/multi_model_server.py
++++ b/python/sglang/multi_model/multi_model_server.py
+@@ -992,7 +992,7 @@ def launch_multi_model_server(
+                 model_names_to_model_paths,
+                 engine_info_dict,
+                 gpu_id,
+-                init_placements[gpu_id],
++                init_placements[gpu_id] if init_placements is not None else [],
+             )
+ 
+     # Launch the request handler
+diff --git a/python/sglang/multi_model/request_handler.py b/python/sglang/multi_model/request_handler.py
+index 0c5a095..78df0b7 100644
+--- a/python/sglang/multi_model/request_handler.py
++++ b/python/sglang/multi_model/request_handler.py
+@@ -772,7 +772,8 @@ class RequestHandler:
+                 self.mem_pool_size.set_result(recv_obj)
+                 continue
+             elif isinstance(recv_obj, UpdateModelTput):
+-                self.send_to_controller.send_pyobj(recv_obj)
++                if self.send_to_controller is not None:
++                    self.send_to_controller.send_pyobj(recv_obj)
+                 continue
+             elif (
+                 isinstance(recv_obj, GetMemoryUsageReqOutput)
+@@ -887,3 +888,8 @@ class RequestHandler:
+                     token_top_logprobs, decode_to_text
+                 )
+         return top_logprobs
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_cancel import install_handler
++install_handler(RequestHandler)
+diff --git a/python/sglang/multi_model/request_handler_worker_pool.py b/python/sglang/multi_model/request_handler_worker_pool.py
+index a875b36..0fe434d 100644
+--- a/python/sglang/multi_model/request_handler_worker_pool.py
++++ b/python/sglang/multi_model/request_handler_worker_pool.py
+@@ -715,7 +715,8 @@ class RequestHandlerWorkerPool:
+                 self.mem_pool_size.set_result(recv_obj)
+                 continue
+             elif isinstance(recv_obj, UpdateModelTput):
+-                self.send_to_controller.send_pyobj(recv_obj)
++                if self.send_to_controller is not None:
++                    self.send_to_controller.send_pyobj(recv_obj)
+                 continue
+             elif (
+                 isinstance(recv_obj, GetMemoryUsageReqOutput)
+@@ -830,3 +831,8 @@ class RequestHandlerWorkerPool:
+                     token_top_logprobs, decode_to_text
+                 )
+         return top_logprobs
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_policy import install_handler
++install_handler(RequestHandlerWorkerPool, ReqState)
+diff --git a/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py b/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py
+index 681fc35..2588f51 100644
+--- a/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py
++++ b/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py
+@@ -151,6 +151,9 @@ class GPUScheduler:
+                     for model_name in active_models
+                 }
+ 
++                from benchmarks.prism.instrumentation import gpu_sample
++                gpu_sample(self, available_kv_cache_memory, model_backend_queue_lens)
++
+                 # Pop requests from priority queue with admission control
+                 reqs_can_be_admitted = self.queue.admission_control(
+                     available_resources=available_kv_cache_memory,
+@@ -182,6 +185,10 @@ class GPUScheduler:
+             try:
+                 reqs = self._recv_from_frontend_queue()
+                 self.queue.add_requests(reqs)
++                if reqs:
++                    from benchmarks.prism.instrumentation import emit
++                    emit('gpu_arrival', gpu=self.gpu_id, request_ids=[r.rid for r in reqs],
++                         available_kv_bytes=self.resource_manager.get_available_kv_cache_memory())
+                 self._recv_from_request_handler()
+                 self._recv_from_engine()
+             except Exception as e:
+@@ -359,8 +366,8 @@ class GPUScheduler:
+                     # NOTE(ke): For TP case, use rank0 gpu_id as engine_gpu_id
+                     engine_gpu_id = engine_info.gpu_ids[0]
+                     if engine_gpu_id == self.gpu_id and engine_info.on:
+-                        # Assume default instance is 0
+-                        self._model_states[model_name] = "activating"
++                        # Fixed engines have completed initialization before scheduler construction.
++                        self._model_states[model_name] = "activated"
+                         break
+         else:
+             for model_name in self._model_name_to_paths.keys():
+diff --git a/python/sglang/multi_model/scheduling/gpu/request_queue.py b/python/sglang/multi_model/scheduling/gpu/request_queue.py
+index 511874f..a9e905e 100644
+--- a/python/sglang/multi_model/scheduling/gpu/request_queue.py
++++ b/python/sglang/multi_model/scheduling/gpu/request_queue.py
+@@ -233,3 +233,8 @@ class RequestQueue:
+                 ]
+             )
+         return f"RequestQueue(total_queued={len(self._queue)}, {req_counts_str})"
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_policy import install_queue
++install_queue(RequestQueue)
+diff --git a/python/sglang/multi_model/scheduling/gpu/resource_manager.py b/python/sglang/multi_model/scheduling/gpu/resource_manager.py
+index 3b15fa7..97f9658 100644
+--- a/python/sglang/multi_model/scheduling/gpu/resource_manager.py
++++ b/python/sglang/multi_model/scheduling/gpu/resource_manager.py
+@@ -159,4 +159,8 @@ class ResourceManager:
+                     self.model_names_to_model_paths[model_name]
+                 ]
+                 for model_name in self.model_names_to_model_paths.keys()
+-            }
+\ No newline at end of file
++            }
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_memory import install_resource_manager
++install_resource_manager(ResourceManager)
+diff --git a/python/sglang/multi_model/scheduling/policy/simple_global.py b/python/sglang/multi_model/scheduling/policy/simple_global.py
+index 316cdf8..0e687a4 100644
+--- a/python/sglang/multi_model/scheduling/policy/simple_global.py
++++ b/python/sglang/multi_model/scheduling/policy/simple_global.py
+@@ -1,4 +1,5 @@
+ import logging
++import os  # benchmark parameter overrides
+ import time
+ from itertools import chain
+ from typing import Dict, List, Set, Tuple, Optional, DefaultDict
+@@ -173,12 +174,12 @@ class SimpleGlobalPolicy(GlobalPolicy):
+         self.model_last_active_time = {}
+         
+         self.request_history = RequestViolationTracker(window_size_seconds=3)
+-        self.memory_history = RequestMemoryTracker(gpu_mem, model_weights_info, window_size_seconds=30)
+-        self.model_request_tracker = ModelRequestTracker(window_size_seconds=30)
++        self.memory_history = RequestMemoryTracker(gpu_mem, model_weights_info, window_size_seconds=float(os.environ.get("PRISM_HISTORY_WINDOW_SECONDS", "60")))
++        self.model_request_tracker = ModelRequestTracker(window_size_seconds=float(os.environ.get("PRISM_HISTORY_WINDOW_SECONDS", "60")))
+ 
+         self.MEMORY_POOL_BUDGET = 6
+ 
+-        self.MODEL_IDLE_THRESHOLD = 50  # seconds
++        self.MODEL_IDLE_THRESHOLD = float(os.environ.get("PRISM_IDLE_THRESHOLD_SECONDS", "45"))  # seconds
+         self.VIOLATION_PROPORTION_THRESHOLD = 0.1 # 10%
+         self.MEMORY_PER_REQUEST_RATIO_THRESHOLD = 15
+ 
+@@ -947,4 +948,9 @@ class SimpleGlobalPolicy(GlobalPolicy):
+             sorted_actions = sorted(actions, key=lambda action: 0 if isinstance(action, DeactivateAction) else 1)
+             all_actions.extend(sorted_actions)
+ 
+-        return all_actions
+\ No newline at end of file
++        return all_actions
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_policy import specification, policy_class
++if specification():
++    SimpleGlobalPolicy = policy_class()
+diff --git a/python/sglang/multi_model/utils/model_info.json b/python/sglang/multi_model/utils/model_info.json
+index 4a8f82c..b14dfd6 100644
+--- a/python/sglang/multi_model/utils/model_info.json
++++ b/python/sglang/multi_model/utils/model_info.json
+@@ -1,98 +1,118 @@
+ {
+-    "meta-llama/Llama-2-13b-chat-hf": {
+-        "model_size": 24.376953125,
+-        "cell_size": 819200
+-    },
+-    "meta-llama/Llama-2-13b-hf": {
+-        "model_size": 24.376953125,
+-        "cell_size": 819200
+-    },
+-    "microsoft/Phi-3-mini-4k-instruct": {
+-        "model_size": 7.12109375,
+-        "cell_size": 393216
+-    },
+-    "microsoft/Phi-3-mini-128k-instruct": {
+-        "model_size": 7.19140625,
+-        "cell_size": 393216
+-    },
+-    "microsoft/Phi-3.5-mini-instruct": {
+-        "model_size": 7.169921875,
+-        "cell_size": 393216
+-    },
+-    "microsoft/phi-2": {
+-        "model_size": 5.212890625,
+-        "cell_size": 327680
+-    },
+-    "ibm/PowerLM-3b": {
+-        "model_size": 6.73046875,
+-        "cell_size": 368640
+-    },
+-    "microsoft/phi-1_5": {
+-        "model_size": 2.650390625,
+-        "cell_size": 196608
+-    },
+-    "allenai/OLMo-1B-hf": {
+-        "model_size": 2.1875,
+-        "cell_size": 131072
+-    },
+-    "bigcode/starcoder2-3b": {
+-        "model_size": 5.65234375,
+-        "cell_size": 30720
+-    },
+-    "meta-llama/Llama-3.2-1B": {
+-        "model_size": 2.279296875,
+-        "cell_size": 32768
+-    },
+-    "meta-llama/Llama-3.2-1B-Instruct": {
+-        "model_size": 2.263671875,
+-        "cell_size": 32768
+-    },
+-    "meta-llama/Llama-3.2-3B": {
+-        "model_size": 6.0,
+-        "cell_size": 114688
+-    },
+-    "meta-llama/Llama-3.2-3B-Instruct": {
+-        "model_size": 5.94921875,
+-        "cell_size": 114688
+-    },
+-    "google/gemma-2b": {
+-        "model_size": 4.6640625,
+-        "cell_size": 18432
+-    },
+-    "google/gemma-2b-it": {
+-        "model_size": 4.6640625,
+-        "cell_size": 18432
+-    },
+-    "mistralai/Mistral-7B-Instruct-v0.2": {
+-        "model_size": 13.490234375,
+-        "cell_size": 131072
+-    },
+-    "meta-llama/Meta-Llama-3.1-8B": {
+-        "model_size": 15.005859375,
+-        "cell_size": 131072
+-    },
+-    "meta-llama/Llama-3.1-8B": {
+-        "model_size": 15.080078125,
+-        "cell_size": 131072
+-    },
+-    "google/gemma-2-9b-it": {
+-        "model_size": 17.21484375,
+-        "cell_size": 344064
+-    },
+-    "mistralai/Mistral-Nemo-Instruct-2407": {
+-        "model_size": 22.849609375,
+-        "cell_size": 163840
+-    },
+-    "meta-llama/Llama-2-7b-hf": {
+-        "model_size": 12.550,
+-        "cell_size": 524288.00
+-    },
+-    "meta-llama/Llama-3.3-70B-Instruct": {
+-        "model_size": 17.5,
+-        "cell_size": 10240
+-    },
+-    "Qwen/Qwen2.5-32B": {
+-        "model_size": 8,
+-        "cell_size": 8192
+-    }
+-}
+\ No newline at end of file
++  "meta-llama/Llama-2-13b-chat-hf": {
++    "model_size": 24.376953125,
++    "cell_size": 819200
++  },
++  "meta-llama/Llama-2-13b-hf": {
++    "model_size": 24.376953125,
++    "cell_size": 819200
++  },
++  "microsoft/Phi-3-mini-4k-instruct": {
++    "model_size": 7.12109375,
++    "cell_size": 393216
++  },
++  "microsoft/Phi-3-mini-128k-instruct": {
++    "model_size": 7.19140625,
++    "cell_size": 393216
++  },
++  "microsoft/Phi-3.5-mini-instruct": {
++    "model_size": 7.169921875,
++    "cell_size": 393216
++  },
++  "microsoft/phi-2": {
++    "model_size": 5.212890625,
++    "cell_size": 327680
++  },
++  "ibm/PowerLM-3b": {
++    "model_size": 6.73046875,
++    "cell_size": 368640
++  },
++  "microsoft/phi-1_5": {
++    "model_size": 2.650390625,
++    "cell_size": 196608
++  },
++  "allenai/OLMo-1B-hf": {
++    "model_size": 2.1875,
++    "cell_size": 131072
++  },
++  "bigcode/starcoder2-3b": {
++    "model_size": 5.65234375,
++    "cell_size": 30720
++  },
++  "meta-llama/Llama-3.2-1B": {
++    "model_size": 2.279296875,
++    "cell_size": 32768
++  },
++  "meta-llama/Llama-3.2-1B-Instruct": {
++    "model_size": 2.263671875,
++    "cell_size": 32768
++  },
++  "meta-llama/Llama-3.2-3B": {
++    "model_size": 6.0,
++    "cell_size": 114688
++  },
++  "meta-llama/Llama-3.2-3B-Instruct": {
++    "model_size": 5.94921875,
++    "cell_size": 114688
++  },
++  "google/gemma-2b": {
++    "model_size": 4.6640625,
++    "cell_size": 18432
++  },
++  "google/gemma-2b-it": {
++    "model_size": 4.6640625,
++    "cell_size": 18432
++  },
++  "mistralai/Mistral-7B-Instruct-v0.2": {
++    "model_size": 13.490234375,
++    "cell_size": 131072
++  },
++  "meta-llama/Meta-Llama-3.1-8B": {
++    "model_size": 15.005859375,
++    "cell_size": 131072
++  },
++  "meta-llama/Llama-3.1-8B": {
++    "model_size": 15.080078125,
++    "cell_size": 131072
++  },
++  "google/gemma-2-9b-it": {
++    "model_size": 17.21484375,
++    "cell_size": 344064
++  },
++  "mistralai/Mistral-Nemo-Instruct-2407": {
++    "model_size": 22.849609375,
++    "cell_size": 163840
++  },
++  "meta-llama/Llama-2-7b-hf": {
++    "model_size": 12.55,
++    "cell_size": 524288.0
++  },
++  "meta-llama/Llama-3.3-70B-Instruct": {
++    "model_size": 17.5,
++    "cell_size": 10240
++  },
++  "Qwen/Qwen2.5-32B": {
++    "model_size": 8,
++    "cell_size": 8192
++  },
++  "/models/Llama-3.2-1B-Instruct": {
++    "model_size": 2.3018993511795998,
++    "cell_size": 32768
++  },
++  "/models/Llama-3.2-3B-Instruct": {
++    "model_size": 5.984240256249905,
++    "cell_size": 114688
++  },
++  "/models/Qwen2.5-1.5B-Instruct": {
++    "model_size": 2.8754278495907784,
++    "cell_size": 28672
++  },
++  "/models/Qwen2.5-0.5B-Instruct": {
++    "model_size": 0.920237809419632,
++    "cell_size": 12288
++  },
++  "/models/SmolLM2-135M": {
++    "model_size": 0.25058216601610184,
++    "cell_size": 23040
++  }
++}
+diff --git a/python/sglang/srt/managers/scheduler.py b/python/sglang/srt/managers/scheduler.py
+index 3cf0db7..6cd4f79 100644
+--- a/python/sglang/srt/managers/scheduler.py
++++ b/python/sglang/srt/managers/scheduler.py
+@@ -443,6 +443,9 @@ class Scheduler:
+         self.last_batch = None
+ 
+         while True:
++            from benchmarks.prism.instrumentation import engine_sample
++            if self._activated:
++                engine_sample(self)
+             recv_other_requests = self.recv_other_requests()
+             recv_gpu_scheduler_requests = self.recv_gpu_scheduler_requests()
+             if len(recv_gpu_scheduler_requests) > 0:
+@@ -499,6 +502,9 @@ class Scheduler:
+         self.running_batch = None
+ 
+         while True:
++            from benchmarks.prism.instrumentation import engine_sample
++            if self._activated:
++                engine_sample(self)
+             recv_other_requests = self.recv_other_requests()
+             recv_gpu_scheduler_requests = self.recv_gpu_scheduler_requests()
+             non_gen_reqs = recv_other_requests + recv_gpu_scheduler_requests
+@@ -779,6 +785,7 @@ class Scheduler:
+             obj.arrival_time,
+             obj.slo,
+         )
++        tokenized_obj.is_warmup = obj.is_warmup
+         return tokenized_obj
+ 
+     def _get_sampling_params(self, sampling_params_data: dict):
+@@ -809,6 +816,7 @@ class Scheduler:
+             slo=recv_req.slo,
+         )
+         req.tokenizer = self.tokenizer
++        req.is_warmup = getattr(recv_req, 'is_warmup', False)
+ 
+         req.return_logprob = recv_req.return_logprob
+         req.top_logprobs_num = recv_req.top_logprobs_num
+@@ -1464,6 +1472,7 @@ class Scheduler:
+                     meta_info = {
+                         "prompt_tokens": len(req.origin_input_ids),
+                         "completion_tokens": len(req.output_ids),
++                        "benchmark_output_ids": list(req.output_ids),
+                         "completion_tokens_wo_jump_forward": req.completion_tokens_wo_jump_forward,
+                         "cached_tokens": req.cached_tokens,
+                         "finish_reason": (
+@@ -2141,3 +2150,8 @@ def run_scheduler_process(
+         msg = get_exception_traceback()
+         logger.error(msg)
+         kill_parent_process()
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_policy import install_engine
++install_engine(Scheduler)
+diff --git a/python/sglang/srt/managers/tp_worker.py b/python/sglang/srt/managers/tp_worker.py
+index e613403..730647a 100644
+--- a/python/sglang/srt/managers/tp_worker.py
++++ b/python/sglang/srt/managers/tp_worker.py
+@@ -118,7 +118,10 @@ class BaseTpModelWorker:
+         return success, message
+ 
+     def deactivate_model_runner(self):
++        pool = getattr(self.model_runner, 'token_to_kv_pool', None)
+         self.model_runner.deactivate()
++        from benchmarks.prism.native_memory import after_deactivate
++        after_deactivate(pool)
+ 
+     def update_memory_info(self):
+         self.max_total_num_tokens = self.model_runner.max_total_num_tokens
+diff --git a/python/sglang/srt/mem_cache/memory_pool.py b/python/sglang/srt/mem_cache/memory_pool.py
+index 31ec604..d65b220 100644
+--- a/python/sglang/srt/mem_cache/memory_pool.py
++++ b/python/sglang/srt/mem_cache/memory_pool.py
+@@ -609,3 +609,13 @@ class DoubleSparseTokenToKVPool(BaseTokenToKVPool):
+         self.k_buffer = None
+         self.v_buffer = None
+         self.label_buffer = None
++
++
++# CS243 token allocation telemetry
++from benchmarks.prism.instrumentation import install_pool_counters
++install_pool_counters(MHATokenToKVPool)
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_memory import install_pool
++install_pool(MHATokenToKVPool)
+diff --git a/python/sglang/srt/model_executor/model_runner.py b/python/sglang/srt/model_executor/model_runner.py
+index 5bddef9..c4d107f 100644
+--- a/python/sglang/srt/model_executor/model_runner.py
++++ b/python/sglang/srt/model_executor/model_runner.py
+@@ -826,3 +826,8 @@ setattr(ModelRegistry, "is_multimodal_model", is_multimodal_model)
+ setattr(ModelRegistry, "is_attention_free_model", is_attention_free_model)
+ setattr(ModelRegistry, "model_has_inner_state", model_has_inner_state)
+ setattr(ModelRegistry, "is_embedding_model", is_embedding_model)
++
++
++# CS243 opt-in paper-v3 adapters
++from benchmarks.prism.native_memory import install_model_runner
++install_model_runner(BaseModelRunner)
+diff --git a/python/sglang/srt/model_executor/worker_pool_model_runner.py b/python/sglang/srt/model_executor/worker_pool_model_runner.py
+index e76c3ce..e7baeab 100644
+--- a/python/sglang/srt/model_executor/worker_pool_model_runner.py
++++ b/python/sglang/srt/model_executor/worker_pool_model_runner.py
+@@ -177,7 +177,8 @@ class WorkerPoolModelRunner(BaseModelRunner):
+     def _get_max_total_num_tokens(self):
+         # max_num_token = int(self.virtual_memory_size_gb * (1 << 30) // self.cell_size)
+         cell_size_per_layer = self.cell_size // self.model_config.num_hidden_layers // 2
+-        virtual_page_size = 2 * 1024 * 1024 # 2MB
++        from benchmarks.prism.native_memory import logical_page_bytes
++        virtual_page_size = logical_page_bytes()
+         virtual_mem_size_per_layer = (
+             self.virtual_memory_size_gb * (1 << 30)
+             // self.model_config.num_hidden_layers

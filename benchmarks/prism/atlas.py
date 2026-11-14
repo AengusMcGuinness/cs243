@@ -80,6 +80,13 @@ def build(figures,output):
                          'Read this with the success-only latency means. '+note,
                          r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(companion)+r'}}\end{center}'])
             assets.append({'figure':f'{number}-completion','file':companion.name,'sha256':hashlib.sha256(companion.read_bytes()).hexdigest()})
+        migration=figures/'l4-figure15-migration-diagnostic.pdf'
+        if number==15 and migration.exists():
+            page.extend([r'\clearpage\section*{Additional migration-threshold diagnostic}',
+                         'This is an extra implementation sensitivity check, not an original paper panel. '
+                         'All threshold settings and results are retained; the predeclared primary value remains 0.01.',
+                         r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(migration)+r'}}\end{center}'])
+            assets.append({'figure':'additional-migration','file':migration.name,'sha256':hashlib.sha256(migration.read_bytes()).hexdigest()})
     page.append(r'\end{document}')
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='prism-atlas-') as temporary:

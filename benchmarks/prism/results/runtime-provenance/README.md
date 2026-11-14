@@ -3,6 +3,10 @@
 `prism-runtime.patch` is the applied diff against the pinned public PRISM commit.
 It passes `git apply --check` against that commit. Its JSON sidecar records the
 base and content hash; apply it only to a disposable deployment checkout.
+The `prism-runtime-before-cadence` pair preserves the preceding runtime snapshot
+used by Figures 7/15. The current patch adds the explicit controller-interval
+override used by the corrected full baseline repeats and Figure 5; its default
+for Prism remains five seconds. Both patches apply cleanly to the pinned commit.
 
 `harness-git-map.json` resolves every harness-file hash recorded by its indexed
 snapshot. Recover a reachable version with `git cat-file blob BLOB_ID`; six

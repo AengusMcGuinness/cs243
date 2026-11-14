@@ -257,6 +257,12 @@ def render(cases,out):
                     'idle':'Idle threshold (s)','window':'History window (s)'}[panel]
             ylabel='TTFT attainment' if panel=='attainment' else 'Waiting requests' if panel=='queues' else 'Mean '+('TPOT' if panel=='tpot' else 'TTFT')+' (ms; successes)'
             draw(ax,groups,xlabel,ylabel,panel=='attainment')
+        if number==15:
+            idle_cases=[c for c in get(15) if c['case']['panel']=='idle']
+            if idle_cases and not any(c['audit']['event_counts'].get('paper_idle_eviction',0) for c in idle_cases):
+                axes[0].set_title('No idle evictions observed; descriptive points',fontsize=9)
+                for line in axes[0].lines:line.set_linestyle('None')
+            for ax in axes:ax.set_ylim(bottom=0)
         save(fig,number,f'Figure {number} adaptation — '+('synthetic two-model workload' if number in (8,14) else 'bundled source window 120–300 s'))
     if get(14):
         fig,axes=plt.subplots(1,2,figsize=(11,3.7));completion=collections.defaultdict(list);throughput=collections.defaultdict(list);demand={}
@@ -329,7 +335,7 @@ def render(cases,out):
             x=c['case']['migration_threshold'];groups['Mean TTFT'].append((x,c['summary']['mean_ttft_s']*1000))
             moves['Residency activations'].append((x,c['audit']['event_counts'].get('controlled_residency',0)))
         draw(axes[0],groups,'Migration threshold','Mean TTFT (ms)');draw(axes[1],moves,'Migration threshold','Activations (including startup)')
-        save(fig,16,'Additional migration sensitivity — not an original paper figure')
+        save(fig,15,'Additional migration sensitivity — not an original paper panel',suffix='-migration')
     time_candidates=[c for c in cases if c['case']['mode']=='qlm-port' and c['meta']['duration_s']==600]
     # Prefer the declared corrected driver, never the best observed performance.
     time_case=next((c for c in time_candidates if c['audit']['controller_interval_s']==1),
