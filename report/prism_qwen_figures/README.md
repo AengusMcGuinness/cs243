@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 29/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 32/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -50,7 +50,7 @@ Counts include every measured condition and retain losses. Identical settings re
 | 11 | blocked missing measurements |
 | 12 | blocked missing measurements |
 | 13 | bundled trace diagnostic only |
-| 14 | blocked missing measurements |
+| 14 | measured L4 diagnostic not full reproduction |
 | 15 | blocked missing measurements |
 
 Raw requests, token clocks, memory samples and policy events are retained in verified S3 checkpoints. The repository stores the protocol, checkpoint manifest, derived metrics and figures. Private production traces, production revenue, and multi-node H100 scaling remain unavailable.
