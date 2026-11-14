@@ -12,6 +12,22 @@ import shutil
 import subprocess
 
 
+def live_controllers(proc=Path('/proc')):
+    """Container PID 1 may retain exited MPS children until container teardown."""
+    live=[]
+    for p in Path(proc).glob('[0-9]*/comm'):
+        try:
+            if not p.read_text().strip().startswith('nvidia-cuda-mps'):
+                continue
+            states=[line.split()[1] for line in (p.parent/'status').read_text().splitlines()
+                    if line.startswith('State:')]
+            if states != ['Z']:
+                live.append(str(p.parent))
+        except FileNotFoundError:
+            pass  # Process exited between directory scan and read.
+    return live
+
+
 def verify_clients(out,env):
     full={**os.environ,**env};binary=shutil.which('nvidia-cuda-mps-control')
     query=subprocess.run([binary],input='get_server_list\n',text=True,capture_output=True,env=full,timeout=30)
@@ -30,11 +46,7 @@ def mps(out):
     binary=shutil.which('nvidia-cuda-mps-control')
     if not binary:raise RuntimeError('MPS control binary unavailable')
     # Refuse to manage an unrelated controller. Dedicated experimental host only.
-    other=[]
-    for p in Path('/proc').glob('[0-9]*/comm'):
-        try:
-            if p.read_text().strip().startswith('nvidia-cuda-mps'):other.append(str(p.parent))
-        except (OSError,ProcessLookupError):pass
+    other=live_controllers()
     if other:raise RuntimeError(f'Existing MPS daemon: {other}')
     out=Path(out);pipe=Path('/tmp')/f'prism-mps-{os.getpid()}'
     pipe.mkdir(exist_ok=False);logs=out/'mps-logs';logs.mkdir(exist_ok=False)

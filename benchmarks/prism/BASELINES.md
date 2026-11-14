@@ -104,3 +104,9 @@ The MPS probe completed 52/52 requests with eight verified CUDA client processes
 The full MuxServe-port comparison now uses this MPS option. The batched hardware
 profile is committed in `results/baseline-batched-profile.json`; all three
 architectures completed ten simultaneous 128-input/256-output-token requests.
+
+The first full MuxServe attempt stopped before serving requests because the MPS
+guard counted two exited zombie processes left by container PID 1 as live
+controllers. The guard now checks process state, ignores only confirmed zombies,
+and continues to reject live or unknown MPS processes. This lifecycle-only fix
+does not change scheduling. The failed attempt is retained and will be retried.

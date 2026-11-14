@@ -413,10 +413,11 @@
         "70B uses TP=8 in the paper and exceeds the four-L4 topology",
         "HTTP lifecycle timings must be labeled separately from direct CPU-to-GPU load-only timings"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_activation_adaptation_partial",
+      "output": "figure10-measured.svg",
+      "audit": "l4-activation-measurements.json",
       "unmet": [
-        "pageable CPU weights",
-        "native lifecycle activation measurements"
+        "1B and 3B only; fresh-engine warmup and reuse RPC timings have different scopes"
       ]
     },
     {
@@ -599,6 +600,7 @@
   "raw_gpu_diagnostics": [
     "l4-smoke-memory.json",
     "l4-controlled-slo-diagnostic.json",
-    "l4-original-slo-diagnostic.json"
+    "l4-original-slo-diagnostic.json",
+    "l4-activation-measurements.json"
   ]
 }

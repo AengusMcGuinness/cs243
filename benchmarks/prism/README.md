@@ -31,8 +31,8 @@ See the [original-profile diagnostic](../../report/prism_figures/l4-original-slo
 Three named-baseline ports also completed 52/52-request smoke runs. Those initial
 smokes used serial hardware profiles and drain-only QLM. They are preserved in
 [baseline-smoke-results.json](results/baseline-smoke-results.json), not substituted
-for the main comparisons. Batched hardware profiling and the full baseline and
-figure campaigns follow. The [implementation audit](BASELINES.md) identifies
+for the main comparisons. Batched hardware profiling is complete; the full baseline and figure campaigns
+are running. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
 
 The forced CPU-KV preemption test **passed**: a request was evicted after four
@@ -127,7 +127,7 @@ No private trace is synthesized and labelled as production data.
 | 7 | Global policy on/off with identical initial residency and worker pools |
 | 8 | Two-model synthetic arbitration workload, fixed Model 1 TTFT factor |
 | 9 | Exact 58-model targets/catalog and 16–32 H100 topology unavailable; no invented capacity curve |
-| 10 | 1B/3B fresh startup and acknowledged reusable-engine activations; timing scopes differ and larger models are absent |
+| 10 | Measured: 30 timings, five repeats per size/method; fresh startup and reusable-engine activations are shown on separate axes because their scopes differ |
 | 11 | Private production throughput/revenue data unavailable |
 | 12–13 | Bundled diagnostics plus a separately labelled public Arena **vote-time proxy**, not request arrivals or a PRISM trace |
 | 14 | Native allocator, two 3B models, 4–32 requests/s; L4 replaces A100 and 128/128 lengths are a declared choice |
@@ -147,7 +147,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **62 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **63 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.

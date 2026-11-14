@@ -161,9 +161,9 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 49 tests. Serial static/elastic probes passed for both
+The CPU suite passes 63 tests. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
-The separate controlled-pressure profile is undergoing GPU validation.
+The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
 2026-11-14 12:20:13 UTC if work remains; no further instances may be launched.
 Completed results must be preserved and pushed before requested final teardown.
@@ -235,10 +235,10 @@ visible in the series label and every measurement record. Checkpoints may be in
 the OS page cache. These timings must not be described as identical load-only
 measurements or as evidence about cold remote storage.
 
-The queued on-host campaign is `prism-next-campaign-v2.service`, serialized by
+The active on-host campaign is `prism-next-campaign-v4.service`, serialized by
 `/run/prism-manual-experiment.lock`. It extracts its staged code only after the
 existing controlled campaign releases the lock. Bundle SHA-256:
-`2e9520bfd2b73cad9545e74275913ea37e09983d4fac2d5d89be24dc53651f49`.
+`4962dad1498837e406700a8140ff1f38a0930225b8ea95123cd00bf17efd53c0`.
 It neither allocates nor terminates an EC2 instance. The independent budget guards
 remain unchanged. Raw result checkpointing continues on its existing timer.
 

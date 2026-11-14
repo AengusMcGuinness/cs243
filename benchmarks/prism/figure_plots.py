@@ -80,6 +80,36 @@ def render(number, records, output):
             raise ValueError("Non-finite plot data")
         if not row.get("source_file") or not Path(row["source_file"]).is_file():
             raise ValueError("Missing measurement provenance")
+    if number == 10:
+        # Separate the broader fresh-start interval instead of implying that
+        # server startup/warmup and CPU-to-GPU activation are identical scopes.
+        fig, axes = plt.subplots(1, 2, figsize=(10, 3.5))
+        for ax, fresh in zip(axes, (True, False)):
+            groups = collections.defaultdict(lambda: collections.defaultdict(list))
+            for row in selected:
+                if ('Fresh engine' in row['series']) == fresh:
+                    groups[row['series']][row['x']].append(row['y'])
+            for index, (series, points) in enumerate(groups.items()):
+                x = sorted(points)
+                mean = [sum(points[n])/len(points[n]) for n in x]
+                errors = [[v-min(points[n]) for n,v in zip(x,mean)],
+                          [max(points[n])-v for n,v in zip(x,mean)]]
+                positions = [i+(index-(len(groups)-1)/2)*.28 for i in range(len(x))]
+                bars = ax.barh(positions, mean, height=.25, xerr=errors, capsize=3,
+                               label=series, color=('#4c78a8' if fresh else ('#f58518','#54a24b')[index]))
+                ax.bar_label(bars, labels=[f'{v:.3f}s' for v in mean], padding=5, fontsize=8)
+                ax.set(yticks=range(len(x)), yticklabels=[f'{n}B' for n in x])
+            ax.set(xlabel='Elapsed time (s)', title='Fresh server + engine + warmup' if fresh else 'Acknowledged reusable-engine activation')
+            ax.set_xlim(0,ax.get_xlim()[1]*1.22)
+            ax.grid(axis='x',alpha=.2)
+            if not fresh:ax.legend(fontsize=8,loc='lower right')
+        fig.suptitle('Figure 10 adaptation — measured on four L4 GPUs; 1B and 3B models')
+        fig.text(.5,.01,'Different timing scopes; no fresh-start/loading-only speedup claim. Bars: mean; whiskers: observed min–max; repeat counts are retained in the audit.',ha='center',fontsize=8)
+        fig.tight_layout(rect=(0,.05,1,.96))
+        stem = Path(output) / 'figure10-measured'
+        for ext in ('svg','pdf','png'):fig.savefig(stem.with_suffix('.'+ext),dpi=170,bbox_inches='tight')
+        plt.close(fig)
+        return stem.name+'.svg'
     if number == 7:
         fig = plt.figure(figsize=(10, 4))
         grid = fig.add_gridspec(2, 2)

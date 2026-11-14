@@ -167,3 +167,12 @@ def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_wor
     assert case['summary']['failed']==1 and not case['audit']['metadata_request_count_matches']
     lines('requests.jsonl',rows[:1])
     with pytest.raises(ValueError,match='accounting'):read_case(tmp_path)
+def test_mps_guard_ignores_exited_children_but_rejects_live_or_unknown(tmp_path):
+    from benchmarks.prism.mps_runtime import live_controllers
+    for pid,comm,state in [('11','nvidia-cuda-mps','Z (zombie)'),
+                           ('12','nvidia-cuda-mps','S (sleeping)'),
+                           ('13','python','R (running)'),
+                           ('14','nvidia-cuda-mps',None)]:
+        p=tmp_path/pid;p.mkdir();(p/'comm').write_text(comm+'\n')
+        (p/'status').write_text('State:\t'+state+'\n' if state else 'Name:\tnvidia-cuda-mps\n')
+    assert set(live_controllers(tmp_path))=={str(tmp_path/'12'),str(tmp_path/'14')}
