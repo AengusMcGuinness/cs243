@@ -72,6 +72,17 @@ def read_case(path):
            'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
            'adaptation':adaptation}
     if (path/'harness-sha256.json').exists():audit['harness_sha256']=json.loads((path/'harness-sha256.json').read_text())
+    if (path/'controlled-spec.json').exists() and any(e['kind']=='paper_tokens' for e in events):
+        from benchmarks.prism.pressure_audit import samples
+        spec=json.loads((path/'controlled-spec.json').read_text())
+        pressure=samples(events,spec,window=case.get('history_window_s') or 60)
+        audit['observed_kvpr']={
+            'sample_count':len(pressure),'window_s':case.get('history_window_s') or 60,
+            'p50':percentile([s['kvpr'] for s in pressure if s['kvpr'] is not None],.5),
+            'p95':percentile([s['kvpr'] for s in pressure if s['kvpr'] is not None],.95),
+            'max':max((s['kvpr'] for s in pressure if s['kvpr'] is not None),default=None),
+            'reference_equivalence_established':False,
+            'basis':'Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead'}
     return {'path':path,'case':case,'plan':plan,'meta':meta,'requests':requests,'slos':slos,
             'events':events,'audit':audit,'summary':summary,'adaptation':adaptation}
 

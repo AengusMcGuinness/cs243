@@ -268,3 +268,14 @@ python3 -m benchmarks.prism.public_votes /tmp/arena-metadata/votes.jsonl.gz --ou
 
 The downloader used PyArrow 22.0.0, aiohttp 3.13.2 and fsspec's HTTP range reader.
 It reads only the requested Parquet columns, not conversation text.
+
+## Replay bounds and lifecycle validation
+
+All main comparisons use a 120-second timeout measured from intended arrival and
+a maximum of 512 concurrent client requests. Every timeout or client-overload
+rejection remains an SLO miss. These bounds limit drain time and can change later
+queue pressure; they are not asserted to be the paper's unreported client policy.
+The forced cancellation probe uses a deliberately shorter 10-second timeout,
+then verifies new admission and an empty final controller queue. It is a
+correctness test, not an SLO comparison. Native first/last-token clocks, every
+decode timestamp, and intended-arrival TTFT identities are audited before plots.

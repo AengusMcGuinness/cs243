@@ -156,7 +156,11 @@ idempotency, streamed token accounting, and failure-inclusive report checks.
 TTFT starts at intended arrival, including client delay. TPOT uses the native
 first-token and finish times divided by output tokens minus one; eviction stalls
 remain included. Every offered request stays in the denominator, including
-failures and overload. Token IDs, lengths, per-token times, materialized plans,
+failures and overload. Each intended arrival has a 120-second client timeout and the replay allows up to
+512 in-flight requests. Timeouts and client-overload rejections stay in the
+attainment denominator; aborted work can change subsequent queue pressure. This
+bounded replay policy is an explicit difference from an unbounded drain.
+Token IDs, lengths, per-token times, materialized plans,
 commands, memory samples, queue events and source hashes are retained. Dedicated
 serial correctness tests passed; concurrent BF16 parity remains unestablished.
 The raw diagnostic report never overrides the strict parity-gated exporter.

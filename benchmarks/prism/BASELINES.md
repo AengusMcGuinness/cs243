@@ -120,3 +120,10 @@ tombstones, and preserves timeout failures in all denominators. CPU tests cover
 the actual upstream tracker; figure sweeps require a forced GPU timeout followed
 by successful new admission and an empty final controller decision. This is a
 runtime correctness repair, not a change to QLM scheduling or SLO thresholds.
+
+The forced GPU cancellation test passed: 617 tokens were generated before the
+10-second client timeout; the follow-up 16-token request succeeded, exactly one
+controller cancellation was recorded, and the final virtual-queue head set was
+empty. See `results/cancellation-gpu-validation.json`. Figure sweeps started
+after this gate. The first full ServerlessLLM port run completed 678/678 requests
+with no cancellations; its scale-1 TTFT and TPOT attainments were both zero.

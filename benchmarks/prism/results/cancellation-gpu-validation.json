@@ -1,0 +1,29 @@
+{
+  "passed": true,
+  "first_timed_out": true,
+  "followup_succeeded": true,
+  "tokens_before_cancel": 617,
+  "cancel_events": [
+    {
+      "kind": "benchmark_cancelled",
+      "monotonic_s": 14534.002799155,
+      "wall_s": 1794633763.2711954,
+      "pid": 84987,
+      "model": "model_1",
+      "rid": "cancel-running",
+      "controller_notified": true
+    }
+  ],
+  "final_controller_decision": {
+    "kind": "baseline_decision",
+    "monotonic_s": 14544.050949881,
+    "wall_s": 1794633773.3193464,
+    "pid": 85214,
+    "baseline": "qlm-port",
+    "heads": {},
+    "solver": {}
+  },
+  "requests": 2,
+  "expected_successes": 1,
+  "scope": "Forced timeout and subsequent admission on one active Qwen1.5B queue"
+}

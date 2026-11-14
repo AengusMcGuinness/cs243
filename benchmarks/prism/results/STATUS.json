@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T05:14:00Z",
+  "updated_utc": "2026-11-14T05:23:30Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -28,13 +28,13 @@
   },
   "current_execution": {
     "active_unit": "prism-next-campaign-v4.service",
-    "stage": "ServerlessLLM full trace active. First full QLM attempt invalidated for stale cancellation accounting; repaired lifecycle requires GPU cancellation probe before figure sweeps.",
+    "stage": "Figure sweeps active after passing forced GPU cancellation recovery; first case is local arbitration.",
     "next": [
       "Full 600-second MPS MuxServe-port, CPU-KV QLM-port, ServerlessLLM-port comparisons",
       "107 predeclared L4 figure cases"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
-    "queued_retry_unit": "prism-retry-full-mux.service"
+    "queued_retry_unit": "prism-retry-baselines-v2.service"
   },
   "completed": {
     "requested_mix_original_slo": {
@@ -90,6 +90,20 @@
       ],
       "raw": "activation-measurements.jsonl",
       "figure": "../../../report/prism_figures/figure10-measured.png"
+    },
+    "serverless_full": {
+      "requests": 678,
+      "successful": 678,
+      "ttft_attainment": 0,
+      "tpot_attainment": 0,
+      "report": "serverless-full-slo-results.json"
+    },
+    "cancellation_gpu_probe": {
+      "passed": true,
+      "generated_before_timeout": 617,
+      "followup_succeeded": true,
+      "final_controller_empty": true,
+      "report": "cancellation-gpu-validation.json"
     }
   },
   "cpu_tests": {
