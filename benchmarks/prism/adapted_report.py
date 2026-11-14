@@ -428,6 +428,8 @@ def render(cases,out):
     import csv
     with (out/'l4-completion-summary.csv').open('w',newline='') as sink:
         writer=csv.DictWriter(sink,lineterminator='\n',fieldnames=['case','source_case','independent_trial','figure','panel','method','offered','successful','failed',
+            'gpus','configured_models','traffic_models','replication','offered_duration_s','trace_start_s',
+            'ttft_scale','tpot_scale','per_model_slo_overrides','materialized_plan_sha256',
             'client_overload','completion_fraction','wall_tokens_per_s','ttft_attainment','tpot_attainment',
             'mean_ttft_s_successes','mean_tpot_s_successes','p95_ttft_s_successes','p95_tpot_s_successes',
             'p99_tpot_s_successes','mean_e2e_s_successes','p95_e2e_s_successes',
@@ -438,6 +440,14 @@ def render(cases,out):
                 'source_case':c['path'].name,'independent_trial':not bool(c.get('measurement_reuse')),
                 'figure':c['case'].get('figure'),
                 'panel':c['case'].get('panel'),'method':c['case']['mode'],
+                'gpus':c['case']['gpus'],'configured_models':c['case']['models'],
+                'traffic_models':len({r['model'] for r in c['plan']}),
+                'replication':c['case'].get('replication',1),
+                'offered_duration_s':c['meta']['duration_s'],'trace_start_s':c['meta'].get('start_s',0),
+                'ttft_scale':c['case'].get('ttft_scale') if c['case'].get('ttft_scale') is not None else c['case'].get('slo_scale',5),
+                'tpot_scale':c['case'].get('tpot_scale') if c['case'].get('tpot_scale') is not None else (5 if c['case'].get('figure')==8 else c['case'].get('slo_scale',5)),
+                'per_model_slo_overrides':json.dumps({'model_1':{'ttft':8}} if c['case'].get('figure')==8 else c['case'].get('per_model_scales',{}),sort_keys=True),
+                'materialized_plan_sha256':c['audit']['materialized_plan_sha256'],
                 **{k:s[k] for k in ('offered','successful','failed','wall_tokens_per_s','ttft_attainment','tpot_attainment')},
                 'client_overload':c['audit']['failures'].get('client_overload',0),
                 'completion_fraction':s['successful']/s['offered'],
