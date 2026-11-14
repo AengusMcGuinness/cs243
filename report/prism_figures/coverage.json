@@ -187,7 +187,7 @@
         ]
       },
       "notes": [
-        "GPU-supply row uses 18 models; rate/SLO rows use 8",
+        "The paper's GPU-supply row uses 18 models; this L4 adaptation uses eight configured models in every row",
         "Tick labels were read from the PDF; unpublished sampled points/fixed settings are not inferred as exact",
         "Reference CLI default 5 is an explicit fallback for unreported fixed scales"
       ],
@@ -312,7 +312,8 @@
       },
       "notes": [
         "Only Model 2's TTFT scale changes; Model 1 stays at 8",
-        "TPOT is not swept; the adapted queue implements Algorithm 2 with a declared late-work fallback"
+        "TPOT is not swept; the primary adapter uses Algorithm 2 admission with one accepted request per model per tick and a late-work fallback",
+        "Full accepted-set dispatch was measured separately; it does not replace these primary curves"
       ],
       "status": "measured_L4_diagnostic_not_full_reproduction",
       "output": "l4-figure08-diagnostic.png",
@@ -615,6 +616,7 @@
     "l4-matched-comparisons.json",
     "l4-controlled-slo-diagnostic.json",
     "l4-original-slo-diagnostic.json",
-    "l4-activation-measurements.json"
+    "l4-activation-measurements.json",
+    "l4-accepted-set-followup.json"
   ]
 }

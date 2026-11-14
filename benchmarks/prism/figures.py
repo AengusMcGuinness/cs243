@@ -34,7 +34,7 @@ def catalog():
                     "arena_chat_ttft_scale_ticks": list(range(2, 17, 2)),
                     "arena_chat_tpot_scale_ticks": [1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5],
                     "paper_gpu_axis": [4, 5, 6, 7, 8], "l4_gpu_axis": [1, 2, 3, 4]},
-             notes=["GPU-supply row uses 18 models; rate/SLO rows use 8",
+             notes=["The paper's GPU-supply row uses 18 models; this L4 adaptation uses eight configured models in every row",
                     "Tick labels were read from the PDF; unpublished sampled points/fixed settings are not inferred as exact",
                     "Reference CLI default 5 is an explicit fallback for unreported fixed scales"]),
         dict(id=6, page=12, title="Cross-model memory sharing", kind="gpu", layout=[3, 1],
@@ -53,7 +53,8 @@ def catalog():
              inputs=["exact two-model priority trace", "native engine and local queue telemetry"],
              grids={"model1_ttft_scale": 8, "model2_ttft_scale": [1, 2, 3, 4, 5], "queue_time_axis_s": [0, 32]},
              notes=["Only Model 2's TTFT scale changes; Model 1 stays at 8",
-                    "TPOT is not swept; the adapted queue implements Algorithm 2 with a declared late-work fallback"]),
+                    "TPOT is not swept; the primary adapter uses Algorithm 2 admission with one accepted request per model per tick and a late-work fallback",
+                    "Full accepted-set dispatch was measured separately; it does not replace these primary curves"]),
         dict(id=9, page=13, title="Large-scale SLO attainment and GPU savings", kind="gpu", layout=[2, 2],
              panels=["TTFT/TPOT vs. GPU count", "GPUs needed for 99% TTFT/TPOT attainment"],
              inputs=["58-model catalog and exact per-model SLOs", "large-scale traces", "five published methods"],
@@ -230,6 +231,14 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
                 f'<img src="{stem}.png" alt="{title}"><p><a href="{stem}.json">'
                 'Measurement provenance and limitations</a></p></article>')
     manifest["raw_gpu_diagnostics"] = [p.name for p in output.glob("l4-*.json")]
+    if (output/'l4-accepted-set-followup.png').exists():
+        cards.append('<article><h2>Exploratory full accepted-set dispatch</h2>'
+                     '<p class="status">Separate Algorithm 2 follow-up; primary curves remain unchanged.</p>'
+                     '<p>The full accepted set improved the adapter at eightfold load, but static serving '
+                     'and MuxServe still achieved higher scores. Single trials and differing concurrent '
+                     'BF16 outputs limit this comparison.</p>'
+                     '<img src="l4-accepted-set-followup.png" alt="Full accepted-set dispatch follow-up">'
+                     '<p><a href="l4-accepted-set-followup.json">Matched inputs, metrics and provenance</a></p></article>')
     (output / "coverage.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (output / "figure-cases.json").write_text(json.dumps(experiment_cases(), indent=2) + "\n")
     (output / "index.html").write_text('<!doctype html><html><meta charset="utf-8"><title>Prism figure reproduction</title>'

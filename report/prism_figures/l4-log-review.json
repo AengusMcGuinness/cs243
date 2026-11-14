@@ -346,6 +346,34 @@
       "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
     },
     {
+      "case": "l4-fig05-rate-muxserve-port-029",
+      "log_sha256": "4a5bd255c53eff3c04d894a22a67a60f1b69ca5fa28ccea0e150567c27f5c37c",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 3,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 6261,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6268,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6275,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6282,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig05-rate-prism-014",
       "log_sha256": "253242493db7e4eab4a9badc8e5273561ab18f543b8267e43c443d8db8d90a3f",
       "counts": {
@@ -401,6 +429,21 @@
         },
         {
           "line": 3754,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig05-rate-qlm-port-042",
+      "log_sha256": "d4d63c1dfc88fd4e5a296591fd8f5eb857aaa0f3d0e3bb6d57c117c01e1dc71d",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 2690,
           "category": "upstream_async_cleanup_error"
         }
       ],
@@ -497,6 +540,26 @@
         },
         {
           "line": 5036,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig05-rate-serverless-port-055",
+      "log_sha256": "f2718670b99e8e4e9f6f9914537f68050143819140b6d2cef23d0802a228202a",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 1,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 5384,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5471,
           "category": "upstream_async_cleanup_error"
         }
       ],
