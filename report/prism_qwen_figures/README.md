@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 3/5 original-SLO comparisons and 3/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 4/5 original-SLO comparisons and 4/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -16,7 +16,7 @@ The current attempt uses runtime memory fraction 0.86 for every method (2.128 Gi
 |---|---:|---:|---:|---:|---:|
 | S-Partition adaptation | 678/678 | 59.59% | 0.00% | 43.86 ms | 22.29 ms |
 | Prism policy adaptation | 678/678 | 26.99% | 0.00% | 137.56 ms | 24.71 ms |
-| MuxServe port | Not yet measured | — | — | — | — |
+| MuxServe port | 678/678 | 19.76% | 0.00% | 60.80 ms | 25.10 ms |
 | QLM port | 678/678 | 0.00% | 0.00% | 8477.70 ms | 27.33 ms |
 | ServerlessLLM port | Not yet measured | — | — | — | — |
 
