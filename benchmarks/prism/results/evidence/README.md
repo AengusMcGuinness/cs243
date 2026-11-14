@@ -6,15 +6,18 @@ telemetry, server logs, runtime settings, and harness hashes. `index.json`
 records archive and individual-file SHA-256 hashes. Invalid attempts remain
 in the separately recorded AWS checkpoints and are excluded here.
 
-Extract all cases into a new directory to rebuild the diagnostics:
+Rebuild the completed GPU diagnostics into a new, empty directory, without
+AWS credentials, model downloads or GPUs:
 
 ```bash
-mkdir -p /tmp/prism-evidence
-for archive in benchmarks/prism/results/evidence/*.tar.gz; do
-  tar -xzf "$archive" -C /tmp/prism-evidence
-done
-python3 -m benchmarks.prism.adapted_report /tmp/prism-evidence --out /tmp/prism-plots
+python3 -m benchmarks.prism.rebuild_measurements --out /tmp/prism-rebuilt
 ```
+
+This verifies archive/member hashes and recomputes summaries before rendering,
+restores the declared shared-panel manifest, and keeps the exploratory
+accepted-set runs separate from the primary comparison. Trace proxies,
+schematics, activation probes and incomplete attempt history have separate
+evidence; this command does not regenerate them.
 
 Original-SLO comparisons, shorter sweeps, and model profiles remain separate
 case identities. Successful request accounting does not establish identical

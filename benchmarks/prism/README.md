@@ -30,6 +30,10 @@ See the [original-profile diagnostic](../../report/prism_figures/l4-original-slo
 [measurement atlas](../../report/prism_l4_atlas.pdf) includes every paper figure
 number, measured adaptations where available, and explicit coverage gaps.
 Rebuild it after updating the gallery with `python3 -m benchmarks.prism.atlas`.
+To rebuild completed GPU plots from the committed raw archives without AWS or
+GPUs, run `python3 -m benchmarks.prism.rebuild_measurements --out /tmp/prism-rebuilt`
+with an empty destination. The [offline rebuild check](results/offline-report-rebuild.json)
+compares all metric rows and PNG bytes against the checkpoint-generated reports.
 
 Three named-baseline ports also completed 52/52-request smoke runs. Those initial
 smokes used serial hardware profiles and drain-only QLM. They are preserved in
