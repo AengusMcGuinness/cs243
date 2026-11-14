@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 1/5 original-SLO comparisons and 1/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 2/5 original-SLO comparisons and 2/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -14,7 +14,7 @@ The current attempt uses runtime memory fraction 0.86 for every method (2.128 Gi
 
 | Method | Completed / offered | TTFT attainment | TPOT attainment | Mean TTFT | Mean TPOT |
 |---|---:|---:|---:|---:|---:|
-| S-Partition adaptation | Not yet measured | — | — | — | — |
+| S-Partition adaptation | 678/678 | 59.59% | 0.00% | 43.86 ms | 22.29 ms |
 | Prism policy adaptation | Not yet measured | — | — | — | — |
 | MuxServe port | Not yet measured | — | — | — | — |
 | QLM port | 678/678 | 0.00% | 0.00% | 8477.70 ms | 27.33 ms |
@@ -34,7 +34,7 @@ Counts include every measured condition and retain losses. Identical settings re
 | Figure | Evidence status |
 |---|---|
 | 1 | bundled trace diagnostic only |
-| 2 | blocked missing measurements |
+| 2 | measured L4 diagnostic not full reproduction |
 | 3 | redrawn schematic |
 | 4 | redrawn schematic |
 | 5 | blocked missing measurements |

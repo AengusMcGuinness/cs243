@@ -52,12 +52,12 @@
       "notes": [
         "QLM is an explicitly labelled common-backend port; elastic sharing is not relabelled as time sharing"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure02-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Figure 1(c) trace",
-        "QLM time-sharing baseline",
-        "static partition baseline",
-        "per-model memory and token events"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
