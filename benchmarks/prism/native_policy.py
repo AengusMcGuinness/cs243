@@ -31,6 +31,8 @@ def install_engine(engine_class):
         from sglang.srt.managers.schedule_batch import Req
         install(engine_class)
         preserve_first_token_time(Req)
+    from benchmarks.prism.native_cancel import install_engine as install_cancel_engine
+    install_cancel_engine(engine_class)
     if getattr(engine_class, "_paper_tokens_installed", False):
         return
     run, result = engine_class.run_batch, engine_class.process_batch_result
@@ -97,12 +99,14 @@ class TokenWindow:
 
 
 def install_queue(queue_class):
+    from benchmarks.prism.native_cancel import install_queue as install_cancel_queue
     if os.environ.get("PRISM_BASELINE_SPEC"):
         from benchmarks.prism.native_baselines import install_queue as install_baseline_queue
-        return install_baseline_queue(queue_class)
+        install_baseline_queue(queue_class)
+        return install_cancel_queue(queue_class)
     spec = specification()
     if not spec:
-        return
+        return install_cancel_queue(queue_class)
     profile_path = spec.get("prefill_profile")
     if not profile_path:
         raise ValueError("Paper Algorithm 2 requires an explicit measured prefill profile")
@@ -152,6 +156,7 @@ def install_queue(queue_class):
             return admitted
 
     queue_class.admission_control = admission
+    install_cancel_queue(queue_class)
 
 
 def install_handler(handler_class, state_class):
@@ -160,6 +165,8 @@ def install_handler(handler_class, state_class):
     Paper migration requires actual readiness. Register before sending to avoid
     racing an immediate engine response; keep serving until that response.
     """
+    from benchmarks.prism.native_cancel import install_handler as install_cancel_handler
+    install_cancel_handler(handler_class)
     if not specification() and os.environ.get("PRISM_CONFIRM_TRANSITIONS") != "1":
         return
 

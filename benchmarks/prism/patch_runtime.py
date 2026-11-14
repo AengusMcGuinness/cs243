@@ -115,6 +115,8 @@ def patch_paper_adapters(prism_root):
             "from benchmarks.prism.native_memory import install_model_runner\ninstall_model_runner(BaseModelRunner)\n",
         "multi_model/request_handler_worker_pool.py":
             "from benchmarks.prism.native_policy import install_handler\ninstall_handler(RequestHandlerWorkerPool, ReqState)\n",
+        "multi_model/request_handler.py":
+            "from benchmarks.prism.native_cancel import install_handler\ninstall_handler(RequestHandler)\n",
         "multi_model/scheduling/policy/simple_global.py":
             "from benchmarks.prism.native_policy import specification, policy_class\n"
             "if specification():\n    SimpleGlobalPolicy = policy_class()\n",

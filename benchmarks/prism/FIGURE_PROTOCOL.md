@@ -161,7 +161,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 63 tests. Serial static/elastic probes passed for both
+The CPU suite passes 65 tests. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at

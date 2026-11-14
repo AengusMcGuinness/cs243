@@ -110,3 +110,13 @@ guard counted two exited zombie processes left by container PID 1 as live
 controllers. The guard now checks process state, ignores only confirmed zombies,
 and continues to reject live or unknown MPS processes. This lifecycle-only fix
 does not change scheduling. The failed attempt is retained and will be retried.
+
+The first full preemptive QLM run completed client accounting (314 successes,
+364 timeouts), but is invalid for comparison. The pinned frontend does not send
+`FinishReq` to the global tracker on client cancellation. Its model queue retained
+ten running IDs after the engine became idle, blocking later head groups. The
+repair retires cancelled IDs, filters late Redis/backend delivery using per-case
+tombstones, and preserves timeout failures in all denominators. CPU tests cover
+the actual upstream tracker; figure sweeps require a forced GPU timeout followed
+by successful new admission and an empty final controller decision. This is a
+runtime correctness repair, not a change to QLM scheduling or SLO thresholds.

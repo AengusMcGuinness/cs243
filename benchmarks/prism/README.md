@@ -147,7 +147,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **63 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **65 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
@@ -168,7 +168,7 @@ compact audits, plots and reproducible source are committed frequently.
 ```bash
 git submodule update --init prism prism-kvcached
 python3 -m pytest -q tests/test_prism_baselines.py tests/test_prism_controlled.py \
-  tests/test_prism_benchmarks.py tests/test_prism_paper_figures.py
+  tests/test_prism_benchmarks.py tests/test_prism_paper_figures.py tests/test_prism_cancellation.py
 python3 -m benchmarks.prism.figure_campaign matrix --out /tmp/l4-figure-matrix.json
 python3 -m benchmarks.prism.figures build --out report/prism_figures
 ```

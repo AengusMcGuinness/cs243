@@ -24,6 +24,8 @@ def jsonl(path):
 
 def read_case(path):
     path=Path(path);case=json.loads((path/'case.json').read_text())
+    if (path/'invalidation.json').exists():
+        raise ValueError(f'Explicitly invalidated experiment: {(path/"invalidation.json").read_text()}')
     if not (path/'summary.json').exists():return None
     plan=jsonl(path/'materialized-plan.jsonl');requests=jsonl(path/'requests.jsonl')
     meta=json.loads((path/'plan.meta.json').read_text())

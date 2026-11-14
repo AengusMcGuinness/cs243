@@ -128,7 +128,7 @@ def test_observed_window_counts_admitted_and_generated_only(tmp_path):
 def test_adapters_apply_to_pinned_source_and_compile(tmp_path, monkeypatch):
     from benchmarks.prism.patch_runtime import patch_paper_adapters
     files = ["srt/mem_cache/memory_pool.py", "srt/managers/scheduler.py", "srt/managers/tp_worker.py",
-             "multi_model/request_handler_worker_pool.py",
+             "multi_model/request_handler_worker_pool.py", "multi_model/request_handler.py",
              "srt/model_executor/model_runner.py", "srt/model_executor/worker_pool_model_runner.py",
              "multi_model/scheduling/gpu/request_queue.py", "multi_model/scheduling/policy/simple_global.py"]
     for file in files:

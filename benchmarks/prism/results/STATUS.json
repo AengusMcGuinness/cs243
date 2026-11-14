@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T05:02:00Z",
+  "updated_utc": "2026-11-14T05:14:00Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -28,12 +28,13 @@
   },
   "current_execution": {
     "active_unit": "prism-next-campaign-v4.service",
-    "stage": "Full QLM trace running with CPU KV offload/restore; activation complete. Full MuxServe startup failed on zombie-controller guard and will be retried after repair.",
+    "stage": "ServerlessLLM full trace active. First full QLM attempt invalidated for stale cancellation accounting; repaired lifecycle requires GPU cancellation probe before figure sweeps.",
     "next": [
       "Full 600-second MPS MuxServe-port, CPU-KV QLM-port, ServerlessLLM-port comparisons",
       "107 predeclared L4 figure cases"
     ],
-    "gpu_lock": "/run/prism-manual-experiment.lock"
+    "gpu_lock": "/run/prism-manual-experiment.lock",
+    "queued_retry_unit": "prism-retry-full-mux.service"
   },
   "completed": {
     "requested_mix_original_slo": {
@@ -92,7 +93,7 @@
     }
   },
   "cpu_tests": {
-    "passed": 63,
+    "passed": 65,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"

@@ -183,6 +183,14 @@ def main():
         return
     prepare_runtime(ROOT/'prism',controlled=True)
     if args.action=='two-prefill':return two_prefill(args.out)
+    # A saturated baseline first exposed stale global request state after HTTP
+    # timeouts. Require an actual GPU disconnect/recovery test before sweeps.
+    probe=args.out.parent/'cancellation-probe'
+    if not (probe/'validation.json').exists():
+        from benchmarks.prism.cancellation_probe import run as cancellation_probe
+        cancellation_probe(probe,args.baseline_profile)
+    if not json.loads((probe/'validation.json').read_text())['passed']:
+        raise RuntimeError('Figure sweeps require successful cancellation GPU validation')
     args.out.mkdir(parents=True,exist_ok=True)
     (args.out/'manifest.json').write_text(json.dumps(cases,indent=2)+'\n')
     random.Random(243).shuffle(cases)
