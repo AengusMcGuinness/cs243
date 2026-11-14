@@ -159,12 +159,17 @@ def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_wor
     write('effective-slos.json',{'m':{'ttft_s':.1,'tpot_s':.1},'_metadata':{'kind':'authors_reference_absolute'}})
     lines('materialized-plan.jsonl',[{'id':i,'model':'m','input_ids':[1],'output_tokens':2} for i in ('a','b')])
     rows=[{'id':'a','model':'m','ok':True,'status':'ok','ttft_s':.05,'tpot_s':.05,
-           'input_tokens':1,'output_tokens':2,'output_ids':[2,3],'sent_s':0,'end_s':1,'client_lag_s':0},
+           'input_tokens':1,'output_tokens':2,'output_ids':[2,3],'sent_s':0,'end_s':1,'client_lag_s':0,
+           'service_ttft_s':.05,'server_decode_timestamps':[.15],
+           'server_timing':{'prefill_finish_timestamp':.1,'finish_timestamp':.15}},
           {'id':'b','model':'m','ok':False,'status':'request_failed','end_s':10,'client_lag_s':0}]
     lines('requests.jsonl',rows)
     case=read_case(tmp_path)
     assert case['summary']['offered']==2 and case['summary']['ttft_attainment']==.5
     assert case['summary']['failed']==1 and not case['audit']['metadata_request_count_matches']
+    rows[0]['server_decode_timestamps']=[];lines('requests.jsonl',rows)
+    with pytest.raises(ValueError,match='timestamps'):read_case(tmp_path)
+    rows[0]['server_decode_timestamps']=[.15]
     lines('requests.jsonl',rows[:1])
     with pytest.raises(ValueError,match='accounting'):read_case(tmp_path)
 def test_mps_guard_ignores_exited_children_but_rejects_live_or_unknown(tmp_path):

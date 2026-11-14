@@ -38,6 +38,17 @@ def read_case(path):
         if r['model']!=p['model']:raise ValueError('Model identity mismatch')
         if r['ok'] and (r['input_tokens']!=len(p['input_ids']) or r['output_tokens']!=p['output_tokens']
                          or len(r['output_ids'])!=p['output_tokens']):raise ValueError('Token accounting mismatch')
+        if r['ok']:
+            timing=r['server_timing'];timestamps=r['server_decode_timestamps']
+            first,last=timing['prefill_finish_timestamp'],timing['finish_timestamp']
+            if (not all(isinstance(t,(int,float)) and math.isfinite(t) for t in [first,last,*timestamps]) or last<first or
+                len(timestamps)!=r['output_tokens']-1 or
+                any(a>b for a,b in zip([first,*timestamps],[*timestamps,last]))):
+                raise ValueError('Incomplete or inconsistent native token timestamps')
+            if r['output_tokens']>1 and not math.isclose(r['tpot_s'],(last-first)/(r['output_tokens']-1),abs_tol=1e-9):
+                raise ValueError('TPOT differs from native first/last token clocks')
+            if not math.isclose(r['ttft_s'],r['service_ttft_s']+r['client_lag_s'],abs_tol=1e-8):
+                raise ValueError('TTFT excludes intended-arrival/client delay')
     if slos.get('_metadata',{}).get('kind')!='authors_reference_absolute':
         raise ValueError('Unexpected SLO calibration in fixed-reference report')
     events=jsonl(path/'events.jsonl') if (path/'events.jsonl').exists() else []
@@ -57,6 +68,7 @@ def read_case(path):
            'failures':dict(collections.Counter(r['status'] for r in requests if not r['ok'])),
            'event_counts':dict(collections.Counter(e['kind'] for e in events)),
            'metadata_request_count_matches':meta['requests']==len(requests),
+           'successful_token_timestamps_verified':sum(r['ok'] for r in requests),
            'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
            'adaptation':adaptation}
     if (path/'harness-sha256.json').exists():audit['harness_sha256']=json.loads((path/'harness-sha256.json').read_text())

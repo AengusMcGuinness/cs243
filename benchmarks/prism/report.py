@@ -11,6 +11,8 @@ from benchmarks.prism.metrics import parity
 def collect(root):
     cases = []
     for path in sorted(Path(root).rglob("case.json")):
+        if (path.parent / "invalidation.json").exists():
+            raise ValueError(f"Invalidated experiment cannot enter strict report: {path.parent}")
         if not (path.parent / "summary.json").exists():
             continue
         case = json.loads(path.read_text())
