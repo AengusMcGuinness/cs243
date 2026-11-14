@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T09:42:27Z",
+  "updated_utc": "2026-11-14T09:54:20Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -28,11 +28,10 @@
   },
   "current_execution": {
     "active_unit": "prism-verified-grid-v9.service",
-    "stage": "Idle-eviction probe passed; repaired four-GPU ServerlessLLM retry and remaining grid",
+    "stage": "Figure 5 TTFT-SLO sweep; repaired four-GPU ServerlessLLM and MuxServe load completed",
     "next": [
-      "idle-eviction correctness probe",
-      "Figure 5 remaining unchanged grid",
-      "optional diagnostics before noon UTC"
+      "remaining Figure 5 grid",
+      "optional diagnostics only if time remains before noon UTC"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
@@ -117,11 +116,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 44,
+      "cases": 47,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T09:42:27Z"
+      "observed_utc": "2026-11-14T09:54:20Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -131,9 +130,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 42,
+      "cases": 44,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T09:29:52Z"
+      "checkpoint_utc": "2026-11-14T09:45:30Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -150,7 +149,8 @@
       "successful": 2,
       "observed_evictions": 1,
       "release_before_destination_residency": true,
-      "scope": "Synthetic correctness probe; not primary Figure 15 performance evidence"
+      "scope": "Synthetic correctness probe; not primary Figure 15 performance evidence",
+      "report": "idle-eviction-evidence.json"
     }
   },
   "cpu_tests": {

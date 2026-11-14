@@ -243,9 +243,24 @@ the companion completion/throughput plot must be read with the latency plot.
 CUDA graphs remain disabled consistently with the public artifact scripts.
 [FIGURE_PROTOCOL.md](FIGURE_PROTOCOL.md) records the detailed choices and changes.
 
+## Observed mechanism results
+
+The [Figure 6 audit](results/memory-sharing-comparison.json) found 5.75% higher
+wall-time output throughput with elastic memory sharing (120/120 requests per
+method, exact output parity). Mean TPOT increased 9.61%, so this is a throughput
+benefit with a latency cost, not an overall SLO win.
+
+At the higher Figure 7 load, global placement completed 3,131/3,498 requests
+versus 2,778/3,498 with placement disabled. TPOT attainment rose from 39.94% to
+56.89%; TTFT attainment rose from 9.95% to 10.66%. At the lower load, TTFT
+attainment instead fell by 2.72 percentage points. Concurrent outputs differ,
+and these are single-run observations. The [matched ablation audit](../../report/prism_figures/l4-global-ablation.json)
+retains all conditions and parity results. The main Figure 8 arbitration sweep
+did not reproduce the paper's local-scheduler improvement.
+
 ## Validation and provenance
 
-The latest local suite has **83 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **85 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
@@ -293,8 +308,9 @@ python3 -m benchmarks.prism.figures build --out report/prism_figures
 
 GPU execution is serialized on the existing host by
 `/run/prism-manual-experiment.lock`. The current unit is
-`prism-remaining-campaign-v5.service`, resuming completed cases after a Figure 6
-startup repair. Both Figure 6 modes now share an 18 GiB logical budget; the first
+`prism-verified-grid-v9.service`, retrying the repaired four-GPU baseline and
+continuing Figure 5 after a successful idle-eviction probe. Both Figure 6 modes
+share an 18 GiB logical budget; the first
 19 GiB static attempt could not satisfy the native initialization reserve and
 served no benchmark requests. Invalid/interrupted attempts are retained.
 The `runtime` context owns and cleans up its serving process group. Historical
