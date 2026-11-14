@@ -65,11 +65,12 @@ def matrix():
     return cases
 
 
-def two_spec(out,slos,mode,prefill_profile=None,capacity_gib=19):
-    model=ARTIFACTS['models']['medium'];weight=math.ceil(model['weight_gib']*2**30)
+def two_spec(out,slos,mode,prefill_profile=None,capacity_gib=19,model=None,local_dispatch_policy='one_per_model'):
+    model=model or ARTIFACTS['models']['medium'];weight=math.ceil(model['weight_gib']*2**30)
     spec={'capacity_bytes':int(capacity_gib*2**30),'mode':mode,'logical_slab_pages':1,'migration_threshold':0,
           'prefill_profile':str(Path(prefill_profile).resolve()) if prefill_profile else None,
-          'slots':{f'model_{i}':{'weight_charge_bytes':weight,'ballast_bytes':0,
+          'local_dispatch_policy':local_dispatch_policy,
+          'slots':{f'model_{i}':{'weight_charge_bytes':weight,'ballast_bytes':model.get('ballast_bytes',0),
                    'scaled_kv_bytes_per_token':model['kv_bytes_per_token'],'tpot_s':slos[f'model_{i}']['tpot_s']}
                    for i in (1,2)}}
     path=out/'controlled-spec.json';path.write_text(json.dumps(spec,indent=2)+'\n')
@@ -79,20 +80,22 @@ def two_spec(out,slos,mode,prefill_profile=None,capacity_gib=19):
     return env,spec
 
 
-def two_config(mode,capacity_gib=19):
-    weight=ARTIFACTS['models']['medium']['weight_gib'];pool=(capacity_gib-2*weight)/2 if mode=='static' else capacity_gib
-    return [{'model_name':f'model_{i}','model_path':ARTIFACTS['models']['medium']['path'],'tp_size':1,
+def two_config(mode,capacity_gib=19,model=None):
+    model=model or ARTIFACTS['models']['medium']
+    weight=model['weight_gib'];pool=(capacity_gib-2*weight)/2 if mode=='static' else capacity_gib
+    if pool<=0:raise ValueError('Two-model weights leave no KV capacity')
+    return [{'model_name':f'model_{i}','model_path':model['path'],'tp_size':1,
              'init_placements':[{'gpu_ids':[0],'on':True,'max_memory_pool_size':pool}]} for i in (1,2)]
 
 
-def two_prefill(output):
+def two_prefill(output,model=None):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
-    configs=two_config('static')[:1]; configs[0]['init_placements'][0]['max_memory_pool_size']=4
+    configs=two_config('static',model=model)[:1]; configs[0]['init_placements'][0]['max_memory_pool_size']=4
     path=out/'models.json';path.write_text(json.dumps(configs,indent=2)+'\n')
     slos=reference_slos(8)
     rows=[{'id':f'prefill-{i}','model':'model_1','prompt':'Hello ','input_tokens':(128,512,1024)[i%3],
            'output_tokens':16,'offset_s':i*4} for i in range(12)]
-    tokens=materialize(rows,configs);env,_=two_spec(out,slos,'static')
+    tokens=materialize(rows,configs);env,_=two_spec(out,slos,'static',model=model)
     with server(command(path.resolve(),1,'static'),out,env=env):
         asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,out/'requests.jsonl',duration=48))
     measured=[json.loads(l) for l in (out/'requests.jsonl').read_text().splitlines()]
@@ -124,11 +127,13 @@ def two_workload(case):
                  'phase_change_s':20 if number==6 else None}
 
 
-def run_two(case,out,prefill_profile,*,use_mps=False):
+def run_two(case,out,prefill_profile,*,use_mps=False,model=None,max_running_requests=128,max_inflight=512,
+            local_dispatch_policy='one_per_model'):
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     rows,meta=two_workload(case);validate_context(rows)
     capacity=case.get('memory_budget_gib',19)
-    configs=native_configuration(2,1,case['mode']) if case['figure']==14 else two_config(case['mode'],capacity)
+    configs=(native_configuration(2,1,case['mode']) if case['figure']==14 and model is None
+             else two_config(case['mode'],capacity,model))
     path=out/'models.json';path.write_text(json.dumps(configs,indent=2)+'\n')
     slos=reference_slos(8)
     if case['figure']==8:
@@ -139,20 +144,24 @@ def run_two(case,out,prefill_profile,*,use_mps=False):
         # serialized controlled-budget adapter or disabled slab preallocation.
         env={'PRISM_BENCH_EVENT_FILE':str((out/'events.jsonl').resolve())}
     else:
-        env,spec=two_spec(out,slos,case['mode'],prefill_profile,capacity)
+        env,spec=two_spec(out,slos,case['mode'],prefill_profile,capacity,model,local_dispatch_policy)
     tokens=materialize(rows,configs);write_plan(rows,meta,out/'plan.jsonl')
     (out/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     (out/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     description=Case(case['name'],case['mode'],2,1,slo_scale=case.get('slo_scale',5),
                      figure=case['figure'],panel=case['panel'],request_rate=case.get('request_rate'),
-                     model_profile='llama-two-model-mechanism',duration_s=case['duration'])
+                     model_profile=case.get('model_profile','llama-two-model-mechanism'),duration_s=case['duration'],
+                     local_dispatch_policy=local_dispatch_policy,max_running_requests=max_running_requests,
+                     max_inflight=max_inflight)
     (out/'case.json').write_text(json.dumps(dataclasses.asdict(description),indent=2)+'\n')
     (out/'adaptation.json').write_text(json.dumps(case,indent=2)+'\n')
     from benchmarks.prism.mps_runtime import mps,verify_clients
     with mps(out) if use_mps else contextlib.nullcontext({}) as mps_env:
-        with server(command(path.resolve(),1,case['mode']),out,env={**env,**mps_env}):
+        with server(command(path.resolve(),1,case['mode'],usable_gib=case.get('physical_usable_gib',19),
+                            max_running_requests=max_running_requests),out,env={**env,**mps_env}):
             if use_mps:verify_clients(out,mps_env)
-            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,out/'requests.jsonl',duration=case['duration']))
+            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,out/'requests.jsonl',
+                                      duration=case['duration'],max_inflight=max_inflight))
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 

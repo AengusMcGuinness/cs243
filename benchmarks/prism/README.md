@@ -1,6 +1,12 @@
 # PRISM on four L4 GPUs
 
-This branch, `prism-benchmarks`, runs the pinned PRISM research runtime on one
+The fresh run on branch **`prism-qwen-benchmarks`** uses the smaller Qwen/SmolLM
+mapping, original absolute SLOs first, and consistent backend limits across all
+five methods. See the [predeclared Qwen protocol](QWEN_RERUN.md). Fresh results
+are stored separately in `results/qwen-rerun-20261114`; the measurements below
+describe the earlier campaign.
+
+The parent branch, `prism-benchmarks`, runs the pinned PRISM research runtime on one
 AWS `g6.12xlarge` with four L4 GPUs. It is a budget-limited, explicitly scaled
 reimplementation. The results currently do **not** establish the paper's
 performance advantage or equivalent observed KV pressure. The GPU campaign

@@ -1,0 +1,74 @@
+# Fresh Qwen campaign, November 14
+
+Branch: `prism-qwen-benchmarks`. This campaign preserves the earlier measurements
+and writes fresh evidence under `results/qwen-rerun-20261114` on the retained
+four-L4 host. The fixed stop deadline remains **2026-11-15 01:53:51 UTC**; polling
+time is not added to the authorized window. No additional EC2 instance is used.
+
+The paper was reread at arXiv:2505.04021v3, especially Algorithms 1/2, sections
+7.1–7.5 and Appendix A. The public PRISM repository remains pinned at
+`595ec1f170e75a43897a7a2ad58ac5a9820aa2e8`. Its example launchers disable CUDA
+graphs; this rerun retains that setting rather than changing a common runtime
+optimization for one competitor.
+
+## Models and scaling
+
+The eight-instance profile is three Qwen2.5-1.5B-Instruct, one
+Qwen2.5-0.5B-Instruct, and four SmolLM2-135M instances, all BF16. Immutable model
+revisions, weight hashes, per-token KV sizes, the 16 GiB/GPU logical budget,
+real residency ballast and per-slot offered-rate multipliers remain recorded by
+the controlled profile. It preserves the conditional analytic scaling design;
+it does **not** establish equal observed KVPR, concurrency, or compute/memory
+bottlenecks against H100. The reference H100 measurements are unavailable.
+
+The two-model probes use Qwen0.5B in place of 3B models. Figures 6/8 enforce a
+declared 3.6 GiB weights-plus-KV budget, including 1.2 GiB charged weight per
+alias. This is a synthetic memory-pressure experiment, not a recovered paper
+setting. Figure 14 uses the native allocator with an 8 GiB setting and actual
+weights, without the serialized logical-budget adapter. Both methods receive
+the same declared configuration; physical usage and failures are measured.
+
+## Predeclared comparison
+
+All five methods first replay the full bundled 600-second trace at the unchanged
+absolute public-artifact SLOs. No L4 SLO calibration is performed. Subsequently,
+the predeclared paper-style SLO-factor sweeps retain factors 1/5/10; the fixed
+factor 5 is the historical artifact default and is labelled as such.
+
+The prior explicit 128-running-request backend limit is removed **for every
+method**, and every comparison uses a client limit of 8192 with the same
+120-second intended-arrival timeout. PRISM dispatches Algorithm 2's full accepted
+set, subject to physical memory bounds. Timeout failures remain in attainment
+denominators. The static, MuxServe, QLM and ServerlessLLM implementations retain
+their disclosed differences in [BASELINES.md](BASELINES.md); the latter three
+remain common-backend ports. QLM uses CPU-KV preemption; MuxServe uses MPS.
+
+The generated [protocol](results/qwen-rerun-20261114/protocol.json) has 102 unique
+inference trials and ten explicitly shared Figure 5 panel settings. It adds
+five-repeat activation measurements for each smaller architecture. Dedicated
+serial static/elastic parity, measured prefill/activation/batched profiles, and
+a forced timeout/recovery check precede comparisons. Cases finish in matched
+groups, with ordering based on declared inputs, not observed gains.
+
+Every completed or invalid trial retains its request IDs, output tokens, native
+token clocks, source hashes, SLO table, memory samples and policy events. Each
+trial is compressed and uploaded to S3 with a verified size/hash metadata record.
+A fixed-deadline check stops new trials early enough to preserve completed work.
+Exact concurrent output parity is checked separately from descriptive metrics.
+
+Figures 1/12/13 still require unavailable production-trace exposure; Figures 3/4
+are conceptual redraws; Figures 9/11 cannot be measured at the paper's scale or
+production setting on this host. Those gaps must remain visible in the report.
+
+Run inside the prepared container after the fresh architecture preflight:
+
+```bash
+python3 -m benchmarks.prism.qwen_rerun profile --out results/qwen-rerun-20261114 \
+  --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
+python3 -m benchmarks.prism.qwen_rerun run --stage original --out results/qwen-rerun-20261114 \
+  --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
+python3 -m benchmarks.prism.qwen_rerun activation --out results/qwen-rerun-20261114 \
+  --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
+python3 -m benchmarks.prism.qwen_rerun run --out results/qwen-rerun-20261114 \
+  --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
+```

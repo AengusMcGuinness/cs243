@@ -82,7 +82,7 @@ def profile(output,preflight):
 
 def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
              preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None,use_mps=False,
-             trace_start_s=0,controller_interval_s=1):
+             trace_start_s=0,controller_interval_s=1,max_running_requests=128,max_inflight=512):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
@@ -100,7 +100,9 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     case=Case(f'baseline-{mode}-s{slo_scale}',mode,8,gpus,replication=replication,slo_scale=slo_scale,
               model_profile='controlled-pressure',figure=figure,panel=panel,duration_s=duration,
-              ttft_scale=ttft_scale,tpot_scale=tpot_scale,trace_start_s=trace_start_s)
+              ttft_scale=ttft_scale,tpot_scale=tpot_scale,trace_start_s=trace_start_s,
+              max_running_requests=max_running_requests,max_inflight=max_inflight,
+              workers_per_gpu=max(4,8//gpus))
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     env=environment(output,plan,slos,mode,profile_path,controller_interval_s)
@@ -116,11 +118,13 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     from benchmarks.prism.mps_runtime import mps
     if use_mps and mode!='muxserve-port':raise ValueError('MPS only for the MuxServe port')
     with mps(output) if use_mps else contextlib.nullcontext({}) as mps_env:
-        with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env={**env,**mps_env}):
+        with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus),
+                            max_running_requests=max_running_requests),output,env={**env,**mps_env}):
             if use_mps:
                 from benchmarks.prism.mps_runtime import verify_clients
                 verify_clients(output,mps_env)
-            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
+            summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,
+                                      duration=duration,max_inflight=max_inflight))
     errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
             if json.loads(l).get('kind')=='baseline_error']
     if errors: raise RuntimeError(f'Baseline control failure: {errors}')

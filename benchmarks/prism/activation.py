@@ -26,27 +26,30 @@ def lifecycle(endpoint, operation, model, gpu=0):
     return elapsed, result
 
 
-def run(output, repeats=5):
+def run(output, repeats=5, models=None, gpus=4):
     if repeats < 1:
         raise ValueError("Positive repeat count required")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
     prepare_runtime(ROOT / "prism", controlled=True)
+    models = models or [(key, size, ARTIFACTS['models'][key]['path'])
+                        for key, size in (('small', 1), ('medium', 3))]
     records = []
     # A fresh serving engine for every activation. This observable interval also
     # includes HTTP setup and warmup, so retain its broader scope explicitly.
-    for key,size in (("small",1),("medium",3)):
+    for key,size,model_path in models:
         for repeat in range(repeats):
             root=output/f"fresh-{size}b-{repeat}";root.mkdir()
             config_path=root/'models.json'
             config_path.write_text(json.dumps([{'model_name':'model_1',
-                'model_path':ARTIFACTS['models'][key]['path'],'tp_size':1,
+                'model_path':model_path,'tp_size':1,
                 'init_placements':[{'gpu_ids':[0],'on':True,'max_memory_pool_size':8}]}],indent=2)+'\n')
-            with server(command(config_path.resolve(),4,'elastic'),root):
+            with server(command(config_path.resolve(),gpus,'elastic'),root):
                 elapsed=json.loads((root/'startup.json').read_text())['startup_s']
             row={'figure':10,'panel':'activation','series':'Fresh engine + warmup (broader scope)',
                  'x':size,'y':elapsed,'repeat':repeat,'origin':'measured',
-                 'source_file':str((root/'startup.json').resolve()),'gpu_host_count':4,
+                 'source_file':str((root/'startup.json').resolve()),'gpu_host_count':gpus,
+                 'model_path':model_path,
                  'measurement_scope':'Fresh server/engine through completed warmup; local checkpoints may be OS-cached',
                  'excluded':'Not load-only timing and not a measured cold-storage service'}
             records.append(row)
@@ -54,18 +57,20 @@ def run(output, repeats=5):
     for parallel in (False, True):
         root = output / ("parallel" if parallel else "preinitialized")
         root.mkdir()
-        configs = [{"model_name": f"model_{i+1}", "model_path": ARTIFACTS["models"][key]["path"],
+        configs = [{"model_name": f"model_{i+1}", "model_path": model_path,
                     "tp_size": 1, "init_placements": [{"gpu_ids": [0], "on": i == 0, "max_memory_pool_size": 8}]}
-                   for i, key in enumerate(("small", "medium"))]
+                   for i, (key,size,model_path) in enumerate(models)]
         config_path = root / "models.json"
         config_path.write_text(json.dumps(configs, indent=2) + "\n")
-        args = command(config_path.resolve(), 4, "prism", global_scheduler=False)
+        args = command(config_path.resolve(), gpus, "prism", global_scheduler=False)
         if not parallel:
             args.remove("--enable-model-service")
         with server(args, root, env={"PRISM_CONFIRM_TRANSITIONS": "1"}):
             current = "model_1"
             for repeat in range(repeats):
-                for target, size in (("model_2", 3), ("model_1", 1)):
+                for i in [*range(1, len(models)), 0]:
+                    key,size,model_path = models[i]
+                    target = f'model_{i+1}'
                     lifecycle("http://127.0.0.1:30000", "deactivate", current)
                     elapsed, result = lifecycle("http://127.0.0.1:30000", "activate", target)
                     current = target
@@ -73,7 +78,7 @@ def run(output, repeats=5):
                            "x": size, "y": elapsed, "repeat": repeat, "origin": "measured",
                            "source_file": str((root / "activation.jsonl").resolve()),
                            "measurement_scope": "native HTTP activation including RPC; weights already on pageable CPU",
-                           "gpu_host_count": 4, "native_result": result,
+                           "gpu_host_count": gpus, "native_result": result, "model_path":model_path,
                            "excluded": "Cold engine initialization and GPU inference warmup after activation"}
                     records.append(row)
                     with (root / "activation.jsonl").open("a") as sink:
@@ -81,6 +86,8 @@ def run(output, repeats=5):
                     with (output / "measurements.jsonl").open("a") as sink:
                         sink.write(json.dumps(row) + "\n")
     (output / "measurements.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
+    (output / "complete.json").write_text(json.dumps({"measurements": len(records),
+        "repeats": repeats, "models": len(models)}, indent=2) + "\n")
     return records
 
 
