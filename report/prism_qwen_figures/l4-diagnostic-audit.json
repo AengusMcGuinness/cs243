@@ -16,9 +16,9 @@
       "complete": true
     },
     "15": {
-      "measured": 7,
+      "measured": 9,
       "planned": 10,
-      "supported_plot_points": 7,
+      "supported_plot_points": 9,
       "shared_plot_points": 0,
       "complete": false
     },
@@ -49089,6 +49089,2690 @@
       }
     },
     {
+      "case": "l4-fig15-window-prism-076",
+      "mode": "prism",
+      "figure": 15,
+      "panel": "window",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig15-window-prism-076",
+      "request_sha256": "0c3f79a80eb2b16892fa45cfff329987b89bcfa7706b87d02fad6d4deb46f332",
+      "materialized_plan_sha256": "100ff6cc9d3400c94b54e6826a024409b1cb4d35bec81b44f9eed4f95a97b4d6",
+      "duration_s": 180.0,
+      "summary": {
+        "offered": 3498,
+        "successful": 3498,
+        "failed": 0,
+        "ttft_attainment": 0.5823327615780446,
+        "tpot_attainment": 0.756718124642653,
+        "joint_attainment": 0.4525443110348771,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.5791868089054852,
+        "mean_tpot_s": 0.04951289111500285,
+        "p50_ttft_s": 0.1856000283278263,
+        "p95_ttft_s": 1.2659255896343893,
+        "p99_ttft_s": 9.096932816755281,
+        "p95_tpot_s": 0.0782453664061949,
+        "generated_tokens": 872037,
+        "wall_duration_s": 199.24436286299897,
+        "wall_tokens_per_s": 4376.7210648745695,
+        "wall_requests_per_s": 17.556331078762994,
+        "active_duration_s": 193.5563780179982,
+        "active_tokens_per_s": 4505.3384906743395,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 11.702369505714833,
+        "p95_e2e_s": 28.254808960810625,
+        "p99_tpot_s": 0.2073400092124924,
+        "e2e_measured_successes": 3498,
+        "active_requests_per_s": 18.07225386122245
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 1322,
+          "successful": 1322,
+          "failed": 0,
+          "ttft_attainment": 0.5499243570347958,
+          "tpot_attainment": 0.8993948562783661,
+          "joint_attainment": 0.518910741301059,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.27318670942766077,
+          "mean_tpot_s": 0.04691309068918695,
+          "p50_ttft_s": 0.1936022346781101,
+          "p95_ttft_s": 0.693724908258355,
+          "p99_ttft_s": 1.1459520651280017,
+          "p95_tpot_s": 0.06462106612062207,
+          "generated_tokens": 373780,
+          "wall_duration_s": 199.24436286299897,
+          "wall_tokens_per_s": 1875.9878303659325,
+          "wall_requests_per_s": 6.635068520904711,
+          "active_duration_s": 179.42798806799874,
+          "active_tokens_per_s": 2083.1755626571853,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 355,
+          "successful": 355,
+          "failed": 0,
+          "ttft_attainment": 0.28450704225352114,
+          "tpot_attainment": 0.780281690140845,
+          "joint_attainment": 0.28450704225352114,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 2.9211091501675184,
+          "mean_tpot_s": 0.049957164738578,
+          "p50_ttft_s": 0.6063602606736822,
+          "p95_ttft_s": 17.343391845633597,
+          "p99_ttft_s": 17.803866206374657,
+          "p95_tpot_s": 0.22133520841598517,
+          "generated_tokens": 63766,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 354.25555555555553,
+          "wall_requests_per_s": 1.9722222222222223,
+          "active_duration_s": 65.9078350399941,
+          "active_tokens_per_s": 967.5025732722917,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_4": {
+          "offered": 1301,
+          "successful": 1301,
+          "failed": 0,
+          "ttft_attainment": 0.7425057647963106,
+          "tpot_attainment": 0.5618754803996926,
+          "joint_attainment": 0.44273635664873173,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.22855589194700388,
+          "mean_tpot_s": 0.054110211301589876,
+          "p50_ttft_s": 0.1383250134786067,
+          "p95_ttft_s": 0.7927495696931146,
+          "p99_ttft_s": 1.0543087326950626,
+          "p95_tpot_s": 0.07970303993720512,
+          "generated_tokens": 337376,
+          "wall_duration_s": 196.22489714399853,
+          "wall_tokens_per_s": 1719.3333002611719,
+          "wall_requests_per_s": 6.630147442733877,
+          "active_duration_s": 110.0887528639978,
+          "active_tokens_per_s": 3064.5819052632005,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_5": {
+          "offered": 494,
+          "successful": 494,
+          "failed": 0,
+          "ttft_attainment": 0.49190283400809715,
+          "tpot_attainment": 0.8744939271255061,
+          "joint_attainment": 0.44534412955465585,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.38901366089953165,
+          "mean_tpot_s": 0.04393745425036144,
+          "p50_ttft_s": 0.25345078258033027,
+          "p95_ttft_s": 1.2385593169399725,
+          "p99_ttft_s": 1.5986686556090532,
+          "p95_tpot_s": 0.07182060805234042,
+          "generated_tokens": 92888,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 516.0444444444445,
+          "wall_requests_per_s": 2.7444444444444445,
+          "active_duration_s": 125.82944895999753,
+          "active_tokens_per_s": 738.2055692664603,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_6": {
+          "offered": 26,
+          "successful": 26,
+          "failed": 0,
+          "ttft_attainment": 0.0,
+          "tpot_attainment": 0.6923076923076923,
+          "joint_attainment": 0.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 5.320189056581932,
+          "mean_tpot_s": 0.051527170920486864,
+          "p50_ttft_s": 4.752961859583593,
+          "p95_ttft_s": 8.426030090246059,
+          "p99_ttft_s": 8.462084994245743,
+          "p95_tpot_s": 0.14041727781295776,
+          "generated_tokens": 4227,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 23.483333333333334,
+          "wall_requests_per_s": 0.14444444444444443,
+          "active_duration_s": 15.54468738000287,
+          "active_tokens_per_s": 271.92570018730214,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": 120,
+      "configured_model_instances": 8,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2",
+        "model_4",
+        "model_5",
+        "model_6"
+      ],
+      "client_lag_max_s": 0.5793986727294396,
+      "client_lag_p99_s": 0.3768938925722612,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "controlled_residency": 15,
+        "engine_queue": 1848,
+        "controlled_admission_budget": 816,
+        "gpu_queue": 816,
+        "gpu_arrival": 1307,
+        "paper_accepted_set_dispatch": 1000,
+        "paper_placement": 37,
+        "paper_tokens": 15590,
+        "controlled_release": 10
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 816,
+        "logical_bound_binds": 810,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 3498,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {},
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": 5.0,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 180.0,
+            "http_inflight": {
+              "peak": 482,
+              "time_mean": 204.0288270203899,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 266,
+                  "p50": 10.5986328125,
+                  "p95": 15.3505859375,
+                  "max": 16.0068359375
+                },
+                "utilization_percent": {
+                  "samples": 266,
+                  "p50": 79.0,
+                  "p95": 100.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 266,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 266,
+                  "p50": 12.232421875,
+                  "p95": 14.5537109375,
+                  "max": 14.8818359375
+                },
+                "utilization_percent": {
+                  "samples": 266,
+                  "p50": 77.0,
+                  "p95": 95.75,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 266,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_4": {
+                "running": {
+                  "samples": 351,
+                  "p50": 24.0,
+                  "p95": 325.0,
+                  "max": 395
+                },
+                "waiting": {
+                  "samples": 351,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 10
+                },
+                "live_kv_gib": {
+                  "samples": 351,
+                  "p50": 0.1827545166015625,
+                  "p95": 2.919719696044922,
+                  "max": 3.529773712158203
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 346,
+                  "p50": 59.0,
+                  "p95": 214.0,
+                  "max": 245
+                },
+                "waiting": {
+                  "samples": 346,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 346,
+                  "p50": 0.6930065155029297,
+                  "p95": 2.380995750427246,
+                  "max": 2.9635391235351562
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 336,
+                  "p50": 15.0,
+                  "p95": 56.25,
+                  "max": 73
+                },
+                "waiting": {
+                  "samples": 336,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 3
+                },
+                "live_kv_gib": {
+                  "samples": 336,
+                  "p50": 0.12160491943359375,
+                  "p95": 0.6763372421264648,
+                  "max": 0.8134765625
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 303,
+                  "p50": 0.0,
+                  "p95": 60.69999999999993,
+                  "max": 105
+                },
+                "waiting": {
+                  "samples": 303,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 4
+                },
+                "live_kv_gib": {
+                  "samples": 303,
+                  "p50": 0.0,
+                  "p95": 0.38523216247558584,
+                  "max": 0.4499931335449219
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 294,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 18
+                },
+                "waiting": {
+                  "samples": 294,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 294,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.1207423210144043
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 12,
+            "residency_releases": 9,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 199.24436286299897,
+            "http_inflight": {
+              "peak": 482,
+              "time_mean": 205.004052653725,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 293,
+                  "p50": 10.8056640625,
+                  "p95": 16.3349609375,
+                  "max": 16.3505859375
+                },
+                "utilization_percent": {
+                  "samples": 293,
+                  "p50": 78.0,
+                  "p95": 100.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 293,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 293,
+                  "p50": 12.5400390625,
+                  "p95": 14.8818359375,
+                  "max": 14.8818359375
+                },
+                "utilization_percent": {
+                  "samples": 293,
+                  "p50": 75.0,
+                  "p95": 95.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 293,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_4": {
+                "running": {
+                  "samples": 388,
+                  "p50": 41.5,
+                  "p95": 319.0,
+                  "max": 395
+                },
+                "waiting": {
+                  "samples": 388,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 10
+                },
+                "live_kv_gib": {
+                  "samples": 388,
+                  "p50": 0.3287792205810547,
+                  "p95": 3.002644157409668,
+                  "max": 3.529773712158203
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 383,
+                  "p50": 59.0,
+                  "p95": 211.69999999999993,
+                  "max": 245
+                },
+                "waiting": {
+                  "samples": 383,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 383,
+                  "p50": 0.7410850524902344,
+                  "p95": 2.3553756713867187,
+                  "max": 2.9635391235351562
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 374,
+                  "p50": 13.5,
+                  "p95": 53.399999999999864,
+                  "max": 73
+                },
+                "waiting": {
+                  "samples": 374,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 3
+                },
+                "live_kv_gib": {
+                  "samples": 374,
+                  "p50": 0.07924079895019531,
+                  "p95": 0.6584716796874998,
+                  "max": 0.8134765625
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 341,
+                  "p50": 0.0,
+                  "p95": 56.0,
+                  "max": 105
+                },
+                "waiting": {
+                  "samples": 341,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 4
+                },
+                "live_kv_gib": {
+                  "samples": 341,
+                  "p50": 0.0,
+                  "p95": 0.3787879943847656,
+                  "max": 0.4499931335449219
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 333,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 18
+                },
+                "waiting": {
+                  "samples": 333,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 333,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.1207423210144043
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 13,
+            "residency_releases": 10,
+            "idle_evictions": 0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 42,
+        "window_s": 20,
+        "p50": 0.15090238724667396,
+        "p95": 0.23024921611795565,
+        "max": 0.2604467441106233,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
+    {
+      "case": "l4-fig15-window-prism-077",
+      "mode": "prism",
+      "figure": 15,
+      "panel": "window",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig15-window-prism-077",
+      "request_sha256": "138ac537ec4bc4061aff4b4b8032a693d0759afe79ac39d27b408e0f64259195",
+      "materialized_plan_sha256": "100ff6cc9d3400c94b54e6826a024409b1cb4d35bec81b44f9eed4f95a97b4d6",
+      "duration_s": 180.0,
+      "summary": {
+        "offered": 3498,
+        "successful": 3498,
+        "failed": 0,
+        "ttft_attainment": 0.5674671240708976,
+        "tpot_attainment": 0.692967409948542,
+        "joint_attainment": 0.40308747855917665,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.4000149784400509,
+        "mean_tpot_s": 0.050579302770746744,
+        "p50_ttft_s": 0.1908984503861575,
+        "p95_ttft_s": 0.9005103155926918,
+        "p99_ttft_s": 6.322568832092689,
+        "p95_tpot_s": 0.07513010392743381,
+        "generated_tokens": 872037,
+        "wall_duration_s": 199.66398362600012,
+        "wall_tokens_per_s": 4367.5227958661435,
+        "wall_requests_per_s": 17.519434083576467,
+        "active_duration_s": 193.97340910999992,
+        "active_tokens_per_s": 4495.652285543317,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 12.118345378038114,
+        "p95_e2e_s": 30.388564138088803,
+        "p99_tpot_s": 0.15849561764134298,
+        "e2e_measured_successes": 3498,
+        "active_requests_per_s": 18.033399608996547
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 1322,
+          "successful": 1322,
+          "failed": 0,
+          "ttft_attainment": 0.5491679273827534,
+          "tpot_attainment": 0.8350983358547656,
+          "joint_attainment": 0.4833585476550681,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.267103115910404,
+          "mean_tpot_s": 0.04696827271723857,
+          "p50_ttft_s": 0.19202353248510917,
+          "p95_ttft_s": 0.7219815327303877,
+          "p99_ttft_s": 0.9385496181315102,
+          "p95_tpot_s": 0.06438067049919804,
+          "generated_tokens": 373780,
+          "wall_duration_s": 199.66398362600012,
+          "wall_tokens_per_s": 1872.0451891821647,
+          "wall_requests_per_s": 6.621124030442564,
+          "active_duration_s": 176.61911544299437,
+          "active_tokens_per_s": 2116.305469328666,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 355,
+          "successful": 355,
+          "failed": 0,
+          "ttft_attainment": 0.37464788732394366,
+          "tpot_attainment": 0.8338028169014085,
+          "joint_attainment": 0.3380281690140845,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.822167753744356,
+          "mean_tpot_s": 0.044694485851739775,
+          "p50_ttft_s": 0.26082418853548006,
+          "p95_ttft_s": 6.167473272234202,
+          "p99_ttft_s": 6.406522975913613,
+          "p95_tpot_s": 0.16861425042152406,
+          "generated_tokens": 63766,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 354.25555555555553,
+          "wall_requests_per_s": 1.9722222222222223,
+          "active_duration_s": 57.01587412599838,
+          "active_tokens_per_s": 1118.3902900284338,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_4": {
+          "offered": 1301,
+          "successful": 1301,
+          "failed": 0,
+          "ttft_attainment": 0.6610299769408148,
+          "tpot_attainment": 0.43812451960030746,
+          "joint_attainment": 0.3166794773251345,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.2567821474698741,
+          "mean_tpot_s": 0.05844240928523664,
+          "p50_ttft_s": 0.15937591040710686,
+          "p95_ttft_s": 0.7723043248843169,
+          "p99_ttft_s": 1.027905560000363,
+          "p95_tpot_s": 0.07446861796908909,
+          "generated_tokens": 337376,
+          "wall_duration_s": 195.58858822099864,
+          "wall_tokens_per_s": 1724.9268122882174,
+          "wall_requests_per_s": 6.651717320695518,
+          "active_duration_s": 109.45240958800059,
+          "active_tokens_per_s": 3082.3990195368615,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_5": {
+          "offered": 494,
+          "successful": 494,
+          "failed": 0,
+          "ttft_attainment": 0.5384615384615384,
+          "tpot_attainment": 0.8825910931174089,
+          "joint_attainment": 0.48380566801619435,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.3802386399900143,
+          "mean_tpot_s": 0.044241924953461124,
+          "p50_ttft_s": 0.21444608457750292,
+          "p95_ttft_s": 1.246083724168784,
+          "p99_ttft_s": 1.6582340628011296,
+          "p95_tpot_s": 0.06604158878326409,
+          "generated_tokens": 92888,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 516.0444444444445,
+          "wall_requests_per_s": 2.7444444444444445,
+          "active_duration_s": 126.27579759999571,
+          "active_tokens_per_s": 735.5962248145257,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_6": {
+          "offered": 26,
+          "successful": 26,
+          "failed": 0,
+          "ttft_attainment": 0.0,
+          "tpot_attainment": 0.6923076923076923,
+          "joint_attainment": 0.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 8.936963875274019,
+          "mean_tpot_s": 0.04148910290047831,
+          "p50_ttft_s": 8.424788572083344,
+          "p95_ttft_s": 12.022144291745462,
+          "p99_ttft_s": 12.06018826424679,
+          "p95_tpot_s": 0.10552503665288289,
+          "generated_tokens": 4227,
+          "wall_duration_s": 180.0,
+          "wall_tokens_per_s": 23.483333333333334,
+          "wall_requests_per_s": 0.14444444444444443,
+          "active_duration_s": 18.826253360999544,
+          "active_tokens_per_s": 224.5268837588604,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": 120,
+      "configured_model_instances": 8,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2",
+        "model_4",
+        "model_5",
+        "model_6"
+      ],
+      "client_lag_max_s": 0.7461065719362523,
+      "client_lag_p99_s": 0.39582084725498073,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "controlled_residency": 12,
+        "engine_queue": 1869,
+        "controlled_admission_budget": 817,
+        "gpu_queue": 816,
+        "gpu_arrival": 1319,
+        "paper_accepted_set_dispatch": 989,
+        "paper_placement": 37,
+        "paper_tokens": 15267,
+        "controlled_release": 7
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 817,
+        "logical_bound_binds": 811,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 3498,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {},
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": 5.0,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 180.0,
+            "http_inflight": {
+              "peak": 473,
+              "time_mean": 212.72500274506802,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 265,
+                  "p50": 11.2236328125,
+                  "p95": 15.8896484375,
+                  "max": 16.5458984375
+                },
+                "utilization_percent": {
+                  "samples": 265,
+                  "p50": 80.0,
+                  "p95": 99.79999999999998,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 265,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 265,
+                  "p50": 13.2158203125,
+                  "p95": 14.7451171875,
+                  "max": 15.7294921875
+                },
+                "utilization_percent": {
+                  "samples": 265,
+                  "p50": 76.0,
+                  "p95": 99.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 265,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 346,
+                  "p50": 58.5,
+                  "p95": 229.0,
+                  "max": 290
+                },
+                "waiting": {
+                  "samples": 346,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 4
+                },
+                "live_kv_gib": {
+                  "samples": 346,
+                  "p50": 0.6489334106445312,
+                  "p95": 2.536439895629883,
+                  "max": 3.0994834899902344
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 349,
+                  "p50": 18.0,
+                  "p95": 334.0,
+                  "max": 395
+                },
+                "waiting": {
+                  "samples": 349,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 11
+                },
+                "live_kv_gib": {
+                  "samples": 349,
+                  "p50": 0.0999755859375,
+                  "p95": 2.9389671325683584,
+                  "max": 3.6771202087402344
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 338,
+                  "p50": 15.0,
+                  "p95": 45.0,
+                  "max": 73
+                },
+                "waiting": {
+                  "samples": 338,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 338,
+                  "p50": 0.11049652099609375,
+                  "p95": 0.6687442779541012,
+                  "max": 0.8314476013183594
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 325,
+                  "p50": 0.0,
+                  "p95": 31.0,
+                  "max": 90
+                },
+                "waiting": {
+                  "samples": 325,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 325,
+                  "p50": 0.0,
+                  "p95": 0.36140213012695316,
+                  "max": 0.44542694091796875
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 289,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 18
+                },
+                "waiting": {
+                  "samples": 289,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 289,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.12499094009399414
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 10,
+            "residency_releases": 7,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 199.66398362600012,
+            "http_inflight": {
+              "peak": 473,
+              "time_mean": 211.71842539450526,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 293,
+                  "p50": 11.2236328125,
+                  "p95": 16.8740234375,
+                  "max": 16.8740234375
+                },
+                "utilization_percent": {
+                  "samples": 293,
+                  "p50": 78.0,
+                  "p95": 99.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 293,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 293,
+                  "p50": 13.3466796875,
+                  "p95": 15.0732421875,
+                  "max": 15.7294921875
+                },
+                "utilization_percent": {
+                  "samples": 293,
+                  "p50": 76.0,
+                  "p95": 99.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 293,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 385,
+                  "p50": 59.0,
+                  "p95": 225.59999999999945,
+                  "max": 290
+                },
+                "waiting": {
+                  "samples": 385,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 4
+                },
+                "live_kv_gib": {
+                  "samples": 385,
+                  "p50": 0.6977462768554688,
+                  "p95": 2.479677581787109,
+                  "max": 3.0994834899902344
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 387,
+                  "p50": 41.0,
+                  "p95": 330.4,
+                  "max": 395
+                },
+                "waiting": {
+                  "samples": 387,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 11
+                },
+                "live_kv_gib": {
+                  "samples": 387,
+                  "p50": 0.3063621520996094,
+                  "p95": 3.0624626159667967,
+                  "max": 3.6771202087402344
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 377,
+                  "p50": 14.0,
+                  "p95": 45.0,
+                  "max": 73
+                },
+                "waiting": {
+                  "samples": 377,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 377,
+                  "p50": 0.07471466064453125,
+                  "p95": 0.657099151611328,
+                  "max": 0.8314476013183594
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 364,
+                  "p50": 0.0,
+                  "p95": 31.0,
+                  "max": 90
+                },
+                "waiting": {
+                  "samples": 364,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 6
+                },
+                "live_kv_gib": {
+                  "samples": 364,
+                  "p50": 0.0,
+                  "p95": 0.35370597839355444,
+                  "max": 0.44542694091796875
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 328,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 18
+                },
+                "waiting": {
+                  "samples": 328,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 328,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.12499094009399414
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 10,
+            "residency_releases": 7,
+            "idle_evictions": 0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 42,
+        "window_s": 60,
+        "p50": 0.14473726577476,
+        "p95": 0.19767619323228922,
+        "max": 0.21158085788581335,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
+    {
       "case": "qwen-original-muxserve-port",
       "mode": "muxserve-port",
       "figure": null,
@@ -68735,6 +71419,1883 @@
         "r603-m2-c0-pressure0",
         "r603-m2-c0-pressure1",
         "r608-m4-c0-pressure0"
+      ],
+      "missing_token_ids": [],
+      "passed": false
+    },
+    {
+      "baseline": "l4-fig15-window-prism-076",
+      "candidate": "l4-fig15-window-prism-077",
+      "offered_ids_match": true,
+      "common_success": 3498,
+      "common_success_coverage": 1.0,
+      "mismatches": [
+        "r284-m1-c10-pressure0",
+        "r284-m1-c11-pressure0",
+        "r284-m1-c12-pressure0",
+        "r284-m1-c13-pressure0",
+        "r284-m1-c14-pressure0",
+        "r284-m1-c15-pressure0",
+        "r284-m1-c2-pressure0",
+        "r284-m1-c3-pressure0",
+        "r284-m1-c5-pressure0",
+        "r284-m1-c6-pressure0",
+        "r284-m1-c7-pressure0",
+        "r284-m1-c8-pressure0",
+        "r284-m1-c9-pressure0",
+        "r286-m1-c1-pressure0",
+        "r286-m1-c10-pressure0",
+        "r286-m1-c11-pressure0",
+        "r286-m1-c12-pressure0",
+        "r286-m1-c13-pressure0",
+        "r286-m1-c14-pressure0",
+        "r286-m1-c8-pressure0",
+        "r290-m1-c0-pressure0",
+        "r290-m1-c1-pressure0",
+        "r290-m1-c10-pressure0",
+        "r290-m1-c11-pressure0",
+        "r290-m1-c12-pressure0",
+        "r290-m1-c13-pressure0",
+        "r290-m1-c15-pressure0",
+        "r290-m1-c2-pressure0",
+        "r290-m1-c3-pressure0",
+        "r290-m1-c4-pressure0",
+        "r290-m1-c5-pressure0",
+        "r290-m1-c6-pressure0",
+        "r290-m1-c7-pressure0",
+        "r290-m1-c8-pressure0",
+        "r290-m1-c9-pressure0",
+        "r292-m1-c1-pressure0",
+        "r292-m1-c12-pressure0",
+        "r292-m1-c13-pressure0",
+        "r292-m1-c14-pressure0",
+        "r292-m1-c15-pressure0",
+        "r292-m1-c2-pressure0",
+        "r292-m1-c3-pressure0",
+        "r292-m1-c4-pressure0",
+        "r292-m1-c5-pressure0",
+        "r292-m1-c6-pressure0",
+        "r292-m1-c7-pressure0",
+        "r292-m1-c8-pressure0",
+        "r292-m1-c9-pressure0",
+        "r293-m1-c0-pressure0",
+        "r293-m1-c10-pressure0",
+        "r293-m1-c11-pressure0",
+        "r293-m1-c12-pressure0",
+        "r293-m1-c13-pressure0",
+        "r293-m1-c3-pressure0",
+        "r293-m1-c4-pressure0",
+        "r294-m2-c0-pressure0",
+        "r294-m2-c0-pressure1",
+        "r294-m2-c1-pressure0",
+        "r294-m2-c10-pressure0",
+        "r294-m2-c10-pressure1",
+        "r294-m2-c11-pressure0",
+        "r294-m2-c11-pressure1",
+        "r294-m2-c12-pressure0",
+        "r294-m2-c12-pressure1",
+        "r294-m2-c13-pressure0",
+        "r294-m2-c13-pressure1",
+        "r294-m2-c14-pressure0",
+        "r294-m2-c15-pressure0",
+        "r294-m2-c15-pressure1",
+        "r294-m2-c2-pressure0",
+        "r294-m2-c2-pressure1",
+        "r294-m2-c3-pressure0",
+        "r294-m2-c3-pressure1",
+        "r294-m2-c4-pressure0",
+        "r294-m2-c4-pressure1",
+        "r294-m2-c5-pressure0",
+        "r294-m2-c5-pressure1",
+        "r294-m2-c6-pressure0",
+        "r294-m2-c6-pressure1",
+        "r294-m2-c7-pressure0",
+        "r294-m2-c7-pressure1",
+        "r294-m2-c8-pressure0",
+        "r294-m2-c8-pressure1",
+        "r294-m2-c9-pressure0",
+        "r294-m2-c9-pressure1",
+        "r298-m5-c0-pressure0",
+        "r298-m5-c1-pressure0",
+        "r298-m5-c10-pressure0",
+        "r298-m5-c11-pressure0",
+        "r298-m5-c12-pressure0",
+        "r298-m5-c13-pressure0",
+        "r298-m5-c14-pressure0",
+        "r298-m5-c15-pressure0",
+        "r298-m5-c2-pressure0",
+        "r298-m5-c3-pressure0",
+        "r298-m5-c4-pressure0",
+        "r298-m5-c5-pressure0",
+        "r298-m5-c6-pressure0",
+        "r298-m5-c7-pressure0",
+        "r298-m5-c8-pressure0",
+        "r298-m5-c9-pressure0",
+        "r302-m1-c1-pressure0",
+        "r302-m1-c10-pressure0",
+        "r302-m1-c3-pressure0",
+        "r302-m1-c5-pressure0",
+        "r309-m1-c0-pressure0",
+        "r309-m1-c1-pressure0",
+        "r309-m1-c10-pressure0",
+        "r309-m1-c12-pressure0",
+        "r309-m1-c13-pressure0",
+        "r309-m1-c14-pressure0",
+        "r309-m1-c15-pressure0",
+        "r309-m1-c2-pressure0",
+        "r309-m1-c3-pressure0",
+        "r309-m1-c4-pressure0",
+        "r309-m1-c6-pressure0",
+        "r309-m1-c8-pressure0",
+        "r309-m1-c9-pressure0",
+        "r311-m1-c0-pressure0",
+        "r311-m1-c1-pressure0",
+        "r311-m1-c10-pressure0",
+        "r311-m1-c11-pressure0",
+        "r311-m1-c12-pressure0",
+        "r311-m1-c13-pressure0",
+        "r311-m1-c15-pressure0",
+        "r311-m1-c2-pressure0",
+        "r311-m1-c3-pressure0",
+        "r311-m1-c4-pressure0",
+        "r311-m1-c5-pressure0",
+        "r311-m1-c7-pressure0",
+        "r311-m1-c8-pressure0",
+        "r311-m1-c9-pressure0",
+        "r313-m1-c0-pressure0",
+        "r313-m1-c1-pressure0",
+        "r313-m1-c10-pressure0",
+        "r313-m1-c11-pressure0",
+        "r313-m1-c12-pressure0",
+        "r313-m1-c13-pressure0",
+        "r313-m1-c14-pressure0",
+        "r313-m1-c15-pressure0",
+        "r313-m1-c2-pressure0",
+        "r313-m1-c3-pressure0",
+        "r313-m1-c4-pressure0",
+        "r313-m1-c5-pressure0",
+        "r313-m1-c6-pressure0",
+        "r313-m1-c7-pressure0",
+        "r313-m1-c8-pressure0",
+        "r313-m1-c9-pressure0",
+        "r315-m2-c0-pressure0",
+        "r315-m2-c1-pressure0",
+        "r315-m2-c1-pressure1",
+        "r315-m2-c10-pressure0",
+        "r315-m2-c10-pressure1",
+        "r315-m2-c11-pressure0",
+        "r315-m2-c11-pressure1",
+        "r315-m2-c12-pressure0",
+        "r315-m2-c12-pressure1",
+        "r315-m2-c13-pressure0",
+        "r315-m2-c14-pressure0",
+        "r315-m2-c14-pressure1",
+        "r315-m2-c15-pressure0",
+        "r315-m2-c15-pressure1",
+        "r315-m2-c2-pressure0",
+        "r315-m2-c2-pressure1",
+        "r315-m2-c3-pressure0",
+        "r315-m2-c3-pressure1",
+        "r315-m2-c4-pressure0",
+        "r315-m2-c4-pressure1",
+        "r315-m2-c5-pressure0",
+        "r315-m2-c6-pressure0",
+        "r315-m2-c6-pressure1",
+        "r315-m2-c7-pressure0",
+        "r315-m2-c7-pressure1",
+        "r315-m2-c8-pressure0",
+        "r315-m2-c8-pressure1",
+        "r315-m2-c9-pressure0",
+        "r317-m5-c0-pressure0",
+        "r317-m5-c1-pressure0",
+        "r317-m5-c12-pressure0",
+        "r317-m5-c13-pressure0",
+        "r317-m5-c15-pressure0",
+        "r317-m5-c3-pressure0",
+        "r317-m5-c4-pressure0",
+        "r331-m5-c0-pressure0",
+        "r331-m5-c1-pressure0",
+        "r331-m5-c10-pressure0",
+        "r331-m5-c11-pressure0",
+        "r331-m5-c13-pressure0",
+        "r331-m5-c14-pressure0",
+        "r331-m5-c15-pressure0",
+        "r331-m5-c3-pressure0",
+        "r331-m5-c5-pressure0",
+        "r331-m5-c6-pressure0",
+        "r331-m5-c7-pressure0",
+        "r331-m5-c8-pressure0",
+        "r331-m5-c9-pressure0",
+        "r332-m5-c7-pressure0",
+        "r332-m5-c8-pressure0",
+        "r332-m5-c9-pressure0",
+        "r336-m5-c0-pressure0",
+        "r336-m5-c1-pressure0",
+        "r336-m5-c11-pressure0",
+        "r336-m5-c12-pressure0",
+        "r336-m5-c13-pressure0",
+        "r336-m5-c14-pressure0",
+        "r336-m5-c15-pressure0",
+        "r336-m5-c2-pressure0",
+        "r336-m5-c3-pressure0",
+        "r336-m5-c4-pressure0",
+        "r345-m5-c1-pressure0",
+        "r345-m5-c10-pressure0",
+        "r353-m2-c0-pressure0",
+        "r353-m2-c0-pressure1",
+        "r353-m2-c1-pressure0",
+        "r353-m2-c1-pressure1",
+        "r353-m2-c10-pressure0",
+        "r353-m2-c10-pressure1",
+        "r353-m2-c11-pressure0",
+        "r353-m2-c11-pressure1",
+        "r353-m2-c12-pressure0",
+        "r353-m2-c12-pressure1",
+        "r353-m2-c13-pressure0",
+        "r353-m2-c14-pressure0",
+        "r353-m2-c14-pressure1",
+        "r353-m2-c15-pressure0",
+        "r353-m2-c15-pressure1",
+        "r353-m2-c2-pressure0",
+        "r353-m2-c2-pressure1",
+        "r353-m2-c3-pressure0",
+        "r353-m2-c4-pressure0",
+        "r353-m2-c4-pressure1",
+        "r353-m2-c5-pressure0",
+        "r353-m2-c5-pressure1",
+        "r353-m2-c6-pressure0",
+        "r353-m2-c6-pressure1",
+        "r353-m2-c7-pressure0",
+        "r353-m2-c7-pressure1",
+        "r353-m2-c8-pressure0",
+        "r353-m2-c9-pressure0",
+        "r368-m1-c0-pressure0",
+        "r368-m1-c1-pressure0",
+        "r368-m1-c10-pressure0",
+        "r368-m1-c11-pressure0",
+        "r368-m1-c12-pressure0",
+        "r368-m1-c13-pressure0",
+        "r368-m1-c14-pressure0",
+        "r368-m1-c15-pressure0",
+        "r368-m1-c2-pressure0",
+        "r368-m1-c3-pressure0",
+        "r368-m1-c4-pressure0",
+        "r368-m1-c5-pressure0",
+        "r368-m1-c6-pressure0",
+        "r368-m1-c7-pressure0",
+        "r368-m1-c8-pressure0",
+        "r368-m1-c9-pressure0",
+        "r369-m1-c0-pressure0",
+        "r369-m1-c1-pressure0",
+        "r369-m1-c10-pressure0",
+        "r369-m1-c11-pressure0",
+        "r369-m1-c12-pressure0",
+        "r369-m1-c13-pressure0",
+        "r369-m1-c2-pressure0",
+        "r369-m1-c3-pressure0",
+        "r369-m1-c4-pressure0",
+        "r369-m1-c5-pressure0",
+        "r369-m1-c6-pressure0",
+        "r369-m1-c7-pressure0",
+        "r369-m1-c8-pressure0",
+        "r369-m1-c9-pressure0",
+        "r374-m1-c5-pressure0",
+        "r374-m1-c8-pressure0",
+        "r377-m1-c0-pressure0",
+        "r377-m1-c1-pressure0",
+        "r377-m1-c13-pressure0",
+        "r377-m1-c15-pressure0",
+        "r377-m1-c7-pressure0",
+        "r377-m1-c9-pressure0",
+        "r378-m1-c0-pressure0",
+        "r378-m1-c1-pressure0",
+        "r378-m1-c10-pressure0",
+        "r378-m1-c11-pressure0",
+        "r378-m1-c12-pressure0",
+        "r378-m1-c13-pressure0",
+        "r378-m1-c14-pressure0",
+        "r378-m1-c15-pressure0",
+        "r378-m1-c2-pressure0",
+        "r378-m1-c3-pressure0",
+        "r378-m1-c4-pressure0",
+        "r378-m1-c5-pressure0",
+        "r378-m1-c6-pressure0",
+        "r378-m1-c7-pressure0",
+        "r378-m1-c8-pressure0",
+        "r378-m1-c9-pressure0",
+        "r382-m5-c10-pressure0",
+        "r382-m5-c11-pressure0",
+        "r382-m5-c12-pressure0",
+        "r382-m5-c13-pressure0",
+        "r382-m5-c14-pressure0",
+        "r382-m5-c15-pressure0",
+        "r382-m5-c2-pressure0",
+        "r382-m5-c3-pressure0",
+        "r382-m5-c4-pressure0",
+        "r382-m5-c5-pressure0",
+        "r382-m5-c6-pressure0",
+        "r382-m5-c7-pressure0",
+        "r382-m5-c9-pressure0",
+        "r383-m1-c0-pressure0",
+        "r383-m1-c1-pressure0",
+        "r383-m1-c10-pressure0",
+        "r383-m1-c11-pressure0",
+        "r383-m1-c12-pressure0",
+        "r383-m1-c13-pressure0",
+        "r383-m1-c14-pressure0",
+        "r383-m1-c15-pressure0",
+        "r383-m1-c2-pressure0",
+        "r383-m1-c3-pressure0",
+        "r383-m1-c4-pressure0",
+        "r383-m1-c5-pressure0",
+        "r383-m1-c7-pressure0",
+        "r383-m1-c8-pressure0",
+        "r383-m1-c9-pressure0",
+        "r384-m1-c0-pressure0",
+        "r384-m1-c1-pressure0",
+        "r384-m1-c10-pressure0",
+        "r384-m1-c11-pressure0",
+        "r384-m1-c12-pressure0",
+        "r384-m1-c13-pressure0",
+        "r384-m1-c14-pressure0",
+        "r384-m1-c15-pressure0",
+        "r384-m1-c2-pressure0",
+        "r384-m1-c3-pressure0",
+        "r384-m1-c4-pressure0",
+        "r384-m1-c7-pressure0",
+        "r384-m1-c8-pressure0",
+        "r384-m1-c9-pressure0",
+        "r386-m1-c0-pressure0",
+        "r386-m1-c1-pressure0",
+        "r386-m1-c10-pressure0",
+        "r386-m1-c11-pressure0",
+        "r386-m1-c12-pressure0",
+        "r386-m1-c13-pressure0",
+        "r386-m1-c2-pressure0",
+        "r386-m1-c3-pressure0",
+        "r386-m1-c4-pressure0",
+        "r386-m1-c5-pressure0",
+        "r386-m1-c7-pressure0",
+        "r386-m1-c8-pressure0",
+        "r386-m1-c9-pressure0",
+        "r391-m1-c0-pressure0",
+        "r391-m1-c1-pressure0",
+        "r391-m1-c10-pressure0",
+        "r391-m1-c15-pressure0",
+        "r391-m1-c2-pressure0",
+        "r391-m1-c4-pressure0",
+        "r391-m1-c5-pressure0",
+        "r391-m1-c6-pressure0",
+        "r391-m1-c7-pressure0",
+        "r391-m1-c8-pressure0",
+        "r393-m1-c0-pressure0",
+        "r393-m1-c1-pressure0",
+        "r393-m1-c10-pressure0",
+        "r393-m1-c11-pressure0",
+        "r393-m1-c12-pressure0",
+        "r393-m1-c13-pressure0",
+        "r393-m1-c2-pressure0",
+        "r393-m1-c3-pressure0",
+        "r393-m1-c5-pressure0",
+        "r393-m1-c6-pressure0",
+        "r393-m1-c7-pressure0",
+        "r393-m1-c8-pressure0",
+        "r393-m1-c9-pressure0",
+        "r394-m1-c10-pressure0",
+        "r394-m1-c11-pressure0",
+        "r394-m1-c12-pressure0",
+        "r394-m1-c13-pressure0",
+        "r394-m1-c14-pressure0",
+        "r394-m1-c15-pressure0",
+        "r394-m1-c2-pressure0",
+        "r394-m1-c3-pressure0",
+        "r394-m1-c4-pressure0",
+        "r394-m1-c5-pressure0",
+        "r394-m1-c6-pressure0",
+        "r394-m1-c7-pressure0",
+        "r399-m1-c0-pressure0",
+        "r399-m1-c10-pressure0",
+        "r399-m1-c11-pressure0",
+        "r399-m1-c15-pressure0",
+        "r399-m1-c3-pressure0",
+        "r399-m1-c5-pressure0",
+        "r400-m5-c12-pressure0",
+        "r400-m5-c14-pressure0",
+        "r400-m5-c15-pressure0",
+        "r400-m5-c2-pressure0",
+        "r400-m5-c3-pressure0",
+        "r400-m5-c4-pressure0",
+        "r400-m5-c5-pressure0",
+        "r400-m5-c6-pressure0",
+        "r400-m5-c7-pressure0",
+        "r400-m5-c8-pressure0",
+        "r400-m5-c9-pressure0",
+        "r401-m1-c0-pressure0",
+        "r401-m1-c1-pressure0",
+        "r401-m1-c10-pressure0",
+        "r401-m1-c11-pressure0",
+        "r401-m1-c12-pressure0",
+        "r401-m1-c13-pressure0",
+        "r401-m1-c14-pressure0",
+        "r401-m1-c2-pressure0",
+        "r401-m1-c3-pressure0",
+        "r401-m1-c4-pressure0",
+        "r401-m1-c5-pressure0",
+        "r401-m1-c6-pressure0",
+        "r401-m1-c7-pressure0",
+        "r401-m1-c8-pressure0",
+        "r401-m1-c9-pressure0",
+        "r408-m1-c0-pressure0",
+        "r408-m1-c1-pressure0",
+        "r408-m1-c10-pressure0",
+        "r408-m1-c11-pressure0",
+        "r408-m1-c12-pressure0",
+        "r408-m1-c13-pressure0",
+        "r408-m1-c14-pressure0",
+        "r408-m1-c15-pressure0",
+        "r408-m1-c2-pressure0",
+        "r408-m1-c3-pressure0",
+        "r408-m1-c4-pressure0",
+        "r408-m1-c5-pressure0",
+        "r408-m1-c6-pressure0",
+        "r408-m1-c7-pressure0",
+        "r408-m1-c9-pressure0",
+        "r410-m5-c4-pressure0",
+        "r410-m5-c5-pressure0",
+        "r410-m5-c8-pressure0",
+        "r410-m5-c9-pressure0",
+        "r411-m1-c0-pressure0",
+        "r411-m1-c1-pressure0",
+        "r411-m1-c10-pressure0",
+        "r411-m1-c11-pressure0",
+        "r411-m1-c12-pressure0",
+        "r411-m1-c14-pressure0",
+        "r411-m1-c15-pressure0",
+        "r411-m1-c2-pressure0",
+        "r411-m1-c3-pressure0",
+        "r411-m1-c5-pressure0",
+        "r411-m1-c6-pressure0",
+        "r411-m1-c7-pressure0",
+        "r411-m1-c8-pressure0",
+        "r411-m1-c9-pressure0",
+        "r412-m1-c0-pressure0",
+        "r412-m1-c1-pressure0",
+        "r412-m1-c10-pressure0",
+        "r412-m1-c11-pressure0",
+        "r412-m1-c12-pressure0",
+        "r412-m1-c13-pressure0",
+        "r412-m1-c14-pressure0",
+        "r412-m1-c15-pressure0",
+        "r412-m1-c2-pressure0",
+        "r412-m1-c3-pressure0",
+        "r412-m1-c4-pressure0",
+        "r412-m1-c5-pressure0",
+        "r412-m1-c6-pressure0",
+        "r412-m1-c7-pressure0",
+        "r412-m1-c9-pressure0",
+        "r414-m5-c0-pressure0",
+        "r414-m5-c10-pressure0",
+        "r414-m5-c11-pressure0",
+        "r414-m5-c12-pressure0",
+        "r414-m5-c13-pressure0",
+        "r414-m5-c15-pressure0",
+        "r420-m1-c0-pressure0",
+        "r420-m1-c1-pressure0",
+        "r420-m1-c10-pressure0",
+        "r420-m1-c11-pressure0",
+        "r420-m1-c12-pressure0",
+        "r420-m1-c13-pressure0",
+        "r420-m1-c14-pressure0",
+        "r420-m1-c15-pressure0",
+        "r420-m1-c2-pressure0",
+        "r420-m1-c3-pressure0",
+        "r420-m1-c4-pressure0",
+        "r420-m1-c5-pressure0",
+        "r420-m1-c6-pressure0",
+        "r420-m1-c7-pressure0",
+        "r420-m1-c8-pressure0",
+        "r420-m1-c9-pressure0",
+        "r421-m5-c0-pressure0",
+        "r421-m5-c1-pressure0",
+        "r421-m5-c10-pressure0",
+        "r421-m5-c11-pressure0",
+        "r421-m5-c12-pressure0",
+        "r421-m5-c13-pressure0",
+        "r421-m5-c14-pressure0",
+        "r421-m5-c15-pressure0",
+        "r421-m5-c2-pressure0",
+        "r421-m5-c4-pressure0",
+        "r421-m5-c5-pressure0",
+        "r421-m5-c6-pressure0",
+        "r421-m5-c7-pressure0",
+        "r421-m5-c8-pressure0",
+        "r421-m5-c9-pressure0",
+        "r423-m1-c0-pressure0",
+        "r423-m1-c1-pressure0",
+        "r423-m1-c10-pressure0",
+        "r423-m1-c11-pressure0",
+        "r423-m1-c15-pressure0",
+        "r423-m1-c6-pressure0",
+        "r423-m1-c7-pressure0",
+        "r424-m2-c0-pressure0",
+        "r424-m2-c0-pressure1",
+        "r424-m2-c1-pressure0",
+        "r424-m2-c1-pressure1",
+        "r424-m2-c10-pressure0",
+        "r424-m2-c10-pressure1",
+        "r424-m2-c11-pressure0",
+        "r424-m2-c11-pressure1",
+        "r424-m2-c12-pressure0",
+        "r424-m2-c12-pressure1",
+        "r424-m2-c13-pressure0",
+        "r424-m2-c13-pressure1",
+        "r424-m2-c14-pressure0",
+        "r424-m2-c14-pressure1",
+        "r424-m2-c15-pressure0",
+        "r424-m2-c15-pressure1",
+        "r424-m2-c2-pressure0",
+        "r424-m2-c2-pressure1",
+        "r424-m2-c3-pressure0",
+        "r424-m2-c3-pressure1",
+        "r424-m2-c4-pressure0",
+        "r424-m2-c4-pressure1",
+        "r424-m2-c5-pressure0",
+        "r424-m2-c6-pressure0",
+        "r424-m2-c7-pressure0",
+        "r424-m2-c7-pressure1",
+        "r424-m2-c8-pressure0",
+        "r424-m2-c8-pressure1",
+        "r424-m2-c9-pressure0",
+        "r424-m2-c9-pressure1",
+        "r427-m1-c1-pressure0",
+        "r427-m1-c10-pressure0",
+        "r427-m1-c11-pressure0",
+        "r427-m1-c12-pressure0",
+        "r427-m1-c13-pressure0",
+        "r427-m1-c14-pressure0",
+        "r427-m1-c15-pressure0",
+        "r427-m1-c2-pressure0",
+        "r427-m1-c3-pressure0",
+        "r427-m1-c4-pressure0",
+        "r427-m1-c5-pressure0",
+        "r427-m1-c6-pressure0",
+        "r427-m1-c7-pressure0",
+        "r432-m1-c1-pressure0",
+        "r432-m1-c10-pressure0",
+        "r432-m1-c11-pressure0",
+        "r432-m1-c12-pressure0",
+        "r432-m1-c13-pressure0",
+        "r432-m1-c15-pressure0",
+        "r432-m1-c3-pressure0",
+        "r432-m1-c4-pressure0",
+        "r432-m1-c5-pressure0",
+        "r432-m1-c6-pressure0",
+        "r432-m1-c7-pressure0",
+        "r432-m1-c8-pressure0",
+        "r432-m1-c9-pressure0",
+        "r433-m5-c0-pressure0",
+        "r433-m5-c1-pressure0",
+        "r433-m5-c10-pressure0",
+        "r433-m5-c11-pressure0",
+        "r433-m5-c12-pressure0",
+        "r433-m5-c13-pressure0",
+        "r433-m5-c14-pressure0",
+        "r433-m5-c2-pressure0",
+        "r433-m5-c3-pressure0",
+        "r433-m5-c4-pressure0",
+        "r433-m5-c5-pressure0",
+        "r433-m5-c6-pressure0",
+        "r433-m5-c7-pressure0",
+        "r433-m5-c8-pressure0",
+        "r433-m5-c9-pressure0",
+        "r436-m2-c0-pressure0",
+        "r436-m2-c0-pressure1",
+        "r436-m2-c1-pressure0",
+        "r436-m2-c1-pressure1",
+        "r436-m2-c10-pressure0",
+        "r436-m2-c10-pressure1",
+        "r436-m2-c11-pressure0",
+        "r436-m2-c11-pressure1",
+        "r436-m2-c12-pressure0",
+        "r436-m2-c12-pressure1",
+        "r436-m2-c13-pressure0",
+        "r436-m2-c13-pressure1",
+        "r436-m2-c14-pressure0",
+        "r436-m2-c14-pressure1",
+        "r436-m2-c15-pressure0",
+        "r436-m2-c2-pressure0",
+        "r436-m2-c2-pressure1",
+        "r436-m2-c3-pressure0",
+        "r436-m2-c3-pressure1",
+        "r436-m2-c4-pressure0",
+        "r436-m2-c4-pressure1",
+        "r436-m2-c5-pressure0",
+        "r436-m2-c5-pressure1",
+        "r436-m2-c6-pressure0",
+        "r436-m2-c6-pressure1",
+        "r436-m2-c7-pressure0",
+        "r436-m2-c7-pressure1",
+        "r436-m2-c8-pressure0",
+        "r436-m2-c8-pressure1",
+        "r436-m2-c9-pressure0",
+        "r436-m2-c9-pressure1",
+        "r439-m1-c0-pressure0",
+        "r439-m1-c15-pressure0",
+        "r439-m1-c2-pressure0",
+        "r439-m1-c3-pressure0",
+        "r440-m1-c0-pressure0",
+        "r440-m1-c1-pressure0",
+        "r440-m1-c10-pressure0",
+        "r440-m1-c12-pressure0",
+        "r440-m1-c13-pressure0",
+        "r441-m1-c11-pressure0",
+        "r441-m1-c12-pressure0",
+        "r441-m1-c14-pressure0",
+        "r441-m1-c15-pressure0",
+        "r441-m1-c2-pressure0",
+        "r441-m1-c4-pressure0",
+        "r441-m1-c5-pressure0",
+        "r441-m1-c6-pressure0",
+        "r441-m1-c7-pressure0",
+        "r441-m1-c8-pressure0",
+        "r441-m1-c9-pressure0",
+        "r442-m5-c0-pressure0",
+        "r442-m5-c1-pressure0",
+        "r442-m5-c10-pressure0",
+        "r442-m5-c11-pressure0",
+        "r442-m5-c12-pressure0",
+        "r442-m5-c13-pressure0",
+        "r442-m5-c14-pressure0",
+        "r442-m5-c15-pressure0",
+        "r442-m5-c2-pressure0",
+        "r442-m5-c3-pressure0",
+        "r442-m5-c4-pressure0",
+        "r442-m5-c5-pressure0",
+        "r442-m5-c6-pressure0",
+        "r442-m5-c7-pressure0",
+        "r442-m5-c8-pressure0",
+        "r442-m5-c9-pressure0",
+        "r454-m1-c0-pressure0",
+        "r454-m1-c1-pressure0",
+        "r454-m1-c10-pressure0",
+        "r454-m1-c11-pressure0",
+        "r454-m1-c12-pressure0",
+        "r454-m1-c13-pressure0",
+        "r454-m1-c14-pressure0",
+        "r454-m1-c15-pressure0",
+        "r454-m1-c2-pressure0",
+        "r454-m1-c3-pressure0",
+        "r454-m1-c4-pressure0",
+        "r454-m1-c5-pressure0",
+        "r454-m1-c6-pressure0",
+        "r454-m1-c7-pressure0",
+        "r454-m1-c8-pressure0",
+        "r454-m1-c9-pressure0",
+        "r456-m1-c0-pressure0",
+        "r456-m1-c3-pressure0",
+        "r457-m1-c0-pressure0",
+        "r457-m1-c1-pressure0",
+        "r457-m1-c11-pressure0",
+        "r457-m1-c12-pressure0",
+        "r457-m1-c13-pressure0",
+        "r457-m1-c14-pressure0",
+        "r457-m1-c15-pressure0",
+        "r457-m1-c2-pressure0",
+        "r457-m1-c3-pressure0",
+        "r457-m1-c4-pressure0",
+        "r457-m1-c5-pressure0",
+        "r457-m1-c6-pressure0",
+        "r457-m1-c7-pressure0",
+        "r457-m1-c8-pressure0",
+        "r457-m1-c9-pressure0",
+        "r458-m1-c0-pressure0",
+        "r458-m1-c1-pressure0",
+        "r463-m1-c0-pressure0",
+        "r463-m1-c1-pressure0",
+        "r463-m1-c10-pressure0",
+        "r463-m1-c11-pressure0",
+        "r463-m1-c12-pressure0",
+        "r463-m1-c13-pressure0",
+        "r463-m1-c14-pressure0",
+        "r463-m1-c15-pressure0",
+        "r463-m1-c2-pressure0",
+        "r463-m1-c3-pressure0",
+        "r463-m1-c4-pressure0",
+        "r463-m1-c5-pressure0",
+        "r463-m1-c6-pressure0",
+        "r463-m1-c7-pressure0",
+        "r463-m1-c8-pressure0",
+        "r469-m5-c1-pressure0",
+        "r469-m5-c10-pressure0",
+        "r469-m5-c12-pressure0",
+        "r469-m5-c7-pressure0",
+        "r469-m5-c8-pressure0",
+        "r469-m5-c9-pressure0",
+        "r471-m1-c0-pressure0",
+        "r471-m1-c1-pressure0",
+        "r471-m1-c10-pressure0",
+        "r471-m1-c3-pressure0",
+        "r471-m1-c4-pressure0",
+        "r471-m1-c5-pressure0",
+        "r471-m1-c6-pressure0",
+        "r471-m1-c7-pressure0",
+        "r476-m4-c0-pressure0",
+        "r476-m4-c10-pressure0",
+        "r476-m4-c11-pressure0",
+        "r476-m4-c12-pressure0",
+        "r476-m4-c13-pressure0",
+        "r476-m4-c14-pressure0",
+        "r476-m4-c15-pressure0",
+        "r476-m4-c2-pressure0",
+        "r476-m4-c3-pressure0",
+        "r476-m4-c4-pressure0",
+        "r476-m4-c5-pressure0",
+        "r476-m4-c7-pressure0",
+        "r476-m4-c8-pressure0",
+        "r476-m4-c9-pressure0",
+        "r477-m4-c0-pressure0",
+        "r477-m4-c1-pressure0",
+        "r477-m4-c10-pressure0",
+        "r477-m4-c11-pressure0",
+        "r477-m4-c12-pressure0",
+        "r477-m4-c13-pressure0",
+        "r477-m4-c14-pressure0",
+        "r477-m4-c15-pressure0",
+        "r477-m4-c3-pressure0",
+        "r477-m4-c4-pressure0",
+        "r477-m4-c6-pressure0",
+        "r477-m4-c7-pressure0",
+        "r477-m4-c8-pressure0",
+        "r479-m4-c0-pressure0",
+        "r479-m4-c11-pressure0",
+        "r479-m4-c14-pressure0",
+        "r479-m4-c5-pressure0",
+        "r479-m4-c6-pressure0",
+        "r479-m4-c8-pressure0",
+        "r480-m1-c0-pressure0",
+        "r480-m1-c10-pressure0",
+        "r480-m1-c11-pressure0",
+        "r480-m1-c12-pressure0",
+        "r480-m1-c13-pressure0",
+        "r480-m1-c14-pressure0",
+        "r480-m1-c3-pressure0",
+        "r480-m1-c4-pressure0",
+        "r480-m1-c5-pressure0",
+        "r480-m1-c6-pressure0",
+        "r480-m1-c7-pressure0",
+        "r480-m1-c8-pressure0",
+        "r480-m1-c9-pressure0",
+        "r483-m4-c13-pressure0",
+        "r483-m4-c15-pressure0",
+        "r483-m4-c2-pressure0",
+        "r483-m4-c3-pressure0",
+        "r483-m4-c4-pressure0",
+        "r483-m4-c5-pressure0",
+        "r483-m4-c7-pressure0",
+        "r483-m4-c8-pressure0",
+        "r486-m2-c1-pressure1",
+        "r486-m2-c10-pressure0",
+        "r486-m2-c13-pressure1",
+        "r486-m2-c14-pressure0",
+        "r486-m2-c14-pressure1",
+        "r486-m2-c15-pressure0",
+        "r486-m2-c15-pressure1",
+        "r486-m2-c2-pressure0",
+        "r486-m2-c2-pressure1",
+        "r486-m2-c3-pressure0",
+        "r486-m2-c3-pressure1",
+        "r486-m2-c4-pressure0",
+        "r486-m2-c4-pressure1",
+        "r486-m2-c5-pressure0",
+        "r486-m2-c5-pressure1",
+        "r486-m2-c6-pressure0",
+        "r486-m2-c6-pressure1",
+        "r486-m2-c7-pressure0",
+        "r488-m1-c0-pressure0",
+        "r488-m1-c1-pressure0",
+        "r488-m1-c10-pressure0",
+        "r488-m1-c11-pressure0",
+        "r488-m1-c12-pressure0",
+        "r488-m1-c13-pressure0",
+        "r488-m1-c14-pressure0",
+        "r488-m1-c15-pressure0",
+        "r488-m1-c2-pressure0",
+        "r488-m1-c3-pressure0",
+        "r488-m1-c4-pressure0",
+        "r488-m1-c6-pressure0",
+        "r488-m1-c7-pressure0",
+        "r488-m1-c8-pressure0",
+        "r493-m1-c0-pressure0",
+        "r493-m1-c1-pressure0",
+        "r493-m1-c10-pressure0",
+        "r493-m1-c12-pressure0",
+        "r493-m1-c2-pressure0",
+        "r493-m1-c3-pressure0",
+        "r493-m1-c4-pressure0",
+        "r493-m1-c6-pressure0",
+        "r493-m1-c8-pressure0",
+        "r493-m1-c9-pressure0",
+        "r495-m4-c12-pressure0",
+        "r495-m4-c13-pressure0",
+        "r495-m4-c14-pressure0",
+        "r495-m4-c15-pressure0",
+        "r495-m4-c2-pressure0",
+        "r495-m4-c3-pressure0",
+        "r495-m4-c4-pressure0",
+        "r498-m5-c2-pressure0",
+        "r498-m5-c3-pressure0",
+        "r500-m1-c12-pressure0",
+        "r500-m1-c13-pressure0",
+        "r500-m1-c14-pressure0",
+        "r500-m1-c4-pressure0",
+        "r500-m1-c5-pressure0",
+        "r500-m1-c6-pressure0",
+        "r500-m1-c7-pressure0",
+        "r500-m1-c8-pressure0",
+        "r500-m1-c9-pressure0",
+        "r501-m4-c0-pressure0",
+        "r501-m4-c1-pressure0",
+        "r501-m4-c10-pressure0",
+        "r501-m4-c11-pressure0",
+        "r501-m4-c12-pressure0",
+        "r501-m4-c13-pressure0",
+        "r501-m4-c14-pressure0",
+        "r501-m4-c2-pressure0",
+        "r501-m4-c3-pressure0",
+        "r501-m4-c4-pressure0",
+        "r501-m4-c5-pressure0",
+        "r501-m4-c6-pressure0",
+        "r501-m4-c7-pressure0",
+        "r501-m4-c8-pressure0",
+        "r501-m4-c9-pressure0",
+        "r503-m4-c0-pressure0",
+        "r503-m4-c10-pressure0",
+        "r505-m4-c0-pressure0",
+        "r505-m4-c1-pressure0",
+        "r505-m4-c10-pressure0",
+        "r505-m4-c11-pressure0",
+        "r505-m4-c13-pressure0",
+        "r505-m4-c14-pressure0",
+        "r505-m4-c15-pressure0",
+        "r505-m4-c2-pressure0",
+        "r505-m4-c3-pressure0",
+        "r505-m4-c4-pressure0",
+        "r505-m4-c5-pressure0",
+        "r505-m4-c6-pressure0",
+        "r505-m4-c7-pressure0",
+        "r505-m4-c8-pressure0",
+        "r505-m4-c9-pressure0",
+        "r513-m4-c0-pressure0",
+        "r513-m4-c1-pressure0",
+        "r513-m4-c11-pressure0",
+        "r513-m4-c12-pressure0",
+        "r513-m4-c13-pressure0",
+        "r513-m4-c14-pressure0",
+        "r513-m4-c15-pressure0",
+        "r513-m4-c2-pressure0",
+        "r513-m4-c3-pressure0",
+        "r513-m4-c4-pressure0",
+        "r513-m4-c5-pressure0",
+        "r513-m4-c7-pressure0",
+        "r513-m4-c8-pressure0",
+        "r513-m4-c9-pressure0",
+        "r518-m4-c0-pressure0",
+        "r518-m4-c1-pressure0",
+        "r518-m4-c10-pressure0",
+        "r518-m4-c11-pressure0",
+        "r518-m4-c12-pressure0",
+        "r518-m4-c13-pressure0",
+        "r518-m4-c14-pressure0",
+        "r518-m4-c15-pressure0",
+        "r518-m4-c2-pressure0",
+        "r518-m4-c3-pressure0",
+        "r518-m4-c4-pressure0",
+        "r518-m4-c5-pressure0",
+        "r518-m4-c6-pressure0",
+        "r518-m4-c7-pressure0",
+        "r518-m4-c8-pressure0",
+        "r521-m4-c0-pressure0",
+        "r521-m4-c1-pressure0",
+        "r521-m4-c10-pressure0",
+        "r521-m4-c11-pressure0",
+        "r521-m4-c12-pressure0",
+        "r521-m4-c13-pressure0",
+        "r521-m4-c15-pressure0",
+        "r521-m4-c2-pressure0",
+        "r521-m4-c3-pressure0",
+        "r521-m4-c4-pressure0",
+        "r521-m4-c5-pressure0",
+        "r521-m4-c6-pressure0",
+        "r521-m4-c7-pressure0",
+        "r521-m4-c8-pressure0",
+        "r521-m4-c9-pressure0",
+        "r522-m1-c0-pressure0",
+        "r522-m1-c1-pressure0",
+        "r522-m1-c10-pressure0",
+        "r522-m1-c11-pressure0",
+        "r522-m1-c12-pressure0",
+        "r522-m1-c13-pressure0",
+        "r522-m1-c14-pressure0",
+        "r522-m1-c15-pressure0",
+        "r522-m1-c2-pressure0",
+        "r522-m1-c3-pressure0",
+        "r522-m1-c4-pressure0",
+        "r522-m1-c5-pressure0",
+        "r522-m1-c7-pressure0",
+        "r522-m1-c8-pressure0",
+        "r522-m1-c9-pressure0",
+        "r523-m1-c0-pressure0",
+        "r523-m1-c1-pressure0",
+        "r523-m1-c11-pressure0",
+        "r523-m1-c12-pressure0",
+        "r523-m1-c14-pressure0",
+        "r523-m1-c15-pressure0",
+        "r523-m1-c2-pressure0",
+        "r523-m1-c4-pressure0",
+        "r523-m1-c5-pressure0",
+        "r523-m1-c7-pressure0",
+        "r523-m1-c8-pressure0",
+        "r523-m1-c9-pressure0",
+        "r525-m4-c4-pressure0",
+        "r525-m4-c5-pressure0",
+        "r525-m4-c6-pressure0",
+        "r525-m4-c7-pressure0",
+        "r525-m4-c8-pressure0",
+        "r525-m4-c9-pressure0",
+        "r529-m1-c0-pressure0",
+        "r529-m1-c1-pressure0",
+        "r529-m1-c10-pressure0",
+        "r529-m1-c11-pressure0",
+        "r529-m1-c12-pressure0",
+        "r529-m1-c13-pressure0",
+        "r529-m1-c14-pressure0",
+        "r529-m1-c15-pressure0",
+        "r529-m1-c2-pressure0",
+        "r529-m1-c3-pressure0",
+        "r529-m1-c4-pressure0",
+        "r529-m1-c5-pressure0",
+        "r529-m1-c6-pressure0",
+        "r529-m1-c7-pressure0",
+        "r529-m1-c8-pressure0",
+        "r529-m1-c9-pressure0",
+        "r530-m4-c0-pressure0",
+        "r530-m4-c1-pressure0",
+        "r530-m4-c10-pressure0",
+        "r530-m4-c11-pressure0",
+        "r530-m4-c12-pressure0",
+        "r530-m4-c13-pressure0",
+        "r530-m4-c14-pressure0",
+        "r530-m4-c15-pressure0",
+        "r530-m4-c2-pressure0",
+        "r530-m4-c3-pressure0",
+        "r530-m4-c4-pressure0",
+        "r530-m4-c5-pressure0",
+        "r530-m4-c6-pressure0",
+        "r530-m4-c8-pressure0",
+        "r530-m4-c9-pressure0",
+        "r539-m1-c0-pressure0",
+        "r539-m1-c1-pressure0",
+        "r539-m1-c10-pressure0",
+        "r539-m1-c15-pressure0",
+        "r539-m1-c2-pressure0",
+        "r539-m1-c3-pressure0",
+        "r539-m1-c4-pressure0",
+        "r539-m1-c6-pressure0",
+        "r545-m4-c0-pressure0",
+        "r545-m4-c1-pressure0",
+        "r545-m4-c10-pressure0",
+        "r545-m4-c11-pressure0",
+        "r545-m4-c12-pressure0",
+        "r545-m4-c13-pressure0",
+        "r545-m4-c14-pressure0",
+        "r545-m4-c15-pressure0",
+        "r545-m4-c2-pressure0",
+        "r545-m4-c3-pressure0",
+        "r545-m4-c4-pressure0",
+        "r545-m4-c5-pressure0",
+        "r545-m4-c7-pressure0",
+        "r545-m4-c9-pressure0",
+        "r549-m4-c0-pressure0",
+        "r549-m4-c1-pressure0",
+        "r549-m4-c10-pressure0",
+        "r549-m4-c11-pressure0",
+        "r549-m4-c12-pressure0",
+        "r549-m4-c13-pressure0",
+        "r549-m4-c14-pressure0",
+        "r549-m4-c15-pressure0",
+        "r549-m4-c2-pressure0",
+        "r549-m4-c3-pressure0",
+        "r549-m4-c4-pressure0",
+        "r549-m4-c5-pressure0",
+        "r549-m4-c6-pressure0",
+        "r549-m4-c7-pressure0",
+        "r549-m4-c8-pressure0",
+        "r549-m4-c9-pressure0",
+        "r551-m5-c15-pressure0",
+        "r551-m5-c2-pressure0",
+        "r551-m5-c9-pressure0",
+        "r552-m4-c1-pressure0",
+        "r552-m4-c10-pressure0",
+        "r552-m4-c11-pressure0",
+        "r552-m4-c12-pressure0",
+        "r552-m4-c13-pressure0",
+        "r552-m4-c14-pressure0",
+        "r552-m4-c15-pressure0",
+        "r552-m4-c2-pressure0",
+        "r552-m4-c3-pressure0",
+        "r552-m4-c4-pressure0",
+        "r552-m4-c5-pressure0",
+        "r552-m4-c6-pressure0",
+        "r552-m4-c7-pressure0",
+        "r552-m4-c8-pressure0",
+        "r552-m4-c9-pressure0",
+        "r555-m4-c0-pressure0",
+        "r555-m4-c10-pressure0",
+        "r555-m4-c11-pressure0",
+        "r555-m4-c12-pressure0",
+        "r555-m4-c14-pressure0",
+        "r556-m1-c0-pressure0",
+        "r556-m1-c1-pressure0",
+        "r556-m1-c12-pressure0",
+        "r556-m1-c13-pressure0",
+        "r556-m1-c14-pressure0",
+        "r556-m1-c15-pressure0",
+        "r556-m1-c2-pressure0",
+        "r556-m1-c4-pressure0",
+        "r556-m1-c5-pressure0",
+        "r556-m1-c6-pressure0",
+        "r556-m1-c7-pressure0",
+        "r556-m1-c8-pressure0",
+        "r556-m1-c9-pressure0",
+        "r560-m4-c0-pressure0",
+        "r560-m4-c1-pressure0",
+        "r560-m4-c10-pressure0",
+        "r560-m4-c11-pressure0",
+        "r560-m4-c12-pressure0",
+        "r560-m4-c13-pressure0",
+        "r560-m4-c14-pressure0",
+        "r560-m4-c15-pressure0",
+        "r560-m4-c2-pressure0",
+        "r560-m4-c3-pressure0",
+        "r560-m4-c4-pressure0",
+        "r560-m4-c5-pressure0",
+        "r560-m4-c6-pressure0",
+        "r560-m4-c7-pressure0",
+        "r560-m4-c8-pressure0",
+        "r560-m4-c9-pressure0",
+        "r564-m4-c0-pressure0",
+        "r564-m4-c1-pressure0",
+        "r564-m4-c10-pressure0",
+        "r564-m4-c11-pressure0",
+        "r564-m4-c12-pressure0",
+        "r564-m4-c13-pressure0",
+        "r564-m4-c5-pressure0",
+        "r564-m4-c8-pressure0",
+        "r564-m4-c9-pressure0",
+        "r565-m2-c10-pressure0",
+        "r565-m2-c10-pressure1",
+        "r565-m2-c11-pressure0",
+        "r565-m2-c11-pressure1",
+        "r565-m2-c12-pressure0",
+        "r565-m2-c12-pressure1",
+        "r565-m2-c13-pressure0",
+        "r565-m2-c14-pressure0",
+        "r565-m2-c14-pressure1",
+        "r565-m2-c15-pressure0",
+        "r565-m2-c15-pressure1",
+        "r565-m2-c2-pressure0",
+        "r565-m2-c2-pressure1",
+        "r565-m2-c3-pressure0",
+        "r565-m2-c3-pressure1",
+        "r565-m2-c4-pressure0",
+        "r565-m2-c4-pressure1",
+        "r565-m2-c5-pressure0",
+        "r565-m2-c5-pressure1",
+        "r565-m2-c6-pressure0",
+        "r565-m2-c7-pressure0",
+        "r565-m2-c7-pressure1",
+        "r565-m2-c8-pressure0",
+        "r565-m2-c8-pressure1",
+        "r565-m2-c9-pressure0",
+        "r569-m4-c0-pressure0",
+        "r569-m4-c1-pressure0",
+        "r569-m4-c10-pressure0",
+        "r569-m4-c11-pressure0",
+        "r569-m4-c12-pressure0",
+        "r569-m4-c13-pressure0",
+        "r569-m4-c14-pressure0",
+        "r569-m4-c15-pressure0",
+        "r569-m4-c2-pressure0",
+        "r569-m4-c3-pressure0",
+        "r569-m4-c4-pressure0",
+        "r569-m4-c5-pressure0",
+        "r569-m4-c6-pressure0",
+        "r569-m4-c7-pressure0",
+        "r569-m4-c9-pressure0",
+        "r571-m4-c1-pressure0",
+        "r571-m4-c10-pressure0",
+        "r571-m4-c11-pressure0",
+        "r571-m4-c12-pressure0",
+        "r571-m4-c13-pressure0",
+        "r571-m4-c15-pressure0",
+        "r571-m4-c2-pressure0",
+        "r571-m4-c3-pressure0",
+        "r571-m4-c4-pressure0",
+        "r571-m4-c5-pressure0",
+        "r571-m4-c6-pressure0",
+        "r571-m4-c7-pressure0",
+        "r571-m4-c8-pressure0",
+        "r571-m4-c9-pressure0",
+        "r577-m4-c0-pressure0",
+        "r577-m4-c12-pressure0",
+        "r577-m4-c13-pressure0",
+        "r577-m4-c14-pressure0",
+        "r577-m4-c2-pressure0",
+        "r577-m4-c3-pressure0",
+        "r577-m4-c4-pressure0",
+        "r577-m4-c5-pressure0",
+        "r577-m4-c6-pressure0",
+        "r577-m4-c7-pressure0",
+        "r577-m4-c8-pressure0",
+        "r577-m4-c9-pressure0",
+        "r578-m4-c1-pressure0",
+        "r578-m4-c10-pressure0",
+        "r578-m4-c11-pressure0",
+        "r578-m4-c12-pressure0",
+        "r578-m4-c13-pressure0",
+        "r578-m4-c14-pressure0",
+        "r578-m4-c15-pressure0",
+        "r578-m4-c2-pressure0",
+        "r578-m4-c7-pressure0",
+        "r578-m4-c8-pressure0",
+        "r578-m4-c9-pressure0",
+        "r582-m4-c0-pressure0",
+        "r584-m2-c0-pressure0",
+        "r584-m2-c0-pressure1",
+        "r584-m2-c1-pressure0",
+        "r584-m2-c1-pressure1",
+        "r584-m2-c10-pressure0",
+        "r584-m2-c10-pressure1",
+        "r584-m2-c11-pressure0",
+        "r584-m2-c11-pressure1",
+        "r584-m2-c12-pressure0",
+        "r584-m2-c12-pressure1",
+        "r584-m2-c13-pressure0",
+        "r584-m2-c13-pressure1",
+        "r584-m2-c14-pressure0",
+        "r584-m2-c14-pressure1",
+        "r584-m2-c15-pressure0",
+        "r584-m2-c15-pressure1",
+        "r584-m2-c2-pressure0",
+        "r584-m2-c2-pressure1",
+        "r584-m2-c3-pressure0",
+        "r584-m2-c3-pressure1",
+        "r584-m2-c4-pressure0",
+        "r584-m2-c4-pressure1",
+        "r584-m2-c5-pressure0",
+        "r584-m2-c6-pressure0",
+        "r584-m2-c6-pressure1",
+        "r584-m2-c7-pressure0",
+        "r584-m2-c7-pressure1",
+        "r584-m2-c8-pressure0",
+        "r584-m2-c8-pressure1",
+        "r584-m2-c9-pressure0",
+        "r585-m4-c0-pressure0",
+        "r585-m4-c1-pressure0",
+        "r585-m4-c11-pressure0",
+        "r585-m4-c12-pressure0",
+        "r585-m4-c13-pressure0",
+        "r585-m4-c14-pressure0",
+        "r585-m4-c15-pressure0",
+        "r585-m4-c2-pressure0",
+        "r585-m4-c3-pressure0",
+        "r585-m4-c4-pressure0",
+        "r585-m4-c5-pressure0",
+        "r585-m4-c6-pressure0",
+        "r585-m4-c7-pressure0",
+        "r585-m4-c8-pressure0",
+        "r586-m4-c0-pressure0",
+        "r586-m4-c1-pressure0",
+        "r586-m4-c10-pressure0",
+        "r586-m4-c11-pressure0",
+        "r586-m4-c4-pressure0",
+        "r586-m4-c5-pressure0",
+        "r586-m4-c6-pressure0",
+        "r593-m4-c0-pressure0",
+        "r593-m4-c1-pressure0",
+        "r593-m4-c10-pressure0",
+        "r593-m4-c11-pressure0",
+        "r593-m4-c12-pressure0",
+        "r593-m4-c13-pressure0",
+        "r593-m4-c14-pressure0",
+        "r593-m4-c15-pressure0",
+        "r593-m4-c2-pressure0",
+        "r593-m4-c3-pressure0",
+        "r593-m4-c4-pressure0",
+        "r593-m4-c5-pressure0",
+        "r593-m4-c6-pressure0",
+        "r593-m4-c7-pressure0",
+        "r593-m4-c8-pressure0",
+        "r593-m4-c9-pressure0",
+        "r594-m4-c1-pressure0",
+        "r594-m4-c10-pressure0",
+        "r594-m4-c11-pressure0",
+        "r594-m4-c12-pressure0",
+        "r594-m4-c13-pressure0",
+        "r594-m4-c14-pressure0",
+        "r594-m4-c15-pressure0",
+        "r594-m4-c2-pressure0",
+        "r594-m4-c3-pressure0",
+        "r594-m4-c4-pressure0",
+        "r594-m4-c5-pressure0",
+        "r594-m4-c6-pressure0",
+        "r594-m4-c7-pressure0",
+        "r594-m4-c8-pressure0",
+        "r594-m4-c9-pressure0",
+        "r595-m4-c0-pressure0",
+        "r595-m4-c1-pressure0",
+        "r595-m4-c10-pressure0",
+        "r595-m4-c11-pressure0",
+        "r595-m4-c12-pressure0",
+        "r595-m4-c13-pressure0",
+        "r595-m4-c14-pressure0",
+        "r595-m4-c15-pressure0",
+        "r595-m4-c2-pressure0",
+        "r595-m4-c3-pressure0",
+        "r595-m4-c4-pressure0",
+        "r595-m4-c5-pressure0",
+        "r595-m4-c6-pressure0",
+        "r595-m4-c7-pressure0",
+        "r595-m4-c8-pressure0",
+        "r595-m4-c9-pressure0",
+        "r596-m4-c0-pressure0",
+        "r596-m4-c10-pressure0",
+        "r596-m4-c11-pressure0",
+        "r596-m4-c12-pressure0",
+        "r596-m4-c13-pressure0",
+        "r596-m4-c2-pressure0",
+        "r596-m4-c3-pressure0",
+        "r596-m4-c4-pressure0",
+        "r598-m2-c0-pressure0",
+        "r598-m2-c0-pressure1",
+        "r598-m2-c1-pressure0",
+        "r598-m2-c10-pressure0",
+        "r598-m2-c10-pressure1",
+        "r598-m2-c3-pressure0",
+        "r598-m2-c4-pressure0",
+        "r598-m2-c6-pressure1",
+        "r598-m2-c7-pressure0",
+        "r598-m2-c7-pressure1",
+        "r598-m2-c8-pressure0",
+        "r599-m4-c0-pressure0",
+        "r599-m4-c1-pressure0",
+        "r599-m4-c10-pressure0",
+        "r599-m4-c11-pressure0",
+        "r599-m4-c12-pressure0",
+        "r599-m4-c13-pressure0",
+        "r599-m4-c14-pressure0",
+        "r603-m2-c0-pressure0",
+        "r603-m2-c0-pressure1",
+        "r603-m2-c1-pressure0",
+        "r603-m2-c10-pressure0",
+        "r603-m2-c10-pressure1",
+        "r603-m2-c11-pressure0",
+        "r603-m2-c11-pressure1",
+        "r603-m2-c12-pressure0",
+        "r603-m2-c12-pressure1",
+        "r603-m2-c13-pressure0",
+        "r603-m2-c13-pressure1",
+        "r603-m2-c14-pressure0",
+        "r603-m2-c15-pressure0",
+        "r603-m2-c15-pressure1",
+        "r603-m2-c2-pressure0",
+        "r603-m2-c2-pressure1",
+        "r603-m2-c3-pressure0",
+        "r603-m2-c3-pressure1",
+        "r603-m2-c4-pressure0",
+        "r603-m2-c4-pressure1",
+        "r603-m2-c5-pressure0",
+        "r603-m2-c6-pressure0",
+        "r603-m2-c7-pressure0",
+        "r603-m2-c7-pressure1",
+        "r603-m2-c8-pressure0",
+        "r603-m2-c8-pressure1",
+        "r603-m2-c9-pressure0",
+        "r603-m2-c9-pressure1",
+        "r605-m4-c0-pressure0",
+        "r605-m4-c1-pressure0",
+        "r605-m4-c10-pressure0",
+        "r605-m4-c11-pressure0",
+        "r605-m4-c12-pressure0",
+        "r605-m4-c13-pressure0",
+        "r605-m4-c14-pressure0",
+        "r605-m4-c15-pressure0",
+        "r605-m4-c2-pressure0",
+        "r605-m4-c3-pressure0",
+        "r605-m4-c4-pressure0",
+        "r605-m4-c5-pressure0",
+        "r605-m4-c6-pressure0",
+        "r605-m4-c7-pressure0",
+        "r605-m4-c8-pressure0",
+        "r605-m4-c9-pressure0",
+        "r607-m4-c0-pressure0",
+        "r607-m4-c10-pressure0",
+        "r609-m4-c11-pressure0",
+        "r609-m4-c12-pressure0",
+        "r609-m4-c13-pressure0",
+        "r609-m4-c15-pressure0",
+        "r609-m4-c2-pressure0",
+        "r609-m4-c3-pressure0",
+        "r609-m4-c4-pressure0",
+        "r609-m4-c5-pressure0",
+        "r609-m4-c6-pressure0",
+        "r609-m4-c8-pressure0",
+        "r609-m4-c9-pressure0",
+        "r610-m4-c7-pressure0",
+        "r613-m4-c10-pressure0",
+        "r613-m4-c11-pressure0",
+        "r613-m4-c12-pressure0",
+        "r613-m4-c13-pressure0",
+        "r613-m4-c15-pressure0",
+        "r613-m4-c2-pressure0",
+        "r613-m4-c3-pressure0",
+        "r613-m4-c4-pressure0",
+        "r613-m4-c5-pressure0",
+        "r613-m4-c6-pressure0",
+        "r613-m4-c7-pressure0",
+        "r613-m4-c8-pressure0",
+        "r613-m4-c9-pressure0",
+        "r615-m4-c1-pressure0",
+        "r615-m4-c10-pressure0",
+        "r615-m4-c11-pressure0",
+        "r615-m4-c12-pressure0",
+        "r615-m4-c13-pressure0",
+        "r615-m4-c14-pressure0",
+        "r615-m4-c15-pressure0",
+        "r615-m4-c2-pressure0",
+        "r615-m4-c3-pressure0",
+        "r615-m4-c4-pressure0",
+        "r615-m4-c5-pressure0",
+        "r615-m4-c6-pressure0",
+        "r615-m4-c7-pressure0",
+        "r615-m4-c8-pressure0",
+        "r615-m4-c9-pressure0",
+        "r617-m4-c2-pressure0",
+        "r617-m4-c3-pressure0",
+        "r617-m4-c7-pressure0",
+        "r617-m4-c8-pressure0",
+        "r617-m4-c9-pressure0",
+        "r618-m4-c0-pressure0",
+        "r618-m4-c1-pressure0",
+        "r618-m4-c10-pressure0",
+        "r618-m4-c11-pressure0",
+        "r618-m4-c12-pressure0",
+        "r618-m4-c13-pressure0",
+        "r618-m4-c2-pressure0",
+        "r618-m4-c4-pressure0",
+        "r618-m4-c5-pressure0",
+        "r618-m4-c7-pressure0",
+        "r618-m4-c8-pressure0",
+        "r618-m4-c9-pressure0",
+        "r620-m1-c0-pressure0",
+        "r620-m1-c1-pressure0",
+        "r620-m1-c12-pressure0",
+        "r620-m1-c13-pressure0",
+        "r620-m1-c15-pressure0",
+        "r620-m1-c2-pressure0",
+        "r620-m1-c3-pressure0",
+        "r620-m1-c4-pressure0",
+        "r620-m1-c5-pressure0",
+        "r620-m1-c7-pressure0",
+        "r620-m1-c8-pressure0",
+        "r620-m1-c9-pressure0",
+        "r621-m4-c0-pressure0",
+        "r621-m4-c10-pressure0",
+        "r621-m4-c11-pressure0",
+        "r621-m4-c13-pressure0",
+        "r621-m4-c14-pressure0",
+        "r621-m4-c15-pressure0",
+        "r621-m4-c2-pressure0",
+        "r621-m4-c3-pressure0",
+        "r621-m4-c4-pressure0",
+        "r621-m4-c5-pressure0",
+        "r621-m4-c6-pressure0",
+        "r621-m4-c7-pressure0",
+        "r621-m4-c8-pressure0",
+        "r623-m1-c0-pressure0",
+        "r623-m1-c1-pressure0",
+        "r623-m1-c10-pressure0",
+        "r623-m1-c11-pressure0",
+        "r623-m1-c12-pressure0",
+        "r623-m1-c13-pressure0",
+        "r623-m1-c14-pressure0",
+        "r623-m1-c15-pressure0",
+        "r623-m1-c2-pressure0",
+        "r623-m1-c3-pressure0",
+        "r623-m1-c4-pressure0",
+        "r623-m1-c5-pressure0",
+        "r623-m1-c6-pressure0",
+        "r623-m1-c7-pressure0",
+        "r623-m1-c8-pressure0",
+        "r623-m1-c9-pressure0",
+        "r625-m1-c12-pressure0",
+        "r625-m1-c13-pressure0",
+        "r625-m1-c14-pressure0",
+        "r625-m1-c15-pressure0",
+        "r625-m1-c2-pressure0",
+        "r625-m1-c3-pressure0",
+        "r625-m1-c4-pressure0",
+        "r625-m1-c6-pressure0",
+        "r625-m1-c7-pressure0",
+        "r625-m1-c8-pressure0",
+        "r625-m1-c9-pressure0",
+        "r629-m1-c0-pressure0",
+        "r629-m1-c1-pressure0",
+        "r629-m1-c10-pressure0",
+        "r629-m1-c13-pressure0",
+        "r629-m1-c14-pressure0",
+        "r629-m1-c15-pressure0",
+        "r629-m1-c2-pressure0",
+        "r629-m1-c3-pressure0",
+        "r629-m1-c4-pressure0",
+        "r629-m1-c5-pressure0",
+        "r629-m1-c6-pressure0",
+        "r629-m1-c7-pressure0",
+        "r629-m1-c8-pressure0",
+        "r629-m1-c9-pressure0",
+        "r630-m4-c12-pressure0",
+        "r630-m4-c13-pressure0",
+        "r630-m4-c3-pressure0",
+        "r632-m4-c0-pressure0",
+        "r632-m4-c11-pressure0",
+        "r632-m4-c12-pressure0",
+        "r632-m4-c13-pressure0",
+        "r632-m4-c14-pressure0",
+        "r632-m4-c15-pressure0",
+        "r632-m4-c2-pressure0",
+        "r632-m4-c3-pressure0",
+        "r632-m4-c5-pressure0",
+        "r632-m4-c6-pressure0",
+        "r632-m4-c8-pressure0",
+        "r632-m4-c9-pressure0",
+        "r635-m4-c11-pressure0",
+        "r639-m4-c10-pressure0",
+        "r639-m4-c8-pressure0",
+        "r641-m4-c0-pressure0",
+        "r641-m4-c1-pressure0",
+        "r641-m4-c10-pressure0",
+        "r641-m4-c11-pressure0",
+        "r641-m4-c12-pressure0",
+        "r641-m4-c13-pressure0",
+        "r641-m4-c14-pressure0",
+        "r641-m4-c15-pressure0",
+        "r641-m4-c2-pressure0",
+        "r641-m4-c3-pressure0",
+        "r641-m4-c4-pressure0",
+        "r641-m4-c5-pressure0",
+        "r641-m4-c6-pressure0",
+        "r641-m4-c7-pressure0",
+        "r641-m4-c8-pressure0",
+        "r641-m4-c9-pressure0",
+        "r643-m4-c0-pressure0",
+        "r643-m4-c1-pressure0",
+        "r643-m4-c10-pressure0",
+        "r643-m4-c11-pressure0",
+        "r643-m4-c12-pressure0",
+        "r643-m4-c13-pressure0",
+        "r643-m4-c14-pressure0",
+        "r643-m4-c15-pressure0",
+        "r643-m4-c2-pressure0",
+        "r643-m4-c3-pressure0",
+        "r643-m4-c4-pressure0",
+        "r643-m4-c5-pressure0",
+        "r643-m4-c6-pressure0",
+        "r643-m4-c7-pressure0",
+        "r643-m4-c8-pressure0",
+        "r643-m4-c9-pressure0",
+        "r645-m4-c0-pressure0",
+        "r645-m4-c1-pressure0",
+        "r645-m4-c13-pressure0",
+        "r645-m4-c14-pressure0",
+        "r645-m4-c15-pressure0",
+        "r645-m4-c2-pressure0",
+        "r645-m4-c3-pressure0",
+        "r645-m4-c4-pressure0",
+        "r645-m4-c5-pressure0",
+        "r645-m4-c6-pressure0",
+        "r645-m4-c7-pressure0",
+        "r645-m4-c8-pressure0",
+        "r645-m4-c9-pressure0",
+        "r648-m1-c0-pressure0",
+        "r648-m1-c1-pressure0",
+        "r648-m1-c11-pressure0",
+        "r648-m1-c12-pressure0",
+        "r648-m1-c13-pressure0",
+        "r648-m1-c14-pressure0",
+        "r648-m1-c15-pressure0",
+        "r648-m1-c2-pressure0",
+        "r648-m1-c4-pressure0",
+        "r648-m1-c5-pressure0",
+        "r648-m1-c6-pressure0",
+        "r648-m1-c7-pressure0",
+        "r648-m1-c8-pressure0",
+        "r648-m1-c9-pressure0",
+        "r649-m4-c0-pressure0",
+        "r649-m4-c1-pressure0",
+        "r649-m4-c13-pressure0",
+        "r649-m4-c14-pressure0",
+        "r649-m4-c15-pressure0",
+        "r649-m4-c2-pressure0",
+        "r649-m4-c3-pressure0",
+        "r649-m4-c5-pressure0",
+        "r649-m4-c6-pressure0",
+        "r649-m4-c7-pressure0",
+        "r649-m4-c8-pressure0",
+        "r649-m4-c9-pressure0",
+        "r652-m5-c12-pressure0",
+        "r652-m5-c13-pressure0",
+        "r652-m5-c14-pressure0",
+        "r652-m5-c15-pressure0",
+        "r652-m5-c2-pressure0",
+        "r652-m5-c3-pressure0",
+        "r652-m5-c4-pressure0",
+        "r652-m5-c6-pressure0",
+        "r652-m5-c7-pressure0",
+        "r652-m5-c8-pressure0",
+        "r654-m4-c0-pressure0",
+        "r654-m4-c1-pressure0",
+        "r654-m4-c10-pressure0",
+        "r654-m4-c11-pressure0",
+        "r654-m4-c12-pressure0",
+        "r654-m4-c13-pressure0",
+        "r654-m4-c14-pressure0",
+        "r654-m4-c15-pressure0",
+        "r654-m4-c2-pressure0",
+        "r654-m4-c3-pressure0",
+        "r654-m4-c4-pressure0",
+        "r654-m4-c5-pressure0",
+        "r654-m4-c6-pressure0",
+        "r654-m4-c7-pressure0",
+        "r654-m4-c8-pressure0",
+        "r654-m4-c9-pressure0",
+        "r655-m1-c0-pressure0",
+        "r655-m1-c10-pressure0",
+        "r655-m1-c11-pressure0",
+        "r655-m1-c12-pressure0",
+        "r655-m1-c13-pressure0",
+        "r655-m1-c14-pressure0",
+        "r655-m1-c15-pressure0",
+        "r655-m1-c2-pressure0",
+        "r655-m1-c3-pressure0",
+        "r655-m1-c4-pressure0",
+        "r655-m1-c5-pressure0",
+        "r655-m1-c6-pressure0",
+        "r655-m1-c7-pressure0",
+        "r655-m1-c8-pressure0",
+        "r655-m1-c9-pressure0",
+        "r657-m4-c15-pressure0",
+        "r657-m4-c2-pressure0",
+        "r657-m4-c3-pressure0",
+        "r657-m4-c6-pressure0",
+        "r657-m4-c7-pressure0",
+        "r657-m4-c8-pressure0",
+        "r658-m4-c10-pressure0",
+        "r658-m4-c11-pressure0",
+        "r658-m4-c13-pressure0",
+        "r658-m4-c14-pressure0",
+        "r658-m4-c15-pressure0",
+        "r658-m4-c2-pressure0",
+        "r658-m4-c3-pressure0",
+        "r658-m4-c4-pressure0",
+        "r658-m4-c5-pressure0",
+        "r658-m4-c7-pressure0",
+        "r658-m4-c8-pressure0",
+        "r658-m4-c9-pressure0",
+        "r659-m1-c0-pressure0",
+        "r659-m1-c1-pressure0",
+        "r659-m1-c10-pressure0",
+        "r659-m1-c11-pressure0",
+        "r659-m1-c12-pressure0",
+        "r659-m1-c13-pressure0",
+        "r659-m1-c14-pressure0",
+        "r659-m1-c15-pressure0",
+        "r659-m1-c2-pressure0",
+        "r659-m1-c3-pressure0",
+        "r659-m1-c5-pressure0",
+        "r659-m1-c6-pressure0",
+        "r659-m1-c7-pressure0",
+        "r659-m1-c8-pressure0",
+        "r659-m1-c9-pressure0",
+        "r660-m4-c0-pressure0",
+        "r660-m4-c1-pressure0",
+        "r660-m4-c10-pressure0",
+        "r660-m4-c11-pressure0",
+        "r660-m4-c12-pressure0",
+        "r660-m4-c13-pressure0",
+        "r660-m4-c14-pressure0",
+        "r660-m4-c15-pressure0",
+        "r660-m4-c2-pressure0",
+        "r660-m4-c3-pressure0",
+        "r660-m4-c4-pressure0",
+        "r660-m4-c5-pressure0",
+        "r660-m4-c6-pressure0",
+        "r660-m4-c7-pressure0",
+        "r660-m4-c8-pressure0",
+        "r660-m4-c9-pressure0",
+        "r662-m4-c0-pressure0",
+        "r662-m4-c1-pressure0",
+        "r662-m4-c10-pressure0",
+        "r662-m4-c11-pressure0",
+        "r662-m4-c12-pressure0",
+        "r662-m4-c13-pressure0",
+        "r662-m4-c14-pressure0",
+        "r662-m4-c15-pressure0",
+        "r662-m4-c2-pressure0",
+        "r662-m4-c5-pressure0",
+        "r662-m4-c6-pressure0",
+        "r662-m4-c7-pressure0",
+        "r662-m4-c8-pressure0",
+        "r662-m4-c9-pressure0",
+        "r666-m1-c0-pressure0",
+        "r666-m1-c1-pressure0",
+        "r666-m1-c10-pressure0",
+        "r666-m1-c11-pressure0",
+        "r666-m1-c12-pressure0",
+        "r666-m1-c13-pressure0",
+        "r666-m1-c14-pressure0",
+        "r666-m1-c15-pressure0",
+        "r666-m1-c2-pressure0",
+        "r666-m1-c3-pressure0",
+        "r666-m1-c4-pressure0",
+        "r666-m1-c5-pressure0",
+        "r666-m1-c6-pressure0",
+        "r666-m1-c8-pressure0",
+        "r666-m1-c9-pressure0",
+        "r668-m4-c0-pressure0",
+        "r668-m4-c1-pressure0",
+        "r668-m4-c10-pressure0",
+        "r668-m4-c11-pressure0",
+        "r668-m4-c14-pressure0",
+        "r668-m4-c15-pressure0",
+        "r668-m4-c8-pressure0",
+        "r668-m4-c9-pressure0",
+        "r672-m1-c1-pressure0",
+        "r672-m1-c10-pressure0",
+        "r672-m1-c11-pressure0",
+        "r672-m1-c12-pressure0",
+        "r672-m1-c13-pressure0",
+        "r672-m1-c14-pressure0",
+        "r672-m1-c15-pressure0",
+        "r672-m1-c3-pressure0",
+        "r672-m1-c4-pressure0",
+        "r672-m1-c5-pressure0",
+        "r672-m1-c6-pressure0",
+        "r672-m1-c7-pressure0",
+        "r672-m1-c8-pressure0",
+        "r672-m1-c9-pressure0",
+        "r674-m1-c0-pressure0",
+        "r674-m1-c1-pressure0",
+        "r674-m1-c10-pressure0",
+        "r674-m1-c11-pressure0",
+        "r674-m1-c12-pressure0",
+        "r674-m1-c13-pressure0",
+        "r674-m1-c15-pressure0",
+        "r674-m1-c2-pressure0",
+        "r674-m1-c3-pressure0",
+        "r674-m1-c4-pressure0",
+        "r674-m1-c5-pressure0",
+        "r677-m1-c0-pressure0",
+        "r677-m1-c1-pressure0",
+        "r677-m1-c10-pressure0",
+        "r677-m1-c12-pressure0",
+        "r677-m1-c13-pressure0",
+        "r677-m1-c14-pressure0",
+        "r677-m1-c15-pressure0",
+        "r677-m1-c2-pressure0",
+        "r677-m1-c3-pressure0",
+        "r677-m1-c4-pressure0",
+        "r677-m1-c5-pressure0",
+        "r677-m1-c6-pressure0",
+        "r677-m1-c7-pressure0",
+        "r677-m1-c8-pressure0",
+        "r677-m1-c9-pressure0",
+        "r681-m4-c0-pressure0",
+        "r681-m4-c1-pressure0",
+        "r681-m4-c10-pressure0",
+        "r681-m4-c12-pressure0",
+        "r681-m4-c13-pressure0",
+        "r681-m4-c14-pressure0",
+        "r681-m4-c15-pressure0",
+        "r681-m4-c3-pressure0",
+        "r681-m4-c4-pressure0",
+        "r681-m4-c5-pressure0",
+        "r681-m4-c6-pressure0",
+        "r681-m4-c7-pressure0",
+        "r681-m4-c8-pressure0",
+        "r681-m4-c9-pressure0",
+        "r683-m4-c0-pressure0",
+        "r683-m4-c1-pressure0",
+        "r683-m4-c10-pressure0",
+        "r683-m4-c11-pressure0",
+        "r683-m4-c12-pressure0",
+        "r683-m4-c13-pressure0",
+        "r683-m4-c14-pressure0",
+        "r683-m4-c15-pressure0",
+        "r683-m4-c3-pressure0",
+        "r683-m4-c4-pressure0",
+        "r683-m4-c5-pressure0",
+        "r683-m4-c6-pressure0",
+        "r683-m4-c7-pressure0",
+        "r683-m4-c8-pressure0",
+        "r683-m4-c9-pressure0",
+        "r691-m1-c0-pressure0",
+        "r691-m1-c1-pressure0",
+        "r691-m1-c10-pressure0",
+        "r691-m1-c11-pressure0",
+        "r691-m1-c13-pressure0",
+        "r691-m1-c14-pressure0",
+        "r691-m1-c15-pressure0",
+        "r691-m1-c2-pressure0",
+        "r691-m1-c3-pressure0",
+        "r691-m1-c4-pressure0",
+        "r691-m1-c5-pressure0",
+        "r691-m1-c6-pressure0",
+        "r691-m1-c7-pressure0",
+        "r691-m1-c8-pressure0",
+        "r691-m1-c9-pressure0",
+        "r692-m1-c0-pressure0",
+        "r692-m1-c1-pressure0",
+        "r692-m1-c10-pressure0",
+        "r692-m1-c11-pressure0",
+        "r692-m1-c12-pressure0",
+        "r692-m1-c13-pressure0",
+        "r692-m1-c14-pressure0",
+        "r692-m1-c15-pressure0",
+        "r692-m1-c2-pressure0",
+        "r692-m1-c3-pressure0",
+        "r695-m4-c2-pressure0",
+        "r695-m4-c3-pressure0",
+        "r695-m4-c4-pressure0",
+        "r695-m4-c5-pressure0",
+        "r695-m4-c6-pressure0",
+        "r695-m4-c7-pressure0",
+        "r695-m4-c8-pressure0",
+        "r695-m4-c9-pressure0",
+        "r696-m1-c1-pressure0",
+        "r696-m1-c10-pressure0",
+        "r696-m1-c12-pressure0",
+        "r696-m1-c13-pressure0",
+        "r696-m1-c14-pressure0",
+        "r696-m1-c15-pressure0",
+        "r696-m1-c2-pressure0",
+        "r696-m1-c3-pressure0",
+        "r696-m1-c4-pressure0",
+        "r696-m1-c5-pressure0",
+        "r696-m1-c6-pressure0",
+        "r696-m1-c7-pressure0",
+        "r696-m1-c9-pressure0",
+        "r700-m4-c0-pressure0",
+        "r700-m4-c11-pressure0",
+        "r700-m4-c12-pressure0",
+        "r700-m4-c13-pressure0",
+        "r700-m4-c15-pressure0",
+        "r700-m4-c2-pressure0",
+        "r700-m4-c3-pressure0",
+        "r700-m4-c4-pressure0",
+        "r700-m4-c5-pressure0",
+        "r700-m4-c6-pressure0",
+        "r700-m4-c7-pressure0",
+        "r700-m4-c8-pressure0",
+        "r700-m4-c9-pressure0",
+        "r701-m4-c0-pressure0",
+        "r701-m4-c1-pressure0",
+        "r701-m4-c10-pressure0",
+        "r701-m4-c11-pressure0",
+        "r701-m4-c12-pressure0",
+        "r701-m4-c13-pressure0",
+        "r701-m4-c15-pressure0",
+        "r701-m4-c2-pressure0",
+        "r701-m4-c3-pressure0",
+        "r701-m4-c4-pressure0",
+        "r701-m4-c5-pressure0",
+        "r701-m4-c6-pressure0",
+        "r701-m4-c7-pressure0",
+        "r701-m4-c8-pressure0",
+        "r701-m4-c9-pressure0",
+        "r702-m4-c0-pressure0",
+        "r702-m4-c1-pressure0",
+        "r702-m4-c10-pressure0",
+        "r702-m4-c11-pressure0",
+        "r702-m4-c12-pressure0",
+        "r702-m4-c13-pressure0",
+        "r702-m4-c14-pressure0",
+        "r702-m4-c15-pressure0",
+        "r702-m4-c2-pressure0",
+        "r702-m4-c3-pressure0",
+        "r702-m4-c4-pressure0",
+        "r702-m4-c5-pressure0",
+        "r702-m4-c6-pressure0",
+        "r702-m4-c7-pressure0",
+        "r702-m4-c8-pressure0",
+        "r702-m4-c9-pressure0",
+        "r703-m1-c0-pressure0",
+        "r703-m1-c1-pressure0",
+        "r703-m1-c10-pressure0",
+        "r703-m1-c11-pressure0",
+        "r703-m1-c7-pressure0",
+        "r703-m1-c9-pressure0",
+        "r704-m4-c0-pressure0",
+        "r704-m4-c12-pressure0",
+        "r704-m4-c14-pressure0",
+        "r704-m4-c15-pressure0",
+        "r706-m1-c11-pressure0",
+        "r706-m1-c13-pressure0",
+        "r706-m1-c14-pressure0",
+        "r706-m1-c15-pressure0",
+        "r706-m1-c2-pressure0",
+        "r706-m1-c3-pressure0",
+        "r706-m1-c4-pressure0",
+        "r708-m1-c0-pressure0",
+        "r708-m1-c1-pressure0",
+        "r708-m1-c10-pressure0",
+        "r708-m1-c11-pressure0",
+        "r708-m1-c12-pressure0",
+        "r708-m1-c13-pressure0",
+        "r708-m1-c14-pressure0",
+        "r708-m1-c15-pressure0",
+        "r708-m1-c2-pressure0",
+        "r708-m1-c3-pressure0",
+        "r708-m1-c4-pressure0",
+        "r708-m1-c6-pressure0",
+        "r708-m1-c7-pressure0",
+        "r708-m1-c8-pressure0",
+        "r708-m1-c9-pressure0",
+        "r709-m1-c0-pressure0",
+        "r709-m1-c1-pressure0",
+        "r709-m1-c10-pressure0",
+        "r709-m1-c11-pressure0",
+        "r709-m1-c12-pressure0",
+        "r709-m1-c13-pressure0",
+        "r709-m1-c14-pressure0",
+        "r709-m1-c15-pressure0",
+        "r709-m1-c2-pressure0",
+        "r709-m1-c3-pressure0",
+        "r709-m1-c4-pressure0",
+        "r709-m1-c5-pressure0",
+        "r709-m1-c6-pressure0",
+        "r709-m1-c7-pressure0",
+        "r709-m1-c8-pressure0",
+        "r709-m1-c9-pressure0",
+        "r710-m4-c0-pressure0",
+        "r710-m4-c1-pressure0",
+        "r710-m4-c10-pressure0",
+        "r710-m4-c14-pressure0",
+        "r710-m4-c15-pressure0",
+        "r710-m4-c2-pressure0",
+        "r710-m4-c3-pressure0",
+        "r710-m4-c4-pressure0",
+        "r710-m4-c8-pressure0",
+        "r710-m4-c9-pressure0"
       ],
       "missing_token_ids": [],
       "passed": false
