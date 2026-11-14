@@ -8,6 +8,29 @@ ended at the fixed nightly cutoff: **86/97 unique primary trials** completed.
 The [unfinished grid](results/budget-unfinished-grid.json) records the remaining
 11 trials. All completed measurements and the final checkpoint are preserved.
 
+## Resuming acquisition after the budget stop
+
+The old acquisition state records a completed allocation, so restarting its
+original service configuration exits without finding another host. The optional
+`benchmarks.prism.resume` driver instead retries `StartInstances` for a specified
+retained host. It never calls `RunInstances`, supplies user data, or starts a
+benchmark. The existing one-minute shell loop can select it using
+`PRISM_LAUNCHER_MODULE=benchmarks.prism.resume` and a separate
+`PRISM_LAUNCHER_CONFIG`.
+
+This driver requires a newly authorized budget window and an enabled AWS
+Scheduler stop action matching the exact instance, role and UTC deadline before
+starting. Capacity refusals retry without email; an ambiguous start response is
+reconciled before any retry. A running instance triggers the success email, then
+the driver exits. A subsequent user stop is not undone. EC2 `running` does not
+by itself establish operating-system or GPU readiness. The stop schedule limits
+the intended compute runtime, not the entire AWS bill.
+
+The [November 14 billing readback](results/aws-spend-20261114.json) separates
+posted gross charges, credits and a conservative estimate of unposted overnight
+compute. The resume driver is prepared and tested; activation awaits a budget
+decision for the next allocation window.
+
 ## Measured results
 
 Both original-absolute-SLO campaigns have completed. Every offered request
