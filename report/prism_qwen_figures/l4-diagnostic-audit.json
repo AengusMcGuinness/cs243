@@ -2,10 +2,10 @@
   "status": "raw measured diagnostics; not a claim of faithful full-paper reproduction",
   "sweep_coverage": {
     "5": {
-      "measured": 4,
+      "measured": 7,
       "planned": 65,
-      "supported_plot_points": 12,
-      "shared_plot_points": 8,
+      "supported_plot_points": 17,
+      "shared_plot_points": 10,
       "complete": false
     },
     "7": {
@@ -86,14 +86,18 @@
       "source_case": "l4-fig05-gpu-muxserve-port-037",
       "condition_sha256": "e64e9155e87642fc082fc3c3eed5f0ecdc9daf43ce8aabb47a730bf8f9a7acd5",
       "independent_trial": false,
-      "status": "source_not_completed"
+      "status": "supported",
+      "request_sha256": "2485bdabc32c28620f3859bed4d148c111cc1394ff98949fade9ba167a18ae56",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6"
     },
     {
       "plot_case": "l4-fig05-slo-tpot-muxserve-port-034",
       "source_case": "l4-fig05-gpu-muxserve-port-037",
       "condition_sha256": "e64e9155e87642fc082fc3c3eed5f0ecdc9daf43ce8aabb47a730bf8f9a7acd5",
       "independent_trial": false,
-      "status": "source_not_completed"
+      "status": "supported",
+      "request_sha256": "2485bdabc32c28620f3859bed4d148c111cc1394ff98949fade9ba167a18ae56",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6"
     },
     {
       "plot_case": "l4-fig05-slo-ttft-qlm-port-044",
@@ -133,6 +137,2720 @@
     }
   ],
   "cases": [
+    {
+      "case": "l4-fig05-gpu-muxserve-port-037",
+      "mode": "muxserve-port",
+      "figure": 5,
+      "panel": "gpu",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-037",
+      "request_sha256": "2485bdabc32c28620f3859bed4d148c111cc1394ff98949fade9ba167a18ae56",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "duration_s": 120.0,
+      "summary": {
+        "offered": 133,
+        "successful": 133,
+        "failed": 0,
+        "ttft_attainment": 1.0,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 1.0,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.06299279766010711,
+        "mean_tpot_s": 0.0256497686220003,
+        "p50_ttft_s": 0.06107435668127437,
+        "p95_ttft_s": 0.09443031830887776,
+        "p99_ttft_s": 0.11676062014870697,
+        "p95_tpot_s": 0.034115218624374284,
+        "generated_tokens": 35795,
+        "wall_duration_s": 128.1395470840016,
+        "wall_tokens_per_s": 279.34389354860656,
+        "wall_requests_per_s": 1.0379309356604183,
+        "active_duration_s": 123.75267421100034,
+        "active_tokens_per_s": 289.24627470246776,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 6.946353309742732,
+        "p95_e2e_s": 16.22244189750745,
+        "p99_tpot_s": 0.03483373910445202,
+        "e2e_measured_successes": 133,
+        "active_requests_per_s": 1.0747242501865681
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 53,
+          "successful": 53,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.0694919092876382,
+          "mean_tpot_s": 0.029627174370936392,
+          "p50_ttft_s": 0.06671406570603722,
+          "p95_ttft_s": 0.10255253390787401,
+          "p99_ttft_s": 0.12175939034277687,
+          "p95_tpot_s": 0.03468484115600586,
+          "generated_tokens": 15925,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 132.70833333333334,
+          "wall_requests_per_s": 0.44166666666666665,
+          "active_duration_s": 100.13883482399979,
+          "active_tokens_per_s": 159.02921207330976,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 16,
+          "successful": 16,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.06276291718336324,
+          "mean_tpot_s": 0.017924987444157412,
+          "p50_ttft_s": 0.06183752629385708,
+          "p95_ttft_s": 0.08830267213807019,
+          "p99_ttft_s": 0.09159802136773577,
+          "p95_tpot_s": 0.01986571195277762,
+          "generated_tokens": 3622,
+          "wall_duration_s": 122.84090458800165,
+          "wall_tokens_per_s": 29.485292477679906,
+          "wall_requests_per_s": 0.1302497735071448,
+          "active_duration_s": 31.728318830999342,
+          "active_tokens_per_s": 114.15669450665055,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_4": {
+          "offered": 47,
+          "successful": 47,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.052337892853408466,
+          "mean_tpot_s": 0.023153826125406157,
+          "p50_ttft_s": 0.050371163633826654,
+          "p95_ttft_s": 0.07145406831041327,
+          "p99_ttft_s": 0.08630174505837203,
+          "p95_tpot_s": 0.02544955041673448,
+          "generated_tokens": 12944,
+          "wall_duration_s": 128.1395470840016,
+          "wall_tokens_per_s": 101.01487241495077,
+          "wall_requests_per_s": 0.3667876238799974,
+          "active_duration_s": 70.81798305700067,
+          "active_tokens_per_s": 182.77843340414688,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_5": {
+          "offered": 17,
+          "successful": 17,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.07240489750031831,
+          "mean_tpot_s": 0.027420550474458974,
+          "p50_ttft_s": 0.06485291254648473,
+          "p95_ttft_s": 0.09892260908454771,
+          "p99_ttft_s": 0.1113032210637175,
+          "p95_tpot_s": 0.029033320422333794,
+          "generated_tokens": 3304,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 27.533333333333335,
+          "wall_requests_per_s": 0.14166666666666666,
+          "active_duration_s": 60.43107712999881,
+          "active_tokens_per_s": 54.67385585222093,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": 150,
+      "configured_model_instances": 8,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2",
+        "model_4",
+        "model_5"
+      ],
+      "client_lag_max_s": 0.006297298059507739,
+      "client_lag_p99_s": 0.0025299989730410755,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "controlled_residency": 8,
+        "engine_queue": 2365,
+        "controlled_admission_budget": 532,
+        "gpu_queue": 532,
+        "gpu_arrival": 131,
+        "baseline_quota": 33,
+        "paper_tokens": 11118
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 532,
+        "logical_bound_binds": 532,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 133,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {},
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": null,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 120.0,
+            "http_inflight": {
+              "peak": 16,
+              "time_mean": 7.37627333713311,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 11.4833984375,
+                  "p95": 11.8115234375,
+                  "max": 11.8115234375
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 72.0,
+                  "p95": 100.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 9.3642578125,
+                  "p95": 9.6826171875,
+                  "max": 9.6826171875
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 57.0,
+                  "p95": 82.0,
+                  "max": 87.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_6": {
+                "running": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_7": {
+                "running": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 240,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 2
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.02007064819335937,
+                  "max": 0.02716827392578125
+                }
+              },
+              "model_8": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_3": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 234,
+                  "p50": 3.0,
+                  "p95": 10.0,
+                  "max": 13
+                },
+                "waiting": {
+                  "samples": 234,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 234,
+                  "p50": 0.027704238891601562,
+                  "p95": 0.12378787994384766,
+                  "max": 0.15041732788085938
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 236,
+                  "p50": 1.0,
+                  "p95": 7.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 236,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 236,
+                  "p50": 0.0013751983642578125,
+                  "p95": 0.05539512634277344,
+                  "max": 0.08536911010742188
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 236,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 236,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 236,
+                  "p50": 0.0,
+                  "p95": 0.034173011779785156,
+                  "max": 0.05110931396484375
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 128.1395470840016,
+            "http_inflight": {
+              "peak": 16,
+              "time_mean": 7.208929427668593,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 205,
+                  "p50": 11.4833984375,
+                  "p95": 11.8115234375,
+                  "max": 11.8115234375
+                },
+                "utilization_percent": {
+                  "samples": 205,
+                  "p50": 70.0,
+                  "p95": 100.0,
+                  "max": 100.0
+                },
+                "device_memory_gib": {
+                  "samples": 205,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 205,
+                  "p50": 9.3642578125,
+                  "p95": 9.6826171875,
+                  "max": 9.6826171875
+                },
+                "utilization_percent": {
+                  "samples": 205,
+                  "p50": 62.0,
+                  "p95": 82.79999999999998,
+                  "max": 87.0
+                },
+                "device_memory_gib": {
+                  "samples": 205,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_6": {
+                "running": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_7": {
+                "running": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 2
+                },
+                "waiting": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 0.02114639282226562,
+                  "max": 0.02716827392578125
+                }
+              },
+              "model_8": {
+                "running": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 256,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_3": {
+                "running": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 255,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 250,
+                  "p50": 3.0,
+                  "p95": 9.549999999999983,
+                  "max": 13
+                },
+                "waiting": {
+                  "samples": 250,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 250,
+                  "p50": 0.025140762329101562,
+                  "p95": 0.12306156158447264,
+                  "max": 0.15041732788085938
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 252,
+                  "p50": 1.0,
+                  "p95": 7.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 252,
+                  "p50": 0.011121749877929688,
+                  "p95": 0.05978507995605468,
+                  "max": 0.08536911010742188
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.03358554840087889,
+                  "max": 0.05110931396484375
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 28,
+        "window_s": 60,
+        "p50": 0.007942670473705466,
+        "p95": 0.01924941982358698,
+        "max": 0.020064525691945747,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
+    {
+      "case": "l4-fig05-gpu-muxserve-port-038",
+      "mode": "muxserve-port",
+      "figure": 5,
+      "panel": "gpu",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-038",
+      "request_sha256": "89c247690f1373d2e1e820cee2ffbf35a22a067c23b75556ef8eeb83e320438e",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "duration_s": 120.0,
+      "summary": {
+        "offered": 133,
+        "successful": 133,
+        "failed": 0,
+        "ttft_attainment": 1.0,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 1.0,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.05140029653904962,
+        "mean_tpot_s": 0.019447999961831313,
+        "p50_ttft_s": 0.04744613507500617,
+        "p95_ttft_s": 0.08157835317615528,
+        "p99_ttft_s": 0.11619615361203615,
+        "p95_tpot_s": 0.021084245290290595,
+        "generated_tokens": 35795,
+        "wall_duration_s": 126.12367644900041,
+        "wall_tokens_per_s": 283.8087265436964,
+        "wall_requests_per_s": 1.05452048136085,
+        "active_duration_s": 121.73884135700064,
+        "active_tokens_per_s": 294.0310553394436,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 5.286074987922645,
+        "p95_e2e_s": 10.72239933528508,
+        "p99_tpot_s": 0.02210534419184146,
+        "e2e_measured_successes": 133,
+        "active_requests_per_s": 1.0925025942211481
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 53,
+          "successful": 53,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.05083740266439596,
+          "mean_tpot_s": 0.020228362189392005,
+          "p50_ttft_s": 0.04707488183885289,
+          "p95_ttft_s": 0.07495447790024627,
+          "p99_ttft_s": 0.10305722689859972,
+          "p95_tpot_s": 0.021369666390031895,
+          "generated_tokens": 15925,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 132.70833333333334,
+          "wall_requests_per_s": 0.44166666666666665,
+          "active_duration_s": 93.25819638900066,
+          "active_tokens_per_s": 170.76247039534505,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 16,
+          "successful": 16,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.06669819543253652,
+          "mean_tpot_s": 0.017350967485133664,
+          "p50_ttft_s": 0.05814708367415733,
+          "p95_ttft_s": 0.11678694954935054,
+          "p99_ttft_s": 0.11681447874907462,
+          "p95_tpot_s": 0.018796131014823914,
+          "generated_tokens": 3622,
+          "wall_duration_s": 122.78630065499965,
+          "wall_tokens_per_s": 29.49840479498572,
+          "wall_requests_per_s": 0.13030769649910864,
+          "active_duration_s": 30.917940127001202,
+          "active_tokens_per_s": 117.14881344364986,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_4": {
+          "offered": 47,
+          "successful": 47,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.04425662855464907,
+          "mean_tpot_s": 0.019488833613415725,
+          "p50_ttft_s": 0.041276771064076456,
+          "p95_ttft_s": 0.06839626923410833,
+          "p99_ttft_s": 0.08675135670593588,
+          "p95_tpot_s": 0.020006434080073077,
+          "generated_tokens": 12944,
+          "wall_duration_s": 126.12367644900041,
+          "wall_tokens_per_s": 102.62942188522436,
+          "wall_requests_per_s": 0.3726500949169921,
+          "active_duration_s": 67.42519086600078,
+          "active_tokens_per_s": 191.9757264866272,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_5": {
+          "offered": 17,
+          "successful": 17,
+          "failed": 0,
+          "ttft_attainment": 1.0,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 1.0,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.05850731938185431,
+          "mean_tpot_s": 0.01887589054665357,
+          "p50_ttft_s": 0.05744989340018947,
+          "p95_ttft_s": 0.0764129979521385,
+          "p99_ttft_s": 0.10725466923642671,
+          "p95_tpot_s": 0.019504839990913913,
+          "generated_tokens": 3304,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 27.533333333333335,
+          "wall_requests_per_s": 0.14166666666666666,
+          "active_duration_s": 48.74248178900234,
+          "active_tokens_per_s": 67.78481272870833,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": 150,
+      "configured_model_instances": 8,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2",
+        "model_4",
+        "model_5"
+      ],
+      "client_lag_max_s": 0.004259517058017082,
+      "client_lag_p99_s": 0.0022604496132407814,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "controlled_residency": 8,
+        "engine_queue": 2555,
+        "controlled_admission_budget": 1107,
+        "gpu_queue": 1107,
+        "baseline_quota": 68,
+        "gpu_arrival": 133,
+        "paper_tokens": 12711
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 1107,
+        "logical_bound_binds": 1107,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 133,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {},
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": null,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 120.0,
+            "http_inflight": {
+              "peak": 13,
+              "time_mean": 5.668720271358415,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 5.9296875,
+                  "p95": 5.9296875,
+                  "max": 5.9296875
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 73.0,
+                  "p95": 77.0,
+                  "max": 80.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 4.6962890625,
+                  "p95": 4.7509765625,
+                  "max": 4.7509765625
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 60.0,
+                  "p95": 79.0,
+                  "max": 81.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "2": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 4.3994140625,
+                  "p95": 4.7275390625,
+                  "max": 4.7275390625
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 0.0,
+                  "p95": 77.44999999999999,
+                  "max": 80.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "3": {
+                "memory_used_gib": {
+                  "samples": 192,
+                  "p50": 5.8798828125,
+                  "p95": 6.1611328125,
+                  "max": 6.1611328125
+                },
+                "utilization_percent": {
+                  "samples": 192,
+                  "p50": 0.0,
+                  "p95": 32.44999999999999,
+                  "max": 34.0
+                },
+                "device_memory_gib": {
+                  "samples": 192,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 236,
+                  "p50": 2.0,
+                  "p95": 7.0,
+                  "max": 11
+                },
+                "waiting": {
+                  "samples": 236,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 236,
+                  "p50": 0.018972396850585938,
+                  "p95": 0.09995555877685547,
+                  "max": 0.13322067260742188
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 238,
+                  "p50": 1.0,
+                  "p95": 6.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 238,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 238,
+                  "p50": 0.000667572021484375,
+                  "p95": 0.05360870361328124,
+                  "max": 0.07645034790039062
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 238,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 238,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 238,
+                  "p50": 0.0,
+                  "p95": 0.030816459655761703,
+                  "max": 0.05303192138671875
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 4
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.02014389038085937,
+                  "max": 0.02758026123046875
+                }
+              },
+              "model_3": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_8": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_7": {
+                "running": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 239,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 126.12367644900041,
+            "http_inflight": {
+              "peak": 13,
+              "time_mean": 5.573356237647013,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 202,
+                  "p50": 5.9296875,
+                  "p95": 5.9296875,
+                  "max": 5.9296875
+                },
+                "utilization_percent": {
+                  "samples": 202,
+                  "p50": 73.0,
+                  "p95": 77.0,
+                  "max": 80.0
+                },
+                "device_memory_gib": {
+                  "samples": 202,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 202,
+                  "p50": 4.7138671875,
+                  "p95": 4.7509765625,
+                  "max": 4.7509765625
+                },
+                "utilization_percent": {
+                  "samples": 202,
+                  "p50": 67.5,
+                  "p95": 79.0,
+                  "max": 81.0
+                },
+                "device_memory_gib": {
+                  "samples": 202,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "2": {
+                "memory_used_gib": {
+                  "samples": 202,
+                  "p50": 4.3994140625,
+                  "p95": 4.7275390625,
+                  "max": 4.7275390625
+                },
+                "utilization_percent": {
+                  "samples": 202,
+                  "p50": 0.0,
+                  "p95": 77.0,
+                  "max": 80.0
+                },
+                "device_memory_gib": {
+                  "samples": 202,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "3": {
+                "memory_used_gib": {
+                  "samples": 202,
+                  "p50": 5.8798828125,
+                  "p95": 6.1611328125,
+                  "max": 6.1611328125
+                },
+                "utilization_percent": {
+                  "samples": 202,
+                  "p50": 0.0,
+                  "p95": 32.0,
+                  "max": 34.0
+                },
+                "device_memory_gib": {
+                  "samples": 202,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_1": {
+                "running": {
+                  "samples": 248,
+                  "p50": 2.0,
+                  "p95": 7.0,
+                  "max": 11
+                },
+                "waiting": {
+                  "samples": 248,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 248,
+                  "p50": 0.017877578735351562,
+                  "p95": 0.09927597045898434,
+                  "max": 0.13322067260742188
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 250,
+                  "p50": 1.0,
+                  "p95": 6.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 250,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 250,
+                  "p50": 0.006328582763671875,
+                  "p95": 0.05386505126953124,
+                  "max": 0.07645034790039062
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 250,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 250,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 250,
+                  "p50": 0.0,
+                  "p95": 0.030383872985839833,
+                  "max": 0.05303192138671875
+                }
+              },
+              "model_2": {
+                "running": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 2.0,
+                  "max": 4
+                },
+                "waiting": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.021480560302734375,
+                  "max": 0.02758026123046875
+                }
+              },
+              "model_3": {
+                "running": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_8": {
+                "running": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 252,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_6": {
+                "running": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              },
+              "model_7": {
+                "running": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "waiting": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 251,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0.0
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 0,
+            "residency_releases": 0,
+            "idle_evictions": 0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 56,
+        "window_s": 60,
+        "p50": 0.001420627642304688,
+        "p95": 0.009429275931760562,
+        "max": 0.011221602270686736,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
     {
       "case": "l4-fig05-gpu-prism-024",
       "mode": "prism",
@@ -2451,6 +5169,1245 @@
         "p50": 0.0037448225145394697,
         "p95": 0.009162422335877907,
         "max": 0.01003221810354282,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
+    {
+      "case": "l4-fig05-gpu-qlm-port-051",
+      "mode": "qlm-port",
+      "figure": 5,
+      "panel": "gpu",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-qlm-port-051",
+      "request_sha256": "4af3e6299fc0d4e32ac4952367bddd5f30cca30233c7756acce4c58d6f0b6c36",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "duration_s": 120.0,
+      "summary": {
+        "offered": 133,
+        "successful": 133,
+        "failed": 0,
+        "ttft_attainment": 0.08270676691729323,
+        "tpot_attainment": 1.0,
+        "joint_attainment": 0.08270676691729323,
+        "tpot_undefined_successes": 0,
+        "slo_scale": 1.0,
+        "slo_provenance": {
+          "kind": "authors_reference_absolute",
+          "models": 8,
+          "source": "prism/benchmark/multi-model/trace.py",
+          "source_method": "generate_e2e_benchmark_reqs",
+          "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+          "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+          "source_line": 417,
+          "units": {
+            "ttft_source": "seconds",
+            "tpot_source": "milliseconds",
+            "normalized": "seconds"
+          },
+          "l4_recalibrated": false,
+          "paper_v3_numeric_match": "not verified",
+          "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+          "applied_scales": {
+            "model_1": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_2": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_3": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_4": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_5": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_6": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_7": {
+              "ttft": 5,
+              "tpot": 5
+            },
+            "model_8": {
+              "ttft": 5,
+              "tpot": 5
+            }
+          },
+          "base_thresholds": {
+            "model_1": {
+              "ttft_s": 0.04286971092,
+              "tpot_s": 0.01146289839
+            },
+            "model_2": {
+              "ttft_s": 0.04077239752,
+              "tpot_s": 0.009607242716
+            },
+            "model_3": {
+              "ttft_s": 0.02226704121,
+              "tpot_s": 0.006097079518000001
+            },
+            "model_4": {
+              "ttft_s": 0.04649914742,
+              "tpot_s": 0.01123110303
+            },
+            "model_5": {
+              "ttft_s": 0.04855853081,
+              "tpot_s": 0.01108433425
+            },
+            "model_6": {
+              "ttft_s": 0.03988536596,
+              "tpot_s": 0.008795845509
+            },
+            "model_7": {
+              "ttft_s": 0.03698700905,
+              "tpot_s": 0.006114510298
+            },
+            "model_8": {
+              "ttft_s": 0.02187654972,
+              "tpot_s": 0.005484097324000001
+            }
+          }
+        },
+        "effective_slos": {
+          "model_1": {
+            "ttft_s": 0.2143485546,
+            "tpot_s": 0.057314491950000004
+          },
+          "model_2": {
+            "ttft_s": 0.20386198760000002,
+            "tpot_s": 0.04803621358
+          },
+          "model_3": {
+            "ttft_s": 0.11133520605000001,
+            "tpot_s": 0.030485397590000005
+          },
+          "model_4": {
+            "ttft_s": 0.2324957371,
+            "tpot_s": 0.05615551515
+          },
+          "model_5": {
+            "ttft_s": 0.24279265405,
+            "tpot_s": 0.05542167125
+          },
+          "model_6": {
+            "ttft_s": 0.1994268298,
+            "tpot_s": 0.043979227545
+          },
+          "model_7": {
+            "ttft_s": 0.18493504524999999,
+            "tpot_s": 0.03057255149
+          },
+          "model_8": {
+            "ttft_s": 0.1093827486,
+            "tpot_s": 0.027420486620000004
+          }
+        },
+        "mean_ttft_s": 0.8636589236148142,
+        "mean_tpot_s": 0.02028172678888368,
+        "p50_ttft_s": 0.7723818238391686,
+        "p95_ttft_s": 2.2478949779117094,
+        "p99_ttft_s": 3.1415597668505546,
+        "p95_tpot_s": 0.0222345863096103,
+        "generated_tokens": 35795,
+        "wall_duration_s": 127.87452471800134,
+        "wall_tokens_per_s": 279.92283904036293,
+        "wall_requests_per_s": 1.0400820671146325,
+        "active_duration_s": 123.48833068500062,
+        "active_tokens_per_s": 289.8654455966972,
+        "active_time_definition": "union of successful HTTP service intervals, including their queue time",
+        "mean_e2e_s": 6.387307861968159,
+        "p95_e2e_s": 12.819467351423008,
+        "p99_tpot_s": 0.022533971266313034,
+        "e2e_measured_successes": 133,
+        "active_requests_per_s": 1.077024843256341
+      },
+      "per_model": {
+        "model_1": {
+          "offered": 53,
+          "successful": 53,
+          "failed": 0,
+          "ttft_attainment": 0.09433962264150944,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.09433962264150944,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.8345876014762257,
+          "mean_tpot_s": 0.02133797091459285,
+          "p50_ttft_s": 0.620642220517766,
+          "p95_ttft_s": 2.1323625387110945,
+          "p99_ttft_s": 3.458730051976886,
+          "p95_tpot_s": 0.022432887571014103,
+          "generated_tokens": 15925,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 132.70833333333334,
+          "wall_requests_per_s": 0.44166666666666665,
+          "active_duration_s": 97.41625983599806,
+          "active_tokens_per_s": 163.47373658986712,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_2": {
+          "offered": 16,
+          "successful": 16,
+          "failed": 0,
+          "ttft_attainment": 0.0625,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.0625,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 1.2327817854331897,
+          "mean_tpot_s": 0.015770926624388067,
+          "p50_ttft_s": 1.1717346202485714,
+          "p95_ttft_s": 2.306026851684237,
+          "p99_ttft_s": 2.3157365316842515,
+          "p95_tpot_s": 0.017120183176464503,
+          "generated_tokens": 3622,
+          "wall_duration_s": 122.8492934599999,
+          "wall_tokens_per_s": 29.48327904856314,
+          "wall_requests_per_s": 0.13024087928686093,
+          "active_duration_s": 34.043884531,
+          "active_tokens_per_s": 106.39208920773552,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_4": {
+          "offered": 47,
+          "successful": 47,
+          "failed": 0,
+          "ttft_attainment": 0.0425531914893617,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.0425531914893617,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.7542154980871233,
+          "mean_tpot_s": 0.02072169287892659,
+          "p50_ttft_s": 0.7566990182076552,
+          "p95_ttft_s": 1.2365413349562,
+          "p99_ttft_s": 2.2567665749519437,
+          "p95_tpot_s": 0.02193830609321594,
+          "generated_tokens": 12944,
+          "wall_duration_s": 127.87452471800134,
+          "wall_tokens_per_s": 101.22422764460002,
+          "wall_requests_per_s": 0.3675477981532912,
+          "active_duration_s": 70.95308255000236,
+          "active_tokens_per_s": 182.4304108405445,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        },
+        "model_5": {
+          "offered": 17,
+          "successful": 17,
+          "failed": 0,
+          "ttft_attainment": 0.17647058823529413,
+          "tpot_attainment": 1.0,
+          "joint_attainment": 0.17647058823529413,
+          "tpot_undefined_successes": 0,
+          "slo_scale": 1.0,
+          "slo_provenance": {
+            "kind": "authors_reference_absolute",
+            "models": 8,
+            "source": "prism/benchmark/multi-model/trace.py",
+            "source_method": "generate_e2e_benchmark_reqs",
+            "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+            "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+            "source_line": 417,
+            "units": {
+              "ttft_source": "seconds",
+              "tpot_source": "milliseconds",
+              "normalized": "seconds"
+            },
+            "l4_recalibrated": false,
+            "paper_v3_numeric_match": "not verified",
+            "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+            "applied_scales": {
+              "model_1": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_2": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_3": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_4": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_5": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_6": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_7": {
+                "ttft": 5,
+                "tpot": 5
+              },
+              "model_8": {
+                "ttft": 5,
+                "tpot": 5
+              }
+            },
+            "base_thresholds": {
+              "model_1": {
+                "ttft_s": 0.04286971092,
+                "tpot_s": 0.01146289839
+              },
+              "model_2": {
+                "ttft_s": 0.04077239752,
+                "tpot_s": 0.009607242716
+              },
+              "model_3": {
+                "ttft_s": 0.02226704121,
+                "tpot_s": 0.006097079518000001
+              },
+              "model_4": {
+                "ttft_s": 0.04649914742,
+                "tpot_s": 0.01123110303
+              },
+              "model_5": {
+                "ttft_s": 0.04855853081,
+                "tpot_s": 0.01108433425
+              },
+              "model_6": {
+                "ttft_s": 0.03988536596,
+                "tpot_s": 0.008795845509
+              },
+              "model_7": {
+                "ttft_s": 0.03698700905,
+                "tpot_s": 0.006114510298
+              },
+              "model_8": {
+                "ttft_s": 0.02187654972,
+                "tpot_s": 0.005484097324000001
+              }
+            }
+          },
+          "effective_slos": {
+            "model_1": {
+              "ttft_s": 0.2143485546,
+              "tpot_s": 0.057314491950000004
+            },
+            "model_2": {
+              "ttft_s": 0.20386198760000002,
+              "tpot_s": 0.04803621358
+            },
+            "model_3": {
+              "ttft_s": 0.11133520605000001,
+              "tpot_s": 0.030485397590000005
+            },
+            "model_4": {
+              "ttft_s": 0.2324957371,
+              "tpot_s": 0.05615551515
+            },
+            "model_5": {
+              "ttft_s": 0.24279265405,
+              "tpot_s": 0.05542167125
+            },
+            "model_6": {
+              "ttft_s": 0.1994268298,
+              "tpot_s": 0.043979227545
+            },
+            "model_7": {
+              "ttft_s": 0.18493504524999999,
+              "tpot_s": 0.03057255149
+            },
+            "model_8": {
+              "ttft_s": 0.1093827486,
+              "tpot_s": 0.027420486620000004
+            }
+          },
+          "mean_ttft_s": 0.9094621756179121,
+          "mean_tpot_s": 0.02001781253813821,
+          "p50_ttft_s": 0.7640852295462537,
+          "p95_ttft_s": 2.4326661117273027,
+          "p99_ttft_s": 3.1393175773185793,
+          "p95_tpot_s": 0.021601130262334296,
+          "generated_tokens": 3304,
+          "wall_duration_s": 120.0,
+          "wall_tokens_per_s": 27.533333333333335,
+          "wall_requests_per_s": 0.14166666666666666,
+          "active_duration_s": 60.81581271900359,
+          "active_tokens_per_s": 54.327975772780775,
+          "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+        }
+      },
+      "slo_audit": {
+        "numeric_thresholds_verified": true,
+        "reference_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_2": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_3": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_4": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_5": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_6": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_7": {
+            "ttft": 5,
+            "tpot": 5
+          },
+          "model_8": {
+            "ttft": 5,
+            "tpot": 5
+          }
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified; public artifact table used"
+      },
+      "source_window_start_s": 150,
+      "configured_model_instances": 8,
+      "models_with_offered_requests": [
+        "model_1",
+        "model_2",
+        "model_4",
+        "model_5"
+      ],
+      "client_lag_max_s": 0.005618458058961551,
+      "client_lag_p99_s": 0.002582702168001565,
+      "client_lag_scope": "Requests with a dispatch timestamp; cap rejections were never dispatched",
+      "not_dispatched_client_overload": 0,
+      "failures": {},
+      "event_counts": {
+        "controlled_residency": 16,
+        "controlled_admission_budget": 1121,
+        "gpu_queue": 1121,
+        "engine_queue": 646,
+        "gpu_arrival": 124,
+        "baseline_decision": 123,
+        "paper_tokens": 11799,
+        "controlled_release": 15,
+        "baseline_transition": 27
+      },
+      "metadata_request_count_matches": true,
+      "admission_budget": {
+        "corrected_samples": 1121,
+        "logical_bound_binds": 1112,
+        "scope": "Correction absent in earlier runs and in native Figure 14; inspect harness hashes"
+      },
+      "successful_token_timestamps_verified": 133,
+      "scope": "Live single-run L4 diagnostic; strict concurrent output parity not assumed",
+      "adaptation": {},
+      "harness_sha256": {
+        "resource_audit.py": "cdd4d6684c508501e8ae1f5c440a8120df89b1e2368096722322136404d1cddd",
+        "gpu_preflight.py": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+        "configure.py": "3e6b9e4441beffde2ff51fd998d360eaf050b96204506f328f1e0637bf4554f1",
+        "metrics.py": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+        "figures.py": "fb2b8de4a54807fae37e22e41902c51a4c8ed8ba59e67519595279b6605ebd81",
+        "baseline_cadence.py": "8fa25799a27602989c08fecd9a392dbc55dacd49a518b2867ef28909caef0e28",
+        "download_models.py": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+        "workload.py": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+        "scaling_proposal.py": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+        "dispatch_report.py": "2779cfa1ecd8addcb909c405617be75762a2739ef83151474273606fa2766cfd",
+        "instrumentation.py": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+        "adapted_report.py": "ed04efc80fae7bf85d4f4a86c48b4405fb6942f92ee7e5ccf2c5af8ec9db5188",
+        "native_limit_report.py": "f39bedaf673080d06e3afb1d409b994c196a8b91cf50a4babeb29557564f197a",
+        "baseline_campaign.py": "33b2e718f0ddc8fbca3d303cbec9e0200d4e8265fc5bcc0aed76021db1b7d56f",
+        "plot_observed_slos.py": "061775708bcfab6a8509b0ce70d9d695cbd5d3199ccdaff718d1e837b7f11dad",
+        "report.py": "b0399b5f1cdf11cbdce006ffd753df123714e751bcfc6a3f82870f90d5d06207",
+        "global_audit.py": "55c7e362f49273bfd117b265cac7a9a3916b52007391c2d7790e181321059602",
+        "slos.py": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+        "retry_original_case.py": "d13f6d9908b82e97d6f742d9fe83bf8b5fc58f6479d8c13cb5db825d15a34fa2",
+        "native_baselines.py": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
+        "preemption_probe.py": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+        "acquire.py": "4e4cacfd64960a9c50c48e5cbf978a37cfb89929d1e6e9d2f176035d36e037c5",
+        "campaign.py": "f2792defd454e6a6826fb87aa75e36d4a954afa8018f538e3dfefd79da27ebda",
+        "figure_plots.py": "19e36f4ff2fb19e84660df17fc11ca43b49a863162635bd9d5d5aacb94821629",
+        "checkpoint.py": "332a53da19bb4b2d1baf0f129577d77caa847065183cac055770f9dd9f3a7a20",
+        "dispatch_sensitivity.py": "a0f4b3e3ea4ff62f86711f2ba059238f31e56609b3ac7344d84017b3399e831f",
+        "native_cancel.py": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+        "schematics.py": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+        "rebuild_measurements.py": "7557ce503dc6ff7a94ebfd8554a1edf8dae82f82f57098b45216373cf47d1a22",
+        "native_preemption.py": "0678e8d4b03881bcdb407f34456e56d7abdbe84ab6f139c694ec6a266e70977a",
+        "build_bundle.py": "091225bf62df8a643f37f7e9d1b3ad5cae0a638d4040dd3cdd6df552702a2364",
+        "attempt_evidence.py": "1e478cb352273032b97797c9f72aba926f208efcbad28aeaa5a69767e8aaaa3d",
+        "atlas.py": "b477ea0de9b35a2678e175c60bb48661b645845fef2cec0adab135685961afe9",
+        "mps_runtime.py": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+        "plot_memory_diagnostic.py": "4096e598648855e1bf68b82370837433df97f14915caeb4d90bf832fca414d84",
+        "replay.py": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+        "figure_campaign.py": "951f2754df18264f41484f65ccfe03720d264e29e36545c8610910e08504cab3",
+        "mechanism_sensitivity.py": "8b34b2d3a3ee1a4f0521ff97cdc9475103c718fb0b0f9d31116a6b17a9f86ed1",
+        "trace_figures.py": "6178effa9402ee89b031d1adab6c602d788af278bbe3d9520267cfb37dc1c1cc",
+        "idle_probe.py": "88eaa31c54895abb5d32bf49445fac32084c7fc78df24e22d75b2b8392c62898",
+        "public_votes.py": "a3a6f6c2d75042a816ae23ea84a324bfc6de61b0c90c5da39be5c9f8cb68669c",
+        "memory_budget.py": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+        "controlled.py": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+        "native_policy.py": "0ae89cb245da63bc3ea997c13c63ad8e33d125d7f95ccaf6b345d885df1412d8",
+        "serial_parity.py": "e42192aec26d11de117c81146a9ca0b58f44cf927aacb100c7ea3eb220a6d580",
+        "patch_runtime.py": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+        "native_memory.py": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+        "resume.py": "bc6c6d6e462d63e17a2f0279eb272d3f29b02b9fbf9bfcded8f73ed4901bf629",
+        "campaign_order.py": "00607937b9c8fb294ec86ee406d3ef119652c66010333984ca8c7d2c6b3925da",
+        "plot_fixed_slos.py": "24aadc91d5dd29ae098a04eecedd29abbd1bda05fece2c615f039e2d44ef04af",
+        "cancellation_probe.py": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+        "qwen_rerun.py": "81b7340a47d41a041497979592c44850e53d15f957cae659b64f8acebbd8ea83",
+        "equivalent_conditions.py": "ab077d7d2db37675c94d19313a000ff8f6f6fcbc78e51c6842639c8efcf7be2a",
+        "baseline_policy.py": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+        "launch_payload.py": "02840089234bd2a65a88aa808d7cf7baf8bb072fcd5b1a624daad3d92ce78e98",
+        "repeat_audit.py": "3b5811ff5bdc0d853e6eb64f161d8d87f0029801f4da71a734e9749048a3e2e5",
+        "verify_evidence.py": "af6e25e6cd9c7b573b8f315e4f3789b696bfb508a48beddf0108f01091c656d8",
+        "comparison_report.py": "83092488bce351ad4010d5728da8030040c38a7400209351d681f7109246966a",
+        "pressure_audit.py": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+        "paper_policy.py": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+        "download_vote_metadata.py": "abc5752914d6ad197b0215dc41d1e7ca1a595220da8aa6a7e68796f462a96ff8",
+        "qwen_watch.py": "4e89a39d24261c84446ecd261b4d70a1ea4147f922da53efc27a36c32b040505",
+        "__init__.py": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+        "native_limit_sensitivity.py": "c16987c7feb528d35c634b451e8727fbbe30568ef8084381052a753edccd1c88",
+        "activation.py": "1bbe17f03ec19004521727c9b1d7e05f778b0268c75ffab1ae67e320003c4f98",
+        "evidence.py": "46b1f7f11439a5227100cd905d8b688a5bc95133b0c453679aa69937823f69dc",
+        "runtime.py": "efa3f12453668240a25ae8861a0ba25fc6f7ac7466c896d2fc04b242157ab887",
+        "log_audit.py": "57578080dd3ad69698b3298a087f230aea729021382f1254569acd920d4dca82",
+        "qwen_finalize.py": "b343b906c7943e9f0a3c9e64350ce3fd8644b082343a3319cbc27b063ebe65db",
+        "source_recovery.py": "a5273d02b896f25ebaf71d5b313e91f7c4140e95bca09eacf934f9c170b55ca4",
+        "qwen_report.py": "16f3f9114e890b449e22da6573e060923c32022ecd632b8cd36c709a674af6ab"
+      },
+      "controller_interval_s": 1.0,
+      "resources": {
+        "sampling": "GPU memory/utilization about every 0.5 s; unweighted sample percentiles",
+        "caveat": "GPU utilization indicates activity, not compute-vs-memory bottlenecks. Engine samples are per process, not simultaneous aggregate batches.",
+        "windows": {
+          "offering": {
+            "duration_s": 120.0,
+            "http_inflight": {
+              "peak": 14,
+              "time_mean": 6.798118345049973,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 156,
+                  "p50": 5.8310546875,
+                  "p95": 5.853515625,
+                  "max": 5.9697265625
+                },
+                "utilization_percent": {
+                  "samples": 156,
+                  "p50": 81.0,
+                  "p95": 85.0,
+                  "max": 90.0
+                },
+                "device_memory_gib": {
+                  "samples": 156,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 156,
+                  "p50": 5.5771484375,
+                  "p95": 5.8466796875,
+                  "max": 5.9775390625
+                },
+                "utilization_percent": {
+                  "samples": 156,
+                  "p50": 48.5,
+                  "p95": 84.0,
+                  "max": 87.0
+                },
+                "device_memory_gib": {
+                  "samples": 156,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "2": {
+                "memory_used_gib": {
+                  "samples": 156,
+                  "p50": 5.4248046875,
+                  "p95": 5.8271484375,
+                  "max": 5.9111328125
+                },
+                "utilization_percent": {
+                  "samples": 156,
+                  "p50": 29.0,
+                  "p95": 82.0,
+                  "max": 84.0
+                },
+                "device_memory_gib": {
+                  "samples": 156,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "3": {
+                "memory_used_gib": {
+                  "samples": 156,
+                  "p50": 1.4228515625,
+                  "p95": 1.5537109375,
+                  "max": 3.3310546875
+                },
+                "utilization_percent": {
+                  "samples": 156,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 39.0
+                },
+                "device_memory_gib": {
+                  "samples": 156,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 66,
+                  "p50": 2.0,
+                  "p95": 2.0,
+                  "max": 4
+                },
+                "waiting": {
+                  "samples": 66,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 66,
+                  "p50": 0.003696441650390625,
+                  "p95": 0.0252685546875,
+                  "max": 0.027008056640625
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 132,
+                  "p50": 4.0,
+                  "p95": 6.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 132,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 132,
+                  "p50": 0.02857208251953125,
+                  "p95": 0.06065425872802734,
+                  "max": 0.08056259155273438
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 195,
+                  "p50": 3.0,
+                  "p95": 8.0,
+                  "max": 10
+                },
+                "waiting": {
+                  "samples": 195,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 195,
+                  "p50": 0.02451324462890625,
+                  "p95": 0.1065498352050781,
+                  "max": 0.11906814575195312
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 124,
+                  "p50": 1.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 124,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 124,
+                  "p50": 0.010267257690429688,
+                  "p95": 0.034760475158691406,
+                  "max": 0.052043914794921875
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 12,
+            "residency_releases": 14,
+            "idle_evictions": 0
+          },
+          "including_drain": {
+            "duration_s": 127.87452471800134,
+            "http_inflight": {
+              "peak": 14,
+              "time_mean": 6.642533210138511,
+              "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+            },
+            "gpus": {
+              "0": {
+                "memory_used_gib": {
+                  "samples": 166,
+                  "p50": 5.8310546875,
+                  "p95": 5.8388671875,
+                  "max": 5.9697265625
+                },
+                "utilization_percent": {
+                  "samples": 166,
+                  "p50": 81.0,
+                  "p95": 85.0,
+                  "max": 90.0
+                },
+                "device_memory_gib": {
+                  "samples": 166,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "1": {
+                "memory_used_gib": {
+                  "samples": 166,
+                  "p50": 5.7919921875,
+                  "p95": 5.8466796875,
+                  "max": 5.9775390625
+                },
+                "utilization_percent": {
+                  "samples": 166,
+                  "p50": 57.5,
+                  "p95": 83.75,
+                  "max": 87.0
+                },
+                "device_memory_gib": {
+                  "samples": 166,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "2": {
+                "memory_used_gib": {
+                  "samples": 166,
+                  "p50": 4.7783203125,
+                  "p95": 5.8271484375,
+                  "max": 5.9111328125
+                },
+                "utilization_percent": {
+                  "samples": 166,
+                  "p50": 21.0,
+                  "p95": 82.0,
+                  "max": 84.0
+                },
+                "device_memory_gib": {
+                  "samples": 166,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              },
+              "3": {
+                "memory_used_gib": {
+                  "samples": 166,
+                  "p50": 1.4228515625,
+                  "p95": 1.5537109375,
+                  "max": 3.3310546875
+                },
+                "utilization_percent": {
+                  "samples": 166,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 39.0
+                },
+                "device_memory_gib": {
+                  "samples": 166,
+                  "p50": 22.494140625,
+                  "p95": 22.494140625,
+                  "max": 22.494140625
+                }
+              }
+            },
+            "per_model_engine_samples": {
+              "model_2": {
+                "running": {
+                  "samples": 72,
+                  "p50": 2.0,
+                  "p95": 4.0,
+                  "max": 4
+                },
+                "waiting": {
+                  "samples": 72,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 72,
+                  "p50": 0.00409698486328125,
+                  "p95": 0.025550079345703126,
+                  "max": 0.027008056640625
+                }
+              },
+              "model_4": {
+                "running": {
+                  "samples": 147,
+                  "p50": 4.0,
+                  "p95": 6.0,
+                  "max": 8
+                },
+                "waiting": {
+                  "samples": 147,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 147,
+                  "p50": 0.028972625732421875,
+                  "p95": 0.060660934448242186,
+                  "max": 0.08056259155273438
+                }
+              },
+              "model_1": {
+                "running": {
+                  "samples": 195,
+                  "p50": 3.0,
+                  "p95": 8.0,
+                  "max": 10
+                },
+                "waiting": {
+                  "samples": 195,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 195,
+                  "p50": 0.02451324462890625,
+                  "p95": 0.1065498352050781,
+                  "max": 0.11906814575195312
+                }
+              },
+              "model_5": {
+                "running": {
+                  "samples": 124,
+                  "p50": 1.0,
+                  "p95": 2.0,
+                  "max": 3
+                },
+                "waiting": {
+                  "samples": 124,
+                  "p50": 0.0,
+                  "p95": 0.0,
+                  "max": 0
+                },
+                "live_kv_gib": {
+                  "samples": 124,
+                  "p50": 0.010267257690429688,
+                  "p95": 0.034760475158691406,
+                  "max": 0.052043914794921875
+                }
+              }
+            },
+            "residency_activations_excluding_warmup": 12,
+            "residency_releases": 15,
+            "idle_evictions": 0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 32,
+        "window_s": 60,
+        "p50": 0.0034077746230295304,
+        "p95": 0.009719647567375169,
+        "max": 0.010801903033453974,
         "reference_equivalence_established": false,
         "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
       }
@@ -14345,6 +18302,39 @@
   "output_parity": [
     {
       "baseline": "l4-fig05-gpu-static-011",
+      "candidate": "l4-fig05-gpu-muxserve-port-037",
+      "offered_ids_match": true,
+      "common_success": 133,
+      "common_success_coverage": 1.0,
+      "mismatches": [
+        "r378-m1-c0-pressure0",
+        "r384-m1-c0-pressure0",
+        "r393-m1-c0-pressure0",
+        "r401-m1-c0-pressure0",
+        "r414-m5-c0-pressure0",
+        "r424-m2-c0-pressure0",
+        "r424-m2-c0-pressure1",
+        "r433-m5-c0-pressure0",
+        "r436-m2-c0-pressure0",
+        "r436-m2-c0-pressure1",
+        "r442-m5-c0-pressure0",
+        "r486-m2-c0-pressure0",
+        "r486-m2-c0-pressure1",
+        "r500-m1-c0-pressure0",
+        "r518-m4-c0-pressure0",
+        "r521-m4-c0-pressure0",
+        "r522-m1-c0-pressure0",
+        "r545-m4-c0-pressure0",
+        "r584-m2-c0-pressure0",
+        "r584-m2-c0-pressure1",
+        "r598-m2-c0-pressure0",
+        "r598-m2-c0-pressure1"
+      ],
+      "missing_token_ids": [],
+      "passed": false
+    },
+    {
+      "baseline": "l4-fig05-gpu-static-011",
       "candidate": "l4-fig05-gpu-prism-024",
       "offered_ids_match": true,
       "common_success": 133,
@@ -14477,6 +18467,51 @@
         "r596-m4-c0-pressure0",
         "r598-m2-c0-pressure0",
         "r598-m2-c0-pressure1",
+        "r599-m4-c0-pressure0"
+      ],
+      "missing_token_ids": [],
+      "passed": false
+    },
+    {
+      "baseline": "l4-fig05-gpu-muxserve-port-038",
+      "candidate": "l4-fig05-gpu-qlm-port-051",
+      "offered_ids_match": true,
+      "common_success": 133,
+      "common_success_coverage": 1.0,
+      "mismatches": [
+        "r368-m1-c0-pressure0",
+        "r369-m1-c0-pressure0",
+        "r374-m1-c0-pressure0",
+        "r377-m1-c0-pressure0",
+        "r378-m1-c0-pressure0",
+        "r386-m1-c0-pressure0",
+        "r391-m1-c0-pressure0",
+        "r400-m5-c0-pressure0",
+        "r411-m1-c0-pressure0",
+        "r412-m1-c0-pressure0",
+        "r424-m2-c0-pressure0",
+        "r424-m2-c0-pressure1",
+        "r439-m1-c0-pressure0",
+        "r440-m1-c0-pressure0",
+        "r457-m1-c0-pressure0",
+        "r460-m1-c0-pressure0",
+        "r476-m4-c0-pressure0",
+        "r485-m1-c0-pressure0",
+        "r501-m4-c0-pressure0",
+        "r503-m4-c0-pressure0",
+        "r504-m4-c0-pressure0",
+        "r507-m5-c0-pressure0",
+        "r522-m1-c0-pressure0",
+        "r523-m1-c0-pressure0",
+        "r529-m1-c0-pressure0",
+        "r545-m4-c0-pressure0",
+        "r549-m4-c0-pressure0",
+        "r552-m4-c0-pressure0",
+        "r556-m1-c0-pressure0",
+        "r560-m4-c0-pressure0",
+        "r593-m4-c0-pressure0",
+        "r594-m4-c0-pressure0",
+        "r596-m4-c0-pressure0",
         "r599-m4-c0-pressure0"
       ],
       "missing_token_ids": [],
