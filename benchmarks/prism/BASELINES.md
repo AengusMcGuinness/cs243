@@ -1,0 +1,45 @@
+# Baseline implementation audit
+
+Paper reread: PRISM arXiv:2505.04021v3, sections 3–7 and Appendix A,
+2026-11-14. The existing static/elastic/local/PRISM results are ablations,
+not substitutes for the four named baselines in section 7.1.
+
+The next ports use the same SGLang backend, BF16 weights, tokenized requests,
+absolute per-slot SLOs, and memory ledger as the controlled PRISM experiment.
+They are labelled `*-port` until the missing mechanisms below are implemented
+and verified. No baseline result has yet been measured with these policies.
+
+| Method | Implemented policy | Remaining differences |
+|---|---|---|
+| S-Partition | Native fixed per-model KV allocations, weights always resident | Shared OS compute scheduling; no hardware MIG partitions |
+| MuxServe port | Resident models, shared heterogeneous KV pages, round-robin prefill admission, adaptive cache quotas every 8 s | Native continuous decode rather than separate MPS prefill/decode jobs; throughput-profiled placement still pending |
+| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; drain before swap, no KV-preserving preemption; CPU-preloaded reusable engines; no k-means clustering yet |
+| ServerlessLLM port | FCFS startup requests, explicit CPU/disk/PCIe locality objective, exclusive residency, inactive model unloading | Single host has identical checkpoint locality on every GPU; shared Prism loader rather than ServerlessLLM's checkpoint format and distributed live migration |
+
+QLM's published formulation can be infeasible when no ordering meets every SLO.
+The port retains requests and minimizes positive lateness in that case. It allows
+empty queue positions, as the paper specifies, rather than forcing every GPU slot
+to contain a real group. Solver time limits and optimality gaps are recorded.
+Estimator inputs must come from measured GPU profiles and a declared workload
+history, not the future generated outputs of the evaluated request.
+
+The QLM scheduling tests compare two-GPU assignments against exhaustive search.
+Other tests check late-work conservation, swap-locality choices, uncertainty in
+waiting-time estimates, quota conservation and live-allocation protection.
+These tests establish policy properties, not end-to-end fidelity or performance.
+
+## Primary sources
+
+- [PRISM paper](https://arxiv.org/abs/2505.04021), local PDF SHA256
+  `c49dbf2101f5f6bef7e0cc0d98e02cd1ef508f009d9593881c7befea5c281fca`.
+- [PRISM artifact](https://github.com/Multi-LLM/prism-research/tree/595ec1f170e75a43897a7a2ad58ac5a9820aa2e8).
+- [MuxServe paper, Algorithms 1–3](https://arxiv.org/html/2404.02015v2),
+  [public scheduler](https://github.com/EfficientLLMSys/MuxServe/blob/9fb0fa555bb4051bee612b72938e5d85796dffec/muxserve/muxsched/scheduler.py).
+  PRISM's modified MuxServe++ port is not in the public artifact.
+- [QLM paper, sections 4–7](https://arxiv.org/html/2407.00047v2),
+  [paper-referenced code](https://github.com/QLM-project/QLM/tree/eea5b622e2c4c6abd705876880f50014c4d9d0d1).
+- [ServerlessLLM OSDI 2024 paper](https://www.usenix.org/system/files/osdi24-fu.pdf),
+  [paper-era scheduler](https://github.com/ServerlessLLM/ServerlessLLM/blob/5fcbb441231d4c4cac6c62d0f2c5f6979a46ffff/serverless_llm/serve/schedulers/storage_aware_scheduler.py).
+
+These ports are original implementations of the referenced mechanisms; no
+upstream source files are copied into this repository.
