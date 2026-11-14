@@ -79,6 +79,9 @@ def read_case(path):
     audit={'case':path.name,'mode':case['mode'],'figure':case.get('figure'),'panel':case.get('panel'),
            'source':str(path.resolve()),'request_sha256':request_digest,'materialized_plan_sha256':plan_digest,
            'duration_s':meta['duration_s'],'summary':summary,'per_model':per_model,
+           'source_window_start_s':meta.get('start_s'),
+           'configured_model_instances':case.get('models'),
+           'models_with_offered_requests':sorted(per_model),
            'client_lag_max_s':max(sent_lags,default=None),
            'client_lag_p99_s':percentile(sent_lags,.99),
            'client_lag_scope':'Requests with a dispatch timestamp; cap rejections were never dispatched',
@@ -141,6 +144,40 @@ def matching(cases):
     return checks
 
 
+def native_allocator_pairs(cases):
+    groups=collections.defaultdict(dict)
+    for c in cases:
+        if c['case'].get('figure')==14:
+            if c['case']['mode'] in groups[c['case']['request_rate']]:
+                raise ValueError('Select an explicit trial before comparing repeated allocator cases')
+            groups[c['case']['request_rate']][c['case']['mode']]=c
+    comparisons=[]
+    for rate,group in sorted(groups.items()):
+        if not {'static','elastic'}<=group.keys():continue
+        static,elastic=group['static'],group['elastic']
+        if static['audit']['materialized_plan_sha256']!=elastic['audit']['materialized_plan_sha256']:
+            raise ValueError('Native allocator comparison uses different offered plans')
+        deltas={}
+        for metric in ('mean_ttft_s','mean_tpot_s'):
+            a,b=static['summary'][metric],elastic['summary'][metric]
+            deltas[metric]={'static':a,'elastic':b,'elastic_minus_static':b-a if a is not None and b is not None else None,
+                            'relative_percent':100*(b/a-1) if a and b is not None else None}
+        physical={}
+        for name,c in [('static',static),('elastic',elastic)]:
+            resources=c['audit'].get('resources')
+            if resources:
+                physical[name]=resources['windows']['offering']['gpus']['0']['memory_used_gib']['max']
+        comparisons.append({'rate':rate,'static_case':static['path'].name,'elastic_case':elastic['path'].name,
+                            'materialized_plan_sha256':static['audit']['materialized_plan_sha256'],
+                            'request_sha256':{mode:c['audit']['request_sha256'] for mode,c in [('static',static),('elastic',elastic)]},
+                            'sources':{mode:str(c['path'].resolve()) for mode,c in [('static',static),('elastic',elastic)]},
+                            'complete_both':all(c['summary']['failed']==0 for c in (static,elastic)),
+                            'output_parity':parity(static['requests'],elastic['requests']),
+                            'latencies':deltas,'peak_physical_gpu_gib_during_offering':physical,
+                            'interpretation':'Single runs; saturated cases mix queueing, capacity and allocator effects; native static/elastic budgets differ'})
+    return comparisons
+
+
 def render(cases,out):
     import matplotlib
     matplotlib.use('Agg')
@@ -178,7 +215,7 @@ def render(cases,out):
                     y=c['summary'][metric+'_attainment'];groups[LABELS[c['case']['mode']]].append((x,y))
                     points.append({'figure':5,'panel':panel,'metric':metric,'case':c['path'].name,'x':x,'y':y})
                 draw(axes[i,j],groups,{'rate':'Offered rate multiplier','slo':'Reference SLO factor','gpu':'L4 GPUs'}[panel],metric.upper()+' attainment',True)
-        save(fig,5,'Figure 5 adaptation — one bundled trace; eight scaled model instances')
+        save(fig,5,'Figure 5 adaptation — bundled source window 150–270 s; eight configured instances')
     for number in (8,14,15):
         if not get(number):continue
         panels=('attainment','queues') if number==8 else ('ttft','tpot') if number==14 else ('idle','window')
@@ -208,7 +245,7 @@ def render(cases,out):
                     'idle':'Idle threshold (s)','window':'History window (s)'}[panel]
             ylabel='TTFT attainment' if panel=='attainment' else 'Waiting requests' if panel=='queues' else 'Mean '+('TPOT' if panel=='tpot' else 'TTFT')+' (ms; successes)'
             draw(ax,groups,xlabel,ylabel,panel=='attainment')
-        save(fig,number,f'Figure {number} adaptation — '+('synthetic two-model workload' if number in (8,14) else 'bundled trace; 180-second window'))
+        save(fig,number,f'Figure {number} adaptation — '+('synthetic two-model workload' if number in (8,14) else 'bundled source window 120–300 s'))
     if get(14):
         fig,axes=plt.subplots(1,2,figsize=(11,3.7));completion=collections.defaultdict(list);throughput=collections.defaultdict(list);demand={}
         for c in get(14):
@@ -236,10 +273,13 @@ def render(cases,out):
                     t=e['monotonic_s']-epoch
                     if e['kind']=='gpu_arrival' and 0<=t<=180:groups[f"GPU {e['gpu']}"].append((t,e['available_kv_bytes']/2**30))
             draw(ax,groups,'Time (s), rate ×16','Available KV at arrival (GiB)');ax.set_title('global on' if enabled else 'global off')
-        save(fig,7,'Figure 7 adaptation — identical pools and initial residency')
+        save(fig,7,'Figure 7 adaptation — identical pools/residency; bundled source window 120–300 s')
     if get(6):
         from benchmarks.prism.workload import ARTIFACTS
-        budget=(19-2*ARTIFACTS['models']['medium']['weight_gib'])*2**30
+        specifications=[json.loads((c['path']/'controlled-spec.json').read_text()) for c in get(6)]
+        budgets={s['capacity_bytes']-sum(m['weight_charge_bytes'] for m in s['slots'].values()) for s in specifications}
+        if len(budgets)!=1:raise ValueError('Figure 6 modes require one common memory budget')
+        budget=budgets.pop()
         fig,axes=plt.subplots(3,1,figsize=(10,8));series=[collections.defaultdict(list) for _ in axes]
         first=get(6)[0];rates=collections.Counter((r['model'],int(r['offset_s']//2)) for r in first['plan'])
         for (model,bucket),n in sorted(rates.items()):series[0][model].append((2*bucket,n/4))
@@ -304,7 +344,7 @@ def render(cases,out):
     (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
     import csv
     with (out/'l4-completion-summary.csv').open('w',newline='') as sink:
-        writer=csv.DictWriter(sink,fieldnames=['case','figure','panel','method','offered','successful','failed',
+        writer=csv.DictWriter(sink,lineterminator='\n',fieldnames=['case','figure','panel','method','offered','successful','failed',
             'client_overload','completion_fraction','wall_tokens_per_s','ttft_attainment','tpot_attainment',
             'mean_ttft_s_successes','mean_tpot_s_successes','p95_ttft_s_successes','p95_tpot_s_successes',
             'p99_tpot_s_successes','mean_e2e_s_successes','p95_e2e_s_successes',
@@ -334,6 +374,7 @@ def main():
             'sweep_coverage':{str(n):{'measured':measured[n],'planned':count,
                                     'complete':measured[n]==count} for n,count in expected.items()},
             'cases':[c['audit'] for c in cases],'invalid':invalid,'output_parity':checks,
+            'native_allocator_pairs':native_allocator_pairs(cases),
             'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
                            'Model/rate scaling does not establish matched observed KVPR or bottlenecks']}
     (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')

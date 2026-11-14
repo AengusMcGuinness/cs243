@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T05:54:00Z",
+  "updated_utc": "2026-11-14T06:23:00Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -27,18 +27,24 @@
     "scope": "Conservative compute cutoff; not an account-wide hard billing cap"
   },
   "current_execution": {
-    "active_unit": "prism-next-campaign-v4.service",
-    "stage": "Figures 6/8/14: 11 completed cases, zero campaign-invalid cases as of 05:51 UTC; six are in the published 05:39 snapshot.",
+    "active_unit": "prism-remaining-campaign-v5.service",
+    "stage": "Resumed after Figure 6 startup capacity repair; fresh GPU recovery gate first",
     "next": [
-      "Remaining predeclared 107-case figure matrix",
-      "Full MuxServe and QLM retries after lifecycle repair",
-      "Optional separate MPS/lower-rate diagnostics if time remains"
+      "admission GPU recovery probe",
+      "remaining Figures 6/8/14",
+      "full MuxServe and QLM retries",
+      "Figures 7/15",
+      "Figure 5",
+      "optional diagnostics before noon UTC"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
-    "queued_retry_unit": "prism-retry-baselines-v2.service",
-    "optional_sensitivity_unit": "prism-mechanism-sensitivity.service",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
-    "next_phase_repair": "Admission is capped by native physical reserve and the allocator-enforced logical budget; source activates at next prepare_runtime boundary."
+    "next_phase_repair": "Admission is capped by native physical reserve and the allocator-enforced logical budget; source activates at next prepare_runtime boundary.",
+    "replaced_units_stopped": [
+      "prism-next-campaign-v4.service",
+      "prism-retry-baselines-v2.service",
+      "prism-mechanism-sensitivity-v2.service"
+    ]
   },
   "completed": {
     "requested_mix_original_slo": {
@@ -110,9 +116,21 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 11,
+      "cases": 17,
+      "historical_invalid_or_interrupted_attempts": 2,
+      "observed_utc": "2026-11-14T06:22:54Z"
+    },
+    "native_allocator_rate8": {
+      "requests_per_mode": 480,
+      "exact_full_output_parity": true,
+      "ttft_overhead_percent": 2.258952395432745,
+      "tpot_overhead_percent": 1.5321531436544689,
+      "audit": "native-allocator-rate8-comparison.json"
+    },
+    "figure_sweeps_downloaded": {
+      "cases": 16,
       "invalid": 0,
-      "observed_utc": "2026-11-14T05:51:33Z"
+      "checkpoint_utc": "2026-11-14T06:05:15Z"
     }
   },
   "cpu_tests": {

@@ -49,21 +49,25 @@ def matrix():
             cases.append(dict(figure=15,panel=panel,mode='prism',**{name:value},replication=16,
                               migration_threshold=.01,slo_scale=5,duration=180))
     for mode in ('static','elastic'):
-        cases.append(dict(figure=6,panel='memory',mode=mode,duration=60,two_model=True))
+        cases.append(dict(figure=6,panel='memory',mode=mode,duration=60,two_model=True,memory_budget_gib=18))
         for rate in range(4,33,4):
             cases.append(dict(figure=14,panel='constant',mode=mode,request_rate=rate,duration=60,two_model=True))
     for mode in ('elastic','local'):
         for scale in (1,2,3,4,5):
             cases.append(dict(figure=8,panel='arbitration',mode=mode,slo_scale=scale,duration=32,two_model=True))
     for i,case in enumerate(cases):
+        # Selected from input arrivals before these phases ran: span the major
+        # rank-10/model-4 demand increase, absent from the first 120 seconds.
+        if case['figure']==5:case['trace_start_s']=150
+        elif case['figure'] in (7,15):case['trace_start_s']=120
         if case['mode']=='prism':case.setdefault('migration_threshold',.01)
         case['name']=f"l4-fig{case['figure']:02d}-{case['panel']}-{case['mode']}-{i:03d}"
     return cases
 
 
-def two_spec(out,slos,mode,prefill_profile=None):
+def two_spec(out,slos,mode,prefill_profile=None,capacity_gib=19):
     model=ARTIFACTS['models']['medium'];weight=math.ceil(model['weight_gib']*2**30)
-    spec={'capacity_bytes':19*2**30,'mode':mode,'logical_slab_pages':1,'migration_threshold':0,
+    spec={'capacity_bytes':int(capacity_gib*2**30),'mode':mode,'logical_slab_pages':1,'migration_threshold':0,
           'prefill_profile':str(Path(prefill_profile).resolve()) if prefill_profile else None,
           'slots':{f'model_{i}':{'weight_charge_bytes':weight,'ballast_bytes':0,
                    'scaled_kv_bytes_per_token':model['kv_bytes_per_token'],'tpot_s':slos[f'model_{i}']['tpot_s']}
@@ -75,8 +79,8 @@ def two_spec(out,slos,mode,prefill_profile=None):
     return env,spec
 
 
-def two_config(mode):
-    weight=ARTIFACTS['models']['medium']['weight_gib'];pool=(19-2*weight)/2 if mode=='static' else 19
+def two_config(mode,capacity_gib=19):
+    weight=ARTIFACTS['models']['medium']['weight_gib'];pool=(capacity_gib-2*weight)/2 if mode=='static' else capacity_gib
     return [{'model_name':f'model_{i}','model_path':ARTIFACTS['models']['medium']['path'],'tp_size':1,
              'init_placements':[{'gpu_ids':[0],'on':True,'max_memory_pool_size':pool}]} for i in (1,2)]
 
@@ -123,7 +127,8 @@ def two_workload(case):
 def run_two(case,out,prefill_profile,*,use_mps=False):
     out=Path(out);out.mkdir(parents=True,exist_ok=False)
     rows,meta=two_workload(case);validate_context(rows)
-    configs=native_configuration(2,1,case['mode']) if case['figure']==14 else two_config(case['mode'])
+    capacity=case.get('memory_budget_gib',19)
+    configs=native_configuration(2,1,case['mode']) if case['figure']==14 else two_config(case['mode'],capacity)
     path=out/'models.json';path.write_text(json.dumps(configs,indent=2)+'\n')
     slos=reference_slos(8)
     if case['figure']==8:
@@ -134,7 +139,7 @@ def run_two(case,out,prefill_profile,*,use_mps=False):
         # serialized controlled-budget adapter or disabled slab preallocation.
         env={'PRISM_BENCH_EVENT_FILE':str((out/'events.jsonl').resolve())}
     else:
-        env,spec=two_spec(out,slos,case['mode'],prefill_profile)
+        env,spec=two_spec(out,slos,case['mode'],prefill_profile,capacity)
     tokens=materialize(rows,configs);write_plan(rows,meta,out/'plan.jsonl')
     (out/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     (out/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
@@ -160,13 +165,15 @@ def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=Fa
                             figure=case['figure'],panel=case['panel'],
                             preempt=preempt_qlm and case['mode']=='qlm-port',
                             ttft_scale=case.get('ttft_scale'),tpot_scale=case.get('tpot_scale'),
+                            trace_start_s=case.get('trace_start_s',0),
                             use_mps=mps_mux and case['mode']=='muxserve-port')
     fields={f.name for f in dataclasses.fields(Case)}
     values={k:v for k,v in case.items() if k in fields}
     values.update(models=8,gpus=case.get('gpus',2),model_profile='controlled-pressure',duration_s=case['duration'])
     values.setdefault('workers_per_gpu',max(4,math.ceil(8/values['gpus'])))
     native=Case(**values)
-    rows,meta=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=case['duration'],replication=native.replication)
+    rows,meta=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',start=native.trace_start_s,
+                     duration=case['duration'],replication=native.replication)
     return run_case(native,rows,meta,reference_slos(8),out,case['duration'],prefill_profile)
 
 
@@ -196,6 +203,10 @@ def main():
     if not json.loads((probe/'validation.json').read_text())['passed']:
         raise RuntimeError('Figure sweeps require successful cancellation GPU validation')
     args.out.mkdir(parents=True,exist_ok=True)
+    manifests=args.out/'manifests';manifests.mkdir(exist_ok=True)
+    phase='-'.join(str(n) for n in sorted({c['figure'] for c in cases}))
+    (manifests/f'phase-{phase}.json').write_text(json.dumps(cases,indent=2)+'\n')
+    (args.out/'matrix-all.json').write_text(json.dumps(matrix(),indent=2)+'\n')
     (args.out/'manifest.json').write_text(json.dumps(cases,indent=2)+'\n')
     random.Random(243).shuffle(cases)
     for case in cases:

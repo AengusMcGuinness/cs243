@@ -75,13 +75,15 @@ def profile(output,preflight):
 
 
 def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
-             preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None,use_mps=False):
+             preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None,use_mps=False,
+             trace_start_s=0):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
     configs,plan=configuration(gpus=gpus,mode='elastic' if mode=='muxserve-port' else 'prism',
                                max_engines_per_gpu=max(4,8//gpus))
-    rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration,replication=replication)
+    rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',start=trace_start_s,
+                         duration=duration,replication=replication)
     rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling,source_requests=metadata['requests'],requests=len(rows),
                                                                          model_profile='controlled-pressure')
     slos=scaled_slos(reference_slos(8),slo_scale if ttft_scale is None else ttft_scale,
@@ -92,7 +94,7 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     case=Case(f'baseline-{mode}-s{slo_scale}',mode,8,gpus,replication=replication,slo_scale=slo_scale,
               model_profile='controlled-pressure',figure=figure,panel=panel,duration_s=duration,
-              ttft_scale=ttft_scale,tpot_scale=tpot_scale)
+              ttft_scale=ttft_scale,tpot_scale=tpot_scale,trace_start_s=trace_start_s)
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     env=environment(output,plan,slos,mode,profile_path)

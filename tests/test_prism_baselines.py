@@ -132,6 +132,9 @@ def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance()
     cases=matrix()
     assert len({c['name'] for c in cases})==len(cases)
     assert {c['figure'] for c in cases}=={5,6,7,8,14,15}
+    for c in cases:
+        if c['figure']==5:assert c['trace_start_s']==150 and c['duration']==120
+        elif c['figure'] in (7,15):assert c['trace_start_s']==120 and c['duration']==180
     for mode in ('static','elastic','local','prism'):
         configs,plan=configuration(gpus=1,mode=mode,max_engines_per_gpu=8)
         assert len(configs)==8
@@ -146,6 +149,9 @@ def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance()
     from benchmarks.prism.workload import ARTIFACTS
     weight=ARTIFACTS['models']['medium']['weight_gib']
     assert sum(c['init_placements'][0]['max_memory_pool_size']+weight for c in configs)==pytest.approx(19)
+    configs=two_config('static',18)
+    assert sum(c['init_placements'][0]['max_memory_pool_size']+weight for c in configs)==pytest.approx(18)
+    assert all(c['memory_budget_gib']==18 for c in cases if c['figure']==6)
     from benchmarks.prism.mechanism_sensitivity import matrix as sensitivity
     assert len(sensitivity())==12
     for c in sensitivity():

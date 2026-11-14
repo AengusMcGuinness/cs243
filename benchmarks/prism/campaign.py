@@ -37,6 +37,7 @@ class Case:
     idle_threshold_s: float = 45
     history_window_s: float = 60
     duration_s: float | None = None
+    trace_start_s: float = 0.0
     model_profile: str = "llama-provisional"
     migration_threshold: float = 0.0
     workers_per_gpu: int = 4

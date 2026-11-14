@@ -42,6 +42,16 @@ and its complete 1,024-token output matched the uninterrupted reference. All
 [Validation evidence](results/qlm-cpu-kv-validation.json) includes the actual
 KV bytes and timings. This validates that tested path, not every concurrent case.
 
+A native allocator comparison at **8 requests/s** completed 480/480 requests
+for each mode with **exact output-token parity**. Elastic allocation used a
+sampled peak of 17.98 GiB versus 20.16 GiB for static partitioning during offered
+traffic. Mean TTFT was 122.81 versus 120.10 ms (+2.26%); mean TPOT was 108.92
+versus 107.28 ms (+1.53%). This supports modest observed overhead at that load,
+not a general scheduler advantage. It is one trial per mode; higher-rate points
+have queueing and client-limit failures.
+[Paired audit](results/native-allocator-rate8-comparison.json) retains the exact
+plans, parity result and latency differences.
+
 ## Paper, code and model pins
 
 The paper was reread, including the appendix, before resuming this campaign:
@@ -128,6 +138,11 @@ of offered workload plus startup/drain. It uses a recorded seed and retains
 failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
+Before those phases ran, input-only inspection selected source seconds 150–270
+for Figure 5 and 120–300 for Figures 7/15 to span the main demand shift. At rate
+1 these windows have four and five traffic-bearing slots, respectively, despite
+eight configured instances. All eight receive traffic in the full 600-second
+comparisons. Arrival gaps and token lengths are preserved within each window.
 
 | Figures | Available adaptation / limitation |
 |---|---|
@@ -206,7 +221,10 @@ python3 -m benchmarks.prism.figures build --out report/prism_figures
 
 GPU execution is serialized on the existing host by
 `/run/prism-manual-experiment.lock`. The current unit is
-`prism-next-campaign-v4.service`; it follows the completed controlled campaign.
+`prism-remaining-campaign-v5.service`, resuming completed cases after a Figure 6
+startup repair. Both Figure 6 modes now share an 18 GiB logical budget; the first
+19 GiB static attempt could not satisfy the native initialization reserve and
+served no benchmark requests. Invalid/interrupted attempts are retained.
 The `runtime` context owns and cleans up its serving process group. Historical
 acquisition/bootstrap files are retained as provenance, not the current run path.
 

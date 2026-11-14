@@ -1,0 +1,42 @@
+{
+  "rate": 8,
+  "static_case": "l4-fig14-constant-static-081",
+  "elastic_case": "l4-fig14-constant-elastic-090",
+  "materialized_plan_sha256": "501aea0f9d2c0d528d167c3e5671cab0692aeb5f979c10278af6f8bc22bf5633",
+  "request_sha256": {
+    "static": "8f63adf56a623c330b1fdb0a64837e5257a2b2707093218122fcb0fd0bd2b62f",
+    "elastic": "ec5d786096284755ab009c922eb18921292403afd5294430c8534c82b5e60b27"
+  },
+  "sources": {
+    "static": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-060515/results/l4-figures/l4-fig14-constant-static-081",
+    "elastic": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-060515/results/l4-figures/l4-fig14-constant-elastic-090"
+  },
+  "complete_both": true,
+  "output_parity": {
+    "offered_ids_match": true,
+    "common_success": 480,
+    "common_success_coverage": 1.0,
+    "mismatches": [],
+    "missing_token_ids": [],
+    "passed": true
+  },
+  "latencies": {
+    "mean_ttft_s": {
+      "static": 0.12010098422216137,
+      "elastic": 0.12281400828218618,
+      "elastic_minus_static": 0.002713024060024813,
+      "relative_percent": 2.258952395432745
+    },
+    "mean_tpot_s": {
+      "static": 0.10728115919302768,
+      "elastic": 0.10892487084615261,
+      "elastic_minus_static": 0.0016437116531249352,
+      "relative_percent": 1.5321531436544689
+    }
+  },
+  "peak_physical_gpu_gib_during_offering": {
+    "static": 20.16015625,
+    "elastic": 17.9765625
+  },
+  "interpretation": "Single runs; saturated cases mix queueing, capacity and allocator effects; native static/elastic budgets differ"
+}

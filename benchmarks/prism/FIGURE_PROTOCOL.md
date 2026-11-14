@@ -327,3 +327,43 @@ The original scale-1 comparisons and initial two-model phase are preserved with
 their earlier sources; they are not silently pooled with corrected runs.
 Figure 14 has no controlled spec and is unaffected. Host-local before/after
 source archives and `results/admission-budget-repair.json` identify the change.
+
+## Trace-window revision before Figures 5, 7 and 15 (06:09 UTC)
+
+Input-only inspection showed the first 120 and 180 seconds offer traffic for
+only five configured slots and precede the large model_4 demand increase. Before
+any affected case ran, Figure 5 moved to source seconds [150,270); Figures 7 and
+15 moved to [120,300). The latter contains four model_4 arrivals in its first
+90 seconds and 80 in its second half after the controlled resampling, while
+model_1 falls from 52 to 31. This tests the placement response to shifting load.
+
+All methods use identical windows, source lengths, within-window arrival gaps
+and absolute SLOs. Times are rebased to zero without compression. Figure 5 has
+four traffic-bearing models at rate 1; Figures 7/15 have five, although eight
+instances remain configured. The full 600-second scale-1 comparisons still cover
+all eight slots and are retained separately. Selection used source arrivals,
+not GPU outcomes from these unstarted cases. `transition-window-protocol.json`
+records the deployment and the guard that no Figure 5/7/15 case existed yet.
+The case count and sweep axes are unchanged. Each phase now retains its own
+manifest instead of overwriting the only copy of the planned case list.
+
+## Figure 6 capacity repair and resumable queue (06:22 UTC)
+
+The first static Figure 6 attempt had no benchmark requests. Its second 3.516 GiB
+KV pool waited indefinitely because native initialization required that pool plus
+a 2.28 GiB reserve, while only 5.28 GiB remained. Both Figure 6 methods now use
+a common 18 GiB weights-plus-KV budget (static pools 3.016 GiB each), leaving
+more runtime headroom. The plot reads its common normalization budget from the
+recorded runtime specs and rejects unequal budgets. Figure 8 retains 19 GiB;
+Figure 14 retains native accounting.
+
+The stopped queue's no-traffic Figure 6 attempt and interrupted Figure 14 static
+12 requests/s attempt (720 recorded requests but no final summary) were moved
+into `failed-attempts` with explicit invalidation records. Both are rerun; no
+measurements are silently overwritten or used as valid comparisons. The new
+`run_remaining.sh` owns the GPU lock, first runs a fresh cancellation/recovery
+probe with corrected admission, resumes completed-case-aware Figure 6/8/14,
+retries full MuxServe/QLM, then runs Figures 7/15 before the large Figure 5 grid.
+Optional diagnostics remain last. The old waiting retry/supplemental units were
+stopped before taking the lock. New commands have a 12:18 UTC cleanup deadline;
+the independent 12:20:13 UTC host/AWS stop guards remain unchanged.
