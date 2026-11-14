@@ -24,6 +24,8 @@ def originals(audit, output):
                               'Named baseline ports retain documented implementation differences']}
     (output / 'l4-original-slo-diagnostic.json').write_text(json.dumps(record, indent=2) + '\n')
     if not rows:
+        for suffix in ('png', 'pdf', 'svg'):
+            (output / ('l4-original-slo-diagnostic.' + suffix)).unlink(missing_ok=True)
         return rows
     modes = [m for m in METHODS if m in by_mode]
     fig, axes = plt.subplots(1, 3, figsize=(13, 4))

@@ -70,3 +70,18 @@ def test_changed_trial_archive_is_not_silently_substituted(tmp_path):
     with pytest.raises(ValueError, match='explicit reconciliation'):
         extract(second, root, PREFIX + 'cases/' + second.name)
     assert (root / 'cases/qwen-original-static/requests.jsonl').read_bytes() == b'first measured output'
+
+
+def test_failed_preflight_can_be_archived_without_authorizing_stop(tmp_path):
+    (tmp_path / 'protocol.json').write_text(json.dumps({'cases': [{'name': 'a'}]}))
+    result = completion(tmp_path)
+    assert result['missing_trials'] == ['a']
+    assert not result['stop_authorized_by_completion']
+
+
+def test_empty_replacement_report_cannot_display_historical_original_slo_plot(tmp_path):
+    from benchmarks.prism.qwen_report import originals
+    for suffix in ('png', 'pdf', 'svg'):
+        (tmp_path / ('l4-original-slo-diagnostic.' + suffix)).write_text('old trial')
+    assert originals({'cases': [], 'output_parity': []}, tmp_path) == []
+    assert sorted(p.name for p in tmp_path.iterdir()) == ['l4-original-slo-diagnostic.json']

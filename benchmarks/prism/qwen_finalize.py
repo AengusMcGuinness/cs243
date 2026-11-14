@@ -11,14 +11,17 @@ def completion(root):
     root = Path(root)
     declared = json.loads((root / 'protocol.json').read_text())
     expected = {c['name'] for c in declared['cases']}
-    records = [json.loads(line) for line in (root / 'checkpoints.jsonl').read_text().splitlines()]
+    checkpoint_path = root / 'checkpoints.jsonl'
+    records = [json.loads(line) for line in checkpoint_path.read_text().splitlines()] if checkpoint_path.exists() else []
     durable = {r['case'] for r in records if r.get('verified_remote')}
     finished = {name for name in expected if (root / 'cases' / name / 'audit.json').is_file()
                 and not (root / 'cases' / name / 'invalidation.json').exists()}
     marker = root / 'activation/complete.json'
     activation = json.loads(marker.read_text()) if marker.exists() else {}
-    parity = json.loads((root / 'preflight/prefill-profile.json').read_text())['parity']
-    cancellation = json.loads((root / 'cancellation-probe/validation.json').read_text())['passed']
+    preflight_path = root / 'preflight/prefill-profile.json'
+    parity = json.loads(preflight_path.read_text())['parity'] if preflight_path.exists() else []
+    cancellation_path = root / 'cancellation-probe/validation.json'
+    cancellation = json.loads(cancellation_path.read_text())['passed'] if cancellation_path.exists() else False
     complete = (bool(expected) and expected <= finished and expected <= durable
                 and activation == {'measurements': 45, 'repeats': 5, 'models': 3}
                 and 'activation' in durable and cancellation
