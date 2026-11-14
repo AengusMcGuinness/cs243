@@ -1,0 +1,25 @@
+{
+  "updated_utc": "2026-11-14T22:48:31.612593+00:00",
+  "state": "resumed",
+  "completed_trials_preserved": 64,
+  "activation_measurements_complete": 45,
+  "retry_case": "l4-fig05-rate-serverless-port-055",
+  "repair_commit": "da27dd9",
+  "deployment_command": "bad1917c-5b55-41e3-be54-9e2798ecf3d0",
+  "tests_passed": 90,
+  "cause": "Controller emitted a connection-refused error after replay and intentional harness shutdown. Parent was alive before cleanup. Post-cleanup validation incorrectly invalidated the trial.",
+  "change": "Record monotonic cleanup boundary. Keep errors before it fatal; retain later errors separately only if server was alive at cleanup. No changes to models, SLO, requests, dispatch or memory configuration.",
+  "old_case_checkpoint": [
+    {
+      "case": "l4-fig05-rate-serverless-port-055",
+      "key": "runs/prism-qwen-20261114-reserve86/cases/l4-fig05-rate-serverless-port-055-cdbb1b49f90fa66ba53334cfc3a7886175518b3121b7d1dca8822fbb5b96bf73.tar.gz",
+      "sha256": "cdbb1b49f90fa66ba53334cfc3a7886175518b3121b7d1dca8822fbb5b96bf73",
+      "bytes": 5596889,
+      "local_verified": true
+    }
+  ],
+  "old_case_local_path": "benchmarks/prism/results/aws-qwen-20261114-reserve86/failures/l4-fig05-rate-serverless-port-055-before-teardown-fix",
+  "budget_deadline_utc": "2026-11-15T01:53:51Z",
+  "budget_extended": false,
+  "new_instance_launched": false
+}
