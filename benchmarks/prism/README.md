@@ -164,7 +164,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **66 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **68 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
@@ -181,6 +181,16 @@ Token IDs, lengths, per-token times, materialized plans,
 commands, memory samples, queue events and source hashes are retained. Dedicated
 serial correctness tests passed; concurrent BF16 parity remains unestablished.
 The raw diagnostic report never overrides the strict parity-gated exporter.
+
+The all-case CSV also reports mean/P95 end-to-end latency, P95 TTFT, P95/P99
+TPOT, and both wall-time and active-time throughput. The latter uses the union
+of successful HTTP service intervals, including queue time: it is an observable
+proxy for excluding idle time, not an exact measurement of GPU execution time.
+It does not reproduce the paper's original-vs-modified MuxServe Table 2 experiment.
+Resource audits separate the offered window from its drain, include dispatched
+failures in HTTP concurrency, and report physical memory, sampled GPU activity,
+per-engine queues/live KV, and measured-period residency changes. Utilization
+alone does not identify a compute-versus-memory bottleneck.
 
 [downloaded-checkpoints.json](results/downloaded-checkpoints.json) identifies raw
 archives and their hashes. Large downloaded snapshots are ignored by Git;

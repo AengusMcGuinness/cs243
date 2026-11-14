@@ -306,3 +306,24 @@ latency curve has a completion/throughput companion, including cap rejections.
 The policy adapter migrates by activating a destination then draining source
 requests. It does not reproduce the paper's in-flight KV transfer over NVLink.
 The measured L4 host has PCIe host-bridge links between GPUs.
+
+## Admission-budget consistency repair (06:01 UTC)
+
+The allocator already enforced the controlled 16 GiB weights-plus-mapped-KV
+budget, including actual ballast. The native GPU admission resource manager
+still estimated headroom from its physical GPU fraction and actual weight
+metadata, ignoring that smaller logical bound. This could admit work that the
+controlled allocator could not immediately satisfy, and its arrival telemetry
+was native estimated headroom rather than controlled-budget headroom.
+
+The next phase's runtime preparation installs a cap: effective admission
+headroom is max(0, min(native estimate, logical unmapped bytes)). Native safety
+reserves remain effective; cached mapped pages remain charged, as in upstream.
+It is conservative and does not count unused token slots within already mapped
+slabs. CPU tests verify both independently binding limits, ballast/KV charges,
+release recovery, and patch idempotence. Per-case events report both estimates
+and the effective value. Figure 5 and subsequent phases use this correction.
+The original scale-1 comparisons and initial two-model phase are preserved with
+their earlier sources; they are not silently pooled with corrected runs.
+Figure 14 has no controlled spec and is unaffected. Host-local before/after
+source archives and `results/admission-budget-repair.json` identify the change.

@@ -85,6 +85,30 @@ def test_budget_keeps_charges_after_partial_failure(tmp_path):
     assert ledger.remaining() == 100
 
 
+def test_admission_honors_both_logical_ballast_budget_and_native_reserve(tmp_path,monkeypatch):
+    from benchmarks.prism.native_memory import install_resource_manager
+    spec=tmp_path/'spec.json';spec.write_text(json.dumps({'capacity_bytes':100}))
+    monkeypatch.setenv('PRISM_CONTROLLED_SPEC',str(spec))
+    monkeypatch.setenv('PRISM_MEMORY_LEDGER',str(tmp_path/'ledger'))
+    monkeypatch.delenv('PRISM_BENCH_EVENT_FILE',raising=False)
+    class Manager:
+        gpu_id=0
+        native=80
+        def get_available_kv_cache_memory(self):return self.native
+    ledger=Ledger(tmp_path/'ledger',0,100)
+    ledger.change('weights-and-ballast',40);ledger.change('mapped-kv',30)
+    install_resource_manager(Manager);install_resource_manager(Manager)
+    manager=Manager()
+    assert manager.get_available_kv_cache_memory()==30
+    manager.native=20
+    assert manager.get_available_kv_cache_memory()==20
+    ledger.change('mapped-kv',-30)
+    manager.native=80
+    assert manager.get_available_kv_cache_memory()==60
+    manager.native=-5
+    assert manager.get_available_kv_cache_memory()==0
+
+
 def test_smol_slab_expands_to_native_cuda_pages():
     assert 2**21 % (3 * 64 * 2) != 0
     assert (3 * 2**21) % (3 * 64 * 2) == 0
@@ -130,7 +154,8 @@ def test_adapters_apply_to_pinned_source_and_compile(tmp_path, monkeypatch):
     files = ["srt/mem_cache/memory_pool.py", "srt/managers/scheduler.py", "srt/managers/tp_worker.py",
              "multi_model/request_handler_worker_pool.py", "multi_model/request_handler.py",
              "srt/model_executor/model_runner.py", "srt/model_executor/worker_pool_model_runner.py",
-             "multi_model/scheduling/gpu/request_queue.py", "multi_model/scheduling/policy/simple_global.py"]
+             "multi_model/scheduling/gpu/request_queue.py", "multi_model/scheduling/gpu/resource_manager.py",
+             "multi_model/scheduling/policy/simple_global.py"]
     for file in files:
         destination = tmp_path / "python/sglang" / file
         destination.parent.mkdir(parents=True, exist_ok=True)

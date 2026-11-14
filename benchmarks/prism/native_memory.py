@@ -25,6 +25,36 @@ def logical_page_bytes():
     return (spec["logical_slab_pages"] if spec else 1) * 2**21
 
 
+def install_resource_manager(resource_class):
+    """Admission must see the same logical budget that actual allocation enforces.
+
+    Preserve the native physical-memory reserve as a second, independent bound.
+    Mapped unused pages remain charged, as in the native resource manager.
+    This is conservative admission headroom, not the sum of free token slots
+    inside each engine's already mapped slabs.
+    """
+    spec=specification()
+    if not spec or getattr(resource_class,'_prism_budget_resources_installed',False):
+        return
+    original=resource_class.get_available_kv_cache_memory
+    def available(self):
+        native=original(self)
+        ledger=Ledger(os.environ['PRISM_MEMORY_LEDGER'],self.gpu_id,spec['capacity_bytes'])
+        logical=ledger.remaining()
+        result=max(0,min(native,logical))
+        import time
+        now=time.monotonic()
+        if now-getattr(self,'_prism_last_budget_sample',float('-inf'))>=.5:
+            self._prism_last_budget_sample=now
+            from benchmarks.prism.instrumentation import emit
+            emit('controlled_admission_budget',gpu=self.gpu_id,
+                 native_available_bytes=native,logical_unmapped_bytes=logical,
+                 effective_available_bytes=result)
+        return result
+    resource_class.get_available_kv_cache_memory=available
+    resource_class._prism_budget_resources_installed=True
+
+
 def install_model_runner(runner_class):
     if not specification():
         return

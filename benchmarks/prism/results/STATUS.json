@@ -37,7 +37,8 @@
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "queued_retry_unit": "prism-retry-baselines-v2.service",
     "optional_sensitivity_unit": "prism-mechanism-sensitivity.service",
-    "optional_latest_case_start_utc": "2026-11-14T12:00:00Z"
+    "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
+    "next_phase_repair": "Admission is capped by native physical reserve and the allocator-enforced logical budget; source activates at next prepare_runtime boundary."
   },
   "completed": {
     "requested_mix_original_slo": {
@@ -115,7 +116,7 @@
     }
   },
   "cpu_tests": {
-    "passed": 66,
+    "passed": 68,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"

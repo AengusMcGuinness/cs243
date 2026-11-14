@@ -109,6 +109,8 @@ def patch_paper_adapters(prism_root):
             "from benchmarks.prism.native_memory import install_pool\ninstall_pool(MHATokenToKVPool)\n",
         "multi_model/scheduling/gpu/request_queue.py":
             "from benchmarks.prism.native_policy import install_queue\ninstall_queue(RequestQueue)\n",
+        "multi_model/scheduling/gpu/resource_manager.py":
+            "from benchmarks.prism.native_memory import install_resource_manager\ninstall_resource_manager(ResourceManager)\n",
         "srt/managers/scheduler.py":
             "from benchmarks.prism.native_policy import install_engine\ninstall_engine(Scheduler)\n",
         "srt/model_executor/model_runner.py":

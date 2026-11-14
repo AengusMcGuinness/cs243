@@ -211,3 +211,13 @@ def test_resource_audit_separates_offering_drain_and_dispatched_failure(tmp_path
     assert set(result['offering']['gpus'])=={'0'}
     assert result['offering']['gpus']['0']['memory_used_gib']['max']==1
     assert result['including_drain']['gpus']['0']['memory_used_gib']['max']==2
+
+
+def test_global_ablation_parity_matches_on_and_off_panels(tmp_path):
+    from benchmarks.prism.adapted_report import matching
+    cases=[{'path':tmp_path/state,'case':{'mode':'prism','gpus':2,'figure':7,'panel':state},
+            'audit':{'materialized_plan_sha256':'same'},'slos':{'m':{'ttft_s':1}},
+            'requests':[{'id':'r','ok':True,'output_ids':[token]}]}
+           for state,token in [('global-off',1),('global-on',2)]]
+    checks=matching(cases)
+    assert len(checks)==1 and checks[0]['mismatches']==['r'] and not checks[0]['passed']

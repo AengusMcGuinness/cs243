@@ -49,13 +49,28 @@ def read_case(path):
                 raise ValueError('TPOT differs from native first/last token clocks')
             if not math.isclose(r['ttft_s'],r['service_ttft_s']+r['client_lag_s'],abs_tol=1e-8):
                 raise ValueError('TTFT excludes intended-arrival/client delay')
+            if 'e2e_s' in r and (not math.isfinite(r['e2e_s']) or r['e2e_s']<0 or
+                    not math.isclose(r['e2e_s'],r['end_s']-r['offset_s'],abs_tol=1e-8)):
+                raise ValueError('E2E differs from intended arrival to HTTP stream completion')
     if slos.get('_metadata',{}).get('kind')!='authors_reference_absolute':
         raise ValueError('Unexpected SLO calibration in fixed-reference report')
     events=jsonl(path/'events.jsonl') if (path/'events.jsonl').exists() else []
     errors=[e for e in events if e['kind'] in ('paper_policy_error','baseline_error')]
     if errors:raise ValueError(f'Controller error in purported completed case: {path}')
+    budgets=[e for e in events if e['kind']=='controlled_admission_budget']
+    if any(not math.isclose(e['effective_available_bytes'],
+                           max(0,min(e['native_available_bytes'],e['logical_unmapped_bytes'])),abs_tol=1)
+           for e in budgets):
+        raise ValueError('Admission headroom disagrees with the native/logical budget bounds')
     adaptation=json.loads((path/'adaptation.json').read_text()) if (path/'adaptation.json').exists() else {}
     summary=summarize(requests,slos,offered_duration=meta['duration_s'])
+    completed=[r for r in requests if r['ok']]
+    e2e=[r['e2e_s'] for r in completed if 'e2e_s' in r]
+    summary.update(mean_e2e_s=sum(e2e)/len(e2e) if e2e else None,
+                   p95_e2e_s=percentile(e2e,.95),
+                   p99_tpot_s=percentile([r['tpot_s'] for r in completed if r.get('tpot_s') is not None],.99),
+                   e2e_measured_successes=len(e2e),
+                   active_requests_per_s=len(completed)/summary['active_duration_s'] if summary['active_duration_s'] else None)
     per_model={m:summarize([r for r in requests if r['model']==m],slos,
                          offered_duration=meta['duration_s']) for m in sorted({r['model'] for r in requests})}
     request_digest=hashlib.sha256((path/'requests.jsonl').read_bytes()).hexdigest()
@@ -71,6 +86,9 @@ def read_case(path):
            'failures':dict(collections.Counter(r['status'] for r in requests if not r['ok'])),
            'event_counts':dict(collections.Counter(e['kind'] for e in events)),
            'metadata_request_count_matches':meta['requests']==len(requests),
+           'admission_budget':{'corrected_samples':len(budgets),
+                               'logical_bound_binds':sum(e['logical_unmapped_bytes']<e['native_available_bytes'] for e in budgets),
+                               'scope':'Correction absent in earlier runs and in native Figure 14; inspect harness hashes'},
            'successful_token_timestamps_verified':sum(r['ok'] for r in requests),
            'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
            'adaptation':adaptation}
@@ -108,8 +126,10 @@ def collect(roots):
 def matching(cases):
     groups=collections.defaultdict(list)
     for c in cases:
+        panel=c['case'].get('panel')
+        if c['case'].get('figure')==7:panel='global-ablation'
         key=(c['audit']['materialized_plan_sha256'],json.dumps(c['slos'],sort_keys=True),
-             c['case']['gpus'],c['case'].get('figure'),c['case'].get('panel'))
+             c['case']['gpus'],c['case'].get('figure'),panel)
         groups[key].append(c)
     checks=[]
     for group in groups.values():
@@ -250,16 +270,17 @@ def render(cases,out):
                      and time_case and c['audit']['materialized_plan_sha256']==time_case['audit']['materialized_plan_sha256']),None)
     if time_case and space_case:
         fig,axes=plt.subplots(3,2,figsize=(12,8))
+        bins=math.ceil(max(c['summary']['wall_duration_s'] for c in (time_case,space_case))/5)
         for col,c in enumerate((time_case,space_case)):
             epoch=json.loads((c['path']/'requests.replay.json').read_text())['wall_epoch_s']
             events=sorted(c['events'],key=lambda e:e['wall_s']);tokens=collections.Counter()
             for e in events:
                 t=e['wall_s']-epoch
-                if e['kind']=='paper_tokens' and 0<=t<600:tokens[e['model'],int(t//5)]+=e['decode_tokens']
-            groups={m:[(b*5,tokens[m,b]/5) for b in range(120)] for m in sorted({r['model'] for r in c['plan']})}
+                if e['kind']=='paper_tokens' and 0<=t<bins*5:tokens[e['model'],int(t//5)]+=e['decode_tokens']
+            groups={m:[(b*5,tokens[m,b]/5) for b in range(bins)] for m in sorted({r['model'] for r in c['plan']})}
             draw(axes[0,col],groups,'Time (s)','Output tokens/s')
             residents={};live={};cursor=0;memory=collections.defaultdict(list)
-            for b in range(120):
+            for b in range(bins+1):
                 now=epoch+b*5
                 while cursor<len(events) and events[cursor]['wall_s']<=now:
                     e=events[cursor];key=f"{e['pid']}:{e.get('model')}"
@@ -275,16 +296,19 @@ def render(cases,out):
             for metric in ('ttft','tpot'):
                 missed=sorted(r['end_s'] for r in c['requests'] if not r['ok'] or r.get(metric+'_s') is None
                               or r[metric+'_s']>c['slos'][r['model']][metric+'_s'])
-                violation[metric.upper()]=[(b*5,sum(t<=b*5 for t in missed)) for b in range(120)]
+                violation[metric.upper()]=[(b*5,sum(t<=b*5 for t in missed)) for b in range(bins+1)]
             draw(axes[2,col],violation,'Completion time (s)','Cumulative SLO misses')
+            for ax in axes[:,col]:ax.axvline(600,color='gray',ls=':',lw=.7)
             axes[0,col].set_title('QLM time-sharing port' if col==0 else 'Static space-sharing adaptation')
-        save(fig,2,'Figure 2 adaptation — bundled ten-minute trace; original absolute SLOs')
+        save(fig,2,'Figure 2 adaptation — ten-minute offered trace plus drain; original artifact SLOs')
     (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
     import csv
     with (out/'l4-completion-summary.csv').open('w',newline='') as sink:
         writer=csv.DictWriter(sink,fieldnames=['case','figure','panel','method','offered','successful','failed',
             'client_overload','completion_fraction','wall_tokens_per_s','ttft_attainment','tpot_attainment',
-            'mean_ttft_s_successes','mean_tpot_s_successes'])
+            'mean_ttft_s_successes','mean_tpot_s_successes','p95_ttft_s_successes','p95_tpot_s_successes',
+            'p99_tpot_s_successes','mean_e2e_s_successes','p95_e2e_s_successes',
+            'active_output_tokens_per_s','active_requests_per_s'])
         writer.writeheader()
         for c in cases:
             s=c['summary'];writer.writerow({'case':c['path'].name,'figure':c['case'].get('figure'),
@@ -292,7 +316,10 @@ def render(cases,out):
                 **{k:s[k] for k in ('offered','successful','failed','wall_tokens_per_s','ttft_attainment','tpot_attainment')},
                 'client_overload':c['audit']['failures'].get('client_overload',0),
                 'completion_fraction':s['successful']/s['offered'],
-                'mean_ttft_s_successes':s['mean_ttft_s'],'mean_tpot_s_successes':s['mean_tpot_s']})
+                **{key+'_successes':s[key] for key in ('mean_ttft_s','mean_tpot_s','p95_ttft_s','p95_tpot_s',
+                                                       'p99_tpot_s','mean_e2e_s','p95_e2e_s')},
+                'active_output_tokens_per_s':s['active_tokens_per_s'],
+                'active_requests_per_s':s['active_requests_per_s']})
     return files
 
 
