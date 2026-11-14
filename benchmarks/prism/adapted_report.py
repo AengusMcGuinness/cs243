@@ -473,7 +473,9 @@ def main():
     expected=collections.Counter(c['figure'] for c in matrix())
     measured=collections.Counter(c['case'].get('figure') for c in cases)
     from benchmarks.prism.equivalent_conditions import expand
-    plot_cases,reuse=expand(cases,args.roots)
+    alias_roots=sorted({path.parent for root in args.roots
+                        for path in root.rglob('shared-conditions.json')})
+    plot_cases,reuse=expand(cases,alias_roots)
     supported=collections.Counter(c['case'].get('figure') for c in plot_cases)
     report={'status':'raw measured diagnostics; not a claim of faithful full-paper reproduction',
             'sweep_coverage':{str(n):{'measured':measured[n],'planned':count,

@@ -103,7 +103,9 @@ def render(number, records, output):
             ax.set_xlim(0,ax.get_xlim()[1]*1.22)
             ax.grid(axis='x',alpha=.2)
             if not fresh:ax.legend(fontsize=8,loc='lower right')
-        fig.suptitle('Figure 10 adaptation — measured on four L4 GPUs; 1B and 3B models')
+        sizes = ', '.join(f'{size:g}B' for size in sorted({r['x'] for r in selected}))
+        gpu_counts = ', '.join(str(n) for n in sorted({r.get('gpu_host_count', 4) for r in selected}))
+        fig.suptitle(f'Figure 10 adaptation — {gpu_counts} visible L4 GPU(s); {sizes} models')
         fig.text(.5,.01,'Different timing scopes; no fresh-start/loading-only speedup claim. Bars: mean; whiskers: observed min–max; repeat counts are retained in the audit.',ha='center',fontsize=8)
         fig.tight_layout(rect=(0,.05,1,.96))
         stem = Path(output) / 'figure10-measured'

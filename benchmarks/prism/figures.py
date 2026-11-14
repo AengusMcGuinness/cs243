@@ -188,7 +188,7 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
         elif n==10 and (output/'figure10-measured.svg').exists() and (output/'l4-activation-measurements.json').exists():
             figure.update(status='measured_activation_adaptation_partial',output='figure10-measured.svg',
                           audit='l4-activation-measurements.json',
-                          unmet=['1B and 3B only; fresh-engine warmup and reuse RPC timings have different scopes'])
+                          unmet=['Only the architectures and repeat counts recorded in the audit; fresh-engine warmup and reuse RPC timings have different scopes'])
         elif n==12 and (output/'figure12-public-vote-proxy.png').exists() and (output/'public-arena-vote-audit.json').exists():
             figure.update(status='public_vote_timestamp_proxy_not_request_trace',
                           output='figure12-public-vote-proxy.png',audit='public-arena-vote-audit.json',

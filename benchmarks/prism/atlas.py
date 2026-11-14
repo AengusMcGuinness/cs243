@@ -25,6 +25,12 @@ def build(figures,output):
     completed=sum(v['measured'] for v in sweeps.values())
     supported=sum(v.get('supported_plot_points',v['measured']) for v in sweeps.values())
     planned=sum(v['planned'] for v in sweeps.values())
+    campaign_path=figures/'campaign.json'
+    campaign=json.loads(campaign_path.read_text()) if campaign_path.exists() else {}
+    branch=campaign.get('branch','prism-benchmarks')
+    profile_note=campaign.get('profile_note',
+        'The requested two 3B and six 1B BF16 profile and a separate smaller controlled profile have completed '
+        'full ten-minute comparisons. These runs do not establish a general Prism advantage or matching observed KV pressure.')
     page=[r'\documentclass[10pt]{article}',r'\usepackage[a4paper,margin=0.65in]{geometry}',
           r'\usepackage[T1]{fontenc}',r'\usepackage{lmodern,graphicx,booktabs,hyperref,xcolor}',
           r'\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}',
@@ -37,8 +43,7 @@ def build(figures,output):
           'Original absolute SLOs from the pinned public artifact were measured first. They remain unchanged. '
           'Later experiments use declared SLO factors; no L4 calibration was substituted. The artifact TTFT range '
           '(21.9--48.6 ms) differs from the paper v3 reported range (40--130 ms); its complete per-model table is unavailable.',
-          'The requested two 3B and six 1B BF16 profile and a separate smaller controlled profile have completed '
-          'full ten-minute comparisons. These runs do not establish a general Prism advantage or matching observed KV pressure.',
+          tex(profile_note),
           'The controlled profile has three Qwen2.5-1.5B, one Qwen2.5-0.5B, and four SmolLM2-135M instances, '
           'with real GPU ballast and a 16 GiB weights-plus-KV budget per GPU. Conditional rate/memory scaling '
           'does not establish equivalent concurrency or compute-versus-memory bottlenecks.',
@@ -51,7 +56,7 @@ def build(figures,output):
           r'\textbf{Sources and evidence.} '
           r'\href{https://arxiv.org/abs/2505.04021v3}{PRISM paper v3}; '
           r'\href{https://github.com/Multi-LLM/prism-research/tree/595ec1f170e75a43897a7a2ad58ac5a9820aa2e8}{pinned public runtime}; '
-          r'\href{https://github.com/AengusMcGuinness/cs243/tree/prism-benchmarks}{implementation and audits}.',
+          r'\href{https://github.com/AengusMcGuinness/cs243/tree/'+branch+r'}{implementation and audits}.',
           'Rebuild this atlas with the repository module '+r'\texttt{benchmarks.prism.atlas}. '
           'The neighboring HTML gallery provides the individual SVG/PDF/PNG plots and machine-readable audits.',
           r'\vfill\small Audit SHA-256: '+tex(hashlib.sha256(audit_path.read_bytes()).hexdigest() if audit_path.exists() else 'none')]
