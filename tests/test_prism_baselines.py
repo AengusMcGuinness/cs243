@@ -229,6 +229,21 @@ def test_global_ablation_parity_matches_on_and_off_panels(tmp_path):
     assert len(checks)==1 and checks[0]['mismatches']==['r'] and not checks[0]['passed']
 
 
+def test_log_review_does_not_hide_allocator_or_cuda_failures(tmp_path):
+    from benchmarks.prism.log_audit import review
+    p=tmp_path/'server.log'
+    p.write_text("Decode out of memory happened. #retracted_reqs: 3, #new_token_ratio: .1 -> .2\n"
+                 "FileNotFoundError: missing checkpoint\n"
+                 "torch.cuda.OutOfMemoryError: CUDA out of memory\n"
+                 "Exception ignored in: <function PageAllocator.__del__ at 0x123>\n"
+                 "  File shared_memory.py, line 1, in unlink\n"
+                 "FileNotFoundError: [Errno 2] No such file or directory: '/ipc_0_model_1_user'\n")
+    result=review(p)
+    assert result['counts']['native_decode_retracted_requests']==3
+    assert result['counts']['ignored_shared_memory_double_unlink']==1
+    assert [r['line'] for r in result['unclassified_error_lines']]==[2,3]
+
+
 def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
     import json
     from benchmarks.prism.comparison_report import comparisons
