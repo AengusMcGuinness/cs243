@@ -26,6 +26,11 @@ def specification():
 
 
 def install_engine(engine_class):
+    if os.environ.get("PRISM_BASELINE_PREEMPT") == "1":
+        from benchmarks.prism.native_preemption import install, preserve_first_token_time
+        from sglang.srt.managers.schedule_batch import Req
+        install(engine_class)
+        preserve_first_token_time(Req)
     if getattr(engine_class, "_paper_tokens_installed", False):
         return
     run, result = engine_class.run_batch, engine_class.process_batch_result
@@ -144,7 +149,7 @@ def install_handler(handler_class, state_class):
     Paper migration requires actual readiness. Register before sending to avoid
     racing an immediate engine response; keep serving until that response.
     """
-    if not specification():
+    if not specification() and os.environ.get("PRISM_CONFIRM_TRANSITIONS") != "1":
         return
 
     async def transition(self, request):

@@ -16,6 +16,7 @@ class Group:
     wait_s: float
     completion_s: float
     load_s: float
+    gpu: int | None = None
 
 
 def rwt(count, output_mean, output_std, token_throughput, prefill_s,
@@ -63,6 +64,12 @@ def qlm_plan(groups, current_models, now, time_limit=1.0):
     cost = np.zeros(nv); cost[nx:nx+ng*n] = 1e-6; cost[nx+ng*n:] = 1
     lb, ub = np.zeros(nv), np.full(nv, big)
     ub[:nx] = 1
+    for i,r in enumerate(groups):
+        if r.gpu is not None:
+            if not 0 <= r.gpu < ng: raise ValueError("Invalid group GPU affinity")
+            for g in range(ng):
+                if g != r.gpu:
+                    for j in range(n): ub[x(g,i,j)] = 0
     integer = np.zeros(nv); integer[:nx] = 1
     indices, values, lower, upper = [], [], [], []
     def row(coeff, lo=-np.inf, hi=np.inf):

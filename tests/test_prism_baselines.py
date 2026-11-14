@@ -92,3 +92,35 @@ def test_native_baseline_queue_gates_memory_residency_and_virtual_head(tmp_path,
     warmup=types.SimpleNamespace(model='m',rid='warmup',prompt_len=None,slo=1,arrival_time=1,is_warmup=True)
     queue.add_requests([warmup])
     assert queue.admission_control(10440,{'m':0},{'m':'activated'})=={'m':[warmup]}
+
+
+def test_qlm_pins_started_groups_to_original_gpu():
+    groups=[Group('a',('1',),.1,0,10,20,gpu=1),Group('b',('2',),.1,0,10,20,gpu=0)]
+    queues,_=qlm_plan(groups,['a','b'],0)
+    assert [[g.model for g in q] for q in queues]==[['b'],['a']]
+
+
+def test_preemption_preserves_tokens_budget_and_timing():
+    import types,copy
+    from benchmarks.prism.native_preemption import snapshot,restore,preserve_first_token_time
+    params=types.SimpleNamespace(max_new_tokens=10,regex=None,json_schema=None)
+    values=dict(rid='r',origin_input_ids=[1,2],sampling_params=params,return_logprob=False,
+                output_ids=[3,4,5],decode_timestamps=[10.1,10.2],prefill_finish_timestamp=10,
+                out_queue_timestamp=9.9,completion_tokens_wo_jump_forward=3,vid=0,
+                decoded_text='abc',surr_offset=0,read_offset=3)
+    old=types.SimpleNamespace(**values)
+    state=snapshot(old)
+    new=types.SimpleNamespace(rid='r',origin_input_ids=[1,2],sampling_params=params,output_ids=[])
+    restore(new,state)
+    assert new.output_ids==[3,4,5] and new.prefill_finish_timestamp==10
+    assert new.sampling_params.max_new_tokens==10 and new._paper_admitted
+    wrong=copy.deepcopy(new); wrong.origin_input_ids=[9]
+    with pytest.raises(ValueError,match='prompt'): restore(wrong,state)
+    class Request:
+        output_ids=[]
+        prefill_finish_timestamp=None
+        def set_prefill_finish_time(self): self.prefill_finish_timestamp=20
+    preserve_first_token_time(Request)
+    r=Request(); r.set_prefill_finish_time(); assert r.prefill_finish_timestamp==20
+    r.output_ids=[1]; r.prefill_finish_timestamp=10
+    r.set_prefill_finish_time(); assert r.prefill_finish_timestamp==10

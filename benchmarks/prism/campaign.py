@@ -38,6 +38,8 @@ class Case:
     history_window_s: float = 60
     duration_s: float | None = None
     model_profile: str = "llama-provisional"
+    migration_threshold: float = 0.0
+    workers_per_gpu: int = 4
 
 
 def matrix(profile):
@@ -103,7 +105,8 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
     controlled_plan = None
     if case.model_profile == "controlled-pressure":
         from benchmarks.prism.controlled import configuration as controlled_configuration, resample
-        config, controlled_plan = controlled_configuration(case.gpus, case.mode)
+        config, controlled_plan = controlled_configuration(case.gpus,
+            "local" if case.all_resident and case.mode == "prism" else case.mode)
         rows, resampling = resample(rows, controlled_plan["slots"])
         metadata = {**metadata, "requests": len(rows), "controlled_resampling": resampling,
                     "model_profile": case.model_profile}
@@ -125,8 +128,10 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
     if controlled_plan:
         from benchmarks.prism.controlled import write_runtime_spec
         spec_path = output / "controlled-spec.json"
-        write_runtime_spec(spec_path, controlled_plan, slos, case.mode,
+        runtime_spec = write_runtime_spec(spec_path, controlled_plan, slos, case.mode,
                            str(Path(prefill_profile).resolve()) if prefill_profile else None)
+        runtime_spec["migration_threshold"] = case.migration_threshold
+        spec_path.write_text(json.dumps(runtime_spec, indent=2) + "\n")
         runtime_env.update(PRISM_CONTROLLED_SPEC=str(spec_path.resolve()),
                            PRISM_MEMORY_LEDGER=str((output / "memory-ledger").resolve()))
         if case.mode in ("local", "prism"):
@@ -134,7 +139,7 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
                 raise ValueError("Paper scheduling requires measured --prefill-profile; SLOs remain fixed")
             runtime_env["PRISM_POLICY_SPEC"] = str(spec_path.resolve())
     with server(command(config_path.resolve(), case.gpus, case.mode,
-                        global_scheduler=case.global_scheduler), output, env=runtime_env):
+                        global_scheduler=case.global_scheduler, workers_per_gpu=case.workers_per_gpu), output, env=runtime_env):
         summary = asyncio.run(replay(tokens, "http://127.0.0.1:30000", slos, output / "requests.jsonl",
                                      1, duration=duration))
     events = output / "events.jsonl"

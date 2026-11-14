@@ -29,6 +29,10 @@ def patch_observability(prism_root):
     """Apply recorded queue/counter hooks and explicit paper parameter overrides."""
     root = Path(prism_root) / "python/sglang"
     changes = [
+        ("multi_model/scheduling/gpu/gpu_scheduler.py",
+         '# Assume default instance is 0\n                        self._model_states[model_name] = "activating"',
+         '# Fixed engines have completed initialization before scheduler construction.\n'
+         '                        self._model_states[model_name] = "activated"'),
         ("srt/managers/scheduler.py", "        return tokenized_obj\n",
          "        tokenized_obj.is_warmup = obj.is_warmup\n"
          "        return tokenized_obj\n"),

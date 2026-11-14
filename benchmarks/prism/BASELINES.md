@@ -7,13 +7,15 @@ not substitutes for the four named baselines in section 7.1.
 The next ports use the same SGLang backend, BF16 weights, tokenized requests,
 absolute per-slot SLOs, and memory ledger as the controlled PRISM experiment.
 They are labelled `*-port` until the missing mechanisms below are implemented
-and verified. No baseline result has yet been measured with these policies.
+and verified. The CPU-preloaded activation profile has now been measured on the L4 host.
+A first MuxServe probe exposed a fixed-engine startup-state bug; it served no
+measured requests and is preserved as an invalid attempt.
 
 | Method | Implemented policy | Remaining differences |
 |---|---|---|
 | S-Partition | Native fixed per-model KV allocations, weights always resident | Shared OS compute scheduling; no hardware MIG partitions |
 | MuxServe port | Resident models, shared heterogeneous KV pages, round-robin prefill admission, adaptive cache quotas every 8 s | Native continuous decode rather than separate MPS prefill/decode jobs; throughput-profiled placement still pending |
-| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; drain before swap, no KV-preserving preemption; CPU-preloaded reusable engines; no k-means clustering yet |
+| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; default drain before swap; optional token-preserving KV recompute path awaiting forced GPU validation; CPU-preloaded reusable engines; no k-means clustering yet |
 | ServerlessLLM port | FCFS startup requests, explicit CPU/disk/PCIe locality objective, exclusive residency, inactive model unloading | Single host has identical checkpoint locality on every GPU; shared Prism loader rather than ServerlessLLM's checkpoint format and distributed live migration |
 
 QLM's published formulation can be infeasible when no ordering meets every SLO.
@@ -43,3 +45,11 @@ These tests establish policy properties, not end-to-end fidelity or performance.
 
 These ports are original implementations of the referenced mechanisms; no
 upstream source files are copied into this repository.
+
+The forced eviction test verifies full output parity, unchanged output budgets,
+resumed token counts, and preservation of the original first-token timestamp.
+The recompute transport is not the paper’s asynchronous CPU KV swap.
+
+Startup repairs mark fixed engines activated only after their constructor has
+completed and limit TorchInductor compilation fan-out to one worker per process.
+The latter is recorded in each runtime environment; no kernel algorithm changes.

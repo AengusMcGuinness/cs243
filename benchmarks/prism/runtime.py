@@ -102,8 +102,8 @@ def server(args, out, startup_timeout=600, *, env=None):
                          for p in c["init_placements"])
     log = (out / "server.log").open("w")
     process = subprocess.Popen(args, stdout=log, stderr=subprocess.STDOUT, start_new_session=True,
-                               env={**os.environ, **(env or {})})
-    (out / "runtime-env.json").write_text(json.dumps(env or {}, indent=2) + "\n")
+                               env={**os.environ, "TORCHINDUCTOR_COMPILE_THREADS": "1", **(env or {})})
+    (out / "runtime-env.json").write_text(json.dumps({"TORCHINDUCTOR_COMPILE_THREADS": "1", **(env or {})}, indent=2) + "\n")
     stop = threading.Event()
     observer = threading.Thread(target=monitor, args=(out / "memory.jsonl", stop), daemon=True)
     observer.start()

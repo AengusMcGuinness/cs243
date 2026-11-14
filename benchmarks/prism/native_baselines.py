@@ -125,6 +125,9 @@ def policy_class():
             self.mode=self.spec['baseline']; self.root=Path(os.environ['PRISM_BASELINE_STATE'])
             self.profile=json.loads(Path(self.spec['baseline_profile']).read_text())
             self.heads={}; self.group_ids={}; self.last_plan=0
+            self.pending_activate=None
+            self.preempt=self.mode=='qlm-port' and os.environ.get('PRISM_BASELINE_PREEMPT')=='1'
+            self.affinity={}
 
         def gen_actions(self,queues,states):
             now=time.time()
@@ -132,10 +135,22 @@ def policy_class():
             resident={s.gpu_ids[0]:m for m,v in active.items() for s in v}
             if sum(len(v) for v in active.values())!=len(resident):
                 raise RuntimeError('Time-sharing baseline has colocated resident models')
+            if self.pending_activate is not None:
+                gpu,m=self.pending_activate
+                self.pending_activate=None
+                if queues[m].get_num_unfinished_reqs():
+                    return [Activate(model_name=m,instance_idx=gpu,gpu_id=gpu,
+                                     memory_pool_size=self.spec['capacity_bytes']/2**30)]
             # Keep running groups pinned until completion in the initial port.
             # This drain adaptation is explicit; preemptive QLM is not claimed.
             busy={g:m for g,m in resident.items() if queues[m].get_num_running_reqs()}
             waiting={m:list(q.waiting_reqs) for m,q in queues.items() if q.get_num_waiting_reqs()}
+            if self.preempt:
+                for gpu,m in busy.items(): self.affinity[m]=gpu
+                busy={}
+                waiting={m:list(q.running_reqs)+list(q.waiting_reqs) for m,q in queues.items()
+                         if q.get_num_unfinished_reqs()}
+                self.affinity={m:g for m,g in self.affinity.items() if m in waiting}
             groups=[]
             for m,requests_ in waiting.items():
                 if m in busy.values(): continue
@@ -145,7 +160,8 @@ def policy_class():
                         max((r.prompt_len or 1024)/p['prefill_tokens_per_s'] for r in request_group),
                         p['decode_s'],p['output_upper_bound'])
                 groups.append(Group(m,tuple(r.rid for r in request_group),
-                                    min(r.arrival_time+r.slo for r in request_group),w,c,p['load_s']))
+                                    min(r.arrival_time+r.slo for r in request_group),w,c,p['load_s'],
+                                    self.affinity.get(m) if self.preempt else None))
             free=[g for g in range(self.num_gpus) if g not in busy]
             heads=dict(busy); allowed=[]; info={}
             if self.mode=='qlm-port' and groups and free:
@@ -174,8 +190,9 @@ def policy_class():
             for gpu,m in resident.items():
                 if heads.get(gpu)!=m:
                     state=active[m][0]
+                    if gpu in heads: self.pending_activate=(gpu,heads[gpu])
                     return [Deactivate(model_name=m,instance_idx=state.instance_idx,gpu_id=gpu,
-                                       preempt=False,evict_waiting_requests=True)]
+                                       preempt=self.preempt,evict_waiting_requests=True)]
             for gpu,m in heads.items():
                 if resident.get(gpu)!=m:
                     return [Activate(model_name=m,instance_idx=gpu,gpu_id=gpu,

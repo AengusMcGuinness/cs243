@@ -7,8 +7,8 @@ import urllib.request
 from pathlib import Path
 
 from benchmarks.prism.configure import command
-from benchmarks.prism.runtime import server
-from benchmarks.prism.workload import ARTIFACTS
+from benchmarks.prism.runtime import prepare_runtime, server
+from benchmarks.prism.workload import ARTIFACTS, ROOT
 
 
 def lifecycle(endpoint, operation, model, gpu=0):
@@ -31,6 +31,7 @@ def run(output, repeats=5):
         raise ValueError("Positive repeat count required")
     output = Path(output)
     output.mkdir(parents=True, exist_ok=False)
+    prepare_runtime(ROOT / "prism", controlled=True)
     records = []
     for parallel in (False, True):
         root = output / ("parallel" if parallel else "preinitialized")
@@ -43,7 +44,7 @@ def run(output, repeats=5):
         args = command(config_path.resolve(), 4, "prism", global_scheduler=False)
         if not parallel:
             args.remove("--enable-model-service")
-        with server(args, root):
+        with server(args, root, env={"PRISM_CONFIRM_TRANSITIONS": "1"}):
             current = "model_1"
             for repeat in range(repeats):
                 for target, size in (("model_2", 3), ("model_1", 1)):

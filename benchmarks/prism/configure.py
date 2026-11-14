@@ -51,7 +51,7 @@ def configuration(models, gpus, mode, usable_gib=19.0, context=4096, *, all_resi
     return config
 
 
-def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, global_scheduler=None):
+def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, global_scheduler=None, workers_per_gpu=4):
     args = ["python3", "-m", "sglang.launch_multi_model_server", "--model-config-file", str(config),
             "--host", "127.0.0.1", "--port", str(port), "--num-gpus", str(gpus),
             "--dtype", "bfloat16", "--context-length", str(context), "--random-seed", "243",
@@ -66,7 +66,7 @@ def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, gl
         if global_scheduler is not False:
             args += ["--enable-controller", "--policy", "simple-global"]
         args += ["--enable-model-service",
-                 "--enable-worker-pool", "--workers-per-gpu", "4", "--num-model-service-workers", "4"]
+                 "--enable-worker-pool", "--workers-per-gpu", str(workers_per_gpu), "--num-model-service-workers", "4"]
     return args
 
 
