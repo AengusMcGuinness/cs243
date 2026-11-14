@@ -1,0 +1,32 @@
+{
+  "checked_utc": "2026-11-14T05:36:44Z",
+  "instance_id": "i-02f10a79e2c03b002",
+  "instance_type": "g6.12xlarge",
+  "region": "us-west-2",
+  "cpu": {
+    "Architecture": "x86_64",
+    "CPU(s)": "48",
+    "Model name": "AMD EPYC 7R13 Processor",
+    "Thread(s) per core": "2",
+    "Core(s) per socket": "24",
+    "Socket(s)": "1",
+    "Hypervisor vendor": "KVM",
+    "NUMA node(s)": "1"
+  },
+  "memory_kib": 190591532,
+  "kernel": "6.8.0-1069-aws",
+  "gpu_csv": [
+    "NVIDIA L4, 23034 MiB, 595.112.07, 00000000:38:00.0",
+    "NVIDIA L4, 23034 MiB, 595.112.07, 00000000:3A:00.0",
+    "NVIDIA L4, 23034 MiB, 595.112.07, 00000000:3C:00.0",
+    "NVIDIA L4, 23034 MiB, 595.112.07, 00000000:3E:00.0"
+  ],
+  "topology": "\t\u001b[4mGPU0\tGPU1\tGPU2\tGPU3\tCPU Affinity\tNUMA Affinity\tGPU NUMA ID\u001b[0m\nGPU0\t X \tNODE\tNODE\tNODE\t0-47\t0\t\tN/A\nGPU1\tNODE\t X \tNODE\tNODE\t0-47\t0\t\tN/A\nGPU2\tNODE\tNODE\t X \tNODE\t0-47\t0\t\tN/A\nGPU3\tNODE\tNODE\tNODE\t X \t0-47\t0\t\tN/A\n\nLegend:\n\n  X    = Self\n  SYS  = Connection traversing PCIe as well as the SMP interconnect between NUMA nodes (e.g., QPI/UPI)\n  NODE = Connection traversing PCIe as well as the interconnect between PCIe Host Bridges within a NUMA node\n  PHB  = Connection traversing PCIe as well as a PCIe Host Bridge (typically the CPU)\n  PXB  = Connection traversing multiple PCIe bridges (without traversing the PCIe Host Bridge)\n  PIX  = Connection traversing at most a single PCIe bridge\n  NV#  = Connection traversing a bonded set of # NVLinks\n",
+  "runtime_packages": {
+    "torch": "2.4.0",
+    "sglang": "0.3.4.post2",
+    "transformers": "4.46.3",
+    "flashinfer": "0.1.6+cu121torch2.4",
+    "scipy": "1.15.3"
+  }
+}

@@ -61,6 +61,11 @@ SHA-256 `c49dbf2101f5f6bef7e0cc0d98e02cd1ef508f009d9593881c7befea5c281fca`.
 record immutable model revisions and shard hashes. Runtime preparation checks
 weights and KV geometry. All models use real BF16 weights. Each logical alias
 has its own GPU-resident weights, even when CPU checkpoint storage is shared.
+[Hardware readback](results/hardware-readback.json) records 48 vCPUs on an AMD
+EPYC 7R13 and four 23,034 MiB L4 devices. `nvidia-smi topo -m` reports NODE/PCIe
+host-bridge links between every GPU pair, rather than the paper's H100 NVLink
+fabric. Package versions and raw topology are retained.
+
 Patches apply to the deployment checkout; the pinned source submodules remain
 at their recorded commits. New cases record hashes of all harness modules.
 
