@@ -330,4 +330,6 @@ hard billing cap. [Budget readback](results/nightly-budget.json) records both gu
 
 After completion, preserve and push results, then terminate the instance. If the
 budget deadline arrives first, stop and retain EBS and report the unfinished work.
-The acquisition program has already exited and must not launch a replacement.
+The acquisition program has exited, and its user service is now disabled so it
+cannot automatically restart after a reboot. The [readback](results/acquisition-disabled-readback.json)
+records this state. No replacement may be launched.
