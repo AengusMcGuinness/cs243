@@ -83,12 +83,18 @@ async def main_async(args):
     rng = random.Random(args.seed)
     targets = dict(t.split("=") for t in args.target)
     names = dict(n.split("=") for n in args.served_name) if args.served_name else {}
-    schedules = {k: parse_schedule(v) for k, v in (s.split("=", 1) for s in args.schedule)}
     plan = []
+    if args.trace:  # replay: one JSON line per request {t, model, input_len, output_len}
+        for line in open(args.trace):
+            r = json.loads(line)
+            if r["model"] in targets:
+                prompt = [rng.randrange(1000, 30000) for _ in range(r["input_len"])]
+                plan.append((r["t"], r["model"], prompt, r["output_len"]))
+    schedules = {k: parse_schedule(v) for k, v in (s.split("=", 1) for s in args.schedule or [])}
     for name, sched in schedules.items():
         for t in arrivals(sched, rng, args.cv):
             prompt = [rng.randrange(1000, 30000) for _ in range(args.input_len)]
-            plan.append((t, name, prompt))
+            plan.append((t, name, prompt, args.output_len))
     plan.sort(key=lambda x: x[0])
     print(f"{len(plan)} requests over {max((p[0] for p in plan), default=0):.0f} s", flush=True)
 
@@ -98,15 +104,16 @@ async def main_async(args):
     async with aiohttp.ClientSession(timeout=timeout, connector=connector) as session:
         start = time.time() + 1.0
         tasks = []
-        for i, (t, name, prompt) in enumerate(plan):
+        for i, (t, name, prompt, output_len) in enumerate(plan):
             delay = start + t - time.time()
             if delay > 0:
                 await asyncio.sleep(delay)
-            record = {"id": i, "model": name, "scheduled": start + t, "input_tokens": len(prompt)}
+            record = {"id": i, "model": name, "scheduled": start + t, "input_tokens": len(prompt),
+                      "max_tokens": output_len}
             records.append(record)
             url = f"http://127.0.0.1:{targets[name]}/v1/completions"
             tasks.append(asyncio.create_task(
-                one(session, url, names.get(name, name), prompt, args.output_len, record)))
+                one(session, url, names.get(name, name), prompt, output_len, record)))
         await asyncio.gather(*tasks)
     with open(args.out, "w") as f:
         f.write(json.dumps({"start": start, "config": vars(args)}) + "\n")
@@ -120,7 +127,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--target", action="append", required=True, help="name=port")
     p.add_argument("--served-name", action="append", help="name=served_model_name (default: name)")
-    p.add_argument("--schedule", action="append", required=True, help="name=start:end:rate,...")
+    p.add_argument("--schedule", action="append", help="name=start:end:rate,...")
+    p.add_argument("--trace", help="JSONL trace to replay (arena_trace.py output)")
     p.add_argument("--input-len", type=int, default=1913)
     p.add_argument("--output-len", type=int, default=162)
     p.add_argument("--seed", type=int, default=0)
