@@ -8317,6 +8317,167 @@
       "interpretation": "Source versions differ: descriptive values only; excluded from matched comparison counts."
     },
     {
+      "prism_case": "l4-fig05-slo-tpot-prism-020",
+      "baseline_case": "l4-fig05-slo-tpot-qlm-port-046",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-020",
+        "baseline": "l4-fig05-slo-tpot-qlm-port-046"
+      },
+      "reused_trial_pair": false,
+      "baseline": "qlm-port",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "changed_core_modules": {},
+      "included_in_matched_counts": true,
+      "request_sha256": {
+        "prism": "125634743d11669a0a70d4963097f395e138d916494990ccbd6ba6ff31a75d8f",
+        "baseline": "18361fc08e25ef3d5382a65de4b0fd7edf76d7caa4dfa86af9acfd80667cd569"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r369-m1-c0-pressure0",
+          "r377-m1-c0-pressure0",
+          "r378-m1-c0-pressure0",
+          "r384-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r394-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r410-m5-c0-pressure0",
+          "r411-m1-c0-pressure0",
+          "r412-m1-c0-pressure0",
+          "r420-m1-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r427-m1-c0-pressure0",
+          "r439-m1-c0-pressure0",
+          "r454-m1-c0-pressure0",
+          "r456-m1-c0-pressure0",
+          "r476-m4-c0-pressure0",
+          "r485-m1-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r501-m4-c0-pressure0",
+          "r505-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r523-m1-c0-pressure0",
+          "r529-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r555-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r560-m4-c0-pressure0",
+          "r564-m4-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r577-m4-c0-pressure0",
+          "r585-m4-c0-pressure0",
+          "r593-m4-c0-pressure0",
+          "r594-m4-c0-pressure0",
+          "r595-m4-c0-pressure0",
+          "r596-m4-c0-pressure0",
+          "r599-m4-c0-pressure0",
+          "r603-m2-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.05263157894736842,
+          "prism": 0.9398496240601504,
+          "difference_percentage_points": 88.72180451127821,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 0.0,
+          "prism": 0.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 266.286530957967,
+        "prism": 283.8859312070812
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-tpot-prism-020",
+      "baseline_case": "l4-fig05-slo-tpot-static-007",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-020",
+        "baseline": "l4-fig05-slo-tpot-static-007"
+      },
+      "reused_trial_pair": false,
+      "baseline": "static",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "changed_core_modules": {},
+      "included_in_matched_counts": true,
+      "request_sha256": {
+        "prism": "125634743d11669a0a70d4963097f395e138d916494990ccbd6ba6ff31a75d8f",
+        "baseline": "b1e7e850f9cb7745360838d95d745dc7db26d35247b59b7600dea7f7238412c0"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r384-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r410-m5-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r442-m5-c0-pressure0",
+          "r518-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1",
+          "r603-m2-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9398496240601504,
+          "difference_percentage_points": -6.015037593984962,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 0.0,
+          "prism": 0.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 283.9278154079718,
+        "prism": 283.8859312070812
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
       "prism_case": "l4-fig05-slo-ttft-prism-018",
       "baseline_case": "l4-fig05-slo-ttft-muxserve-port-031",
       "source_cases": {
@@ -8951,10 +9112,10 @@
       "tpot_attainment_lower": 1
     },
     "qlm-port": {
-      "ttft_attainment_higher": 4,
+      "ttft_attainment_higher": 5,
       "tpot_attainment_higher": 2,
-      "matched_conditions": 4,
-      "tpot_attainment_equal": 1,
+      "matched_conditions": 5,
+      "tpot_attainment_equal": 2,
       "tpot_attainment_lower": 1
     },
     "serverless-port": {
@@ -8964,9 +9125,9 @@
       "tpot_attainment_lower": 1
     },
     "static": {
-      "ttft_attainment_lower": 3,
-      "tpot_attainment_equal": 2,
-      "matched_conditions": 3,
+      "ttft_attainment_lower": 4,
+      "tpot_attainment_equal": 3,
+      "matched_conditions": 4,
       "tpot_attainment_lower": 1
     }
   },
