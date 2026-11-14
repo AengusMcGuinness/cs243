@@ -70,3 +70,14 @@ the original serial profile remains available. No evaluation outputs are used.
 The conservative 4096-token decode upper bound remains, following the paper's
 maximum-output rule. First-token timing is preserved across KV recomputation,
 so eviction delays cannot disappear from TPOT.
+
+A CPU-KV transport is now implemented but awaits its first GPU validation.
+It copies each running request's KV tensors before the native allocator frees
+them, stores them in host tmpfs outside the results directory, and restores the
+exact tensors into SGLang's chunk cache on reactivation. The last generated token
+is then fed through the normal extension path. Original tokens, output budget,
+first-token time, and decode timestamps are preserved. Already-retracted requests
+with no resident KV use an explicitly logged recompute fallback. Chunked-prefill
+transitions still drain when the native backend cannot safely hand them off.
+The full QLM campaign only enables this path after a forced-eviction GPU test
+confirms KV offload/restore, exact output parity, and complete token timing.

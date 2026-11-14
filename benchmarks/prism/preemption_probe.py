@@ -28,7 +28,7 @@ def transition(operation,model):
         raise RuntimeError('Lifecycle did not confirm completion')
 
 
-def run(output):
+def run(output,transport='recompute'):
     out=Path(output);out.mkdir(parents=True,exist_ok=False)
     prepare_runtime(ROOT/'prism',controlled=True)
     configs,plan=configuration(); slos=reference_slos(8)
@@ -36,6 +36,7 @@ def run(output):
     for i,c in enumerate(configs): c['init_placements']=[{'gpu_ids':[0],'on':i==0,'max_memory_pool_size':16}]
     path=out/'models.json';path.write_text(json.dumps(configs,indent=2)+'\n')
     env=environment(out,plan,slos,'qlm-port');env['PRISM_BASELINE_PREEMPT']='1'
+    env['PRISM_BASELINE_KV_TRANSPORT']=transport
     atomic(out/'baseline-state/decision.json',{'allowed_ids':['reference','preempted','auxiliary']})
     rows=materialize([{'id':rid,'model':model,'prompt':'Hello ','input_tokens':128,
                        'output_tokens':length,'offset_s':0}
@@ -73,13 +74,18 @@ def run(output):
     events=[json.loads(l) for l in (out/'events.jsonl').read_text().splitlines()]
     evicted=[e for e in events if e['kind']=='baseline_request_evicted' and e['rid']=='preempted']
     resumed=[e for e in events if e['kind']=='baseline_request_resumed' and e['rid']=='preempted']
+    offloaded=[e for e in events if e['kind']=='baseline_kv_offload' and e['rid']=='preempted']
+    restored=[e for e in events if e['kind']=='baseline_kv_restore' and e['rid']=='preempted']
     passed=(all(r['ok'] for r in records.values()) and len(evicted)==len(resumed)==1
             and evicted[0]['generated_tokens']>0
             and evicted[0]['generated_tokens']==resumed[0]['generated_tokens']
             and records['reference']['output_ids']==records['preempted']['output_ids']
+            and len(records['preempted']['server_decode_timestamps'])==1023
+            and (transport!='cpu-kv' or (len(offloaded)==len(restored)==1 and offloaded[0]['tokens']==restored[0]['tokens']))
             and records['preempted']['server_timing']['prefill_finish_timestamp'] < evicted[0]['wall_s']
             < resumed[0]['wall_s'] < records['preempted']['server_timing']['finish_timestamp'])
-    validation={'passed':passed,'successful':sum(r['ok'] for r in records.values()),
+    validation={'passed':passed,'transport':transport,'offloaded':offloaded,'restored':restored,
+                'successful':sum(r['ok'] for r in records.values()),
                 'evicted':evicted,'resumed':resumed,'output_parity':
                 records['reference'].get('output_ids')==records['preempted'].get('output_ids')}
     (out/'validation.json').write_text(json.dumps(validation,indent=2)+'\n')
@@ -87,4 +93,5 @@ def run(output):
 
 if __name__=='__main__':
     p=argparse.ArgumentParser(description=__doc__);p.add_argument('--out',type=Path,required=True)
-    run(p.parse_args().out)
+    p.add_argument('--transport',choices=['recompute','cpu-kv'],default='recompute')
+    args=p.parse_args();run(args.out,args.transport)

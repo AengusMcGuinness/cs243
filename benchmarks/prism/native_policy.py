@@ -53,6 +53,12 @@ def install_engine(engine_class):
             if hasattr(type(req), "set_prefill_finish_time"):
                 preserve_first_token_time(type(req))
         answer = result(self, batch, value)
+        for req,length in before:
+            if length and len(req.output_ids)>length and hasattr(req,'decode_timestamps'):
+                # A resumed prefill produces a decode token too. Native SGLang
+                # records timestamps only on its decode-batch path.
+                missing=len(req.output_ids)-1-len(req.decode_timestamps)
+                if missing>0:req.decode_timestamps.extend([time.time()]*missing)
         produced = sum(max(0, len(req.output_ids) - length) for req, length in before
                        if not getattr(req, "is_warmup", False))
         if produced:

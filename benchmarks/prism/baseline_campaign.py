@@ -98,8 +98,9 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     if preempt:
         if mode!='qlm-port': raise ValueError('Preemption is specific to QLM')
         env['PRISM_BASELINE_PREEMPT']='1'
+        env['PRISM_BASELINE_KV_TRANSPORT']='cpu-kv'
     (output/'baseline-method.json').write_text(json.dumps({'mode':mode,'preemption':preempt,
-        'kv_transport':'token-preserving recompute' if preempt else 'drain',
+        'kv_transport':'CPU KV via host tmpfs' if preempt else 'drain',
         'profile':str(profile_path)},indent=2)+'\n')
     with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env=env):
         summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))

@@ -1,8 +1,9 @@
-"""QLM-port request eviction using exact token-state transport and KV recompute.
+"""QLM-port request eviction with CPU KV or explicit recompute transport.
 
-The paper retains KV on CPU. This backend reconstructs it from the original
-prompt plus already generated tokens. No generated token is discarded or replayed
-to the client as new output. Only CPU token and timing metadata is serialized as benchmark evidence.
+CPU KV is held in host tmpfs and restored into the native chunk cache. The
+fallback reconstructs KV from the original prompt plus generated tokens.
+No generated token is discarded or replayed to the client as new output.
+KV tensors are ephemeral host-local state, not benchmark archive contents.
 Only unconstrained, greedy text generation is supported by this adapter.
 """
 import hashlib
@@ -42,12 +43,36 @@ def install(engine_class):
     if os.environ.get('PRISM_BASELINE_PREEMPT')!='1': return
     if getattr(engine_class,'_baseline_preemption_installed',False): return
     root=Path(os.environ['PRISM_BASELINE_STATE'])/'resume'
+    transport=os.environ.get('PRISM_BASELINE_KV_TRANSPORT','recompute')
+    if transport not in ('recompute','cpu-kv'):raise ValueError('Unknown preemption transport')
+    kv_root=Path('/dev/shm/prism-baseline-kv')/hashlib.sha256(str(root).encode()).hexdigest()[:16]
     def path(rid): return root/(hashlib.sha256(str(rid).encode()).hexdigest()+'.json')
+    def kv_path(rid):return kv_root/(hashlib.sha256(str(rid).encode()).hexdigest()+'.pt')
     retract=engine_class._retract_running_batch_normal
     generate=engine_class.handle_generate_request
     deactivate=engine_class.handle_deactivate_request
 
     def retract_running(self):
+        if transport=='cpu-kv':
+            import torch
+            from sglang.srt.mem_cache.chunk_cache import ChunkCache
+            if not isinstance(self.tree_cache,ChunkCache):raise ValueError('CPU KV transport requires disabled radix cache')
+            # Last prefill batch may not yet have merged into running_batch.
+            # Snapshot each request once before the native retract frees its KV.
+            requests={r.rid:r for batch in (self.running_batch,self.last_batch) if batch is not None
+                      for r in batch.reqs if not r.finished()}
+            kv_root.mkdir(parents=True,exist_ok=True)
+            for req in requests.values():
+                count=len(req.origin_input_ids)+len(req.output_ids)-1
+                if count<1:continue
+                indices=self.req_to_token_pool.req_to_token[req.req_pool_idx,:count].long()
+                pool=self.token_to_kv_pool
+                keys=[pool.get_key_buffer(layer)[indices].cpu() for layer in range(pool.layer_num)]
+                values=[pool.get_value_buffer(layer)[indices].cpu() for layer in range(pool.layer_num)]
+                # tmpfs keeps CPU KV outside the result archive and on this host.
+                torch.save({'rid':req.rid,'count':count,'keys':keys,'values':values},kv_path(req.rid))
+                emit('baseline_kv_offload',model=self.model_name,rid=req.rid,tokens=count,
+                     bytes=sum(t.numel()*t.element_size() for t in keys+values),storage='host tmpfs')
         # Native code frees each old KV block and request-pool index.
         retract(self)
         if self.current_inflight_req is not None:
@@ -60,7 +85,7 @@ def install(engine_class):
             self.redis_client.send_pyobj(
                 key=f'{self.server_args.frontend_generate_request_key_prefix}:{self.model_name}',obj=forwarded)
             emit('baseline_request_evicted',model=self.model_name,rid=req.rid,
-                 generated_tokens=len(req.output_ids),method='KV recompute with token-state preservation')
+                 generated_tokens=len(req.output_ids),method=transport)
         self.waiting_queue=[]
 
     def generate_request(self,recv_req):
@@ -70,6 +95,23 @@ def install(engine_class):
             state=json.loads(saved.read_text())
             if state['model']!=self.model_name: raise ValueError('Preemption model mismatch')
             req=self.waiting_queue[-1]; restore(req,state); saved.unlink()
+            if transport=='cpu-kv' and kv_path(req.rid).exists():
+                import torch
+                from sglang.srt.mem_cache.chunk_cache import ChunkCacheEntry
+                kv=torch.load(kv_path(req.rid),map_location='cpu',weights_only=True)
+                if kv['rid']!=req.rid or kv['count']!=len(req.origin_input_ids)+len(req.output_ids)-1:
+                    raise ValueError('CPU KV identity/length mismatch')
+                indices=self.token_to_kv_pool.alloc(kv['count'])
+                if indices is None:raise RuntimeError('Insufficient KV capacity to restore preempted request')
+                for layer,(key,value) in enumerate(zip(kv['keys'],kv['values'])):
+                    self.token_to_kv_pool.get_key_buffer(layer)[indices.long()]=key.to(indices.device)
+                    self.token_to_kv_pool.get_value_buffer(layer)[indices.long()]=value.to(indices.device)
+                self.tree_cache.entries[req.rid]=ChunkCacheEntry(req.rid,indices)
+                kv_path(req.rid).unlink()
+                emit('baseline_kv_restore',model=self.model_name,rid=req.rid,tokens=kv['count'])
+            elif transport=='cpu-kv' and req.output_ids:
+                emit('baseline_kv_recompute_fallback',model=self.model_name,rid=req.rid,
+                     reason='Request was already retracted with no resident KV at model eviction')
             emit('baseline_request_resumed',model=self.model_name,rid=req.rid,
                  generated_tokens=len(req.output_ids))
 
