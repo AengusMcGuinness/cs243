@@ -5,6 +5,45 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 
+def test_server_cleanup_retires_orphan_worker_and_preserves_unrelated_group():
+    import json
+    import subprocess
+    import pytest
+    if sys.platform!='linux':
+        pytest.skip('The deployed runtime uses Linux process groups')
+    # A separate subreaper process collects the intentionally orphaned worker,
+    # so this regression test itself leaves no zombie or sleeping process.
+    supervisor=r'''
+import ctypes,json,os,signal,subprocess,sys
+from benchmarks.prism.runtime import stop_server_group
+assert ctypes.CDLL(None).prctl(36,1,0,0,0)==0
+worker="""import os,signal,time
+r,w=os.pipe()
+pid=os.fork()
+if pid==0:
+ os.close(r);signal.signal(signal.SIGTERM,signal.SIG_IGN);os.write(w,b'1');os.close(w)
+ time.sleep(60);os._exit(0)
+os.close(w);os.read(r,1);os.close(r);print(pid,flush=True);os._exit(0)
+"""
+parent=subprocess.Popen([sys.executable,'-u','-c',worker],stdout=subprocess.PIPE,text=True,start_new_session=True)
+child=int(parent.stdout.readline());parent.wait(timeout=5)
+other=subprocess.Popen([sys.executable,'-c','import time;time.sleep(60)'],start_new_session=True)
+try:
+ result=stop_server_group(parent)
+ pid,status=os.waitpid(child,0)
+ assert pid==child and os.WIFSIGNALED(status) and os.WTERMSIG(status)==signal.SIGKILL
+ assert other.poll() is None
+ print(json.dumps(result))
+finally:
+ other.terminate();other.wait(timeout=5)
+ parent.stdout.close()
+'''
+    completed=subprocess.run([sys.executable,'-c',supervisor],capture_output=True,text=True,timeout=15)
+    assert completed.returncode==0,completed.stderr
+    result=json.loads(completed.stdout)
+    assert result['parent_returncode_before']==0 and result['sent_kill']
+
+
 def native_tracker(monkeypatch):
     io=types.ModuleType('sglang.srt.managers.io_struct')
     io.FinishReq=io.BatchRunReq=io.BatchRetractDecodeReq=io.GenerateReqInput=NS

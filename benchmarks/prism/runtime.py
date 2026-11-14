@@ -131,13 +131,36 @@ def server(args, out, startup_timeout=600, *, env=None):
                                                      "monitor_epoch_s": start}) + "\n")
         yield process
     finally:
-        if process.poll() is None:
-            os.killpg(process.pid, signal.SIGTERM)
-            try:
-                process.wait(timeout=20)
-            except subprocess.TimeoutExpired:
-                os.killpg(process.pid, signal.SIGKILL)
-                process.wait()
+        cleanup = stop_server_group(process)
+        (out / "process-cleanup.json").write_text(json.dumps(cleanup, indent=2) + "\n")
         stop.set()
         observer.join(timeout=12)
         log.close()
+
+
+def stop_server_group(process):
+    """Retire this context's isolated group even if its parent exited first.
+
+    A successful parent wait does not imply spawned CUDA workers have exited.
+    The server was started with start_new_session=True, so this group is owned
+    by this invocation. Never signal unrelated Python or CUDA processes.
+    """
+    record = {"group": process.pid, "parent_returncode_before": process.poll(),
+              "sent_term": False, "sent_kill": False}
+    try:
+        os.killpg(process.pid, signal.SIGTERM)
+        record["sent_term"] = True
+    except ProcessLookupError:
+        pass
+    try:
+        process.wait(timeout=20)
+    except subprocess.TimeoutExpired:
+        pass
+    try:
+        os.killpg(process.pid, signal.SIGKILL)
+        record["sent_kill"] = True
+    except ProcessLookupError:
+        pass
+    process.wait(timeout=5)
+    record["parent_returncode_after"] = process.returncode
+    return record
