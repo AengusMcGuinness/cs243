@@ -8638,6 +8638,71 @@
     },
     {
       "prism_case": "l4-fig05-slo-tpot-prism-022",
+      "baseline_case": "l4-fig05-slo-tpot-muxserve-port-035",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-022",
+        "baseline": "l4-fig05-slo-tpot-muxserve-port-035"
+      },
+      "reused_trial_pair": false,
+      "baseline": "muxserve-port",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "changed_core_modules": {},
+      "included_in_matched_counts": true,
+      "request_sha256": {
+        "prism": "f5b7d3c554f6e1c226d1f82f979a6203c6ad131ee032bdd026f2970d80cbf971",
+        "baseline": "c515e7f2171c8bb2d11b0e46dbcfff0bde46162918b440bc8f1332266fa11839"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r384-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r507-m5-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r551-m5-c0-pressure0",
+          "r598-m2-c0-pressure0",
+          "r603-m2-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9774436090225563,
+          "difference_percentage_points": -2.2556390977443663,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 279.35404001359063,
+        "prism": 279.5848640738336
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-tpot-prism-022",
       "baseline_case": "l4-fig05-slo-tpot-qlm-port-048",
       "source_cases": {
         "prism": "l4-fig05-slo-tpot-prism-022",
@@ -9506,9 +9571,9 @@
   ],
   "counts_by_baseline": {
     "muxserve-port": {
-      "ttft_attainment_lower": 4,
-      "tpot_attainment_equal": 3,
-      "matched_conditions": 4,
+      "ttft_attainment_lower": 5,
+      "tpot_attainment_equal": 4,
+      "matched_conditions": 5,
       "tpot_attainment_lower": 1
     },
     "qlm-port": {
