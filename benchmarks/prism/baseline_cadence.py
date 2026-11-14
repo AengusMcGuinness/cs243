@@ -17,9 +17,8 @@ def run_full(output,profile):
     (out/'protocol.json').write_text(json.dumps(protocol,indent=2)+'\n')
     for mode in protocol['methods']:
         target=out/(mode+'-s1-interval1')
-        if (target/'summary.json').exists():
-            continue
-        run_case(mode,target,profile,600,preempt=mode=='qlm-port',controller_interval_s=1)
+        if not (target/'summary.json').exists():
+            run_case(mode,target,profile,600,preempt=mode=='qlm-port',controller_interval_s=1)
         if mode=='qlm-port':
             from benchmarks.prism.adapted_report import read_case
             audited=read_case(target)

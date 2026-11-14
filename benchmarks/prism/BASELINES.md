@@ -167,4 +167,9 @@ invalidated. The port now filters already-completed native batch members before
 retraction and preserves restored requests evicted again while still waiting.
 The common runtime rejects serving-process death, so connection failures after
 a crash cannot become a valid SLO comparison. A new forced CPU-KV probe passed
-exact reference/resume parity; the full-trace validation is running.
+exact reference/resume parity. The repaired full trace completed 678/678 with
+166 CPU-KV offload/restore pairs. Its native-clock audit passed and observed one
+resumed final-token completion and one finished-batch filtering event. Both
+scale-1 attainments remained zero; mean TTFT was 4.713 s and mean TPOT 38.920 ms.
+The missing offline audit dependency was installed before Figure 5 resumed;
+completed summaries are audited again on resume rather than bypassing the gate.

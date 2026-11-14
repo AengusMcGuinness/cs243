@@ -43,7 +43,10 @@ timeout; both scale-1 attainments remained zero. QLM completed 676/678, with two
 after penultimate-token eviction. Those attempts are preserved in
 [the pre-repair record](results/full-baseline-before-final-token-repair.json);
 a later attempt exposed a fatal eviction error and was invalidated. The repaired
-full replay must pass before final comparisons.
+full replay completed **678/678**, passed all native token-timing audits, and
+exercised an actual resumed final-token completion. It retained zero TTFT and
+TPOT attainment at the original scale-1 targets. The [repair result](results/full-qlm-eviction-repaired.json)
+records 166 CPU-KV offload/restore pairs and the measured latency.
 The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
 retain the earlier results and cancellation audit. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
@@ -182,9 +185,12 @@ failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
 All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. The 65-case Figure 5
-grid is restarting after timing and eviction-lifecycle repairs; the initial attempts
+grid is running after timing and eviction-lifecycle repairs; the initial attempts
 remain archived. Its 65 plotted settings use 55 distinct trials, with ten exactly
-identical panel settings explicitly sharing a measurement. No idle eviction
+identical panel settings explicitly sharing a measurement. A historical idle
+256 MiB CUDA context was removed before the first repaired Figure 5 request;
+the earlier mechanism/full-baseline trials retained it. See the
+[cleanup record](results/orphan-context-cleanup.json). No idle eviction
 occurred in the primary Figure 15 idle sweep, so its descriptive points do not
 establish the paper's idle-threshold tradeoff. A separate constrained correctness
 probe is queued only after the main grid and within the existing deadline.
@@ -197,7 +203,7 @@ comparisons. Arrival gaps and token lengths are preserved within each window.
 | Figures | Available adaptation / limitation |
 |---|---|
 | 1 | Bundled-trace activity diagnostic; original Novita trace unavailable |
-| 2 | Full controlled static/QLM timelines; one-second QLM diagnostic is available, with two timing failures explicitly retained before its final-token repair |
+| 2 | Full controlled static/QLM timelines; repaired one-second QLM completed 678/678 with complete native token clocks; rejected attempts retained separately |
 | 3–4 | Editable architecture and memory-ballooning redraws |
 | 5 | Five methods, independent SLO/rate/GPU sweeps; one bundled trace and eight models, not both private traces or the 18-model supply experiment |
 | 6 | Two 3B models, synthetic phase shift, common KV/throughput normalization |

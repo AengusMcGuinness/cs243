@@ -376,3 +376,19 @@ def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
     spec['capacity_bytes']=2000;path.write_text(json.dumps(spec))
     with pytest.raises(ValueError,match='memory/model geometry'):
         comparisons(cases)
+
+
+def test_resumed_full_baseline_still_runs_audit(tmp_path, monkeypatch):
+    from benchmarks.prism import baseline_cadence, adapted_report
+    for mode in ('serverless-port', 'qlm-port'):
+        target = tmp_path / (mode + '-s1-interval1')
+        target.mkdir()
+        (target / 'summary.json').write_text('{}')
+    def reject_rerun(*args, **kwargs):
+        raise AssertionError('Completed GPU replay must not repeat')
+    def reject_bad_evidence(path):
+        raise ValueError('Serving process died before benchmark cleanup')
+    monkeypatch.setattr(baseline_cadence, 'run_case', reject_rerun)
+    monkeypatch.setattr(adapted_report, 'read_case', reject_bad_evidence)
+    with pytest.raises(ValueError, match='Serving process died'):
+        baseline_cadence.run_full(tmp_path, tmp_path / 'profile.json')

@@ -1,0 +1,176 @@
+{
+  "archive": "preemption-eviction-repair-evidence.tar.gz",
+  "archive_sha256": "4a4f0b00590fb305c99f3f6c8eaaa406cb438373e96889520435badb5168ffb0",
+  "archive_bytes": 58597,
+  "files": {
+    "auxiliary.jsonl": {
+      "bytes": 1200,
+      "sha256": "2f97f0237e5c98b77c1a43048f1ebb45779c133cc0a1d69c7b964e27cda92e23"
+    },
+    "auxiliary.replay.json": {
+      "bytes": 780,
+      "sha256": "e11056fc2b3fd13ae941430dd3e2f90ec2dbad9ca4fca43bffec9de96b7a6d12"
+    },
+    "controlled-spec.json": {
+      "bytes": 6538,
+      "sha256": "790d79348a95ee861e7248869a84a554b49ad7a6f83326e2684ce9f64849b7d4"
+    },
+    "events.jsonl": {
+      "bytes": 374931,
+      "sha256": "4d787629bd26a7ced91ca07a9dce331bf4081ba6cd4e016e1ca3863ade5f51d2"
+    },
+    "harness-sha256.json": {
+      "bytes": 3927,
+      "sha256": "6540892121afa8054acfc3dd3374b1c669885629cbf20e390fbf15aa8b6546a8"
+    },
+    "memory.jsonl": {
+      "bytes": 56718,
+      "sha256": "70f2823fbd7b5d85b7a000f261cc1c23af40b84e46c6f3c22625c0f4df524c58"
+    },
+    "models.json": {
+      "bytes": 510,
+      "sha256": "83e0f969e3da012cdada36a9dbcb503fa8b3f4a06aa03ab4f8d74ce8dabf1481"
+    },
+    "preempted.jsonl": {
+      "bytes": 27137,
+      "sha256": "9741cebcef3389d2aec92e99cc85cf654093d5b9250f17a6f71f039443fd766a"
+    },
+    "preempted.replay.json": {
+      "bytes": 780,
+      "sha256": "1fa7bed31754426c06dee394c9d7d424a79743c8e4c9b2d27474fac7926ed182"
+    },
+    "process-cleanup.json": {
+      "bytes": 134,
+      "sha256": "4d76b2b0dfa902fcb9af00b507c61d77fd3c8fedc7019027f53bf8be7ec62438"
+    },
+    "reference.jsonl": {
+      "bytes": 27171,
+      "sha256": "91e03911caa49c5c5ebf9fcd999c88830058c7f6a48338c52a1c2c7cda3fca84"
+    },
+    "reference.replay.json": {
+      "bytes": 779,
+      "sha256": "d286cc40bdc06a45253bf00d08cecded48cc35709512a6547debef77301019ed"
+    },
+    "runtime-env.json": {
+      "bytes": 579,
+      "sha256": "3fd1dab2d6d329fa6a45eff47d83b97a770bbf747e0f266cc1da8b765c63c91a"
+    },
+    "server-command.json": {
+      "bytes": 741,
+      "sha256": "3748bc78ac4d8e9252fe05e89c26479c8a38ff871d9a800592e44e560aa4bcf6"
+    },
+    "server.log": {
+      "bytes": 37412,
+      "sha256": "1c06be52cc6756ea82177e6a71cf8141b574d853e5cc4c230b627de61fc969ab"
+    },
+    "startup.json": {
+      "bytes": 70,
+      "sha256": "f0cf5d94d43776473b97488c292cd95c6e9314390249d0bb4f77d97cc667cbc9"
+    },
+    "validation.json": {
+      "bytes": 1142,
+      "sha256": "3f279b8cf806556b73580e6133b072af6608abfc1734d81bcde21f347f17db3b"
+    }
+  },
+  "source_checkpoint": "runs/prism-20261112/20261114T092952Z.tar.gz",
+  "validation": {
+    "passed": true,
+    "transport": "cpu-kv",
+    "offloaded": [
+      {
+        "kind": "baseline_kv_offload",
+        "monotonic_s": 28386.468030316,
+        "wall_s": 1794647615.7364268,
+        "pid": 159267,
+        "model": "model_1",
+        "rid": "preempted",
+        "tokens": 131,
+        "bytes": 3756032,
+        "storage": "host tmpfs"
+      }
+    ],
+    "restored": [
+      {
+        "kind": "baseline_kv_restore",
+        "monotonic_s": 28389.914138994,
+        "wall_s": 1794647619.1825354,
+        "pid": 159266,
+        "model": "model_1",
+        "rid": "preempted",
+        "tokens": 131
+      }
+    ],
+    "successful": 3,
+    "evicted": [
+      {
+        "kind": "baseline_request_evicted",
+        "monotonic_s": 28386.49871203,
+        "wall_s": 1794647615.7671084,
+        "pid": 159267,
+        "model": "model_1",
+        "rid": "preempted",
+        "generated_tokens": 4,
+        "method": "cpu-kv"
+      }
+    ],
+    "resumed": [
+      {
+        "kind": "baseline_request_resumed",
+        "monotonic_s": 28389.914210036,
+        "wall_s": 1794647619.182606,
+        "pid": 159266,
+        "model": "model_1",
+        "rid": "preempted",
+        "generated_tokens": 4
+      }
+    ],
+    "output_parity": true
+  },
+  "requests": {
+    "reference": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 1024,
+      "output_sha256": "d14109c99c73d0eb04951ada2d01f37e1c6596199823fbd89868b3fe165b1fee",
+      "server_timing": {
+        "arrival_timestamp": 1794647597.57006,
+        "finish_timestamp": 1794647614.5764983,
+        "out_queue_timestamp": 1794647597.579809,
+        "prefill_finish_timestamp": 1794647597.6312935
+      },
+      "ttft_s": 0.06880996000109008,
+      "tpot_s": 0.016564227502250485,
+      "e2e_s": 17.046777451003436
+    },
+    "preempted": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 1024,
+      "output_sha256": "d14109c99c73d0eb04951ada2d01f37e1c6596199823fbd89868b3fe165b1fee",
+      "server_timing": {
+        "arrival_timestamp": 1794647615.6142712,
+        "finish_timestamp": 1794647636.5518656,
+        "out_queue_timestamp": 1794647619.1841292,
+        "prefill_finish_timestamp": 1794647615.6769807
+      },
+      "ttft_s": 0.06655865699940477,
+      "tpot_s": 0.020405557032088264,
+      "e2e_s": 20.97342743199988
+    },
+    "auxiliary": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 16,
+      "output_sha256": "f6d6613029f4ca7f4d3d369e9e016942ff8acfcd8d44682cfa1ce20f6a94533d",
+      "server_timing": {
+        "arrival_timestamp": 1794647617.499176,
+        "finish_timestamp": 1794647618.2539873,
+        "out_queue_timestamp": 1794647617.5086577,
+        "prefill_finish_timestamp": 1794647618.0731614
+      },
+      "ttft_s": 0.5783225110026251,
+      "tpot_s": 0.012055063247680664,
+      "e2e_s": 0.785383960002946
+    }
+  }
+}

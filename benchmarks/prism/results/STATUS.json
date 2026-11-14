@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T06:23:00Z",
+  "updated_utc": "2026-11-14T09:28:06Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -27,23 +27,22 @@
     "scope": "Conservative compute cutoff; not an account-wide hard billing cap"
   },
   "current_execution": {
-    "active_unit": "prism-remaining-campaign-v5.service",
-    "stage": "Resumed after Figure 6 startup capacity repair; fresh GPU recovery gate first",
+    "active_unit": "prism-verified-grid-v8.service",
+    "stage": "Repaired full QLM passed; Figure 5 grid running",
     "next": [
-      "admission GPU recovery probe",
-      "remaining Figures 6/8/14",
-      "full MuxServe and QLM retries",
-      "Figures 7/15",
-      "Figure 5",
-      "optional diagnostics before noon UTC"
+      "Figure 5: 55 independent trials supporting 65 plotted settings",
+      "optional diagnostics only if time remains before noon UTC"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
-    "next_phase_repair": "Admission is capped by native physical reserve and the allocator-enforced logical budget; source activates at next prepare_runtime boundary.",
+    "next_phase_repair": "Native eviction lifecycle and final-token timestamp fixes GPU-validated; no SLO recalibration",
     "replaced_units_stopped": [
       "prism-next-campaign-v4.service",
       "prism-retry-baselines-v2.service",
-      "prism-mechanism-sensitivity-v2.service"
+      "prism-mechanism-sensitivity-v2.service",
+      "prism-remaining-campaign-v5.service",
+      "prism-final-grid-v6.service",
+      "prism-verified-grid-v7.service"
     ]
   },
   "completed": {
@@ -116,9 +115,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 17,
-      "historical_invalid_or_interrupted_attempts": 2,
-      "observed_utc": "2026-11-14T06:22:54Z"
+      "cases": 42,
+      "planned_unique_trials": 97,
+      "planned_plot_settings": 107,
+      "shared_figure5_settings": 10,
+      "observed_utc": "2026-11-14T09:28:06Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -128,13 +129,22 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 16,
+      "cases": 42,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T06:05:15Z"
+      "checkpoint_utc": "2026-11-14T08:58:21Z"
+    },
+    "qlm_full_repaired": {
+      "requests": 678,
+      "successful": 678,
+      "controller_interval_s": 1,
+      "ttft_attainment": 0,
+      "tpot_attainment": 0,
+      "report": "full-qlm-eviction-repaired.json",
+      "cpu_kv_offload_restore_pairs": 166
     }
   },
   "cpu_tests": {
-    "passed": 68,
+    "passed": 84,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"
@@ -176,11 +186,7 @@
       "Controlled-profile fixed SLOs"
     ],
     "gpu_sweeps_pending": [
-      2,
-      5,
-      6,
-      7,
-      15
+      5
     ],
     "blocked_original_inputs_or_scale": [
       9,
@@ -190,9 +196,16 @@
     "measured_activation": [
       10
     ],
-    "measured_partial_sweeps": [
+    "measured_partial_sweeps": [],
+    "completed_gpu_sweeps": [
+      6,
+      7,
       8,
-      14
+      14,
+      15
+    ],
+    "measured_baseline_timelines": [
+      2
     ]
   },
   "validation_limits": [
