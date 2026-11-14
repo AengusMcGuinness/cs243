@@ -81,3 +81,14 @@ def dataclass_limits(case):
     assert case.local_dispatch_policy == 'accepted_set'
     assert case.slo_scale == 1
     return {'max_running_requests': case.max_running_requests, 'max_inflight': case.max_inflight}
+
+
+def test_common_runtime_reserve_override_keeps_native_limit_and_logical_budget(monkeypatch):
+    from benchmarks.prism.configure import command
+    monkeypatch.setenv('PRISM_BENCH_MEM_FRACTION_STATIC', '0.86')
+    for mode in ('static', 'elastic', 'local', 'prism'):
+        args = command('models.json', 2, mode, max_running_requests=None)
+        assert args[args.index('--mem-fraction-static') + 1] == '0.86'
+        assert args[args.index('--max-mem-usage') + 1] == '19.0'
+        assert '--max-running-requests' not in args
+    assert qwen_rerun.protocol()['logical_weights_plus_kv_gib_per_gpu'] == 16

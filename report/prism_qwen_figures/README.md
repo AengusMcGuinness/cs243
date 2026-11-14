@@ -1,12 +1,14 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 1/5 original-SLO comparisons and 1/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 0/5 original-SLO comparisons and 0/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
 Models: 3× Qwen2.5-1.5B, 1× Qwen2.5-0.5B, 4× SmolLM2-135M, all BF16. The common logical budget is 16 GiB per GPU, including real weight ballast. Per-slot arrival scaling targets a conditional analytic KVPR identity; it does not prove matching observed KVPR, concurrency, or compute/memory bottlenecks. Two-model mechanism probes use Qwen0.5B.
 
 Original absolute SLOs are from the pinned public artifact. The paper-v3 per-model table is unavailable. No L4 calibration is used. Later sweep factors are predeclared; all methods receive the same workload and resource limits within each matched comparison.
+
+The current attempt uses runtime memory fraction 0.86 for every method (2.128 GiB reserved at the explicit 19 GiB native setting). The logical weights-plus-KV budget remains 16 GiB. The initial 0.85 attempt stalled during static initialization and is preserved separately; its QLM measurement is not mixed into these comparisons.
 
 ## Original SLOs
 
@@ -15,7 +17,7 @@ Original absolute SLOs are from the pinned public artifact. The paper-v3 per-mod
 | S-Partition adaptation | Not yet measured | — | — | — | — |
 | Prism policy adaptation | Not yet measured | — | — | — | — |
 | MuxServe port | Not yet measured | — | — | — | — |
-| QLM port | 674/678 | 0.00% | 0.00% | 5016.72 ms | 28.88 ms |
+| QLM port | Not yet measured | — | — | — | — |
 | ServerlessLLM port | Not yet measured | — | — | — | — |
 
 Failures remain in attainment denominators; latency means include successful requests only.

@@ -42,7 +42,7 @@ def preserve(root, bucket, client):
             if (root / relative).exists():
                 tar.add(root / relative, arcname=relative)
     digest = hashlib.sha256(path.read_bytes()).hexdigest()
-    key = f'runs/prism-qwen-20261114/final/campaign-metadata-{digest}.tar.gz'
+    key = f'runs/prism-qwen-20261114-reserve86/final/campaign-metadata-{digest}.tar.gz'
     client.upload_file(str(path), bucket, key, ExtraArgs={'Metadata': {'sha256': digest}})
     remote = client.head_object(Bucket=bucket, Key=key)
     if remote['ContentLength'] != path.stat().st_size or remote['Metadata'].get('sha256') != digest:

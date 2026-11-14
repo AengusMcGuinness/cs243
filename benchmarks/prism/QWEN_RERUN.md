@@ -1,9 +1,18 @@
 # Fresh Qwen campaign, November 14
 
 Branch: `prism-qwen-benchmarks`. This campaign preserves the earlier measurements
-and writes fresh evidence under `results/qwen-rerun-20261114` on the retained
+and writes current GPU evidence under `results/qwen-rerun-20261114-reserve86` on the retained
 four-L4 host. The fixed stop deadline remains **2026-11-15 01:53:51 UTC**; polling
 time is not added to the authorized window. No additional EC2 instance is used.
+
+The first attempt used runtime memory fraction 0.85. Its QLM trial completed,
+but static initialization stalled while preserving a 2.28 GiB runtime reserve:
+4.50 GiB was free and the pending fixed KV pool needed 2.26 GiB. The replacement
+attempt uses 0.86 for **all** methods, reducing that reserve to 2.128 GiB. The
+explicit native setting remains 19 GiB and the logical weights-plus-KV budget
+remains 16 GiB. Models, arrivals and SLOs are unchanged. All method comparisons
+restart under this common setting. The first QLM result and stalled attempt
+remain historical evidence, separately from the replacement comparisons.
 
 The paper was reread at arXiv:2505.04021v3, especially Algorithms 1/2, sections
 7.1–7.5 and Appendix A. The public PRISM repository remains pinned at
@@ -79,12 +88,12 @@ production setting on this host. Those gaps must remain visible in the report.
 Run inside the prepared container after the fresh architecture preflight:
 
 ```bash
-python3 -m benchmarks.prism.qwen_rerun profile --out results/qwen-rerun-20261114 \
+python3 -m benchmarks.prism.qwen_rerun profile --out results/qwen-rerun-20261114-reserve86 \
   --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
-python3 -m benchmarks.prism.qwen_rerun run --stage original --out results/qwen-rerun-20261114 \
+python3 -m benchmarks.prism.qwen_rerun run --stage original --out results/qwen-rerun-20261114-reserve86 \
   --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
-python3 -m benchmarks.prism.qwen_rerun activation --out results/qwen-rerun-20261114 \
+python3 -m benchmarks.prism.qwen_rerun activation --out results/qwen-rerun-20261114-reserve86 \
   --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
-python3 -m benchmarks.prism.qwen_rerun run --out results/qwen-rerun-20261114 \
+python3 -m benchmarks.prism.qwen_rerun run --out results/qwen-rerun-20261114-reserve86 \
   --deadline-utc 2026-11-15T01:53:51Z --checkpoint-bucket cs243-hybrid-060795944533-us-east-1
 ```

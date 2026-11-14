@@ -13,7 +13,7 @@ import time
 from pathlib import Path
 
 BRANCH = 'prism-qwen-benchmarks'
-PREFIX = 'runs/prism-qwen-20261114/'
+PREFIX = 'runs/prism-qwen-20261114-reserve86/'
 PUBLIC = Path('benchmarks/prism/results/qwen-rerun-20261114')
 FIGURES = Path('report/prism_qwen_figures')
 
@@ -55,6 +55,8 @@ def sync(client, bucket, root):
     archives.mkdir(exist_ok=True)
     manifest = root / 'download-manifest.json'
     old = json.loads(manifest.read_text()) if manifest.exists() else []
+    if not manifest.exists():
+        manifest.write_text('[]\n')
     known = {r['key']: r for r in old}
     added = []
     for page in client.get_paginator('list_objects_v2').paginate(Bucket=bucket, Prefix=PREFIX):
@@ -115,7 +117,7 @@ def main():
     p.add_argument('--commit', action='store_true')
     p.add_argument('--once', action='store_true')
     a = p.parse_args()
-    root = a.repo / 'benchmarks/prism/results/aws-qwen-20261114'
+    root = a.repo / 'benchmarks/prism/results/aws-qwen-20261114-reserve86'
     client = boto3.Session(profile_name=a.profile).client('s3', region_name='us-east-1', config=Config(
         connect_timeout=10, read_timeout=60, retries={'mode': 'standard', 'total_max_attempts': 3}))
     deadline = datetime.datetime(2026, 11, 15, 2, 8, 51, tzinfo=datetime.timezone.utc).timestamp()

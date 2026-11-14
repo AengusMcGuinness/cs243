@@ -1,0 +1,26 @@
+{
+  "instance_id": "i-02f10a79e2c03b002",
+  "region": "us-west-2",
+  "instance_type": "g6.12xlarge",
+  "remote_root": "/opt/prism-bench",
+  "container": "prism-runtime",
+  "campaign_service": "prism-qwen-campaign.service",
+  "finalizer_service": "prism-qwen-finalize.service",
+  "local_publisher": "prism-qwen-results.service",
+  "result_prefix": "s3://cs243-hybrid-060795944533-us-east-1/runs/prism-qwen-20261114/",
+  "local_raw_evidence": "benchmarks/prism/results/aws-qwen-20261114",
+  "local_report": "report/prism_qwen_figures",
+  "budget_deadline_utc": "2026-11-15T01:53:51Z",
+  "budget_controls": [
+    "AWS Scheduler cs243-prism-resume-20261114/stop-retained-host",
+    "Host prism-budget-stop.timer"
+  ],
+  "new_instance_launches_allowed": false,
+  "budget_extension_allowed": false,
+  "runtime_base_commit": "c140f0f",
+  "four_gpu_activation_amendment_sha256": "0401638be4b674bf3ef62367943b572cee0a4bbcc3b96d6e2df2add57450a5c1",
+  "gpu_driver_settings_changed_by_amendment": false,
+  "checkpoints_and_report_pushes": "Automatic; local publisher requires workstation running and branch unchanged",
+  "automatic_agent_wakeup": false,
+  "automatic_code_repair": false
+}

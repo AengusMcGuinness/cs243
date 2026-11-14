@@ -9,6 +9,7 @@ import datetime
 import hashlib
 import json
 import math
+import os
 import random
 import tarfile
 import time
@@ -27,6 +28,7 @@ from benchmarks.prism.workload import ROOT, freeze
 
 METHODS = ('static', 'prism', *BASELINES)
 CLIENT_LIMIT = 8192
+CHECKPOINT_PREFIX = 'runs/prism-qwen-20261114-reserve86/'
 
 
 def mechanism_model(native=False):
@@ -76,6 +78,8 @@ def protocol():
             'paper': 'arXiv:2505.04021v3, reread sections 5-7 and Appendix A on 2026-11-14',
             'model_mapping': design, 'mechanism_model': mechanism_model(),
             'max_running_requests': None, 'max_inflight': CLIENT_LIMIT,
+            'runtime_memory_fraction': .86, 'runtime_reserve_gib_at_19_gib': 2.128,
+            'attempt': 'reserve86', 'logical_weights_plus_kv_gib_per_gpu': 16,
             'local_dispatch_policy': 'accepted_set', 'original_slos_first': True,
             'activation': {'visible_gpus': 4, 'repeats': 5, 'architectures': 3,
                            'topology': 'Four L4s connected over PCIe; no H100 NVLink equivalence'},
@@ -141,7 +145,7 @@ def archive_case(case_path, root, bucket=None):
         from boto3.s3.transfer import TransferConfig
         client = boto3.client('s3', region_name='us-east-1', config=Config(
             connect_timeout=10, read_timeout=60, retries={'mode': 'standard', 'total_max_attempts': 3}))
-        key = f'runs/prism-qwen-20261114/cases/{case_path.name}-{digest}.tar.gz'
+        key = f'{CHECKPOINT_PREFIX}cases/{case_path.name}-{digest}.tar.gz'
         client.upload_file(str(path), bucket, key,
                            ExtraArgs={'Metadata': {'sha256': digest}},
                            Config=TransferConfig(max_concurrency=2))
@@ -174,6 +178,7 @@ def main():
     deadline = datetime.datetime.fromisoformat(args.deadline_utc.replace('Z', '+00:00')).timestamp()
     if time.time() + 900 > deadline:
         raise RuntimeError('Insufficient time before the budget stop')
+    os.environ['PRISM_BENCH_MEM_FRACTION_STATIC'] = '0.86'
     prepare_runtime(ROOT / 'prism', controlled=True)
     if args.action == 'activation':
         from benchmarks.prism.activation import run as activation

@@ -53,7 +53,7 @@ def build(root, output, pdf=False):
     output.mkdir(parents=True, exist_ok=True)
     # Only this explicit fresh evidence root is consumed; earlier trial trees
     # cannot silently supply missing points.
-    subprocess.run([sys.executable, '-m', 'benchmarks.prism.adapted_report', str(root),
+    subprocess.run([sys.executable, '-m', 'benchmarks.prism.adapted_report', str(root / 'cases'), str(root / 'activation'),
                     '--out', str(output)], check=True)
     audit = json.loads((output / 'l4-diagnostic-audit.json').read_text())
     declared = protocol()
@@ -84,6 +84,10 @@ def build(root, output, pdf=False):
              'Original absolute SLOs are from the pinned public artifact. The paper-v3 per-model table is unavailable. '
              'No L4 calibration is used. Later sweep factors are predeclared; all methods receive the same workload '
              'and resource limits within each matched comparison.', '',
+             'The current attempt uses runtime memory fraction 0.86 for every method (2.128 GiB reserved at '
+             'the explicit 19 GiB native setting). The logical weights-plus-KV budget remains 16 GiB. '
+             'The initial 0.85 attempt stalled during static initialization and is preserved separately; '
+             'its QLM measurement is not mixed into these comparisons.', '',
              '## Original SLOs', '',
              '| Method | Completed / offered | TTFT attainment | TPOT attainment | Mean TTFT | Mean TPOT |',
              '|---|---:|---:|---:|---:|---:|']

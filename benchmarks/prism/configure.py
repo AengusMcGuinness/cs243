@@ -2,6 +2,8 @@
 
 import argparse
 import json
+import math
+import os
 import shlex
 from pathlib import Path
 
@@ -54,11 +56,14 @@ def configuration(models, gpus, mode, usable_gib=19.0, context=4096, *, all_resi
 def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, global_scheduler=None, workers_per_gpu=4, max_running_requests=128):
     if max_running_requests is not None and max_running_requests < 1:
         raise ValueError('max_running_requests must be positive or None for the native default')
+    memory_fraction = float(os.environ.get('PRISM_BENCH_MEM_FRACTION_STATIC', '0.85'))
+    if not math.isfinite(memory_fraction) or not 0 < memory_fraction < 1:
+        raise ValueError('Runtime memory fraction must lie strictly between zero and one')
     args = ["python3", "-m", "sglang.launch_multi_model_server", "--model-config-file", str(config),
             "--host", "127.0.0.1", "--port", str(port), "--num-gpus", str(gpus),
             "--dtype", "bfloat16", "--context-length", str(context), "--random-seed", "243",
             "--disable-cuda-graph", "--disable-radix-cache", "--enable-cpu-share-memory",
-            "--mem-fraction-static", "0.85", "--max-mem-usage", str(usable_gib),
+            "--mem-fraction-static", str(memory_fraction), "--max-mem-usage", str(usable_gib),
             "--chunked-prefill-size", "1024"]
     if max_running_requests is not None:
         args += ["--max-running-requests", str(max_running_requests)]
