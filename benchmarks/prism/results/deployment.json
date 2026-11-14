@@ -1,0 +1,65 @@
+{
+  "status": "ready_for_first_GPU_validation",
+  "bundle_verified": true,
+  "bootstrap_sha256": "caf0152f23aebd3c285f628fe5ff48a78b7ca73bf47921a02a9d3811912f4d5b",
+  "instance_type": "g6.12xlarge",
+  "spot_cap_usd_per_hour": "2.50",
+  "max_lifetime_hours": 4,
+  "regions": {
+    "us-east-1": {
+      "ami": "ami-020971c2de8d4cbca",
+      "security_group": "sg-0d13c6d5102af3e5f",
+      "subnets": {
+        "us-east-1a": "subnet-0a06a9a9aa26b761b",
+        "us-east-1b": "subnet-0cfcc7679a5285f4f",
+        "us-east-1c": "subnet-04945f9cd43ac4aa2",
+        "us-east-1d": "subnet-0b83996d1ce8f1543",
+        "us-east-1f": "subnet-0fb8d29fae1c16bb4"
+      }
+    },
+    "us-east-2": {
+      "ami": "ami-0135b5e23ab64980e",
+      "security_group": "sg-048aca23afee7a07f",
+      "subnets": {
+        "us-east-2a": "subnet-00ee910d4686efbe6",
+        "us-east-2b": "subnet-0120d9575b9c2ca73",
+        "us-east-2c": "subnet-01685de833820efb1"
+      }
+    },
+    "us-west-2": {
+      "ami": "ami-0eb5f50ddd0e410f4",
+      "security_group": "sg-012f138bcdd7b50c9",
+      "subnets": {
+        "us-west-2a": "subnet-0d7e5a35d8ce4748d",
+        "us-west-2b": "subnet-0464a8505b259a671",
+        "us-west-2c": "subnet-0a001e0c935bb8792",
+        "us-west-2d": "subnet-09c8a96cf6f5b8633"
+      }
+    }
+  },
+  "network": "SSM-only dedicated groups, no inbound rules; default public subnets",
+  "source_of_ids": "AWS DescribeImages/DescribeSubnets/DescribeInstanceTypeOfferings and CreateSecurityGroup, 2026-11-12",
+  "quota_policy": "recheck applied quota, price, existing instances and Spot requests before each attempt",
+  "pipeline": "benchmarks/prism/job_pipeline.sh",
+  "pipeline_gpu_validated": false,
+  "bundle": {
+    "sha256": "fbd606c94730f30d4f0b529cb4b11198b1a2b21c6366497c5d3920f5a9ebae33",
+    "local_path": "/tmp/prism-docker-fix-20261113/harness.tar.gz",
+    "files": 45,
+    "bucket": "cs243-hybrid-060795944533-us-east-1",
+    "key": "artifacts/prism/harness-fbd606c94730f30d4f0b529cb4b11198b1a2b21c6366497c5d3920f5a9ebae33.tar.gz"
+  },
+  "on_demand_authorization": {
+    "region": "us-west-2",
+    "hourly_usd": "4.6016",
+    "max_lifetime_hours": 4,
+    "max_successful_allocations": 1,
+    "source": "Explicit user approval in this chat on 2026-11-13",
+    "plan": "benchmarks/prism/results/on-demand-launch-plan.json"
+  },
+  "bootstrap_fix": {
+    "reason": "Reuse DLAMI Docker CE; avoid docker.io/containerd conflict",
+    "verified_locally": true,
+    "gpu_boot_validated": false
+  }
+}

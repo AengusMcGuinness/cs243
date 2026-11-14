@@ -1,0 +1,153 @@
+{
+  "instance_id": "i-02f10a79e2c03b002",
+  "region": "us-west-2",
+  "availability_zone": "us-west-2b",
+  "launch_time_utc": "2026-11-14T01:20:13Z",
+  "manual_setup_started_utc": "2026-11-14T01:38:40Z",
+  "status": "Primary complete; interrupted pressure replay preserved, full controlled campaign resuming",
+  "gpu_count": 4,
+  "gpu_model": "NVIDIA L4",
+  "gpu_memory_mib_each": 23034,
+  "driver_version": "595.112.07",
+  "automatic_shutdown": true,
+  "userdata_present": false,
+  "slo_policy": "Original reference SLOs first, no recalibration",
+  "setup_command_id": "78cebc3a-b9c5-42bd-b14f-eb85cd4c0bb9",
+  "setup_service": "prism-manual-setup",
+  "setup_script": "benchmarks/prism/results/manual-setup-20261113.sh",
+  "bundle_sha256": "fbd606c94730f30d4f0b529cb4b11198b1a2b21c6366497c5d3920f5a9ebae33",
+  "setup_progress": "Complete: weights, native allocator build, import checks",
+  "setup_completed_utc": "2026-11-14T01:47:08Z",
+  "setup_exit_code": 0,
+  "torch_version": "2.4.0+cu121",
+  "gpu_import_count": 4,
+  "experiment_command_id": "805fecf6-a2a4-419e-9886-2a6bce515090",
+  "experiment_service": "prism-pressure-resume",
+  "runtime_fixes": [
+    "Added benchmarks/__init__.py to prevent installed-package shadowing",
+    "Corrected paper adapter target to pinned BaseModelRunner; 15 regression tests pass",
+    "Handle inactive worker with no token_to_kv_pool in deactivation hook; both states regression-tested",
+    "Local scheduler accepts empty optional placement list for non-worker-pool mode; residency still comes from engine metadata",
+    "Controlled deactivation releases budget/context once only",
+    "Warmup marker propagated into token telemetry; does not change request scheduling",
+    "Controlled queue handles internal startup warmups without prompt-length metadata; tested on real native queue"
+  ],
+  "last_checked_utc": "2026-11-14T03:29:49.818773+00:00",
+  "smoke": {
+    "static_successful": 26,
+    "elastic_successful": 26,
+    "total_each": 26,
+    "exact_loaded_output_mismatches": 2,
+    "serial_architectures_passed": [
+      "1B",
+      "3B"
+    ],
+    "repeated_static_mismatches": 2,
+    "interpretation": "Batching-related numerical variability observed even without allocator change; serial diagnostic limited to two affected prompts per architecture"
+  },
+  "additional_source_backup": "Kept on host under /opt/prism-bench/provenance; automatic approval review blocked additional S3 payload",
+  "original_slo_completed": [
+    {
+      "case": "original-prism-s1-r0",
+      "offered": 753,
+      "successful": 753,
+      "failed": 0,
+      "ttft_attainment": 0.12217795484727756,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "mean_ttft_s": 0.1434693139670182,
+      "mean_tpot_s": 0.039172330214662494,
+      "generated_tokens": 202514,
+      "wall_duration_s": 619.2537365509997
+    },
+    {
+      "case": "original-static-s1-r0",
+      "offered": 753,
+      "successful": 753,
+      "failed": 0,
+      "ttft_attainment": 0.20451527224435592,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "mean_ttft_s": 0.17291917022860895,
+      "mean_tpot_s": 0.04252310393582921,
+      "generated_tokens": 202514,
+      "wall_duration_s": 619.5305104650001
+    },
+    {
+      "case": "original-elastic-s1-r0",
+      "offered": 753,
+      "successful": 753,
+      "failed": 0,
+      "ttft_attainment": 0.2098273572377158,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "mean_ttft_s": 0.08048909416623452,
+      "mean_tpot_s": 0.04320384179550058,
+      "generated_tokens": 202514,
+      "wall_duration_s": 619.8525225559997
+    },
+    {
+      "case": "original-local-s1-r0",
+      "offered": 753,
+      "successful": 753,
+      "failed": 0,
+      "ttft_attainment": 0.11952191235059761,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "mean_ttft_s": 0.08687856569104477,
+      "mean_tpot_s": 0.04323218621388301,
+      "generated_tokens": 202514,
+      "wall_duration_s": 619.8884696220002
+    }
+  ],
+  "isolated_tpot_ms": {
+    "3B_static": [
+      27.62,
+      27.69
+    ],
+    "3B_elastic": [
+      27.8,
+      27.85
+    ],
+    "1B_static": [
+      11.42,
+      11.43
+    ],
+    "1B_elastic": [
+      11.52,
+      11.53
+    ]
+  },
+  "local_evidence": "benchmarks/prism/results/aws-original-complete/results",
+  "memory_diagnostic": "report/prism_figures/l4-smoke-memory.png",
+  "pressure_phase": {
+    "status": "Restarted unchanged full replay after user clarified keep host; earlier partial replay retained",
+    "host_entrypoint": "benchmarks/prism/run_pressure.sh",
+    "models": "3 Qwen2.5-1.5B + 1 Qwen2.5-0.5B + 4 SmolLM2-135M BF16",
+    "slo_scale": 1,
+    "pending_runtime_deployment": [],
+    "started_utc": "2026-11-14T03:05:17Z",
+    "preflight_successful_requests": 72,
+    "architecture_parity_passed": [
+      "Qwen2.5-1.5B",
+      "Qwen2.5-0.5B",
+      "SmolLM2-135M"
+    ],
+    "case_request_count": 678,
+    "campaign_started_utc": "2026-11-14T03:13:30Z",
+    "startup_fix": "Exclude internal warmup requests with null prompt length from Algorithm 2 scoring; native state and memory checks preserved",
+    "replay_started_utc": "2026-11-14T03:17:33Z"
+  },
+  "original_slo_diagnostic": "report/prism_figures/l4-original-slo-diagnostic.png",
+  "nightly_budget": {
+    "budget_usd": 60,
+    "scope": "Tonight, including current host time already used",
+    "instance_id": "i-02f10a79e2c03b002",
+    "cutoff_utc": "2026-11-14T12:20:13Z",
+    "max_current_host_compute_usd": 50.6176,
+    "reserve_usd": 9.3824,
+    "no_more_instances": true,
+    "on_completion": "Preserve results, commit/push and terminate",
+    "on_budget_expiry": "Stop and retain EBS; do not claim completion"
+  }
+}

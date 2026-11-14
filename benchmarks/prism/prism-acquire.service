@@ -1,0 +1,15 @@
+[Unit]
+Description=Acquire one four-L4 PRISM host and email, then exit
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/home/aengus/243/cs243
+ExecStart=/bin/bash /home/aengus/243/cs243/benchmarks/prism/launch_when_available.sh
+UMask=0077
+Restart=no
+TimeoutStopSec=60
+
+[Install]
+WantedBy=default.target

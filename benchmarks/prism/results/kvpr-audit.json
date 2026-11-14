@@ -1,0 +1,200 @@
+{
+  "type": "analytical_offered_load_diagnostic_not_measured_KVPR",
+  "scope": "Historical eight-slot public artifact; not a verified full v3 experiment mapping",
+  "formula": "KVPR_g = sum(token_rate_m * kv_bytes_per_token_m / TPOT_SLO_m for resident m) / shared_kv_bytes_g",
+  "rate_caveat": "The paper uses newly admitted input tokens plus actually produced decode tokens per time window. This diagnostic instead assigns all requested output tokens to each request arrival; it cannot reproduce execution timing, admission, residency or completion.",
+  "reference_mapping_source": "prism/benchmark/multi-model/trace.py:generate_e2e_benchmark_reqs comments",
+  "reference_memory_source": "prism/python/sglang/multi_model/utils/model_info.json; metadata, not new GPU measurements",
+  "scaled_memory_source": "benchmarks/prism/artifacts.json; BF16 KV geometry and estimated weights",
+  "paper": "papers/prism.pdf, section 6.1, pages 8-9",
+  "trace_sha256": "e36022a9eb4bb40f5acb2bcf2c5db00213e42275523dc1440c0c9f49de93f2c8",
+  "slo_source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+  "slots": [
+    {
+      "slot": "model_1",
+      "reference_model": "meta-llama/Llama-3.1-8B",
+      "scaled_model": "meta-llama/Llama-3.2-3B-Instruct",
+      "reference_weight_gib": 15.080078125,
+      "scaled_weight_gib_estimate": 5.984,
+      "reference_kv_bytes_per_token": 131072,
+      "scaled_kv_bytes_per_token": 114688,
+      "kv_bytes_ratio": 0.875,
+      "weight_ratio": 0.3968149203471053,
+      "offered_requests": 296,
+      "offered_tokens_per_s": 215.20333333333335,
+      "reference_tpot_slo_s": 0.01146289839,
+      "reference_offered_weighted_bytes_per_s2": 2460732909.512135,
+      "scaled_offered_weighted_bytes_per_s2": 2153141295.823118
+    },
+    {
+      "slot": "model_2",
+      "reference_model": "meta-llama/Llama-3.2-3B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 6.0,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 114688,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 0.2857142857142857,
+      "weight_ratio": 0.3773333333333333,
+      "offered_requests": 22,
+      "offered_tokens_per_s": 19.48,
+      "reference_tpot_slo_s": 0.009607242716,
+      "reference_offered_weighted_bytes_per_s2": 232545622.7185007,
+      "scaled_offered_weighted_bytes_per_s2": 66441606.4910002
+    },
+    {
+      "slot": "model_3",
+      "reference_model": "meta-llama/Llama-3.2-1B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 2.279296875,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 32768,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 1.0,
+      "weight_ratio": 0.9932887746358182,
+      "offered_requests": 22,
+      "offered_tokens_per_s": 12.48,
+      "reference_tpot_slo_s": 0.006097079518000001,
+      "reference_offered_weighted_bytes_per_s2": 67072216.918395124,
+      "scaled_offered_weighted_bytes_per_s2": 67072216.918395124
+    },
+    {
+      "slot": "model_4",
+      "reference_model": "meta-llama/Llama-3.1-8B",
+      "scaled_model": "meta-llama/Llama-3.2-3B-Instruct",
+      "reference_weight_gib": 15.080078125,
+      "scaled_weight_gib_estimate": 5.984,
+      "reference_kv_bytes_per_token": 131072,
+      "scaled_kv_bytes_per_token": 114688,
+      "kv_bytes_ratio": 0.875,
+      "weight_ratio": 0.3968149203471053,
+      "offered_requests": 261,
+      "offered_tokens_per_s": 187.04,
+      "reference_tpot_slo_s": 0.01123110303,
+      "reference_offered_weighted_bytes_per_s2": 2182840529.066004,
+      "scaled_offered_weighted_bytes_per_s2": 1909985462.9327533
+    },
+    {
+      "slot": "model_5",
+      "reference_model": "meta-llama/Llama-3.1-8B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 15.080078125,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 131072,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 0.25,
+      "weight_ratio": 0.15013184820619088,
+      "offered_requests": 120,
+      "offered_tokens_per_s": 67.72833333333334,
+      "reference_tpot_slo_s": 0.01108433425,
+      "reference_offered_weighted_bytes_per_s2": 800885998.7839746,
+      "scaled_offered_weighted_bytes_per_s2": 200221499.69599366
+    },
+    {
+      "slot": "model_6",
+      "reference_model": "meta-llama/Llama-3.2-1B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 2.279296875,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 32768,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 1.0,
+      "weight_ratio": 0.9932887746358182,
+      "offered_requests": 19,
+      "offered_tokens_per_s": 12.63,
+      "reference_tpot_slo_s": 0.008795845509,
+      "reference_offered_weighted_bytes_per_s2": 47051740.45821227,
+      "scaled_offered_weighted_bytes_per_s2": 47051740.45821227
+    },
+    {
+      "slot": "model_7",
+      "reference_model": "meta-llama/Llama-3.2-1B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 2.279296875,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 32768,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 1.0,
+      "weight_ratio": 0.9932887746358182,
+      "offered_requests": 11,
+      "offered_tokens_per_s": 5.323333333333333,
+      "reference_tpot_slo_s": 0.006114510298,
+      "reference_offered_weighted_bytes_per_s2": 28528038.741503593,
+      "scaled_offered_weighted_bytes_per_s2": 28528038.741503593
+    },
+    {
+      "slot": "model_8",
+      "reference_model": "meta-llama/Llama-3.2-1B",
+      "scaled_model": "meta-llama/Llama-3.2-1B-Instruct",
+      "reference_weight_gib": 2.279296875,
+      "scaled_weight_gib_estimate": 2.264,
+      "reference_kv_bytes_per_token": 32768,
+      "scaled_kv_bytes_per_token": 32768,
+      "kv_bytes_ratio": 1.0,
+      "weight_ratio": 0.9932887746358182,
+      "offered_requests": 2,
+      "offered_tokens_per_s": 1.15,
+      "reference_tpot_slo_s": 0.005484097324000001,
+      "reference_offered_weighted_bytes_per_s2": 6871358.725726362,
+      "scaled_offered_weighted_bytes_per_s2": 6871358.725726362
+    }
+  ],
+  "all_slots_numerator_ratio_over_full_trace": 0.7687790912188974,
+  "one_minute_arrival_windows": [
+    {
+      "start_s": 0,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.5576840739816267
+    },
+    {
+      "start_s": 60,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.63192997621312
+    },
+    {
+      "start_s": 120,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.6664019155714486
+    },
+    {
+      "start_s": 180,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.7050389222946509
+    },
+    {
+      "start_s": 240,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.8394207990255457
+    },
+    {
+      "start_s": 300,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.8195472597388054
+    },
+    {
+      "start_s": 360,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.7711138134059542
+    },
+    {
+      "start_s": 420,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.824287953374884
+    },
+    {
+      "start_s": 480,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.8439211094350203
+    },
+    {
+      "start_s": 540,
+      "duration_s": 60,
+      "scaled_to_reference_offered_numerator_ratio": 0.8355014842137013
+    }
+  ],
+  "shared_kv_bytes_reference": null,
+  "shared_kv_bytes_scaled_measured": null,
+  "measured_kvpr_equivalence": false,
+  "conclusion": "The mapping does not uniformly scale per-slot KV pressure contributions. Actual per-GPU KVPR equivalence is not established; no scalar request replication can exactly restore every slot contribution at fixed SLOs and unchanged token-rate shapes.",
+  "scheduler_caveat": "Pinned simple_global.py uses request and memory history, not literal paper-v3 KVPR Algorithm 1."
+}

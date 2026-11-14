@@ -1,0 +1,27 @@
+{
+  "claim": "Measured memory diagnostic; not a paper-figure reproduction",
+  "workload": "Two 3B BF16 instances on one L4; 26 requests per run",
+  "limitations": [
+    "Smoke uses the historical artifact factor-5 targets",
+    "Two loaded output sequences differed; serial diagnostics passed",
+    "No claim of matched weight/KV pressure or SLO improvement"
+  ],
+  "runs": [
+    {
+      "mode": "static",
+      "memory_sha256": "6072e3463ac34cac15ae9c963773529a67b3e9d4c216a31e7465457cc52ad60f",
+      "peak_gpu_memory_gib": 19.4228515625,
+      "mean_gpu_memory_gib": 19.344124196845794,
+      "samples": 107,
+      "successful": 26
+    },
+    {
+      "mode": "elastic",
+      "memory_sha256": "ab71a24d6557bb24e858f817f0f96472e0267dac80a2063dcea5c2fb29fc5b17",
+      "peak_gpu_memory_gib": 15.0517578125,
+      "mean_gpu_memory_gib": 14.842828714622641,
+      "samples": 106,
+      "successful": 26
+    }
+  ]
+}

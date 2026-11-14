@@ -1,0 +1,600 @@
+{
+  "paper": "https://arxiv.org/abs/2505.04021v3",
+  "local_pdf_sha256": "c49dbf2101f5f6bef7e0cc0d98e02cd1ef508f009d9593881c7befea5c281fca",
+  "primary_slo_policy": "authors' absolute numeric tables; independent metric/model scales; no L4 recalibration",
+  "figures": [
+    {
+      "id": 1,
+      "page": 4,
+      "title": "Model-request dynamics",
+      "kind": "trace",
+      "layout": [
+        3,
+        1
+      ],
+      "panels": [
+        "active model groups (180-second bins)",
+        "per-model normalized request rate",
+        "two-model shared-normalization detail"
+      ],
+      "inputs": [
+        "Novita timestamp/model trace: 6-hour overview, 2-hour zoom, 5-minute detail"
+      ],
+      "notes": [
+        "Caption clock ranges and stated durations disagree; actual trace window must be recorded"
+      ],
+      "status": "bundled_trace_diagnostic_only",
+      "output": "figure01-bundled-diagnostic.svg",
+      "unmet": [
+        "Original production trace identities/durations are unavailable"
+      ]
+    },
+    {
+      "id": 2,
+      "page": 5,
+      "title": "Pure time sharing vs. pure space sharing",
+      "kind": "gpu",
+      "layout": [
+        3,
+        2
+      ],
+      "panels": [
+        "throughput by model",
+        "weights and KV memory",
+        "SLO violations"
+      ],
+      "inputs": [
+        "Figure 1(c) trace",
+        "QLM time-sharing baseline",
+        "static partition baseline",
+        "per-model memory and token events"
+      ],
+      "notes": [
+        "Native artifact has no validated QLM baseline; do not relabel elastic sharing as time sharing"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "Figure 1(c) trace",
+        "QLM time-sharing baseline",
+        "static partition baseline",
+        "per-model memory and token events"
+      ]
+    },
+    {
+      "id": 3,
+      "page": 6,
+      "title": "Prism architecture",
+      "kind": "diagram",
+      "layout": [
+        1,
+        1
+      ],
+      "panels": [
+        "frontend, GPU groups, balloon driver, local arbitration, global placement"
+      ],
+      "inputs": [],
+      "notes": [],
+      "status": "redrawn_schematic",
+      "output": "figure03.svg"
+    },
+    {
+      "id": 4,
+      "page": 7,
+      "title": "GPU memory ballooning",
+      "kind": "diagram",
+      "layout": [
+        1,
+        1
+      ],
+      "panels": [
+        "per-model virtual reservations mapped onto shared physical pages"
+      ],
+      "inputs": [],
+      "notes": [],
+      "status": "redrawn_schematic",
+      "output": "figure04.svg"
+    },
+    {
+      "id": 5,
+      "page": 12,
+      "title": "End-to-end SLO attainment",
+      "kind": "gpu",
+      "layout": [
+        3,
+        4
+      ],
+      "panels": [
+        "rate: TTFT/TPOT \u00d7 Hyperbolic/Arena-Chat",
+        "SLO: TTFT/TPOT \u00d7 Hyperbolic/Arena-Chat",
+        "GPU count: TTFT/TPOT \u00d7 Hyperbolic/Arena-Chat"
+      ],
+      "inputs": [
+        "Hyperbolic and Arena-Chat traces",
+        "8-model and 18-model catalogs",
+        "five published serving methods"
+      ],
+      "grids": {
+        "hyperbolic_rate": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32
+        ],
+        "arena_chat_rate": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "hyperbolic_ttft_scale_ticks": [
+          5,
+          10,
+          15,
+          20,
+          25,
+          30,
+          35,
+          40
+        ],
+        "hyperbolic_tpot_scale_ticks": [
+          10,
+          14,
+          18,
+          22,
+          26,
+          30
+        ],
+        "arena_chat_ttft_scale_ticks": [
+          2,
+          4,
+          6,
+          8,
+          10,
+          12,
+          14,
+          16
+        ],
+        "arena_chat_tpot_scale_ticks": [
+          1,
+          1.5,
+          2,
+          2.5,
+          3,
+          3.5,
+          4,
+          4.5
+        ],
+        "paper_gpu_axis": [
+          4,
+          5,
+          6,
+          7,
+          8
+        ],
+        "l4_gpu_axis": [
+          1,
+          2,
+          3,
+          4
+        ]
+      },
+      "notes": [
+        "GPU-supply row uses 18 models; rate/SLO rows use 8",
+        "Tick labels were read from the PDF; unpublished sampled points/fixed settings are not inferred as exact",
+        "Reference CLI default 5 is an explicit fallback for unreported fixed scales"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "Hyperbolic and Arena-Chat traces",
+        "8-model and 18-model catalogs",
+        "five published serving methods"
+      ]
+    },
+    {
+      "id": 6,
+      "page": 12,
+      "title": "Cross-model memory sharing",
+      "kind": "gpu",
+      "layout": [
+        3,
+        1
+      ],
+      "panels": [
+        "normalized request rate",
+        "normalized total KV size",
+        "normalized aggregate token throughput"
+      ],
+      "inputs": [
+        "exact Arena-Chat two-model segment",
+        "static and on-demand memory runs",
+        "fixed normalization denominators"
+      ],
+      "grids": {
+        "duration_s": 60,
+        "phase_marker_s": 20
+      },
+      "notes": [
+        "Normalization must use one recorded denominator for both methods; never normalize each curve to its own maximum"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "exact Arena-Chat two-model segment",
+        "static and on-demand memory runs",
+        "fixed normalization denominators"
+      ]
+    },
+    {
+      "id": 7,
+      "page": 13,
+      "title": "Global placement ablation",
+      "kind": "gpu",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "TTFT/TPOT attainment vs. rate",
+        "available memory per arriving request on each GPU"
+      ],
+      "inputs": [
+        "Arena-Chat eight-model trace",
+        "two GPUs",
+        "identical worker pools and initial placements with/without controller"
+      ],
+      "grids": {
+        "rate_scale": [
+          6,
+          8,
+          10,
+          12,
+          14,
+          16,
+          18,
+          20
+        ],
+        "time_axis_s": [
+          0,
+          1200
+        ]
+      },
+      "notes": [
+        "Available-KV-at-arrival telemetry is a proxy for the paper's per-request headroom statistic",
+        "The public controller differs from paper v3's KVPR algorithm"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "Arena-Chat eight-model trace",
+        "two GPUs",
+        "identical worker pools and initial placements with/without controller"
+      ]
+    },
+    {
+      "id": 8,
+      "page": 13,
+      "title": "GPU-local request arbitration",
+      "kind": "gpu",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "per-model TTFT attainment",
+        "per-model waiting queue length"
+      ],
+      "inputs": [
+        "exact two-model priority trace",
+        "native engine and local queue telemetry"
+      ],
+      "grids": {
+        "model1_ttft_scale": 8,
+        "model2_ttft_scale": [
+          1,
+          2,
+          3,
+          4,
+          5
+        ],
+        "queue_time_axis_s": [
+          0,
+          32
+        ]
+      },
+      "notes": [
+        "Only Model 2's TTFT scale changes; Model 1 stays at 8",
+        "TPOT is not swept; public queue heuristic differs from Algorithm 2"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "exact two-model priority trace",
+        "native engine and local queue telemetry"
+      ]
+    },
+    {
+      "id": 9,
+      "page": 13,
+      "title": "Large-scale SLO attainment and GPU savings",
+      "kind": "gpu",
+      "layout": [
+        2,
+        2
+      ],
+      "panels": [
+        "TTFT/TPOT vs. GPU count",
+        "GPUs needed for 99% TTFT/TPOT attainment"
+      ],
+      "inputs": [
+        "58-model catalog and exact per-model SLOs",
+        "large-scale traces",
+        "five published methods"
+      ],
+      "grids": {
+        "paper_gpu_axis": [
+          16,
+          18,
+          20,
+          22,
+          24,
+          26,
+          28,
+          30,
+          32
+        ],
+        "l4_proxy_gpu_axis": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "ttft_scales": [
+          1,
+          5,
+          15,
+          30,
+          52,
+          80
+        ],
+        "tpot_scales": [
+          2,
+          2.5,
+          3,
+          3.5,
+          4
+        ]
+      },
+      "notes": [
+        "Four L4s cannot reproduce the 16\u201332 H100 axis; 18-slot resource-limited diagnostics are separate",
+        "Unmet targets are right-censored as >4 only after measuring all configured GPU counts; missing runs are unknown"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "58-model catalog and exact per-model SLOs",
+        "large-scale traces",
+        "five published methods"
+      ]
+    },
+    {
+      "id": 10,
+      "page": 13,
+      "title": "Model activation latency",
+      "kind": "activation",
+      "layout": [
+        1,
+        1
+      ],
+      "panels": [
+        "naive loading, pre-initialized engine, parallel loading"
+      ],
+      "inputs": [
+        "pageable CPU weights",
+        "native lifecycle activation measurements"
+      ],
+      "grids": {
+        "paper_model_billions": [
+          1,
+          3,
+          8,
+          14,
+          70
+        ],
+        "available_l4_model_billions": [
+          1,
+          3
+        ]
+      },
+      "notes": [
+        "70B uses TP=8 in the paper and exceeds the four-L4 topology",
+        "HTTP lifecycle timings must be labeled separately from direct CPU-to-GPU load-only timings"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "pageable CPU weights",
+        "native lifecycle activation measurements"
+      ]
+    },
+    {
+      "id": 11,
+      "page": 14,
+      "title": "Production throughput and revenue",
+      "kind": "production",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "Company A throughput before/after",
+        "Company B revenue per GPU before/after"
+      ],
+      "inputs": [
+        "private paired shadow replay records",
+        "per-model input/output token prices",
+        "GPU counts"
+      ],
+      "notes": [
+        "No synthetic revenue or published speedup multiplier may stand in for a measured replay"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "private paired shadow replay records",
+        "per-model input/output token prices",
+        "GPU counts"
+      ]
+    },
+    {
+      "id": 12,
+      "page": 19,
+      "title": "Request pattern shifts",
+      "kind": "trace",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "active-set switches per hour",
+        "consecutive-day request-rate Pearson correlation"
+      ],
+      "inputs": [
+        "Novita, Hyperbolic, Arena-Battle and Arena-Chat raw timestamp/model traces"
+      ],
+      "grids": {
+        "active_window_s": 120,
+        "correlation_bin_s": 60
+      },
+      "notes": [
+        "Process simultaneous expiry/arrival events together; exclude incomplete days from correlation"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "Novita, Hyperbolic, Arena-Battle and Arena-Chat raw timestamp/model traces"
+      ]
+    },
+    {
+      "id": 13,
+      "page": 19,
+      "title": "Volatile requests",
+      "kind": "trace",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "idle intervals >10s per model per hour",
+        "CV of per-minute request counts"
+      ],
+      "inputs": [
+        "four raw production traces with observed exposure durations"
+      ],
+      "grids": {
+        "idle_threshold_s": 10,
+        "rate_bin_s": 60
+      },
+      "notes": [
+        "Use per-minute counts including zero bins; count only observed internal gaps, not censored boundaries"
+      ],
+      "status": "bundled_trace_diagnostic_only",
+      "output": "figure13-bundled-diagnostic.svg",
+      "unmet": [
+        "Original production trace identities/durations are unavailable"
+      ]
+    },
+    {
+      "id": 14,
+      "page": 20,
+      "title": "Constant-rate memory overhead",
+      "kind": "gpu",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "mean TTFT (ms)",
+        "mean TPOT (ms)"
+      ],
+      "inputs": [
+        "two Llama-3.2-3B instances",
+        "constant aggregate rate",
+        "static and elastic allocation"
+      ],
+      "grids": {
+        "request_rates": [
+          4,
+          8,
+          12,
+          16,
+          20,
+          24,
+          28,
+          32
+        ]
+      },
+      "notes": [
+        "Paper uses A100-40G; L4 substitution is explicit",
+        "Prompt/output lengths are unreported; 128/128 is a diagnostic choice"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "two Llama-3.2-3B instances",
+        "constant aggregate rate",
+        "static and elastic allocation"
+      ]
+    },
+    {
+      "id": 15,
+      "page": 20,
+      "title": "Scheduler parameter sensitivity",
+      "kind": "gpu",
+      "layout": [
+        1,
+        2
+      ],
+      "panels": [
+        "mean TTFT vs. idle threshold",
+        "mean TTFT vs. monitoring window"
+      ],
+      "inputs": [
+        "Hyperbolic/Arena-Chat traces",
+        "native global scheduler parameters"
+      ],
+      "grids": {
+        "idle_threshold_s": [
+          20,
+          30,
+          40,
+          45,
+          60,
+          90,
+          120
+        ],
+        "history_window_s": [
+          10,
+          20,
+          30,
+          45,
+          60,
+          90,
+          120
+        ]
+      },
+      "notes": [
+        "Default idle threshold 45s and history window 60s follow paper text",
+        "Native history-window sweep is not an exact KVPR implementation"
+      ],
+      "status": "blocked_missing_measurements",
+      "unmet": [
+        "Hyperbolic/Arena-Chat traces",
+        "native global scheduler parameters"
+      ]
+    }
+  ],
+  "raw_gpu_diagnostics": [
+    "l4-smoke-memory.json",
+    "l4-original-slo-diagnostic.json"
+  ]
+}

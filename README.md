@@ -1,5 +1,12 @@
 # CS243
 
+The new **[Prism reproduction](benchmarks/prism/README.md)** is on
+`prism-benchmarks`: pinned original runtime/allocator, a four-L4 AWS setup,
+and a tested replay/calibration harness. The first unchanged-SLO GPU comparison
+has completed; it has not reproduced the paper's advantage. Baseline adaptations
+and further measurements are in progress. The earlier hybrid-cache work below
+is a separate experiment.
+
 Workspace for comparing two KV cache systems and developing a final class project.
 
 **Start here: [four-page project report (PDF)](report/midterm_report.pdf).**

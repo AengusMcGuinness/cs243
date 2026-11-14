@@ -1,0 +1,40 @@
+{
+  "source_sha256": "e36022a9eb4bb40f5acb2bcf2c5db00213e42275523dc1440c0c9f49de93f2c8",
+  "source_identity": "upstream bundled real_trace.pkl; production provenance not specified",
+  "models": 8,
+  "selected_ranks": [
+    2,
+    14,
+    3,
+    10,
+    5,
+    19,
+    23,
+    24
+  ],
+  "replication": 1,
+  "time_scale": 1,
+  "start_s": 0,
+  "source_duration_s": 600,
+  "duration_s": 600,
+  "input_cap": null,
+  "output_cap": null,
+  "requests": 753,
+  "per_model": {
+    "model_1": 296,
+    "model_5": 120,
+    "model_7": 11,
+    "model_6": 19,
+    "model_2": 22,
+    "model_4": 261,
+    "model_3": 22,
+    "model_8": 2
+  },
+  "deviations": [
+    "Original model identities mapped to smaller independent model instances",
+    "Prompt token IDs are materialized with each proxy tokenizer before replay",
+    "18-model mapping reuses upstream ranks, without upstream's extra +/-10s offsets",
+    "Bundled trace has dummy prompts; Hyperbolic/Arena-Chat provenance is unverified"
+  ],
+  "plan_sha256": "28c295029e23094bcb1849d32f65b44be18a3aa54a73fc5345829d665332befc"
+}

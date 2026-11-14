@@ -1,0 +1,138 @@
+{
+  "checked_utc": "2026-11-13T13:37:01.344849+00:00",
+  "attempts": [
+    {
+      "zone": "us-west-2a",
+      "status": "error",
+      "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2a). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2b, us-west-2c, us-west-2d.",
+      "api_calls": [
+        {
+          "service": "ec2",
+          "operation": "RunInstances",
+          "status": "error",
+          "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2a). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2b, us-west-2c, us-west-2d."
+        }
+      ]
+    },
+    {
+      "zone": "us-west-2b",
+      "status": "error",
+      "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2b). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2c, us-west-2d.",
+      "api_calls": [
+        {
+          "service": "ec2",
+          "operation": "RunInstances",
+          "status": "error",
+          "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2b). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2c, us-west-2d."
+        }
+      ]
+    },
+    {
+      "zone": "us-west-2c",
+      "status": "error",
+      "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2c). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2b, us-west-2d.",
+      "api_calls": [
+        {
+          "service": "ec2",
+          "operation": "RunInstances",
+          "status": "error",
+          "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2c). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2b, us-west-2d."
+        }
+      ]
+    },
+    {
+      "zone": "us-west-2d",
+      "status": "error",
+      "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2d). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2b, us-west-2c.",
+      "api_calls": [
+        {
+          "service": "ec2",
+          "operation": "RunInstances",
+          "status": "error",
+          "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): We currently do not have sufficient g6.12xlarge capacity in the Availability Zone you requested (us-west-2d). Our system will be working on provisioning additional capacity. You can currently get g6.12xlarge capacity by not specifying an Availability Zone in your request or choosing us-west-2a, us-west-2b, us-west-2c."
+        }
+      ]
+    },
+    {
+      "zone": "automatic-default-subnet",
+      "status": "error",
+      "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): Insufficient capacity.",
+      "api_calls": [
+        {
+          "service": "ec2",
+          "operation": "RunInstances",
+          "status": "error",
+          "error": "ClientError: An error occurred (InsufficientInstanceCapacity) when calling the RunInstances operation (reached max retries: 3): Insufficient capacity."
+        }
+      ]
+    }
+  ],
+  "resource_readback": {
+    "checked_utc": "2026-11-13T13:37:01.344849+00:00",
+    "checks": [
+      {
+        "kind": "instances",
+        "region": "us-east-1",
+        "response": {
+          "Reservations": []
+        }
+      },
+      {
+        "kind": "volumes",
+        "region": "us-east-1",
+        "response": {
+          "Volumes": []
+        }
+      },
+      {
+        "kind": "spot_requests",
+        "region": "us-east-1",
+        "response": {
+          "SpotInstanceRequests": []
+        }
+      },
+      {
+        "kind": "instances",
+        "region": "us-east-2",
+        "response": {
+          "Reservations": []
+        }
+      },
+      {
+        "kind": "volumes",
+        "region": "us-east-2",
+        "response": {
+          "Volumes": []
+        }
+      },
+      {
+        "kind": "spot_requests",
+        "region": "us-east-2",
+        "response": {
+          "SpotInstanceRequests": []
+        }
+      },
+      {
+        "kind": "instances",
+        "region": "us-west-2",
+        "response": {
+          "Reservations": []
+        }
+      },
+      {
+        "kind": "volumes",
+        "region": "us-west-2",
+        "response": {
+          "Volumes": []
+        }
+      },
+      {
+        "kind": "spot_requests",
+        "region": "us-west-2",
+        "response": {
+          "SpotInstanceRequests": []
+        }
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+# Prism figures with fixed reference SLOs
+
+This protocol implements the instruction to keep the same SLOs while trying
+each figure. It replaces L4 recalibration as the primary comparison.
+The checked paper is `papers/prism.pdf`, arXiv v3, SHA-256
+`c49dbf2101f5f6bef7e0cc0d98e02cd1ef508f009d9593881c7befea5c281fca`.
+Figure/page/axis details were read from this PDF, including the appendix.
+
+## Fixed targets
+
+`slos.py` parses the pinned authors' `trace.py` with Python's AST; it does not
+import or execute the CUDA runtime to obtain reference numbers. Snapshots are
+in [reference-slos-8.json](configs/reference-slos-8.json) and
+[reference-slos-18.json](configs/reference-slos-18.json). TTFT source values
+are seconds; TPOT source values are milliseconds and are converted once.
+
+For example, slot 1's unscaled reference thresholds are TTFT 42.86971092 ms
+and TPOT 11.46289839 ms. Slot 2's are 40.77239752 ms and 9.607242716 ms.
+These logical-slot targets stay fixed when the physical model is smaller.
+Slow L4 observations must fail the target; the target is not relaxed after
+seeing performance. All offered requests remain in attainment denominators.
+
+TTFT and TPOT scales are independent. Figure 8 fixes slot 1's TTFT scale at 8
+and sweeps slot 2 from 1 through 5. Its TPOT target does not move with that
+sweep. Each case stores actual seconds, all per-model scales, source method,
+line, commit and hash in `effective-slos.json`.
+
+The complete numerical v3 table is not printed in the paper. These are the
+exact historical public-artifact values, **not a verified full v3 table**.
+The 18-slot source explicitly comments that its values use P99 even though
+the variable names and paper say P95. The discrepancy is retained in metadata.
+No 58-slot SLO table is present; Figure 9's reference targets are therefore
+unavailable. Unreported fixed scales in the other panels use the artifact
+CLI's default 5 as an explicit fallback, not as an asserted paper setting.
+
+The first eight-model run is `--profile original-slo`: two 3B and six 1B BF16
+instances and all four serving modes at unchanged absolute targets. The manual
+entry point explicitly selects only the four `-s1` cases. The profile also
+defines artifact-default factor-5 diagnostics, but those are not automatically
+run or substituted for the original-target results. It rejects calibrated
+targets. The mapping is based on estimated footprints; matching weight-to-KV
+ratios, concurrency, and compute/memory bottlenecks remains unverified.
+
+The 60-second two-model smoke checks use the historical factor-5 setting only
+as a runtime diagnostic, not as the primary SLO comparison. November 13 GPU
+validation found two output-sequence differences among 26 concurrent requests.
+The unchanged static baseline repeated with differences on those same requests
+at the same token positions. Serial static/elastic checks of the affected
+prompts passed on both 1B and 3B. Retain these diagnostics: batching-related
+BF16 variability is observed, and exact loaded-output parity is not established.
+
+Do not recalibrate before observing the original-target results. Low attainment
+is a valid outcome. Only consider the optional `calibrate` command if correct
+runs have uniformly near-zero attainment across methods and declared settings,
+after ruling out runtime/correctness/budget problems and measuring low-load
+latency against the fixed targets. Keep original results and record the reason
+for any separate L4-relative experiment. Reusing calibrated values requires
+`--slo-source diagnostic-l4`; primary figure export rejects them.
+
+## Figure-by-figure attempts
+
+| Figure | Implementation / attempted output | Remaining input or limitation |
+| --- | --- | --- |
+| 1 | Three-panel activity/rate/detail analysis; bundled diagnostic rendered | Actual Novita window, model identities, and original exposure duration |
+| 2 | 3×2 measured-data renderer for time/space sharing, throughput, memory, violations | Validated QLM/time-sharing implementation and exact trace; no substitute QLM curve |
+| 3 | Editable SVG/PDF/PNG architecture redraw | Conceptual illustration, not an executed topology |
+| 4 | Editable SVG/PDF/PNG memory-ballooning redraw | Conceptual illustration, not allocator telemetry |
+| 5 | 3×4 renderer and separate rate/SLO/GPU grids; fixed authors' thresholds | Original traces, full modified baselines; GPU axis scaled to 1–4 L4s |
+| 6 | 60s memory-sharing cases, 20s marker, live-KV counters, per-token throughput export | Exact trace and one common measured normalization budget |
+| 7 | Same worker pools and all-resident placements; controller on/off only; queue/headroom hooks | Exact 1200s trace; public policy is older than v3 KVPR |
+| 8 | Model 1 scale 8, Model 2 scales 1–5; per-model attainment and queue plots | Exact priority trace; older native queue heuristic |
+| 9 | Attainment/cost layouts and missing-vs-censored GPU-count logic | 58-model targets/catalog absent; 16–32 H100 axis cannot be measured with four L4s |
+| 10 | `activation.py`: 1B/3B native activation RPCs, preinitialized vs parallel service | GPU measurements; naive and larger-model series; RPC scope differs from load-only timing |
+| 11 | Measured-data renderer for paired production throughput/revenue | Private shadow replay records, GPU counts and actual model prices |
+| 12 | Atomic active-set transitions with 120s window; full-hour switch counts and full-day correlations | Four production traces; bundled ten minutes cannot yield full-day correlations |
+| 13 | Internal idle gaps >10s/hour and per-minute CV including zero bins; diagnostic rendered | Full original four-trace comparison |
+| 14 | 3B/3B constant-rate cases at 4,8,…,32 req/s; mean TTFT/TPOT | GPU run; A100 replaced by L4; 128/128 token lengths are an explicit diagnostic choice |
+| 15 | Idle/window sweeps with recorded parameter patches; mean TTFT plots | Original traces and GPU runs; native history window is not literal KVPR |
+
+The [gallery](../../report/prism_figures/index.html) and
+[coverage JSON](../../report/prism_figures/coverage.json) identify measured,
+diagnostic, redrawn, and missing artifacts separately. No missing measurement
+is filled with an expected paper gain, synthetic revenue, or a digitized curve.
+
+## Commands
+
+These commands run locally without allocating AWS resources:
+
+```bash
+python3 -m benchmarks.prism.slos --models 8 --out /tmp/prism-slos8.json
+python3 -m benchmarks.prism.campaign matrix --profile figures \
+  --out /tmp/prism-figure-matrix.json
+python3 -m benchmarks.prism.campaign audit --profile figures \
+  --out /tmp/prism-figure-audit.json
+python3 -m benchmarks.prism.figures build --out report/prism_figures
+```
+
+The figure matrix has 180 cases and at least 30.79 host-hours per repeat,
+before startup/drain, and excludes unavailable large-scale/production baselines.
+It is a schedule of attempts, not an estimate that all figures are reproducible.
+Use selected `--case` names in bounded GPU allocations. A primary smoke run
+no longer needs a calibration file:
+
+```bash
+python3 -m benchmarks.prism.campaign prepare --out results/preflight
+python3 -m benchmarks.prism.campaign run --profile smoke \
+  --duration 60 --out results/smoke-reference
+```
+
+For a specific paper figure's GPU cases, original trace plans go under
+`--trace-dir` as `figureNN-TRACE-SLOTS.jsonl` (for example,
+`figure08-arena-chat-2.jsonl`). Rows need unique `id`, logical `model`,
+`offset_s`, `prompt`, `input_tokens`, and `output_tokens`. The matching
+`.meta.json` must identify `identity`, `slot_count`, `duration_s`, and
+`original_production: true`. That declaration must describe the actual data;
+it is not a way to relabel the bundled trace. Exposure cannot be extended by
+looping the trace. Primary runs preserve request lengths. Requests exceeding
+the configured context fail preflight explicitly. The earlier 512-token
+output cap changed 137 of the 753 bundled selected requests; it was removed.
+The low-level workload helper can record explicitly requested diagnostic
+caps alongside original lengths, but primary campaigns do not request caps.
+
+Raw trace-analysis files for Figures 1/12/13 instead need `model` and
+`timestamp_s` rows, with `identity`, `duration_s`, `start_epoch_s`, and
+`original_production` in the sidecar. UTC epoch alignment determines complete
+days. Use repeated `figures build --trace PATH` arguments for multiple datasets.
+
+After valid measurements exist:
+
+```bash
+python3 -m benchmarks.prism.activation --out results/activation --repeats 5
+python3 -m benchmarks.prism.figures build --out report/prism_figures \
+  --results results/figure-campaign \
+  --measurements results/activation/measurements.jsonl
+```
+
+Explicit measured records have `figure`, `panel`, `series`, numeric `x`/`y`,
+`origin: measured`, and a real `source_file`. Layout/panel names are in
+`figure_plots.py`. Export recomputes SLO attainment from raw request records
+and fixed thresholds. Missing panels are labeled as unmeasured.
+
+Figure 6 additionally needs `results/figure-campaign/normalization.json`
+with positive `kv_budget_bytes`, `token_tput_reference_per_s`, and a written
+`measurement_basis`, common to both methods. Each curve cannot use its own
+maximum. Incomplete native token timestamps or invalid live-token accounting
+withhold that curve. Figure 8's queue slice uses Model 2 scale 1 as a declared
+choice because the paper does not identify which sweep run supplied panel b.
+
+Native controller-off telemetry guards, allocation counters, queue samples,
+and idle/history parameters are applied only to the disposable research
+runtime checkout, with before/after hashes. They still require CUDA validation.
+
+## Current execution evidence
+
+The replacement Oregon On-Demand host `i-02f10a79e2c03b002` has four L4s.
+All four primary cases completed on two active GPUs, with 753/753 successful
+requests per case and the unchanged public-artifact absolute SLO table.
+Native PRISM/static/elastic/local TTFT attainment was 12.2/20.5/21.0/12.0%;
+TPOT attainment was zero in each case. This model mapping has not reproduced
+the paper's performance advantage. The [raw diagnostic](../../report/prism_figures/l4-original-slo-diagnostic.png)
+retains the single-trial and output-parity limitations; it is separate from
+validated paper-figure export. The strict report gate withheld those figures.
+
+The CPU suite passes 49 tests. Serial static/elastic probes passed for both
+Llama architectures; concurrent outputs vary even between two static runs.
+The separate controlled-pressure profile is undergoing GPU validation.
+The latest instruction sets a $60 nightly budget. The existing host stops at
+2026-11-14 12:20:13 UTC if work remains; no further instances may be launched.
+Completed results must be preserved and pushed before requested final teardown.

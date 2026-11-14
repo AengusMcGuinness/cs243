@@ -1,0 +1,35 @@
+{
+  "paper": "https://arxiv.org/abs/2505.04021v3",
+  "prism": {
+    "url": "https://github.com/Multi-LLM/prism-research.git",
+    "commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8"
+  },
+  "allocator": {
+    "url": "https://github.com/ovg-project/kvcached.git",
+    "branch": "prism/shm",
+    "commit": "d78649d0c2b7d2ff32eb48a423df7bf60054f4c9"
+  },
+  "trace_sha256": "e36022a9eb4bb40f5acb2bcf2c5db00213e42275523dc1440c0c9f49de93f2c8",
+  "trace_identity": "upstream bundled real_trace.pkl; production provenance not specified",
+  "models": {
+    "small": {
+      "repo": "meta-llama/Llama-3.2-1B-Instruct",
+      "revision": "9213176726f574b556790deb65791e0c5aa438b6",
+      "path": "/models/Llama-3.2-1B-Instruct",
+      "weight_gib": 2.264,
+      "kv_bytes_per_token": 32768,
+      "shards": {"model.safetensors": "1ff795ff6a07e6a68085d206fb84417da2f083f68391c2843cd2b8ac6df8538f"}
+    },
+    "medium": {
+      "repo": "meta-llama/Llama-3.2-3B-Instruct",
+      "revision": "0cb88a4f764b7a12671c53f0838cd831a0843b95",
+      "path": "/models/Llama-3.2-3B-Instruct",
+      "weight_gib": 5.984,
+      "kv_bytes_per_token": 114688,
+      "shards": {
+        "model-00001-of-00002.safetensors": "13cbd6d16e927a0c5bad54102514e6e18b4a47b3a6eb911e39d678d328d19f55",
+        "model-00002-of-00002.safetensors": "7b770216613ac5c34d7c54bdff1fa616bc4e338a9d0b20af6303e48c295ee23c"
+      }
+    }
+  }
+}

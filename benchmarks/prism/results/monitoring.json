@@ -1,0 +1,56 @@
+{
+  "active": false,
+  "kind": "standalone AWS SDK acquisition loop",
+  "service": "prism-acquire.service",
+  "script": "benchmarks/prism/launch_when_available.sh",
+  "helper": "benchmarks/prism/acquire.py",
+  "interval_seconds": 60,
+  "first_pass_completed_utc": "2026-11-13T13:57:58+00:00",
+  "next_attempt_approximately_utc": null,
+  "last_observed_utc": "2026-11-13T14:07:11.609035+00:00",
+  "first_pass_result": "Seven InsufficientInstanceCapacity errors; no allocation; shell sleeping 1800 seconds",
+  "spot_cap_usd_per_hour": "2.50",
+  "on_demand_cap_usd_per_hour": "4.6016",
+  "on_demand_region": "us-west-2",
+  "maximum_successful_allocations": 1,
+  "instance_deadline_hours": null,
+  "allocation_email": {
+    "enabled": true,
+    "subscription_confirmed": true,
+    "transport": "SNS",
+    "topic_arn": "arn:aws:sns:us-east-1:060795944533:cs243-prism-gpu-ready",
+    "configuration_file": "/home/aengus/.config/prism-launcher/config.json",
+    "trigger": "Success only; acquisition has completed",
+    "delivery_test": "First unsuccessful-pass email verified in connected Gmail INBOX at 2026-11-13T14:06:16Z; allocation email awaits an actual allocation."
+  },
+  "tests": {
+    "acquisition_tests_passed": 18,
+    "existing_launch_guard_tests_passed": 2,
+    "read_only_local_sdk_check": "passed"
+  },
+  "requires": [
+    "computer powered on and online",
+    "valid credentials for configured AWS profile"
+  ],
+  "stop_command": "systemctl --user disable --now prism-acquire.service",
+  "legacy_codex_resume_timer": "removed; not reinstalled",
+  "failure_email_every_pass": false,
+  "last_poll_email": {
+    "message_id": "f28508bd-dedc-5e98-83db-6bcc7039d9ea",
+    "sent_at": 1794616485.064067,
+    "reason": "Every launch request in this pass was rejected by AWS.",
+    "attempt_count": 5
+  },
+  "current_status": "Acquisition completed and exited; manually invoked GPU experiment active",
+  "allocated_instance": "i-02f10a79e2c03b002",
+  "state_file": "/home/aengus/243/cs243/benchmarks/prism/results/replacement-state.json",
+  "previous_allocated_instance": "i-0564c4d432882c507",
+  "updated_utc": "2026-11-14T02:03:13.280770+00:00",
+  "retry_interval_seconds": 60,
+  "email_on_failure": false,
+  "email_on_success": true,
+  "startup_mode": "manual",
+  "automatic_shutdown": false,
+  "max_lifetime_hours": null,
+  "deployment_file": "/home/aengus/243/cs243/benchmarks/prism/results/deployment-manual.json"
+}

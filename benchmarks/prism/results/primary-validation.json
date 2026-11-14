@@ -1,0 +1,61 @@
+{
+  "load_generator_checks": [
+    {
+      "case": "original-elastic-s1-r0",
+      "successful": 753,
+      "client_lag_p99_s": 0.0020068175108463038,
+      "client_lag_max_s": 0.0036970691180613358
+    },
+    {
+      "case": "original-local-s1-r0",
+      "successful": 753,
+      "client_lag_p99_s": 0.002110332804477366,
+      "client_lag_max_s": 0.0026043851185022504
+    },
+    {
+      "case": "original-prism-s1-r0",
+      "successful": 753,
+      "client_lag_p99_s": 0.002137126815796364,
+      "client_lag_max_s": 0.004344029117874015
+    },
+    {
+      "case": "original-static-s1-r0",
+      "successful": 753,
+      "client_lag_p99_s": 0.0021038573677287786,
+      "client_lag_max_s": 0.002334944118047133
+    }
+  ],
+  "exact_output_parity": [
+    {
+      "baseline": "original-static-s1-r0",
+      "candidate": "original-elastic-s1-r0",
+      "offered_ids_match": true,
+      "common_success": 753,
+      "common_success_coverage": 1.0,
+      "mismatches": 73,
+      "missing_token_ids": 0,
+      "passed": false
+    },
+    {
+      "baseline": "original-static-s1-r0",
+      "candidate": "original-local-s1-r0",
+      "offered_ids_match": true,
+      "common_success": 753,
+      "common_success_coverage": 1.0,
+      "mismatches": 71,
+      "missing_token_ids": 0,
+      "passed": false
+    },
+    {
+      "baseline": "original-static-s1-r0",
+      "candidate": "original-prism-s1-r0",
+      "offered_ids_match": true,
+      "common_success": 753,
+      "common_success_coverage": 1.0,
+      "mismatches": 115,
+      "missing_token_ids": 0,
+      "passed": false
+    }
+  ],
+  "validated_figure_export": "withheld due to exact sequence mismatches; raw diagnostic explicitly separate"
+}

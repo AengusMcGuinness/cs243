@@ -1,0 +1,58 @@
+{
+  "status": "authorized_but_all_five_attempts_failed_insufficient_capacity",
+  "region": "us-west-2",
+  "instance_type": "g6.12xlarge",
+  "gpus": 4,
+  "purchase_option": "on-demand",
+  "hourly_usd": "4.6016",
+  "maximum_lifetime_hours": 4,
+  "four_hour_compute_usd": "18.4064",
+  "extra_charges": "200 GiB gp3, public IPv4, S3 and cross-region data transfer",
+  "max_instances_across_all_candidates": 1,
+  "slo_policy": "unchanged original public-artifact targets first; no automatic recalibration",
+  "source_bundle_sha256": "325c79d0db4adb79c0858e507b18fe49618839da0f0d835c8440dbec3b37d538",
+  "candidates": [
+    {
+      "zone": "us-west-2a",
+      "payload": "/tmp/prism-nov13/us-west-2a-ondemand.json",
+      "sha256": "35f1b2a9a3bf6778c28c5bca5821006b96a3fe1117e25005ad94f4ec14ecb42a"
+    },
+    {
+      "zone": "us-west-2b",
+      "payload": "/tmp/prism-nov13/us-west-2b-ondemand.json",
+      "sha256": "0f10af1d7eab6fd709454b8ac8596cc51b22426540e86faeb01b421a49aac9ac"
+    },
+    {
+      "zone": "us-west-2c",
+      "payload": "/tmp/prism-nov13/us-west-2c-ondemand.json",
+      "sha256": "3c8e71b683eaf830c4c5a74b157293f1eca87530ca070d764de426902ba1d315"
+    },
+    {
+      "zone": "us-west-2d",
+      "payload": "/tmp/prism-nov13/us-west-2d-ondemand.json",
+      "sha256": "291b98da327b17ebd8d16f50ade05a41901743d53a260f92f620396a40fc734d"
+    },
+    {
+      "zone": "automatic-default-subnet",
+      "payload": "/tmp/prism-nov13/us-west-2-auto-ondemand.json",
+      "sha256": "3f6b1716b325838f78ac79a8667b563e4216bc3c3c0f736a222dc45e58a9f6fb"
+    }
+  ],
+  "permission_dry_run": {
+    "checked_utc": "2026-11-13T13:21:32.865380+00:00",
+    "zone": "us-west-2a",
+    "result": "DryRunOperation",
+    "capacity_confirmed": false,
+    "instance_allocated": false
+  },
+  "authorization": {
+    "received_utc": "2026-11-13T13:34:16.428207+00:00",
+    "source": "User explicitly selected Launch On-Demand (Recommended) for one four-L4 g6.12xlarge at $4.6016/hour for four hours plus storage/data charges.",
+    "hourly_usd": "4.6016",
+    "max_hours": 4,
+    "max_successful_allocations": 1
+  },
+  "last_attempt_utc": "2026-11-13T13:37:01.344849+00:00",
+  "instance_allocated": false,
+  "attempt_log": "benchmarks/prism/results/on-demand-attempts-20261113.json"
+}
