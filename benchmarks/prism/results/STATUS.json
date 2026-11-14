@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T10:59:12Z",
+  "updated_utc": "2026-11-14T11:11:50Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -29,7 +29,7 @@
   },
   "current_execution": {
     "active_unit": "prism-verified-grid-v11.service",
-    "stage": "Separate accepted-set dispatch check at original SLOs, then rate 8; primary grid resumes afterward",
+    "stage": "Primary Figure 5 32x request-rate baselines; two accepted-set follow-ups completed separately",
     "next": [
       "remaining Figure 5 grid",
       "optional diagnostics only if time remains before noon UTC"
@@ -120,11 +120,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 66,
+      "cases": 68,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T10:59:12Z"
+      "observed_utc": "2026-11-14T11:11:50Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -134,9 +134,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 65,
+      "cases": 66,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T10:54:31Z"
+      "checkpoint_utc": "2026-11-14T11:04:59Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -155,6 +155,17 @@
       "release_before_destination_residency": true,
       "scope": "Synthetic correctness probe; not primary Figure 15 performance evidence",
       "report": "idle-eviction-evidence.json"
+    },
+    "accepted_set_followup": {
+      "cases": 2,
+      "successful": 1171,
+      "offered": 1171,
+      "original_slo_ttft_attainment": 0.2556390977443609,
+      "original_slo_tpot_attainment": 0,
+      "rate8_ttft_attainment": 0.7842003853564548,
+      "rate8_tpot_attainment": 0.930635838150289,
+      "primary_results_replaced": false,
+      "report": "../../../report/prism_figures/l4-accepted-set-followup.json"
     }
   },
   "cpu_tests": {

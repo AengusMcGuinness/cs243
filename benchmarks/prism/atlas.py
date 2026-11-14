@@ -91,6 +91,17 @@ def build(figures,output):
                          'All threshold settings and results are retained; the predeclared primary value remains 0.01.',
                          r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(migration)+r'}}\end{center}'])
             assets.append({'figure':'additional-migration','file':migration.name,'sha256':hashlib.sha256(migration.read_bytes()).hexdigest()})
+    dispatch=figures/'l4-accepted-set-followup.pdf'
+    if dispatch.exists():
+        page.extend([r'\clearpage\section*{Exploratory Algorithm 2 dispatch follow-up}',
+                     'The initial adapter limited each model to one accepted request per dispatch tick. '
+                     'Algorithm 2 returns the full accepted set. This separately recorded variant dispatches '
+                     'that set within the same memory bound, while retaining the backend-empty gate and late-work fallback. '
+                     'It was tested at unchanged absolute SLOs first, then on the matched eightfold-load condition.',
+                     'These single runs were selected after primary outcomes. Source version and execution order changed; '
+                     'concurrent output parity remains unestablished. They do not replace the primary curves.',
+                     r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(dispatch)+r'}}\end{center}'])
+        assets.append({'figure':'additional-dispatch','file':dispatch.name,'sha256':hashlib.sha256(dispatch.read_bytes()).hexdigest()})
     page.append(r'\end{document}')
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='prism-atlas-') as temporary:

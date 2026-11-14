@@ -298,6 +298,16 @@ four baselines, and there is only one repetition. The [matched evidence](results
 records request hashes, common runtime checks, and every outcome. Higher-load
 points remain separate; no favorable subset replaces the full sweep.
 
+An exploratory follow-up dispatches the full accepted set returned by Algorithm
+2, instead of limiting each model to one dispatch per tick. Its original-SLO
+check completed 133/133 requests with 25.56% TTFT and 0% TPOT attainment. On the
+matched 8× workload, TTFT attainment rose from 55.88% to 78.42%, and TPOT from
+84.87% to 93.06%, with 1,038/1,038 completed in both runs. The variant still
+trailed static partitioning and MuxServe. The [separate comparison](../../report/prism_figures/l4-accepted-set-followup.png)
+and its audit retain all baselines, source changes and output-parity limits.
+This improves dispatch fidelity without replacing the predeclared primary
+curves or establishing the paper's overall advantage.
+
 Historical failures, interruptions, and superseded trials are separately preserved
 in [historical-attempts/index.json](results/historical-attempts/index.json). Their
 archives are not counted as final sweep coverage. Each file and archive has a
