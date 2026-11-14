@@ -75,6 +75,14 @@ that boundary with a still-live server; measured errors remain fatal. This chang
 post-run validation, not inference or scheduling. The affected trial is preserved
 and rerun, and every excluded teardown event remains in an explicit audit file.
 
+The 32x arrival-rate static case later exhausted physical GPU memory during
+decode (296 MiB allocation requested with 238.5 MiB free). Its server crash is
+retained as an invalid trial, not a zero-attainment curve or a PRISM win. From
+that point the runner uses `--continue-on-invalid`: verified failure checkpoints
+remain visible while independent declared conditions continue unchanged. Missing
+or invalid trials still prevent the full-completion shutdown gate from passing.
+This orchestration change does not reduce load, alter memory limits, or recalibrate SLOs.
+
 Every completed or invalid trial retains its request IDs, output tokens, native
 token clocks, source hashes, SLO table, memory samples and policy events. Each
 trial is compressed and uploaded to S3 with a verified size/hash metadata record.

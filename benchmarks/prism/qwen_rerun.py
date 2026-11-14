@@ -167,6 +167,8 @@ def main():
     parser.add_argument('--deadline-utc')
     parser.add_argument('--stage', choices=['all', 'original', 'figure5', 'mechanisms'], default='all')
     parser.add_argument('--checkpoint-bucket')
+    parser.add_argument('--continue-on-invalid', action='store_true',
+                        help='Preserve invalid trials as gaps and continue independent cases; never count them as complete')
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     declared = protocol()
@@ -212,12 +214,26 @@ def main():
         return
     if not json.loads((args.out / 'cancellation-probe/validation.json').read_text())['passed']:
         raise RuntimeError('Cancellation validation must pass before comparisons')
+    (args.out / 'execution-policy.json').write_text(json.dumps({
+        'continue_on_invalid': args.continue_on_invalid,
+        'invalid_trials_count_as_complete': False,
+        'deadline_utc': args.deadline_utc,
+        'updated_utc': datetime.datetime.now(datetime.timezone.utc).isoformat()}, indent=2) + '\n')
     cases = [c for c in declared['cases'] if args.stage == 'all' or c['stage'] == args.stage]
     destination = args.out / 'cases'
     destination.mkdir(exist_ok=True)
     (destination / 'shared-conditions.json').write_text(json.dumps(declared['shared_conditions'], indent=2) + '\n')
     for case in cases:
         out = destination / case['name']
+        if (out / 'invalidation.json').exists():
+            if not args.continue_on_invalid:
+                raise RuntimeError(f'Invalid prior attempt remains unresolved: {out}')
+            invalid = json.loads((out / 'invalidation.json').read_text())
+            if invalid.get('status') != 'invalid' or invalid.get('case') != case['name']:
+                raise RuntimeError(f'Invalidation record does not match declared case: {out}')
+            archive_case(out, args.out, args.checkpoint_bucket)
+            print(json.dumps({'preserved_invalid': case['name'], 'error': invalid.get('error')}), flush=True)
+            continue
         if (out / 'audit.json').exists():
             read_case(out)
             continue
@@ -248,7 +264,7 @@ def main():
         if out.exists():
             archive_case(out, args.out, args.checkpoint_bucket)
         print(json.dumps(outcome), flush=True)
-        if outcome['status'] != 'complete':
+        if outcome['status'] != 'complete' and not args.continue_on_invalid:
             raise RuntimeError(outcome)
 
 
