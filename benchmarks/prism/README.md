@@ -107,7 +107,11 @@ factor 8 while varying Model 2 from 1 to 5.
 
 Shrinking weights does not proportionally shrink fixed runtime overhead, KV
 geometry, arithmetic work, bandwidth demand or activation costs. Measurements,
-not parameter counts, determine whether the unchanged SLOs can be met.
+not parameter counts, determine whether the unchanged SLOs can be met. The
+[dedicated batch-10 comparison](results/dedicated-profile-vs-original-targets.json)
+measured 11.2–15.5 ms mean backend TPOT against original slot targets of
+5.5–11.5 ms. These observations include the serving runtime and instrumentation;
+they are not a pure GPU bandwidth/compute limit or a replacement SLO table.
 
 ## Figure campaign and fidelity
 
