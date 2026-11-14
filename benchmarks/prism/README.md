@@ -279,6 +279,25 @@ Token IDs, lengths, per-token times, materialized plans,
 commands, memory samples, queue events and source hashes are retained. Dedicated
 serial correctness tests passed; concurrent BF16 parity remains unestablished.
 The raw diagnostic report never overrides the strict parity-gated exporter.
+
+The completed default Figure 5 two-GPU comparison has 133 requests per method,
+eight configured models and four traffic-bearing models in source seconds
+[150,270), at the declared TTFT/TPOT factor 5. All methods completed every request:
+
+| Method | TTFT attainment | TPOT attainment |
+|---|---:|---:|
+| Static partition | 100% | 100% |
+| MuxServe port | 100% | 100% |
+| PRISM adaptation | 96.99% | 100% |
+| QLM port | 6.02% | 96.99% |
+| ServerlessLLM port | 5.26% | 100% |
+
+This low-load point favors the resident baselines over PRISM. PRISM improves on
+the time-sharing ports here, but concurrent output parity failed against all
+four baselines, and there is only one repetition. The [matched evidence](results/figure5-default-two-gpu.json)
+records request hashes, common runtime checks, and every outcome. Higher-load
+points remain separate; no favorable subset replaces the full sweep.
+
 Historical failures, interruptions, and superseded trials are separately preserved
 in [historical-attempts/index.json](results/historical-attempts/index.json). Their
 archives are not counted as final sweep coverage. Each file and archive has a

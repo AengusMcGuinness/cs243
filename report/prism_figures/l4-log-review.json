@@ -1,6 +1,71 @@
 {
   "cases": [
     {
+      "case": "l4-fig05-gpu-muxserve-port-037",
+      "log_sha256": "09d1153366170c149ae1f10e73b767448a1b809b797f0d06fd06cfeec82464ad",
+      "counts": {
+        "closed_redis_buffer_after_scheduler_cleanup": 1,
+        "ignored_shared_memory_double_unlink": 3,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1249,
+          "category": "closed_redis_buffer_after_scheduler_cleanup"
+        },
+        {
+          "line": 1265,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1272,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1279,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1286,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig05-gpu-muxserve-port-038",
+      "log_sha256": "93c9dd56bd81f34a60b8938876dbf2862990bd06ba4eb0df20f761f8726eb5a2",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 4,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1291,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1298,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1305,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1312,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1319,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig05-gpu-prism-024",
       "log_sha256": "bf85f2d30e26e66af5e889d9a4a11011bab3050216fd8328cb6694e479256828",
       "counts": {
@@ -69,6 +134,34 @@
         },
         {
           "line": 2492,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig05-gpu-qlm-port-051",
+      "log_sha256": "a59123e724bd54ceb8eed691ab34a730205415e09c95f39c9a30a3c08333aa4b",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 3,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 2063,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2179,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2375,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2640,
           "category": "upstream_async_cleanup_error"
         }
       ],

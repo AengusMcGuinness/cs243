@@ -1,0 +1,170 @@
+{
+  "source_checkpoint": "runs/prism-20261112/20261114T103305Z.tar.gz",
+  "gpus": 2,
+  "configured_models": 8,
+  "models_with_offered_requests": 4,
+  "source_window_seconds": [
+    150,
+    270
+  ],
+  "rate_multiplier": 1,
+  "ttft_factor": 5,
+  "tpot_factor": 5,
+  "l4_recalibrated": false,
+  "independent_repetitions": 1,
+  "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+  "results": [
+    {
+      "case": "l4-fig05-gpu-muxserve-port-037",
+      "method": "muxserve-port",
+      "request_sha256": "13388a638edcd4771ac5f352ca76e74e7fffd5b1235baa5bd57353310f26f6be",
+      "offered": 133,
+      "successful": 133,
+      "failed": 0,
+      "ttft_attainment": 1.0,
+      "tpot_attainment": 1.0,
+      "mean_ttft_s": 0.0611216211782585,
+      "mean_tpot_s": 0.02564085506491929,
+      "wall_tokens_per_s": 279.18725233111456
+    },
+    {
+      "case": "l4-fig05-gpu-prism-024",
+      "method": "prism",
+      "request_sha256": "7ea4313e5c22ccc6985b0e3262e2c7fba77893aa791ad7310e99d131d0249a80",
+      "offered": 133,
+      "successful": 133,
+      "failed": 0,
+      "ttft_attainment": 0.9699248120300752,
+      "tpot_attainment": 1.0,
+      "mean_ttft_s": 0.11344106733684425,
+      "mean_tpot_s": 0.027776384540355543,
+      "wall_tokens_per_s": 278.754033495161
+    },
+    {
+      "case": "l4-fig05-gpu-qlm-port-050",
+      "method": "qlm-port",
+      "request_sha256": "05507cf5088f728df19b528f507d9e7f6407b7224cd6688b1875716164d011e9",
+      "offered": 133,
+      "successful": 133,
+      "failed": 0,
+      "ttft_attainment": 0.06015037593984962,
+      "tpot_attainment": 0.9699248120300752,
+      "mean_ttft_s": 2.790871916072436,
+      "mean_tpot_s": 0.02572992782666379,
+      "wall_tokens_per_s": 282.4027811567137
+    },
+    {
+      "case": "l4-fig05-gpu-serverless-port-063",
+      "method": "serverless-port",
+      "request_sha256": "4b52d3d13a512101c08e1033ce5068a53c31d653326ce6df5c509bf44eee475f",
+      "offered": 133,
+      "successful": 133,
+      "failed": 0,
+      "ttft_attainment": 0.05263157894736842,
+      "tpot_attainment": 1.0,
+      "mean_ttft_s": 2.763668247064668,
+      "mean_tpot_s": 0.01817183549228253,
+      "wall_tokens_per_s": 282.8546098519553
+    },
+    {
+      "case": "l4-fig05-gpu-static-011",
+      "method": "static",
+      "request_sha256": "4956c03df220dbfa12194588470d754353661fdad807bc908c278603711fdc8e",
+      "offered": 133,
+      "successful": 133,
+      "failed": 0,
+      "ttft_attainment": 1.0,
+      "tpot_attainment": 1.0,
+      "mean_ttft_s": 0.04590966065263916,
+      "mean_tpot_s": 0.02331627356515979,
+      "wall_tokens_per_s": 283.9066034139804
+    }
+  ],
+  "comparisons": [
+    {
+      "baseline": "muxserve-port",
+      "shared_core_hashes_match": true,
+      "complete_both": true,
+      "exact_output_parity": false,
+      "output_mismatch_count": 18,
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9699248120300752,
+          "difference_percentage_points": -3.007518796992481,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      }
+    },
+    {
+      "baseline": "qlm-port",
+      "shared_core_hashes_match": true,
+      "complete_both": true,
+      "exact_output_parity": false,
+      "output_mismatch_count": 47,
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.06015037593984962,
+          "prism": 0.9699248120300752,
+          "difference_percentage_points": 90.97744360902256,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 0.9699248120300752,
+          "prism": 1.0,
+          "difference_percentage_points": 3.007518796992481,
+          "outcome": "higher"
+        }
+      }
+    },
+    {
+      "baseline": "serverless-port",
+      "shared_core_hashes_match": true,
+      "complete_both": true,
+      "exact_output_parity": false,
+      "output_mismatch_count": 45,
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.05263157894736842,
+          "prism": 0.9699248120300752,
+          "difference_percentage_points": 91.72932330827068,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      }
+    },
+    {
+      "baseline": "static",
+      "shared_core_hashes_match": true,
+      "complete_both": true,
+      "exact_output_parity": false,
+      "output_mismatch_count": 14,
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9699248120300752,
+          "difference_percentage_points": -3.007518796992481,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      }
+    }
+  ],
+  "interpretation": "Prism has higher TTFT attainment than the two time-sharing ports, but lower TTFT attainment than resident static and MuxServe at this low load. No universal advantage; concurrent BF16 output parity failed. This is an adapted common-backend comparison, not a faithful reproduction of all baseline internals."
+}
