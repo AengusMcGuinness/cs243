@@ -241,3 +241,30 @@ existing controlled campaign releases the lock. Bundle SHA-256:
 `2e9520bfd2b73cad9545e74275913ea37e09983d4fac2d5d89be24dc53651f49`.
 It neither allocates nor terminates an EC2 instance. The independent budget guards
 remain unchanged. Raw result checkpointing continues on its existing timer.
+
+## Additional public timestamp proxy
+
+The public [Arena human-preference 140k dataset](https://huggingface.co/datasets/lmarena-ai/arena-human-preference-140k),
+revision `6322995ab34d7c2693e3f47dd13fa5caa0789a74`, supplies 135,634 vote records
+and 53 model names over 97 complete days. Only `model_a`, `model_b`, and `timestamp`
+columns were downloaded; the 2 MB compressed metadata and its provenance are
+stored under `results/public-arena-votes*`. The dataset is CC-BY-4.0.
+
+`public_votes.py` generates additional Figure 12/13 layout diagnostics. They are
+**vote-time proxies**, not request-arrival traces: filtering and vote delays can
+change activity distributions, and gaps do not prove a serving model was idle.
+Both model names contribute a presence event at each vote. Repeated votes are
+retained. The source has timezone-naive timestamps; UTC is an explicit alignment
+assumption. No claim is made that these records reproduce PRISM's Arena-Battle
+sample or its four-trace comparison. The public LMSYS-Chat-1M schema was also
+checked and does not expose a timestamp column.
+
+To reproduce the metadata-only download and proxy plots:
+
+```bash
+python3 -m benchmarks.prism.download_vote_metadata --out /tmp/arena-metadata
+python3 -m benchmarks.prism.public_votes /tmp/arena-metadata/votes.jsonl.gz --out report/prism_figures
+```
+
+The downloader used PyArrow 22.0.0, aiohttp 3.13.2 and fsspec's HTTP range reader.
+It reads only the requested Parquet columns, not conversation text.

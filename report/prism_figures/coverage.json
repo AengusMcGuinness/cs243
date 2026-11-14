@@ -50,7 +50,7 @@
         "per-model memory and token events"
       ],
       "notes": [
-        "Native artifact has no validated QLM baseline; do not relabel elastic sharing as time sharing"
+        "QLM is an explicitly labelled common-backend port; elastic sharing is not relabelled as time sharing"
       ],
       "status": "blocked_missing_measurements",
       "unmet": [
@@ -267,7 +267,7 @@
       },
       "notes": [
         "Available-KV-at-arrival telemetry is a proxy for the paper's per-request headroom statistic",
-        "The public controller differs from paper v3's KVPR algorithm"
+        "Paper-v3 KVPR is implemented in the adapter; the migration threshold and smaller-model mapping are declared adaptations"
       ],
       "status": "blocked_missing_measurements",
       "unmet": [
@@ -309,7 +309,7 @@
       },
       "notes": [
         "Only Model 2's TTFT scale changes; Model 1 stays at 8",
-        "TPOT is not swept; public queue heuristic differs from Algorithm 2"
+        "TPOT is not swept; the adapted queue implements Algorithm 2 with a declared late-work fallback"
       ],
       "status": "blocked_missing_measurements",
       "unmet": [
@@ -470,9 +470,12 @@
       "notes": [
         "Process simultaneous expiry/arrival events together; exclude incomplete days from correlation"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "public_vote_timestamp_proxy_not_request_trace",
+      "output": "figure12-public-vote-proxy.png",
+      "audit": "public-arena-vote-audit.json",
       "unmet": [
-        "Novita, Hyperbolic, Arena-Battle and Arena-Chat raw timestamp/model traces"
+        "Filtered votes are not request arrivals or complete service exposure",
+        "Dataset revision and window are not the PRISM evaluation traces"
       ]
     },
     {
@@ -584,7 +587,7 @@
       },
       "notes": [
         "Default idle threshold 45s and history window 60s follow paper text",
-        "Native history-window sweep is not an exact KVPR implementation"
+        "The L4 sweep uses observed admitted-input plus generated-decode rates in the paper's KVPR formula"
       ],
       "status": "blocked_missing_measurements",
       "unmet": [
@@ -595,6 +598,7 @@
   ],
   "raw_gpu_diagnostics": [
     "l4-smoke-memory.json",
+    "l4-controlled-slo-diagnostic.json",
     "l4-original-slo-diagnostic.json"
   ]
 }

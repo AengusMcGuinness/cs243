@@ -1,0 +1,105 @@
+{
+  "validation": {
+    "passed": true,
+    "transport": "cpu-kv",
+    "offloaded": [
+      {
+        "kind": "baseline_kv_offload",
+        "monotonic_s": 12109.893072203,
+        "wall_s": 1794631339.1614685,
+        "pid": 68789,
+        "model": "model_1",
+        "rid": "preempted",
+        "tokens": 131,
+        "bytes": 3756032,
+        "storage": "host tmpfs"
+      }
+    ],
+    "restored": [
+      {
+        "kind": "baseline_kv_restore",
+        "monotonic_s": 12113.248400701,
+        "wall_s": 1794631342.516797,
+        "pid": 68790,
+        "model": "model_1",
+        "rid": "preempted",
+        "tokens": 131
+      }
+    ],
+    "successful": 3,
+    "evicted": [
+      {
+        "kind": "baseline_request_evicted",
+        "monotonic_s": 12109.976775068,
+        "wall_s": 1794631339.2451715,
+        "pid": 68789,
+        "model": "model_1",
+        "rid": "preempted",
+        "generated_tokens": 4,
+        "method": "cpu-kv"
+      }
+    ],
+    "resumed": [
+      {
+        "kind": "baseline_request_resumed",
+        "monotonic_s": 12113.248460922,
+        "wall_s": 1794631342.5168571,
+        "pid": 68790,
+        "model": "model_1",
+        "rid": "preempted",
+        "generated_tokens": 4
+      }
+    ],
+    "output_parity": true
+  },
+  "requests": {
+    "reference": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 1024,
+      "output_sha256": "d14109c99c73d0eb04951ada2d01f37e1c6596199823fbd89868b3fe165b1fee",
+      "server_timing": {
+        "arrival_timestamp": 1794631321.1906114,
+        "finish_timestamp": 1794631337.9851184,
+        "out_queue_timestamp": 1794631321.1980317,
+        "prefill_finish_timestamp": 1794631321.249655
+      },
+      "ttft_s": 0.06705604300077539,
+      "tpot_s": 0.016359201740775757,
+      "e2e_s": 16.855996813001184,
+      "decode_timestamp_count": 1023
+    },
+    "preempted": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 1024,
+      "output_sha256": "d14109c99c73d0eb04951ada2d01f37e1c6596199823fbd89868b3fe165b1fee",
+      "server_timing": {
+        "arrival_timestamp": 1794631339.0434933,
+        "finish_timestamp": 1794631359.6762106,
+        "out_queue_timestamp": 1794631342.5184536,
+        "prefill_finish_timestamp": 1794631339.1026778
+      },
+      "ttft_s": 0.06288735800080758,
+      "tpot_s": 0.02011098027345838,
+      "e2e_s": 20.67279724600121,
+      "decode_timestamp_count": 1023
+    },
+    "auxiliary": {
+      "ok": true,
+      "input_tokens": 128,
+      "output_tokens": 16,
+      "output_sha256": "f6d6613029f4ca7f4d3d369e9e016942ff8acfcd8d44682cfa1ce20f6a94533d",
+      "server_timing": {
+        "arrival_timestamp": 1794631340.8913865,
+        "finish_timestamp": 1794631341.650998,
+        "out_queue_timestamp": 1794631340.9042814,
+        "prefill_finish_timestamp": 1794631341.4621317
+      },
+      "ttft_s": 0.5754762939995999,
+      "tpot_s": 0.012591091791788737,
+      "e2e_s": 0.7889055830000871,
+      "decode_timestamp_count": 15
+    }
+  }
+}

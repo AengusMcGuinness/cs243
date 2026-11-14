@@ -19,7 +19,7 @@ def catalog():
         dict(id=2, page=5, title="Pure time sharing vs. pure space sharing", kind="gpu", layout=[3, 2],
              panels=["throughput by model", "weights and KV memory", "SLO violations"],
              inputs=["Figure 1(c) trace", "QLM time-sharing baseline", "static partition baseline", "per-model memory and token events"],
-             notes=["Native artifact has no validated QLM baseline; do not relabel elastic sharing as time sharing"]),
+             notes=["QLM is an explicitly labelled common-backend port; elastic sharing is not relabelled as time sharing"]),
         dict(id=3, page=6, title="Prism architecture", kind="diagram", layout=[1, 1],
              panels=["frontend, GPU groups, balloon driver, local arbitration, global placement"], inputs=[], notes=[]),
         dict(id=4, page=7, title="GPU memory ballooning", kind="diagram", layout=[1, 1],
@@ -47,13 +47,13 @@ def catalog():
              inputs=["Arena-Chat eight-model trace", "two GPUs", "identical worker pools and initial placements with/without controller"],
              grids={"rate_scale": [6, 8, 10, 12, 14, 16, 18, 20], "time_axis_s": [0, 1200]},
              notes=["Available-KV-at-arrival telemetry is a proxy for the paper's per-request headroom statistic",
-                    "The public controller differs from paper v3's KVPR algorithm"]),
+                    "Paper-v3 KVPR is implemented in the adapter; the migration threshold and smaller-model mapping are declared adaptations"]),
         dict(id=8, page=13, title="GPU-local request arbitration", kind="gpu", layout=[1, 2],
              panels=["per-model TTFT attainment", "per-model waiting queue length"],
              inputs=["exact two-model priority trace", "native engine and local queue telemetry"],
              grids={"model1_ttft_scale": 8, "model2_ttft_scale": [1, 2, 3, 4, 5], "queue_time_axis_s": [0, 32]},
              notes=["Only Model 2's TTFT scale changes; Model 1 stays at 8",
-                    "TPOT is not swept; public queue heuristic differs from Algorithm 2"]),
+                    "TPOT is not swept; the adapted queue implements Algorithm 2 with a declared late-work fallback"]),
         dict(id=9, page=13, title="Large-scale SLO attainment and GPU savings", kind="gpu", layout=[2, 2],
              panels=["TTFT/TPOT vs. GPU count", "GPUs needed for 99% TTFT/TPOT attainment"],
              inputs=["58-model catalog and exact per-model SLOs", "large-scale traces", "five published methods"],
@@ -92,7 +92,7 @@ def catalog():
              grids={"idle_threshold_s": [20, 30, 40, 45, 60, 90, 120],
                     "history_window_s": [10, 20, 30, 45, 60, 90, 120]},
              notes=["Default idle threshold 45s and history window 60s follow paper text",
-                    "Native history-window sweep is not an exact KVPR implementation"]),
+                    "The L4 sweep uses observed admitted-input plus generated-decode rates in the paper's KVPR formula"]),
     ]
     return {"paper": "https://arxiv.org/abs/2505.04021v3", "local_pdf_sha256": PAPER_SHA256,
             "primary_slo_policy": "authors' absolute numeric tables; independent metric/model scales; no L4 recalibration",
@@ -174,6 +174,21 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=()):
         elif n in rendered and rendered[n]:
             figure.update(status="measured_adaptation_partial", output=rendered[n],
                           unmet=["Check missing panels/methods and source-vs-paper fidelity before claiming reproduction"])
+        elif (output/f'l4-figure{n:02d}-diagnostic.png').exists() and (output/'l4-diagnostic-audit.json').exists():
+            figure.update(status='measured_L4_diagnostic_not_full_reproduction',
+                          output=f'l4-figure{n:02d}-diagnostic.png',
+                          audit='l4-diagnostic-audit.json',
+                          unmet=['Concurrent BF16 output parity and exact paper workload equivalence are not established',
+                                 'Single repetitions; baseline ports and reduced axes are explicitly documented'])
+        elif n==10 and (output/'figure10-measured.svg').exists() and (output/'l4-activation-measurements.json').exists():
+            figure.update(status='measured_activation_adaptation_partial',output='figure10-measured.svg',
+                          audit='l4-activation-measurements.json',
+                          unmet=['1B and 3B only; fresh-engine warmup and reuse RPC timings have different scopes'])
+        elif n==12 and (output/'figure12-public-vote-proxy.png').exists() and (output/'public-arena-vote-audit.json').exists():
+            figure.update(status='public_vote_timestamp_proxy_not_request_trace',
+                          output='figure12-public-vote-proxy.png',audit='public-arena-vote-audit.json',
+                          unmet=['Filtered votes are not request arrivals or complete service exposure',
+                                 'Dataset revision and window are not the PRISM evaluation traces'])
         elif n in diagnostics:
             bundled = "bundled-diagnostic" in diagnostics[n]
             figure.update(status="bundled_trace_diagnostic_only" if bundled else "production_trace_analysis_partial",
@@ -184,8 +199,9 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=()):
         preview = (f'<img src="{html.escape(figure["output"])}" alt="Figure {n}">'
                    if "output" in figure else '<p class="missing">No measured data available</p>')
         cards.append(f'<article id="figure-{n}"><h2>Figure {n}: {html.escape(figure["title"])}</h2>'
-                     f'<p class="status">{html.escape(figure["status"])}</p>{preview}'
-                     '<ul>' + ''.join(f'<li>{html.escape(note)}</li>' for note in figure.get("notes", [])) + '</ul></article>')
+                     f'<p class="status">{html.escape(figure["status"])}</p>{preview}'+
+                     (f'<p><a href="{figure["audit"]}">Measurement audit and limitations</a></p>' if figure.get('audit') else '')+
+                     '<ul>' + ''.join(f'<li>{html.escape(note)}</li>' for note in figure.get("notes", [])+figure.get('unmet',[])) + '</ul></article>')
     # These raw observations are deliberately outside the paper-figure gate.
     diagnostic_cards = []
     for stem, title in (("l4-smoke-memory", "Measured L4 smoke memory"),

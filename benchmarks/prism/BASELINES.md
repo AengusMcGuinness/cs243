@@ -15,7 +15,7 @@ measured requests and is preserved as an invalid attempt.
 |---|---|---|
 | S-Partition | Native fixed per-model KV allocations, weights always resident | Shared OS compute scheduling; no hardware MIG partitions |
 | MuxServe port | Resident models, shared heterogeneous KV pages, round-robin prefill admission, adaptive cache quotas every 8 s | Native continuous decode rather than separate MPS prefill/decode jobs; throughput-profiled placement still pending |
-| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; default drain before swap; optional token-preserving KV recompute path awaiting forced GPU validation; CPU-preloaded reusable engines; no k-means clustering yet |
+| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; default drain before swap; CPU-KV transport now GPU-validated; main preemptive runs pending; CPU-preloaded reusable engines; no k-means clustering yet |
 | ServerlessLLM port | FCFS startup requests, explicit CPU/disk/PCIe locality objective, exclusive residency, inactive model unloading | Single host has identical checkpoint locality on every GPU; shared Prism loader rather than ServerlessLLM's checkpoint format and distributed live migration |
 
 QLM's published formulation can be infeasible when no ordering meets every SLO.
@@ -71,7 +71,7 @@ The conservative 4096-token decode upper bound remains, following the paper's
 maximum-output rule. First-token timing is preserved across KV recomputation,
 so eviction delays cannot disappear from TPOT.
 
-A CPU-KV transport is now implemented but awaits its first GPU validation.
+The CPU-KV transport passed its first forced GPU validation on November 14.
 It copies each running request's KV tensors before the native allocator frees
 them, stores them in host tmpfs outside the results directory, and restores the
 exact tensors into SGLang's chunk cache on reactivation. The last generated token
@@ -92,3 +92,9 @@ contexts or dynamically profiled SM partitions; that limitation remains explicit
 See NVIDIA's [MPS environment-variable documentation](https://docs.nvidia.com/deploy/mps/latest/appendix-environment-variables.html)
 for the process-start scope of active-thread limits. No changing a Python variable
 at each decode step is misrepresented as changing an existing CUDA context's SM allocation.
+
+GPU evidence: `results/qlm-cpu-kv-validation.json` records 3/3 successful requests,
+exact 1,024-token reference/resume parity, 131 KV tokens (3,756,032 bytes) offloaded
+and restored, and all 1,023 decode timestamps retained. The request was evicted
+after four generated tokens; the roughly 3.27-second eviction interval remains
+in TPOT. This validates the tested path, not arbitrary concurrent preemption.

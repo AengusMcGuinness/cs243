@@ -56,8 +56,8 @@ def active_switches(trace, window_s=120):
             switches.append(instant)
         previous = current
     hours = math.floor(trace.duration_s / 3600)
-    full_hour_counts = [sum(hour * 3600 <= t < (hour + 1) * 3600 for t in switches)
-                        for hour in range(hours)]
+    hourly = collections.Counter(int(t // 3600) for t in switches)
+    full_hour_counts = [hourly[hour] for hour in range(hours)]
     return {"event_times_s": switches, "full_hour_counts": full_hour_counts,
             "active_window_s": window_s, "initial_activation_counted": False,
             "partial_final_hour_excluded": trace.duration_s % 3600 != 0}
