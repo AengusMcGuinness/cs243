@@ -192,6 +192,12 @@
   "max_inflight": 8192,
   "local_dispatch_policy": "accepted_set",
   "original_slos_first": true,
+  "activation": {
+    "visible_gpus": 4,
+    "repeats": 5,
+    "architectures": 3,
+    "topology": "Four L4s connected over PCIe; no H100 NVLink equivalence"
+  },
   "slo_recalibration": false,
   "timeout_s": 120,
   "all_failures_retained": true,

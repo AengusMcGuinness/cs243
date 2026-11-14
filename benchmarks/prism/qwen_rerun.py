@@ -77,6 +77,8 @@ def protocol():
             'model_mapping': design, 'mechanism_model': mechanism_model(),
             'max_running_requests': None, 'max_inflight': CLIENT_LIMIT,
             'local_dispatch_policy': 'accepted_set', 'original_slos_first': True,
+            'activation': {'visible_gpus': 4, 'repeats': 5, 'architectures': 3,
+                           'topology': 'Four L4s connected over PCIe; no H100 NVLink equivalence'},
             'slo_recalibration': False, 'timeout_s': 120,
             'all_failures_retained': True, 'cases': cases, 'shared_conditions': aliases,
             'limitations': ['Single trials; no H100 reference measurements to verify observed KVPR equivalence',
@@ -179,7 +181,7 @@ def main():
         if not (path / 'complete.json').exists():
             if path.exists():
                 raise RuntimeError(f'Incomplete activation attempt must be preserved and reconciled: {path}')
-            activation(path, repeats=5, gpus=1, models=[
+            activation(path, repeats=5, gpus=4, models=[
                 ('smol135m', .135, '/models/SmolLM2-135M'),
                 ('qwen05b', .5, '/models/Qwen2.5-0.5B-Instruct'),
                 ('qwen15b', 1.5, '/models/Qwen2.5-1.5B-Instruct')])

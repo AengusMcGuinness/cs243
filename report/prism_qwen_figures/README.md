@@ -1,0 +1,50 @@
+# Fresh Qwen PRISM measurements
+
+This fresh Qwen/SmolLM campaign has 0/5 original-SLO comparisons and 0/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+
+[All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
+
+Models: 3× Qwen2.5-1.5B, 1× Qwen2.5-0.5B, 4× SmolLM2-135M, all BF16. The common logical budget is 16 GiB per GPU, including real weight ballast. Per-slot arrival scaling targets a conditional analytic KVPR identity; it does not prove matching observed KVPR, concurrency, or compute/memory bottlenecks. Two-model mechanism probes use Qwen0.5B.
+
+Original absolute SLOs are from the pinned public artifact. The paper-v3 per-model table is unavailable. No L4 calibration is used. Later sweep factors are predeclared; all methods receive the same workload and resource limits within each matched comparison.
+
+## Original SLOs
+
+| Method | Completed / offered | TTFT attainment | TPOT attainment | Mean TTFT | Mean TPOT |
+|---|---:|---:|---:|---:|---:|
+| S-Partition adaptation | Not yet measured | — | — | — | — |
+| Prism policy adaptation | Not yet measured | — | — | — | — |
+| MuxServe port | Not yet measured | — | — | — | — |
+| QLM port | Not yet measured | — | — | — | — |
+| ServerlessLLM port | Not yet measured | — | — | — | — |
+
+Failures remain in attainment denominators; latency means include successful requests only.
+
+## Figure 5 matched comparisons
+
+Counts include every measured condition and retain losses. Identical settings reused across panels count once. These are descriptive single-run results, not statistical significance or exact-output claims.
+
+| Baseline | Conditions | PRISM TTFT higher / equal / lower | PRISM TPOT higher / equal / lower | Exact-output, complete pairs |
+|---|---:|---:|---:|---:|
+
+## Figure coverage
+
+| Figure | Evidence status |
+|---|---|
+| 1 | bundled trace diagnostic only |
+| 2 | blocked missing measurements |
+| 3 | redrawn schematic |
+| 4 | redrawn schematic |
+| 5 | blocked missing measurements |
+| 6 | blocked missing measurements |
+| 7 | blocked missing measurements |
+| 8 | blocked missing measurements |
+| 9 | blocked missing measurements |
+| 10 | blocked missing measurements |
+| 11 | blocked missing measurements |
+| 12 | blocked missing measurements |
+| 13 | bundled trace diagnostic only |
+| 14 | blocked missing measurements |
+| 15 | blocked missing measurements |
+
+Raw requests, token clocks, memory samples and policy events are retained in verified S3 checkpoints. The repository stores the protocol, checkpoint manifest, derived metrics and figures. Private production traces, production revenue, and multi-node H100 scaling remain unavailable.

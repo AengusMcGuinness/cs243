@@ -3,8 +3,8 @@
   "runtime_commit": "c140f0f",
   "report_commit": "dc6288d",
   "cpu_tests": {
-    "passed": 76,
-    "command": "python3 -m pytest -q tests/test_prism_qwen_rerun.py tests/test_prism_baselines.py tests/test_prism_controlled.py tests/test_prism_paper_figures.py tests/test_prism_cancellation.py"
+    "passed": 81,
+    "command": "python3 -m pytest -q tests/test_prism_qwen_rerun.py tests/test_prism_baselines.py tests/test_prism_controlled.py tests/test_prism_paper_figures.py tests/test_prism_cancellation.py tests/test_prism_qwen_lifecycle.py"
   },
   "architecture_gpu_runs": 6,
   "gpu_preflight_requests": 72,
@@ -53,5 +53,6 @@
   "instance": "i-02f10a79e2c03b002",
   "deadline_utc": "2026-11-15T01:53:51Z",
   "budget_control": "Existing AWS Scheduler stop and host stop timer both verified; no extension or new instance",
-  "status": "Five-method original absolute-SLO phase in progress; no completed benchmark claims yet"
+  "status": "Five-method original absolute-SLO phase in progress; no completed benchmark claims yet",
+  "early_shutdown_gate_tests": "Missing trial, missing activation, missing durable checkpoint and corrupt final metadata all prevent completion-based stop"
 }
