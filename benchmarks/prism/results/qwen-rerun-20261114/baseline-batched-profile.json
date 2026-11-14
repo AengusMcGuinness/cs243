@@ -1,0 +1,121 @@
+{
+  "status": "measured_common_backend_profile",
+  "models": {
+    "model_1": {
+      "decode_s": 0.015504837036132812,
+      "decode_tokens_per_s": 626.818848485774,
+      "prefill_tokens_per_s": 13979.519159580313,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.4955347760001132,
+      "inefficiency": 1.0065378914513277,
+      "profile_batch_size": 10
+    },
+    "model_4": {
+      "decode_s": 0.015504837036132812,
+      "decode_tokens_per_s": 626.818848485774,
+      "prefill_tokens_per_s": 13979.519159580313,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.4955347760001132,
+      "inefficiency": 1.0065378914513277,
+      "profile_batch_size": 10
+    },
+    "model_5": {
+      "decode_s": 0.015504837036132812,
+      "decode_tokens_per_s": 626.818848485774,
+      "prefill_tokens_per_s": 13979.519159580313,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.4955347760001132,
+      "inefficiency": 1.0065378914513277,
+      "profile_batch_size": 10
+    },
+    "model_2": {
+      "decode_s": 0.010933160781860352,
+      "decode_tokens_per_s": 893.7075795545472,
+      "prefill_tokens_per_s": 24220.10656111916,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.3203579109999737,
+      "inefficiency": 1.0062622637209364,
+      "profile_batch_size": 10
+    },
+    "model_3": {
+      "decode_s": 0.012710332870483398,
+      "decode_tokens_per_s": 772.1641971174903,
+      "prefill_tokens_per_s": 21669.6680719995,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.26329997499988167,
+      "inefficiency": 1.0081330895547804,
+      "profile_batch_size": 10
+    },
+    "model_6": {
+      "decode_s": 0.012710332870483398,
+      "decode_tokens_per_s": 772.1641971174903,
+      "prefill_tokens_per_s": 21669.6680719995,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.26329997499988167,
+      "inefficiency": 1.0081330895547804,
+      "profile_batch_size": 10
+    },
+    "model_7": {
+      "decode_s": 0.012710332870483398,
+      "decode_tokens_per_s": 772.1641971174903,
+      "prefill_tokens_per_s": 21669.6680719995,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.26329997499988167,
+      "inefficiency": 1.0081330895547804,
+      "profile_batch_size": 10
+    },
+    "model_8": {
+      "decode_s": 0.012710332870483398,
+      "decode_tokens_per_s": 772.1641971174903,
+      "prefill_tokens_per_s": 21669.6680719995,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.26329997499988167,
+      "inefficiency": 1.0081330895547804,
+      "profile_batch_size": 10
+    }
+  },
+  "workload_history": {
+    "source_sha256": "e36022a9eb4bb40f5acb2bcf2c5db00213e42275523dc1440c0c9f49de93f2c8",
+    "excluded_ranks": [
+      2,
+      14,
+      3,
+      10,
+      5,
+      19,
+      23,
+      24
+    ],
+    "requests": 746,
+    "method": "Pooled output lengths from non-evaluation model ranks in the bundled trace"
+  },
+  "limitations": [
+    "Conservative 4096-token context upper bound, not future request outputs",
+    "Reusable CPU-preloaded engine activation, not cold process startup",
+    "One fixed batch size; no workload-specific throughput curve fit"
+  ],
+  "hardware_profile": {
+    "batch_size": 10,
+    "input_tokens": 128,
+    "output_tokens": 256,
+    "source": "dedicated live GPU inference before evaluation",
+    "inefficiency": "mean native TPOT / median native inter-token interval, bounded below by 1",
+    "throughput": "generated tokens / union of successful service intervals"
+  }
+}
