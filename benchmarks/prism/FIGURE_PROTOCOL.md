@@ -376,3 +376,18 @@ controller head set was empty. Its 47 admission samples record the native,
 logical and effective bounds. Both repaired Figure 6 modes completed 120/120
 requests. These checks establish recovery and request accounting, not a
 scheduler performance advantage.
+
+## Owned-process cleanup repair (07:08 UTC)
+
+An idle 264 MiB CUDA context from the completed original-PRISM case remained in
+container PID 7096, reparented to PID 1 in its original process group 6830.
+It was identified using its benchmark-output environment field. It remains
+untouched during the active comparisons; physical memory samples include it.
+The runtime previously stopped its group only while the parent was alive, and
+could miss surviving workers after the parent exited. Future invocations now
+retire the owned group regardless of the parent's exit state, including workers
+that ignore SIGTERM. An actual Linux process-group regression test verifies
+orphan cleanup and survival of an unrelated process group. The already running
+full QLM case retains its imported runtime; all subsequent Figure 5/7/15 cases
+use the new cleanup path. Scheduling, inference and SLOs are unchanged.
+`results/process-group-cleanup-repair.json` records the source hashes and deployment.
