@@ -254,6 +254,10 @@ Token IDs, lengths, per-token times, materialized plans,
 commands, memory samples, queue events and source hashes are retained. Dedicated
 serial correctness tests passed; concurrent BF16 parity remains unestablished.
 The raw diagnostic report never overrides the strict parity-gated exporter.
+Historical failures, interruptions, and superseded trials are separately preserved
+in [historical-attempts/index.json](results/historical-attempts/index.json). Their
+archives are not counted as final sweep coverage. Each file and archive has a
+verified checksum; the replacement reason is included when available.
 
 The all-case CSV also reports mean/P95 end-to-end latency, P95 TTFT, P95/P99
 TPOT, and both wall-time and active-time throughput. The latter uses the union

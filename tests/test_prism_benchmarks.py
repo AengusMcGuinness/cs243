@@ -194,11 +194,18 @@ def test_checkpoint_excludes_atomic_ledger_staging_but_keeps_measurements(tmp_pa
     (ledger/'gpu-0.json').write_text('{"resident":1}')
     (ledger/'gpu-0.123.tmp').write_text('partial')
     (results/'run'/'requests.jsonl').write_text('{"ok":true}\n')
+    state=results/'run'/'baseline-state';(state/'resume').mkdir(parents=True)
+    (state/'resume'/'consumed.json').write_text('{"rid":"ephemeral"}')
+    (state/'decision.123.tmp').write_text('partial')
+    (state/'decision.json').write_text('{"heads":{}}')
     stream=io.BytesIO()
     with tarfile.open(fileobj=stream,mode='w') as archive:
         add_results(archive,results)
     stream.seek(0)
     with tarfile.open(fileobj=stream,mode='r') as archive:
         assert 'results/run/memory-ledger/gpu-0.123.tmp' not in archive.getnames()
+        assert 'results/run/baseline-state/resume/consumed.json' not in archive.getnames()
+        assert 'results/run/baseline-state/decision.123.tmp' not in archive.getnames()
+        assert archive.extractfile('results/run/baseline-state/decision.json').read()==b'{"heads":{}}'
         assert archive.extractfile('results/run/requests.jsonl').read()==b'{"ok":true}\n'
         assert archive.extractfile('results/run/memory-ledger/gpu-0.json').read()==b'{"resident":1}'
