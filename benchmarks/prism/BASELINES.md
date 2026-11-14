@@ -151,3 +151,13 @@ diagnostics: repaired QLM completed 597/678 with 81 recorded cancellations;
 ServerlessLLM completed 678/678. Neither met its scale-1 targets. MuxServe uses
 its GPU-local scheduler and is unaffected; its full MPS run completed 678/678,
 with 17.7% TTFT attainment and 0% TPOT attainment. No SLO has been recalibrated.
+
+## Final-token timing repair
+
+The first one-second QLM full run exposed two penultimate-token eviction cases
+with a missing native finish timestamp. Both were counted as failures. The
+CPU-KV resume path now records its final resumed token and finish clocks before
+stream serialization; the first-token clock and eviction stall remain included.
+The one-second full QLM run and all initial Figure 5 cases are being repeated
+under this consistent runtime, with their previous attempts preserved. See
+`results/final-token-timing-repair.json` and the protocol for the exact scope.

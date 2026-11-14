@@ -465,6 +465,12 @@ def main():
     from benchmarks.prism.repeat_audit import audit as repeat_audit
     (args.out/'l4-repeat-audit.json').write_text(json.dumps(repeat_audit(cases),indent=2)+'\n')
     files=render(cases,args.out)
+    # A newer checkpoint can explicitly supersede a trial. Do not let a stale
+    # PNG/PDF make the gallery claim that the replacement has already run.
+    current_stems={Path(name).stem for name in files}
+    for old in args.out.glob('l4-figure*-diagnostic.*'):
+        if old.suffix in ('.png','.pdf','.svg') and old.stem not in current_stems:
+            old.unlink()
     activations=[]
     for root in args.roots:
         for path in Path(root).rglob('measurements.jsonl'):

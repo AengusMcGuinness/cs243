@@ -1,0 +1,28 @@
+{
+  "utc": "2026-11-14T08:53:36.846289+00:00",
+  "files": {
+    "native_preemption.py": {
+      "before_sha256": "2785d0d338a121e3b5a50117a8244067a5a2d326d844050e508e1041cc4d4d5c",
+      "after_sha256": "2da4b2e883694e3760c1b407519ec0d3cf9a55cf826c4942d4547611d878e807"
+    },
+    "baseline_cadence.py": {
+      "before_sha256": "c4e7afc22b342924ca3b3c21e869307ad5fa991ea14a0251ad8d47766f72eb33",
+      "after_sha256": "14460304b4e8e8140c63c21fea42ea7bf3895b02d4ca4d3b7a6883281bb99e87"
+    },
+    "run_final_grid.sh": {
+      "before_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "after_sha256": "f5f69de73de60b9f8979b401b8a411c353a5cd4beaa106bc95aab73f038d917b"
+    }
+  },
+  "preserved_attempts": [
+    "l4-fig05-gpu-prism-024",
+    "l4-fig05-rate-static-001",
+    "l4-fig05-slo-tpot-muxserve-port-033",
+    "l4-fig05-slo-tpot-qlm-port-047",
+    "qlm-port-s1-interval1"
+  ],
+  "reason": "Native prefill final token lacked finish timestamp, and resumed decode time was appended after stream serialization; repeat Figure 5 with one consistent runtime",
+  "spending_cutoff_utc": "2026-11-14T12:20:13Z",
+  "ssm_command_id": "8bf05418-769a-428f-b6ba-54463c4b22a4",
+  "local_commit": "ba01f7a"
+}

@@ -169,7 +169,7 @@ does not replace the trace sweep or establish its missing convex tradeoff.
 
 Native controller-off telemetry guards, allocation counters, queue samples,
 and idle/history parameters are applied only to the disposable research
-runtime checkout, with before/after hashes. They still require CUDA validation.
+runtime checkout, with before/after hashes. Their completed live cases are audited separately; the idle-eviction path has not yet been exercised by the primary sweep.
 
 ## Current execution evidence
 
@@ -182,7 +182,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 76 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
+The CPU suite passes 79 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
@@ -257,10 +257,11 @@ visible in the series label and every measurement record. Checkpoints may be in
 the OS page cache. These timings must not be described as identical load-only
 measurements or as evidence about cold remote storage.
 
-The active on-host campaign is `prism-remaining-campaign-v5.service`, serialized
+The active on-host campaign is `prism-final-grid-v6.service`, serialized
 by `/run/prism-manual-experiment.lock`; its committed entry point is
-`run_remaining.sh`. It resumes completed cases, retries invalidated baselines,
-and completes placement/sensitivity figures before the larger Figure 5 grid.
+`run_final_grid.sh`. The previous v5 campaign completed all mechanism and
+sensitivity cases. The v6 campaign repeats QLM after the final-token timing
+repair, then runs Figure 5 under a consistent runtime.
 It neither allocates nor terminates an EC2 instance. The independent budget
 guards remain unchanged. Raw result checkpointing continues on its existing timer.
 `results/remaining-campaign-v5.json` records the deployed bundle and readback.
@@ -424,3 +425,23 @@ checks the override and unchanged default. `baseline_cadence.py` repeats both
 600-second absolute-SLO comparisons in a separate directory before Figure 5.
 Earlier results remain intact and are labelled with their five-second driver.
 All of this runs under the existing deadline and on the existing host.
+
+## Resumed final-token timing correction (08:53 UTC)
+
+The first one-second full QLM run completed 676/678 requests. Two rejected
+records had no native finish timestamp: both had been evicted with exactly one
+output token remaining. The pinned generation-prefill path calls
+`check_finished()` without `set_finish_time()`, and the prior adapter appended
+its resumed decode timestamp after `stream_output()` had serialized metadata.
+The port now completes those clocks before serialization, retaining the original
+first-token time and all eviction delay. It refuses to conceal gaps longer than
+one decode step. A regression test checks the serialized copy, not merely the
+request object after streaming.
+
+The grid was stopped, its first three completed cases and one interrupted case
+were preserved under `failed-attempts/before-final-token-timing`, and all Figure 5
+cases restart with the same source hashes. The earlier full QLM run remains there
+as well. This is a correctness-driven replacement, not selection of the better
+performance trial. `final-token-timing-repair.json` records the exact hashes and
+SSM deployment. The replacement full QLM run must pass native token-timeline
+auditing before the grid proceeds. No SLO, request plan, or budget deadline changed.
