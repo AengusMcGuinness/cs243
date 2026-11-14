@@ -49,7 +49,9 @@ def install_queue(queue_class):
             if mode=='muxserve-port':
                 names=sorted(m for m,s in model_states.items() if s=='activated')
                 now=time.monotonic()
-                if not hasattr(self,'_mux_quotas'):
+                if not names:
+                    return admitted
+                if set(getattr(self,'_mux_quotas',{})) != set(names):
                     weights=sum(specification['slots'][m]['weight_charge_bytes'] for m in names)
                     capacity=specification['capacity_bytes']-weights
                     self._mux_quotas={m:capacity//len(names) for m in names}
@@ -153,12 +155,10 @@ def policy_class():
             elif self.mode=='serverless-port':
                 for group in sorted(groups,key=lambda r:min(queues[r.model].received_reqs[i].arrival_time for i in r.ids)):
                     if not free: break
-                    choice=startup_choice(group.model,free,self.spec['slots'][group.model]['weight_charge_bytes'],
-                        cpu_cached={g:True for g in free},disk_cached={g:True for g in free},
-                        pcie_bytes_s={g:self.profile['pcie_bytes_s'] for g in free},
-                        disk_bytes_s={g:self.profile['disk_bytes_s'] for g in free},
-                        remote_bytes_s={g:1 for g in free})
-                    gpu,scores=choice; free.remove(gpu); heads[gpu]=group.model
+                    # All checkpoints are in this host's shared CPU memory.
+                    # Use measured activation latency; every local GPU ties.
+                    scores={g:self.profile['models'][group.model]['load_s'] for g in free}
+                    gpu=min(scores,key=lambda g:(scores[g],g)); free.remove(gpu); heads[gpu]=group.model
                     # No ServerlessLLM request-group cap: expose all queued work.
                     allowed.extend(r.rid for r in waiting[group.model])
                     info[group.model]=scores

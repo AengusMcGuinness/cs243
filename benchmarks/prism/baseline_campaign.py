@@ -1,0 +1,115 @@
+"""Measured baseline profiling and matched original-SLO controlled runs."""
+import argparse
+import asyncio
+import dataclasses
+import json
+import statistics
+from pathlib import Path
+from benchmarks.prism.activation import lifecycle
+from benchmarks.prism.campaign import Case
+from benchmarks.prism.configure import command
+from benchmarks.prism.controlled import configuration, resample, write_runtime_spec
+from benchmarks.prism.replay import materialize, replay
+from benchmarks.prism.runtime import prepare_runtime, server
+from benchmarks.prism.slos import reference_slos
+from benchmarks.prism.workload import ROOT, EIGHT_RANKS, freeze, read_trace, write_plan
+
+BASELINES=('muxserve-port','qlm-port','serverless-port')
+
+
+def environment(out,plan,slos,mode,profile=None):
+    path=out/'controlled-spec.json'
+    value=write_runtime_spec(path,plan,slos,'prism' if mode!='muxserve-port' else 'elastic')
+    value.update(baseline=mode,baseline_profile=str(Path(profile).resolve()) if profile else None)
+    path.write_text(json.dumps(value,indent=2)+'\n')
+    return {'PRISM_CONTROLLED_SPEC':str(path.resolve()),'PRISM_BASELINE_SPEC':str(path.resolve()),
+            'PRISM_MEMORY_LEDGER':str((out/'memory-ledger').resolve()),
+            'PRISM_BENCH_EVENT_FILE':str((out/'events.jsonl').resolve()),
+            'PRISM_BASELINE_STATE':str((out/'baseline-state').resolve())}
+
+
+def profile(output,preflight):
+    output=Path(output); output.mkdir(parents=True,exist_ok=False)
+    configs,plan=configuration(); slos=reference_slos(8)
+    selected=[next(c for c in configs if c['model_name']==m) for m in ('model_1','model_2','model_3')]
+    for i,c in enumerate(selected):
+        c['init_placements']=[{'gpu_ids':[0],'on':i==0,'max_memory_pool_size':16}]
+    config=output/'models.json'; config.write_text(json.dumps(selected,indent=2)+'\n')
+    env=environment(output,plan,slos,'serverless-port')
+    loads={m:[] for m in ('model_1','model_2','model_3')}
+    with server(command(config.resolve(),1,'prism',global_scheduler=False),output,env=env):
+        current='model_1'
+        for repeat in range(3):
+            for target in ('model_2','model_3','model_1'):
+                lifecycle('http://127.0.0.1:30000','deactivate',current)
+                elapsed,result=lifecycle('http://127.0.0.1:30000','activate',target)
+                loads[target].append(elapsed); current=target
+                with (output/'activation.jsonl').open('a') as sink:
+                    sink.write(json.dumps({'model':target,'elapsed_s':elapsed,'repeat':repeat,'native_result':result})+'\n')
+    # The artifact contains only ten minutes. Use disjoint model ranks as an
+    # offline output-length prior; do not use evaluation requests or outputs.
+    history,digest=read_trace(ROOT/'prism/benchmark/multi-model/real_trace.pkl')
+    lengths=[r.output_len for r in history if int(r.adapter_dir.rsplit('-',1)[1]) not in EIGHT_RANKS]
+    if not lengths: raise ValueError('No disjoint workload profile')
+    metadata={'source_sha256':digest,'excluded_ranks':EIGHT_RANKS,'requests':len(lengths),
+              'method':'Pooled output lengths from non-evaluation model ranks in the bundled trace'}
+    base=json.loads((Path(preflight)/'prefill-profile.json').read_text())
+    models={}
+    for representative in loads:
+        measured=[json.loads(l) for l in (Path(preflight)/f'{representative}-static/requests.jsonl').read_text().splitlines()]
+        if not measured or not all(r['ok'] for r in measured): raise ValueError('Invalid GPU profile')
+        decode=statistics.median(r['tpot_s'] for r in measured)
+        repo=next(s['proposed_repo'] for s in plan['slots'] if s['slot']==representative)
+        for slot in (s for s in plan['slots'] if s['proposed_repo']==repo):
+            models[slot['slot']]={'decode_s':decode,'decode_tokens_per_s':1/decode,
+                'prefill_tokens_per_s':base['tokens_per_s'][slot['slot']],
+                'output_mean':statistics.mean(lengths),'output_std':statistics.pstdev(lengths),
+                'output_upper_bound':4096,'load_s':statistics.median(loads[representative])}
+    record={'status':'measured_common_backend_profile','models':models,'workload_history':metadata,
+            'limitations':['Serial 16-output-token decode profile; batch throughput/epsilon not fitted',
+                           'Conservative 4096-token context upper bound, not future request outputs',
+                           'Reusable CPU-preloaded engine activation, not cold process startup']}
+    (output/'profile.json').write_text(json.dumps(record,indent=2)+'\n')
+    return record
+
+
+def run_case(mode,output,profile_path,duration=600):
+    if mode not in BASELINES: raise ValueError('Unknown baseline')
+    output=Path(output); output.mkdir(parents=True,exist_ok=False)
+    base_mode='local' if mode=='muxserve-port' else 'prism'
+    configs,plan=configuration(mode='elastic' if mode=='muxserve-port' else 'prism')
+    rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration)
+    rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling)
+    slos=reference_slos(8)
+    write_plan(rows,metadata,output/'plan.jsonl')
+    config=output/'models.json'; config.write_text(json.dumps(configs,indent=2)+'\n')
+    tokens=materialize(rows,configs)
+    (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
+    case=Case(f'baseline-{mode}-s1',mode,8,2,slo_scale=1,model_profile='controlled-pressure')
+    (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
+    (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
+    env=environment(output,plan,slos,mode,profile_path)
+    with server(command(config.resolve(),2,base_mode),output,env=env):
+        summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
+    errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
+            if json.loads(l).get('kind')=='baseline_error']
+    if errors: raise RuntimeError(f'Baseline control failure: {errors}')
+    (output/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
+    return summary
+
+
+def main():
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('action',choices=['profile','run'])
+    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--preflight',type=Path,default=Path('results/controlled-preflight'))
+    parser.add_argument('--profile',type=Path,default=Path('results/baseline-profile/profile.json'))
+    parser.add_argument('--duration',type=float,default=600)
+    parser.add_argument('--modes',nargs='+',choices=BASELINES,default=list(BASELINES))
+    args=parser.parse_args()
+    prepare_runtime(ROOT/'prism',controlled=True)
+    if args.action=='profile': profile(args.out,args.preflight)
+    else:
+        for mode in args.modes: run_case(mode,args.out/f'{mode}-s1-r0',args.profile,args.duration)
+
+if __name__=='__main__': main()

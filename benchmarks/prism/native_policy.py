@@ -21,7 +21,7 @@ from benchmarks.prism.paper_policy import Model, Request, moore_hodgson, placeme
 
 
 def specification():
-    path = os.environ.get("PRISM_POLICY_SPEC")
+    path = os.environ.get("PRISM_BASELINE_SPEC") or os.environ.get("PRISM_POLICY_SPEC")
     return json.loads(Path(path).read_text()) if path else None
 
 
@@ -81,6 +81,9 @@ class TokenWindow:
 
 
 def install_queue(queue_class):
+    if os.environ.get("PRISM_BASELINE_SPEC"):
+        from benchmarks.prism.native_baselines import install_queue as install_baseline_queue
+        return install_baseline_queue(queue_class)
     spec = specification()
     if not spec:
         return
@@ -164,6 +167,9 @@ def install_handler(handler_class, state_class):
 
 def policy_class():
     """Load upstream GPU-dependent classes only inside the serving environment."""
+    if os.environ.get("PRISM_BASELINE_SPEC"):
+        from benchmarks.prism.native_baselines import policy_class as baseline_policy
+        return baseline_policy()
     from sglang.multi_model.scheduling.action import ActivateAction, DeactivateAction
     from sglang.multi_model.scheduling.policy.base_global import GlobalPolicy
     from sglang.multi_model.scheduling.state import ModelState

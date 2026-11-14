@@ -64,3 +64,31 @@ def test_serverless_locality_and_no_fabricated_single_host_difference():
     args['cpu_cached'][0]=True
     assert startup_choice('m',[0,1],**args)==(0,{0:1,1:1})
     assert startup_choice('m',[],**args) is None
+
+@pytest.mark.parametrize('mode',['muxserve-port','qlm-port','serverless-port'])
+def test_native_baseline_queue_gates_memory_residency_and_virtual_head(tmp_path,monkeypatch,mode):
+    import json,sys,types
+    from pathlib import Path
+    from benchmarks.prism.native_policy import install_queue
+    stub=types.ModuleType('sglang.srt.managers.io_struct'); stub.GenerateReqInput=object
+    monkeypatch.setitem(sys.modules,stub.__name__,stub)
+    source=Path(__file__).resolve().parents[1]/'prism/python/sglang/multi_model/scheduling/gpu/request_queue.py'
+    namespace={}; exec(compile(source.read_text(),str(source),'exec'),namespace)
+    specification=tmp_path/'spec.json'
+    specification.write_text(json.dumps({'baseline':mode,'capacity_bytes':100000,
+                                        'slots':{'m':{'weight_charge_bytes':100}}}))
+    monkeypatch.setenv('PRISM_BASELINE_SPEC',str(specification))
+    monkeypatch.setenv('PRISM_BASELINE_STATE',str(tmp_path))
+    (tmp_path/'decision.json').write_text(json.dumps({'allowed_ids':['r']}))
+    install_queue(namespace['RequestQueue'])
+    queue=namespace['RequestQueue']({'m':10})
+    request=types.SimpleNamespace(model='m',rid='r',prompt_len=100,slo=1,arrival_time=0)
+    queue.add_requests([request])
+    assert not queue.admission_control(100000,{'m':0},{'m':'deactivated'})
+    assert not queue.admission_control(1199,{'m':0},{'m':'activated'})
+    assert len(queue)==1
+    assert queue.admission_control(1200,{'m':0},{'m':'activated'})=={'m':[request]}
+    assert len(queue)==0
+    warmup=types.SimpleNamespace(model='m',rid='warmup',prompt_len=None,slo=1,arrival_time=1,is_warmup=True)
+    queue.add_requests([warmup])
+    assert queue.admission_control(10440,{'m':0},{'m':'activated'})=={'m':[warmup]}

@@ -27,6 +27,9 @@ def engine_sample(engine):
     pool = engine.token_to_kv_pool
     live = getattr(pool, "_benchmark_live_tokens", None)
     cell = pool.head_num * pool.head_dim * pool.layer_num * 2 * pool.dtype.itemsize
+    if os.environ.get("PRISM_BASELINE_SPEC"):
+        from benchmarks.prism.native_baselines import engine_state
+        engine_state(engine, live * cell if live is not None else None)
     emit("engine_queue", gpu=engine.gpu_id, model=engine.model_name,
          waiting=len(engine.waiting_queue), running=len(engine.running_batch.reqs) if engine.running_batch else 0,
          used_kv_bytes=live * cell if live is not None else None,
