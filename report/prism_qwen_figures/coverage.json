@@ -315,10 +315,12 @@
         "TPOT is not swept; the primary adapter uses Algorithm 2 admission with one accepted request per model per tick and a late-work fallback",
         "Full accepted-set dispatch was measured separately; it does not replace these primary curves"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure08-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "exact two-model priority trace",
-        "native engine and local queue telemetry"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
