@@ -20,4 +20,16 @@ def run_full(output,profile):
         if (target/'summary.json').exists():
             continue
         run_case(mode,target,profile,600,preempt=mode=='qlm-port',controller_interval_s=1)
+        if mode=='qlm-port':
+            from benchmarks.prism.adapted_report import read_case
+            audited=read_case(target)
+            timing_errors=[r for r in audited['requests'] if not r['ok'] and 'timing' in r.get('error','')]
+            final_resumes=[e for e in audited['events']
+                           if e['kind']=='baseline_prefill_completion_timed' and e['restored']]
+            record={'passed':not timing_errors,'successful_timelines_verified':audited['summary']['successful'],
+                    'timing_errors':timing_errors,'resumed_final_tokens_observed':len(final_resumes),
+                    'resumed_final_token_events':final_resumes}
+            (target/'timing-validation.json').write_text(json.dumps(record,indent=2)+'\n')
+            if timing_errors:
+                raise RuntimeError('QLM timing regression remains; stop before end-to-end comparisons')
 

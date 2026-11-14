@@ -14,6 +14,22 @@ from benchmarks.prism.figure_plots import required_gpus
 from benchmarks.prism.figures import PAPER_SHA256, catalog, experiment_cases
 from benchmarks.prism.metrics import summarize
 from benchmarks.prism.slos import reference_slos, scaled_slos
+
+
+def test_report_checks_numeric_slos_even_when_metadata_claims_reference():
+    from benchmarks.prism.adapted_report import verify_reference_slos
+    case={'models':8,'slo_scale':5,'ttft_scale':1,'tpot_scale':10}
+    table=scaled_slos(reference_slos(8),1,10)
+    assert verify_reference_slos(case,table)['numeric_thresholds_verified']
+    table['model_1']['tpot_s']*=2
+    with pytest.raises(ValueError,match='Numeric SLO'):
+        verify_reference_slos(case,table)
+    local={'models':2,'figure':8,'slo_scale':3}
+    table=scaled_slos(reference_slos(8),3,5,{'model_1':{'ttft':8}})
+    assert verify_reference_slos(local,table)['applied_scales']['model_1']=={'ttft':8,'tpot':5}
+    table['_metadata']['l4_recalibrated']=True
+    with pytest.raises(ValueError,match='provenance'):
+        verify_reference_slos(local,table)
 from benchmarks.prism.trace_figures import Trace, active_switches, analyze
 from benchmarks.prism.workload import ROOT, constant_workload, external_plan
 

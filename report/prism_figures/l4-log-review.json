@@ -1,6 +1,21 @@
 {
   "cases": [
     {
+      "case": "l4-fig05-gpu-prism-024",
+      "log_sha256": "7826478290afc10006bb342db4d97f34c7446e0a34f6d56e449ce1e63fce6ef9",
+      "counts": {
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1679,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig06-memory-elastic-088",
       "log_sha256": "9ec643198dc955c36022877cfbb679caa31de6569c33df33a3e37a31d4129fba",
       "counts": {
@@ -1340,6 +1355,654 @@
         {
           "line": 7241,
           "category": "inactive_pool_shutdown_attribute_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "qlm-port-s1-interval1",
+      "log_sha256": "fc709a519a0a9ee0733bf3aabf4843f1dfdfba2c3cb9cbc59ce946bf11d3f1a9",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 99,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 889,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 961,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1118,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1244,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1388,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1455,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1524,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1616,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1686,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1772,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1864,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1938,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2033,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2157,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2234,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2316,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2430,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2540,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2610,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2730,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2823,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2921,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3000,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3110,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3184,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3307,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3388,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3475,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3551,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3632,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3711,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3818,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4026,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4141,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4268,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4361,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4478,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4636,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4716,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4817,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4914,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4947,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5110,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5256,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5349,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5430,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5540,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5664,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5817,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5963,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6082,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6193,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6283,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6482,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6587,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6717,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6810,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6887,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7061,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7182,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7280,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7402,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7780,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7873,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8088,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8168,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8639,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8712,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8794,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8943,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9025,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9117,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9240,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9324,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9474,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9557,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9665,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9753,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9826,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9923,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10029,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10244,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10353,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10464,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10539,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10613,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10712,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10827,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 10907,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11088,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11184,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11259,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11341,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11454,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11535,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11624,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11719,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11794,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 11963,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 12062,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "serverless-port-s1-interval1",
+      "log_sha256": "d4a8c091a216850ae19b4b772c8057358183b57c100ab6afe191211f13a846ab",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 55,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 637,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 742,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 835,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 906,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1186,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1317,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1358,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1545,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1631,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1739,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1837,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1920,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2030,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2101,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2195,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2284,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2370,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2481,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2549,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2711,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2791,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2948,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3026,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3130,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3328,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3506,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3647,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3764,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3833,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 3967,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4054,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4128,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4209,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4535,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4676,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4819,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 4966,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5077,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5330,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5444,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5528,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 5960,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6093,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6397,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6539,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6717,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 6871,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7221,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 7417,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8547,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8648,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8797,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8867,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 8966,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9037,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 9141,
+          "category": "upstream_async_cleanup_error"
         }
       ],
       "unclassified_error_lines": [],

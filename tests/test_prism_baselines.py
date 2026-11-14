@@ -126,6 +126,34 @@ def test_preemption_preserves_tokens_budget_and_timing():
     r.set_prefill_finish_time(); assert r.prefill_finish_timestamp==10
 
 
+def test_resumed_final_token_timing_is_recorded_before_stream_serialization(tmp_path,monkeypatch):
+    import types
+    from benchmarks.prism.native_preemption import install
+    monkeypatch.setenv('PRISM_BASELINE_PREEMPT','1')
+    monkeypatch.setenv('PRISM_BASELINE_STATE',str(tmp_path))
+    class Engine:
+        model_name='model_1'
+        def _retract_running_batch_normal(self):pass
+        def handle_generate_request(self,req):pass
+        def handle_deactivate_request(self,req):pass
+        def stream_output(self,requests):
+            # Copy when serialized, so a post-stream patch cannot pass the test.
+            return [{'decode':list(r.decode_timestamps),'first':r.prefill_finish_timestamp,
+                     'finish':r.finish_timestamp} for r in requests]
+    install(Engine)
+    req=types.SimpleNamespace(rid='r',output_ids=[1,2,3,4],decode_timestamps=[10.1,10.2],
+                             prefill_finish_timestamp=10,finish_timestamp=None,_baseline_restored=True)
+    req.append_decode_time=lambda:req.decode_timestamps.append(20)
+    req.set_finish_time=lambda:setattr(req,'finish_timestamp',20.001)
+    req.finished=lambda:True
+    assert Engine().stream_output([req])==[{'decode':[10.1,10.2,20],'first':10,'finish':20.001}]
+    # A subsequent serialization must retain, not reset or duplicate, clocks.
+    assert Engine().stream_output([req])[0]['decode']==[10.1,10.2,20]
+    req.decode_timestamps=[]
+    with pytest.raises(RuntimeError,match='more than one'):
+        Engine().stream_output([req])
+
+
 def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance():
     from benchmarks.prism.figure_campaign import matrix,two_workload,two_config
     from benchmarks.prism.controlled import configuration
@@ -172,13 +200,14 @@ def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_wor
     write('case.json',{'mode':'static','gpus':1})
     write('summary.json',{'offered':999,'ttft_attainment':1})  # Must recompute, not trust cached metrics.
     write('plan.meta.json',{'duration_s':10,'requests':999})
-    write('effective-slos.json',{'m':{'ttft_s':.1,'tpot_s':.1},'_metadata':{'kind':'authors_reference_absolute'}})
-    lines('materialized-plan.jsonl',[{'id':i,'model':'m','input_ids':[1],'output_tokens':2} for i in ('a','b')])
-    rows=[{'id':'a','model':'m','ok':True,'status':'ok','ttft_s':.05,'tpot_s':.05,
+    from benchmarks.prism.slos import reference_slos, scaled_slos
+    write('effective-slos.json',scaled_slos(reference_slos(8),5,5))
+    lines('materialized-plan.jsonl',[{'id':i,'model':'model_1','input_ids':[1],'output_tokens':2} for i in ('a','b')])
+    rows=[{'id':'a','model':'model_1','ok':True,'status':'ok','ttft_s':.05,'tpot_s':.05,
            'input_tokens':1,'output_tokens':2,'output_ids':[2,3],'sent_s':0,'end_s':1,'client_lag_s':0,
            'service_ttft_s':.05,'server_decode_timestamps':[.15],
            'server_timing':{'prefill_finish_timestamp':.1,'finish_timestamp':.15}},
-          {'id':'b','model':'m','ok':False,'status':'client_overload','end_s':10}]
+          {'id':'b','model':'model_1','ok':False,'status':'client_overload','end_s':10}]
     lines('requests.jsonl',rows)
     case=read_case(tmp_path)
     assert case['summary']['offered']==2 and case['summary']['ttft_attainment']==.5

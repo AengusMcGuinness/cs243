@@ -186,3 +186,19 @@ def test_client_overload_remains_in_offered_denominator(tmp_path, monkeypatch):
                                        tmp_path / "out.jsonl", max_inflight=1))
     assert summary["offered"] == 3 and summary["successful"] == 1
     assert summary["ttft_attainment"] == 1 / 3
+def test_checkpoint_excludes_atomic_ledger_staging_but_keeps_measurements(tmp_path):
+    import io
+    import tarfile
+    from benchmarks.prism.checkpoint import add_results
+    results=tmp_path/'results';ledger=results/'run'/'memory-ledger';ledger.mkdir(parents=True)
+    (ledger/'gpu-0.json').write_text('{"resident":1}')
+    (ledger/'gpu-0.123.tmp').write_text('partial')
+    (results/'run'/'requests.jsonl').write_text('{"ok":true}\n')
+    stream=io.BytesIO()
+    with tarfile.open(fileobj=stream,mode='w') as archive:
+        add_results(archive,results)
+    stream.seek(0)
+    with tarfile.open(fileobj=stream,mode='r') as archive:
+        assert 'results/run/memory-ledger/gpu-0.123.tmp' not in archive.getnames()
+        assert archive.extractfile('results/run/requests.jsonl').read()==b'{"ok":true}\n'
+        assert archive.extractfile('results/run/memory-ledger/gpu-0.json').read()==b'{"resident":1}'

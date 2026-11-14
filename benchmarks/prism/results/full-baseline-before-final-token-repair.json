@@ -1,0 +1,362 @@
+{
+  "qlm-port-s1-interval1": {
+    "summary": {
+      "offered": 678,
+      "successful": 676,
+      "failed": 2,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_2": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_3": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_4": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_5": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_6": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_7": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_8": {
+            "ttft": 1,
+            "tpot": 1
+          }
+        },
+        "base_thresholds": {
+          "model_1": {
+            "ttft_s": 0.04286971092,
+            "tpot_s": 0.01146289839
+          },
+          "model_2": {
+            "ttft_s": 0.04077239752,
+            "tpot_s": 0.009607242716
+          },
+          "model_3": {
+            "ttft_s": 0.02226704121,
+            "tpot_s": 0.006097079518000001
+          },
+          "model_4": {
+            "ttft_s": 0.04649914742,
+            "tpot_s": 0.01123110303
+          },
+          "model_5": {
+            "ttft_s": 0.04855853081,
+            "tpot_s": 0.01108433425
+          },
+          "model_6": {
+            "ttft_s": 0.03988536596,
+            "tpot_s": 0.008795845509
+          },
+          "model_7": {
+            "ttft_s": 0.03698700905,
+            "tpot_s": 0.006114510298
+          },
+          "model_8": {
+            "ttft_s": 0.02187654972,
+            "tpot_s": 0.005484097324000001
+          }
+        }
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 4.6895656324322985,
+      "mean_tpot_s": 0.039097598254314844,
+      "p50_ttft_s": 1.148344979779722,
+      "p95_ttft_s": 21.37845328786989,
+      "p99_ttft_s": 31.44659490192953,
+      "p95_tpot_s": 0.07185102000335591,
+      "generated_tokens": 183980,
+      "wall_duration_s": 621.8308931579995,
+      "wall_tokens_per_s": 295.86822080461184,
+      "wall_requests_per_s": 1.0871122799430242,
+      "active_duration_s": 620.036921234001,
+      "active_tokens_per_s": 296.7242654418739,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+    },
+    "failures": [
+      {
+        "client_lag_s": 0.0008069782961683813,
+        "end_s": 246.54988836199846,
+        "error": "Missing or invalid native token timing",
+        "id": "r530-m4-c0-pressure0",
+        "model": "model_4",
+        "offset_s": 234.30485735370104,
+        "ok": false,
+        "sent_s": 234.30566433199783,
+        "status": "request_failed",
+        "tpot_slo_s": 0.01123110303,
+        "ttft_slo_s": 0.04649914742
+      },
+      {
+        "client_lag_s": 0.0006785800323996227,
+        "end_s": 254.64241152799877,
+        "error": "Missing or invalid native token timing",
+        "id": "r552-m4-c0-pressure0",
+        "model": "model_4",
+        "offset_s": 239.583482273968,
+        "ok": false,
+        "sent_s": 239.5841608539995,
+        "status": "request_failed",
+        "tpot_slo_s": 0.01123110303,
+        "ttft_slo_s": 0.04649914742
+      }
+    ],
+    "event_counts": {
+      "controlled_residency": 108,
+      "engine_queue": 2128,
+      "controlled_admission_budget": 2482,
+      "gpu_queue": 2482,
+      "gpu_arrival": 525,
+      "baseline_decision": 526,
+      "controlled_release": 107,
+      "baseline_transition": 213,
+      "paper_tokens": 54622,
+      "baseline_kv_offload": 178,
+      "baseline_request_evicted": 178,
+      "baseline_kv_restore": 178,
+      "baseline_request_resumed": 178
+    },
+    "scope": "First one-second driver run before resumed-final-token timing repair; failures retained, not a corrected final comparison"
+  },
+  "serverless-port-s1-interval1": {
+    "summary": {
+      "offered": 678,
+      "successful": 677,
+      "failed": 1,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table",
+        "applied_scales": {
+          "model_1": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_2": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_3": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_4": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_5": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_6": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_7": {
+            "ttft": 1,
+            "tpot": 1
+          },
+          "model_8": {
+            "ttft": 1,
+            "tpot": 1
+          }
+        },
+        "base_thresholds": {
+          "model_1": {
+            "ttft_s": 0.04286971092,
+            "tpot_s": 0.01146289839
+          },
+          "model_2": {
+            "ttft_s": 0.04077239752,
+            "tpot_s": 0.009607242716
+          },
+          "model_3": {
+            "ttft_s": 0.02226704121,
+            "tpot_s": 0.006097079518000001
+          },
+          "model_4": {
+            "ttft_s": 0.04649914742,
+            "tpot_s": 0.01123110303
+          },
+          "model_5": {
+            "ttft_s": 0.04855853081,
+            "tpot_s": 0.01108433425
+          },
+          "model_6": {
+            "ttft_s": 0.03988536596,
+            "tpot_s": 0.008795845509
+          },
+          "model_7": {
+            "ttft_s": 0.03698700905,
+            "tpot_s": 0.006114510298
+          },
+          "model_8": {
+            "ttft_s": 0.02187654972,
+            "tpot_s": 0.005484097324000001
+          }
+        }
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 4.603486208927642,
+      "mean_tpot_s": 0.01865516683593949,
+      "p50_ttft_s": 0.8568081986559264,
+      "p95_ttft_s": 20.65192247414087,
+      "p99_ttft_s": 78.66298127321402,
+      "p95_tpot_s": 0.019801115106653285,
+      "generated_tokens": 183999,
+      "wall_duration_s": 624.2674535920014,
+      "wall_tokens_per_s": 294.74386169145873,
+      "wall_requests_per_s": 1.0844710806315119,
+      "active_duration_s": 621.9112138349992,
+      "active_tokens_per_s": 295.8605600072315,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+    },
+    "failures": [
+      {
+        "client_lag_s": 0.000824298807856394,
+        "end_s": 581.5284285859998,
+        "error": "",
+        "id": "r1113-m3-c0-pressure0",
+        "model": "model_3",
+        "offset_s": 460.53085620019306,
+        "ok": false,
+        "sent_s": 460.5316804989998,
+        "status": "request_failed",
+        "tpot_slo_s": 0.006097079518000001,
+        "ttft_slo_s": 0.02226704121
+      }
+    ],
+    "event_counts": {
+      "controlled_residency": 64,
+      "engine_queue": 2237,
+      "controlled_admission_budget": 2496,
+      "gpu_queue": 2496,
+      "gpu_arrival": 551,
+      "baseline_decision": 570,
+      "controlled_release": 63,
+      "baseline_transition": 125,
+      "paper_tokens": 59060,
+      "benchmark_cancelled": 1
+    },
+    "scope": "First one-second driver run before resumed-final-token timing repair; failures retained, not a corrected final comparison"
+  }
+}

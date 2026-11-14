@@ -51,6 +51,25 @@ def install(engine_class):
     retract=engine_class._retract_running_batch_normal
     generate=engine_class.handle_generate_request
     deactivate=engine_class.handle_deactivate_request
+    stream=engine_class.stream_output
+
+    def stream_output(self, requests, *args, **kwargs):
+        # Native prefill can also be the last decode step of a restored request.
+        # Record its clocks BEFORE the output metadata is serialized, including
+        # the case where this resumed step produces the final requested token.
+        for req in requests:
+            if not req.output_ids or req.prefill_finish_timestamp is None:
+                continue
+            missing=len(req.output_ids)-1-len(req.decode_timestamps)
+            if missing:
+                if missing!=1:
+                    raise RuntimeError('Preemption stream has more than one unrecorded decode step')
+                req.append_decode_time()
+            if req.finished() and req.finish_timestamp is None:
+                req.set_finish_time()
+                emit('baseline_prefill_completion_timed',model=self.model_name,rid=req.rid,
+                     output_tokens=len(req.output_ids),restored=getattr(req,'_baseline_restored',False))
+        return stream(self,requests,*args,**kwargs)
 
     def retract_running(self):
         if transport=='cpu-kv':
@@ -95,6 +114,7 @@ def install(engine_class):
             state=json.loads(saved.read_text())
             if state['model']!=self.model_name: raise ValueError('Preemption model mismatch')
             req=self.waiting_queue[-1]; restore(req,state); saved.unlink()
+            req._baseline_restored=True
             if transport=='cpu-kv' and kv_path(req.rid).exists():
                 import torch
                 from sglang.srt.mem_cache.chunk_cache import ChunkCacheEntry
@@ -126,6 +146,7 @@ def install(engine_class):
     engine_class._retract_running_batch_normal=retract_running
     engine_class.handle_generate_request=generate_request
     engine_class.handle_deactivate_request=deactivate_request
+    engine_class.stream_output=stream_output
     engine_class._baseline_preemption_installed=True
 
 

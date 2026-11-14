@@ -39,7 +39,10 @@ runs are complete. MuxServe with MPS completed 678/678 requests; the time-sharin
 runs used an inherited five-second controller interval. Separate one-second
 ServerlessLLM and QLM runs execute before Figure 5 to correct that driver
 limitation. The corrected ServerlessLLM run completed 677/678 requests with one
-timeout; both scale-1 attainments remained zero. QLM's corrected run is in progress.
+timeout; both scale-1 attainments remained zero. QLM completed 676/678, with two rejected records exposing missing native finish clocks
+after penultimate-token eviction. Those attempts are preserved in
+[the pre-repair record](results/full-baseline-before-final-token-repair.json);
+a corrected QLM repeat is required before final comparisons.
 The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
 retain the earlier results and cancellation audit. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
@@ -178,7 +181,8 @@ failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
 All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. The 65-case Figure 5
-grid follows the corrected original-SLO baseline repeats. No idle eviction
+grid is being restarted after repairing the observed QLM final-token timing defect;
+the initial attempts remain archived. No idle eviction
 occurred in the primary Figure 15 idle sweep, so its descriptive points do not
 establish the paper's idle-threshold tradeoff. A separate constrained correctness
 probe is queued only after the main grid and within the existing deadline.
@@ -191,7 +195,7 @@ comparisons. Arrival gaps and token lengths are preserved within each window.
 | Figures | Available adaptation / limitation |
 |---|---|
 | 1 | Bundled-trace activity diagnostic; original Novita trace unavailable |
-| 2 | Full controlled static/QLM timelines; current QLM diagnostic uses the inherited five-second control interval, with the corrected one-second repeat queued |
+| 2 | Full controlled static/QLM timelines; one-second QLM diagnostic is available, with two timing failures explicitly retained before its final-token repair |
 | 3–4 | Editable architecture and memory-ballooning redraws |
 | 5 | Five methods, independent SLO/rate/GPU sweeps; one bundled trace and eight models, not both private traces or the 18-model supply experiment |
 | 6 | Two 3B models, synthetic phase shift, common KV/throughput normalization |
@@ -231,7 +235,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **76 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **79 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
@@ -244,6 +248,8 @@ failures and overload. Each intended arrival has a 120-second client timeout and
 512 in-flight requests. Timeouts and client-overload rejections stay in the
 attainment denominator; aborted work can change subsequent queue pressure. This
 bounded replay policy is an explicit difference from an unbounded drain.
+The report independently checks numerical SLOs against the pinned public table
+and each declared sweep factor, in addition to checking provenance metadata.
 Token IDs, lengths, per-token times, materialized plans,
 commands, memory samples, queue events and source hashes are retained. Dedicated
 serial correctness tests passed; concurrent BF16 parity remains unestablished.

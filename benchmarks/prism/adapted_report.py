@@ -10,6 +10,7 @@ import json
 import math
 from pathlib import Path
 from benchmarks.prism.metrics import summarize, parity, percentile
+from benchmarks.prism.slos import reference_slos, scaled_slos
 
 LABELS={'static':'S-Partition adaptation','elastic':'Elastic fixed placement',
         'local':'Prism local policy','prism':'Prism policy adaptation',
@@ -28,6 +29,39 @@ def normalized_arrival_rates(plan,duration,bin_s,reference_rate):
     return {model:[(b*bin_s,counts[model,b]/min(bin_s,duration-b*bin_s)/reference_rate)
                    for b in range(math.ceil(duration/bin_s))]
             for model in sorted({r['model'] for r in plan})}
+
+
+def verify_reference_slos(case, slos):
+    """Check numeric thresholds against the pinned artifact and declared factors."""
+    base = reference_slos(case.get('models', 8))
+    scale = case.get('slo_scale', 5)
+    ttft = case.get('ttft_scale') if case.get('ttft_scale') is not None else scale
+    tpot = case.get('tpot_scale') if case.get('tpot_scale') is not None else scale
+    overrides = case.get('per_model_scales', {})
+    if case.get('figure') == 8:
+        ttft, tpot, overrides = scale, 5, {'model_1': {'ttft': 8}}
+    elif case.get('figure') in (6, 14):
+        ttft, tpot, overrides = 5, 5, {}
+    expected = scaled_slos(base, ttft, tpot, overrides)
+    actual_values = {k: v for k, v in slos.items() if not k.startswith('_')}
+    expected_values = {k: v for k, v in expected.items() if not k.startswith('_')}
+    if actual_values.keys() != expected_values.keys():
+        raise ValueError('SLO model slots differ from the pinned reference table')
+    for model, values in expected_values.items():
+        if actual_values[model].keys() != values.keys() or any(
+                not isinstance(actual_values[model][metric], (int, float)) or
+                not math.isclose(actual_values[model][metric], value, rel_tol=1e-12, abs_tol=0)
+                for metric, value in values.items()):
+            raise ValueError(f'Numeric SLO differs from pinned reference and declared factors: {model}')
+    metadata = slos.get('_metadata', {})
+    for key in ('kind', 'source_commit', 'source_sha256', 'l4_recalibrated'):
+        if metadata.get(key) != base['_metadata'][key]:
+            raise ValueError(f'SLO provenance differs from pinned reference: {key}')
+    return {'numeric_thresholds_verified': True,
+            'reference_source_sha256': base['_metadata']['source_sha256'],
+            'applied_scales': expected['_metadata']['applied_scales'],
+            'l4_recalibrated': False,
+            'paper_v3_numeric_match': 'not verified; public artifact table used'}
 
 
 def read_case(path):
@@ -62,6 +96,7 @@ def read_case(path):
                 raise ValueError('E2E differs from intended arrival to HTTP stream completion')
     if slos.get('_metadata',{}).get('kind')!='authors_reference_absolute':
         raise ValueError('Unexpected SLO calibration in fixed-reference report')
+    slo_audit=verify_reference_slos(case,slos)
     events=jsonl(path/'events.jsonl') if (path/'events.jsonl').exists() else []
     errors=[e for e in events if e['kind'] in ('paper_policy_error','baseline_error')]
     if errors:raise ValueError(f'Controller error in purported completed case: {path}')
@@ -87,6 +122,7 @@ def read_case(path):
     audit={'case':path.name,'mode':case['mode'],'figure':case.get('figure'),'panel':case.get('panel'),
            'source':str(path.resolve()),'request_sha256':request_digest,'materialized_plan_sha256':plan_digest,
            'duration_s':meta['duration_s'],'summary':summary,'per_model':per_model,
+           'slo_audit':slo_audit,
            'source_window_start_s':meta.get('start_s'),
            'configured_model_instances':case.get('models'),
            'models_with_offered_requests':sorted(per_model),
@@ -411,6 +447,14 @@ def main():
             'native_allocator_pairs':native_allocator_pairs(cases),
             'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
                            'Model/rate scaling does not establish matched observed KVPR or bottlenecks']}
+    report['attempt_history']=[{'source':str((root/'status.jsonl').resolve()),
+                               'sha256':hashlib.sha256((root/'status.jsonl').read_bytes()).hexdigest(),
+                               'records':jsonl(root/'status.jsonl')}
+                              for root in args.roots if (root/'status.jsonl').exists()]
+    report['unfinished_case_records']=[{'case':path.parent.name,'source':str(path.parent.resolve()),
+                                       'meaning':'No completed summary in this snapshot; inspect attempt history for failure versus still-running work'}
+                                      for root in args.roots for path in root.rglob('case.json')
+                                      if not path.with_name('summary.json').exists()]
     (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')
     from benchmarks.prism.comparison_report import comparisons
     (args.out/'l4-matched-comparisons.json').write_text(json.dumps(comparisons(cases),indent=2)+'\n')
