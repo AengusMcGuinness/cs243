@@ -225,11 +225,12 @@
       "notes": [
         "Normalization must use one recorded denominator for both methods; never normalize each curve to its own maximum"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure06-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "exact Arena-Chat two-model segment",
-        "static and on-demand memory runs",
-        "fixed normalization denominators"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -270,11 +271,12 @@
         "Available-KV-at-arrival telemetry is a proxy for the paper's per-request headroom statistic",
         "Paper-v3 KVPR is implemented in the adapter; the migration threshold and smaller-model mapping are declared adaptations"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure07-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Arena-Chat eight-model trace",
-        "two GPUs",
-        "identical worker pools and initial placements with/without controller"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
