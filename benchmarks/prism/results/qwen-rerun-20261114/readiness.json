@@ -1,9 +1,9 @@
 {
   "branch": "prism-qwen-benchmarks",
-  "runtime_commit": "c140f0f",
+  "runtime_commit": "153c05f",
   "report_commit": "dc6288d",
   "cpu_tests": {
-    "passed": 82,
+    "passed": 84,
     "command": "python3 -m pytest -q tests/test_prism_qwen_rerun.py tests/test_prism_baselines.py tests/test_prism_controlled.py tests/test_prism_paper_figures.py tests/test_prism_cancellation.py tests/test_prism_qwen_lifecycle.py"
   },
   "architecture_gpu_runs": 0,
@@ -25,7 +25,8 @@
   "instance": "i-02f10a79e2c03b002",
   "deadline_utc": "2026-11-15T01:53:51Z",
   "budget_control": "Existing AWS Scheduler stop and host stop timer both verified; no extension or new instance",
-  "status": "Replacement attempt: fresh static initialization and GPU preflight pending",
+  "status": "All eight static engines warmed in 31.574 seconds at common runtime fraction 0.86; fresh architecture preflight running",
   "early_shutdown_gate_tests": "Missing trial, missing activation, missing durable checkpoint and corrupt final metadata all prevent completion-based stop",
-  "previous_attempt_evidence": "initial-reserve85"
+  "previous_attempt_evidence": "initial-reserve85",
+  "initialization_validation": "initialization-validation.json"
 }

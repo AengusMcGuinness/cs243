@@ -1,5 +1,10 @@
 # Fresh Qwen PRISM measurements
 
+Historical attempt with runtime fraction 0.85. Static initialization stalled;
+all comparisons restart at a common 0.86 setting in the
+[current report](../prism_qwen_figures/README.md). This QLM result is retained
+as historical evidence and excluded from the replacement comparisons.
+
 This fresh Qwen/SmolLM campaign has 1/5 original-SLO comparisons and 1/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)

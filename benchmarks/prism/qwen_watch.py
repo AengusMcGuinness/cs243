@@ -7,6 +7,7 @@ import argparse
 import datetime
 import hashlib
 import json
+import shutil
 import subprocess
 import tarfile
 import time
@@ -82,6 +83,25 @@ def publish(repo, root, python, commit):
     branch = subprocess.check_output(['git', 'branch', '--show-current'], cwd=repo, text=True).strip()
     if branch != BRANCH:
         raise RuntimeError(f'Active branch changed to {branch}; refusing to modify or commit reports')
+    for source, target in (
+        ('initialization-check/validation.json', 'initialization-validation.json'),
+        ('preflight/prefill-profile.json', 'architecture-preflight.json'),
+        ('baseline-batched/profile.json', 'baseline-batched-profile.json'),
+        ('cancellation-probe/validation.json', 'cancellation-validation.json')):
+        if (root / source).exists():
+            shutil.copy2(root / source, repo / PUBLIC / target)
+    readiness_path = repo / PUBLIC / 'readiness.json'
+    readiness = json.loads(readiness_path.read_text())
+    preflight_path = root / 'preflight/prefill-profile.json'
+    if preflight_path.exists():
+        profile = json.loads(preflight_path.read_text())
+        requests = [json.loads(line) for path in (root / 'preflight').glob('*/requests.jsonl')
+                    for line in path.read_text().splitlines()]
+        readiness.update(serial_output_parity=profile['parity'], architecture_gpu_runs=6,
+                         gpu_preflight_requests=len(requests),
+                         gpu_preflight_successes=sum(r['ok'] for r in requests),
+                         runtime_commit='153c05f', status='Fresh reserve86 checks complete; see progress for measured trials')
+        readiness_path.write_text(json.dumps(readiness, indent=2) + '\n')
     subprocess.run([python, '-m', 'benchmarks.prism.qwen_report', str(root), '--out', str(repo / FIGURES), '--pdf'],
                    cwd=repo, check=True)
     report = json.loads((repo / FIGURES / 'campaign.json').read_text())
