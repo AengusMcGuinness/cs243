@@ -72,13 +72,14 @@ def build(figures,output):
                          'No measured curve is substituted for this missing experiment.'])
             for required in item.get('inputs',[]):page.append(r'\textbullet\ '+tex(required)+r'\par')
         page.append(r'\vfill\small '+tex('See the figure gallery and its referenced audit for source windows, model mapping, baseline differences, and validation limits.'))
-        companion=figures/'l4-figure14-coverage-diagnostic.pdf'
-        if number==14 and companion.exists():
-            page.extend([r'\clearpage\section*{Figure 14: completion and throughput companion}',
-                         'Read this with the success-only latency means. Native static and elastic memory accounting '
-                         'differ, and saturated points also reflect admission and queueing effects.',
+        companion=figures/f'l4-figure{number:02d}-coverage-diagnostic.pdf'
+        if number in (14,15) and companion.exists():
+            note=('Native static and elastic memory accounting differ, and saturated points also reflect admission and queueing effects.'
+                  if number==14 else 'The sensitivity settings can change which requests complete; failed requests remain in the SLO denominators.')
+            page.extend([r'\clearpage\section*{'+tex(f'Figure {number}: completion companion')+'}',
+                         'Read this with the success-only latency means. '+note,
                          r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(companion)+r'}}\end{center}'])
-            assets.append({'figure':'14-completion','file':companion.name,'sha256':hashlib.sha256(companion.read_bytes()).hexdigest()})
+            assets.append({'figure':f'{number}-completion','file':companion.name,'sha256':hashlib.sha256(companion.read_bytes()).hexdigest()})
     page.append(r'\end{document}')
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='prism-atlas-') as temporary:

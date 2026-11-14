@@ -15,7 +15,7 @@ measured requests and is preserved as an invalid attempt.
 |---|---|---|
 | S-Partition | Native fixed per-model KV allocations, weights always resident | Shared OS compute scheduling; no hardware MIG partitions |
 | MuxServe port | Resident models, shared heterogeneous KV pages, round-robin prefill admission, adaptive cache quotas every 8 s | Native continuous decode rather than separate MPS prefill/decode jobs; throughput-profiled placement still pending |
-| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs | One head group per model; default drain before swap; CPU-KV transport now GPU-validated; main preemptive runs pending; CPU-preloaded reusable engines; no k-means clustering yet |
+| QLM port | Model request groups, normal-quantile waiting-time estimator, mixed-integer virtual-queue assignment with HiGHS, swap costs, GPU-validated CPU-KV preemption | One head group per model; CPU-preloaded reusable engines; no k-means clustering; one-second MILP control interval is an explicit adaptation |
 | ServerlessLLM port | FCFS startup requests, explicit CPU/disk/PCIe locality objective, exclusive residency, inactive model unloading | Single host has identical checkpoint locality on every GPU; shared Prism loader rather than ServerlessLLM's checkpoint format and distributed live migration |
 
 QLM's published formulation can be infeasible when no ordering meets every SLO.

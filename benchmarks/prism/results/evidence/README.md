@@ -24,3 +24,10 @@ per-pair parity audits and the figure protocol before making comparisons.
 `python3 -m benchmarks.prism.evidence ROOT... --out OUTPUT` rebuilds these
 deterministic archives and verifies every archived file by reading it back.
 Use exactly one checkpoint per case; the exporter rejects duplicate case names.
+
+The adjacent [validation archive](../validation-evidence.tar.gz) preserves raw
+architecture parity probes, hardware profiles, MPS client checks, cancellation
+and CPU-KV recovery probes, serial comparisons, and activation timings. Its
+[manifest](../validation-evidence.json) records every file hash and the source
+checkpoint. Extract into a separate directory; these probes are not additional
+Figure 5 sweep trials.

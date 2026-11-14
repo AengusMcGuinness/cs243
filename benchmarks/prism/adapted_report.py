@@ -192,7 +192,7 @@ def render(cases,out):
     import matplotlib
     matplotlib.use('Agg')
     import matplotlib.pyplot as plt
-    plt.rcParams.update({'font.size':9})
+    plt.rcParams.update({'font.size':9,'svg.hashsalt':'prism-l4-diagnostics'})
     out=Path(out);out.mkdir(parents=True,exist_ok=True);files=[];points=[]
     from benchmarks.prism.figure_campaign import matrix
     expected=collections.Counter(c['figure'] for c in matrix())
@@ -204,7 +204,9 @@ def render(cases,out):
         fig.text(.5,.005,'L4 adaptation • single runs • concurrent output parity audited separately • fixed reference SLOs with declared factors',
                  ha='center',fontsize=7,color='#555555')
         fig.tight_layout(rect=(0,.035,1,.95));stem=f'l4-figure{number:02d}{suffix}-diagnostic'
-        for ext in ('png','pdf','svg'):fig.savefig(out/f'{stem}.{ext}',dpi=170,bbox_inches='tight')
+        for ext in ('png','pdf','svg'):
+            metadata={'CreationDate':None,'ModDate':None} if ext=='pdf' else {'Date':None} if ext=='svg' else {}
+            fig.savefig(out/f'{stem}.{ext}',dpi=170,bbox_inches='tight',metadata=metadata)
         plt.close(fig);files.append(stem+'.png')
     def draw(ax,series,xlabel,ylabel,attainment=False):
         for label,values in sorted(series.items()):
@@ -268,7 +270,20 @@ def render(cases,out):
         axes[1].plot(sorted(demand),[demand[r] for r in sorted(demand)],'k--',label='Offered output demand')
         axes[1].legend(fontsize=7)
         save(fig,14,'Figure 14 companion — completion coverage for interpreting success-only latency means',suffix='-coverage')
+    if get(15):
+        fig,axes=plt.subplots(1,2,figsize=(11,3.7))
+        for ax,panel in zip(axes,('idle','window')):
+            groups=collections.defaultdict(list)
+            field='idle_threshold_s' if panel=='idle' else 'history_window_s'
+            for c in get(15):
+                if c['case']['panel']!=panel:continue
+                groups['Completed / offered'].append((c['case'][field],c['summary']['successful']/c['summary']['offered']))
+                for metric in ('ttft','tpot'):
+                    groups[metric.upper()+' attainment'].append((c['case'][field],c['summary'][metric+'_attainment']))
+            draw(ax,groups,'Idle threshold (s)' if panel=='idle' else 'History window (s)','Fraction of all offered requests',True)
+        save(fig,15,'Figure 15 companion — completion and SLO coverage for success-only latency means',suffix='-coverage')
     if get(7):
+        from benchmarks.prism.global_audit import case_memory
         fig,axes=plt.subplots(1,3,figsize=(14,3.7));groups=collections.defaultdict(list)
         for c in get(7):
             state='global on' if c['case']['global_scheduler'] else 'global off'
@@ -278,11 +293,12 @@ def render(cases,out):
             groups=collections.defaultdict(list)
             for c in get(7):
                 if c['case']['global_scheduler']!=enabled or c['case']['replication']!=16:continue
-                epoch=json.loads((c['path']/'requests.replay.json').read_text())['monotonic_epoch_s']
-                for e in c['events']:
-                    t=e['monotonic_s']-epoch
-                    if e['kind']=='gpu_arrival' and 0<=t<=180:groups[f"GPU {e['gpu']}"].append((t,e['available_kv_bytes']/2**30))
-            draw(ax,groups,'Time (s), rate ×16','Available KV at arrival (GiB)');ax.set_title('global on' if enabled else 'global off')
+                memory=case_memory(c)
+                for gpu,rows in memory['series'].items():
+                    groups[f'GPU {gpu}']=[(r['offset_s'],r['mean_bytes_per_request']/2**30) for r in rows]
+            draw(ax,groups,'Time (s), rate ×16','KV capacity / outstanding request (GiB)');ax.set_title('global on' if enabled else 'global off')
+        memory_top=max(ax.get_ylim()[1] for ax in axes[1:])
+        for ax in axes[1:]:ax.set_ylim(0,memory_top)
         save(fig,7,'Figure 7 adaptation — identical pools/residency; bundled source window 120–300 s')
     if get(6):
         from benchmarks.prism.workload import ARTIFACTS
@@ -392,6 +408,10 @@ def main():
     (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')
     from benchmarks.prism.comparison_report import comparisons
     (args.out/'l4-matched-comparisons.json').write_text(json.dumps(comparisons(cases),indent=2)+'\n')
+    from benchmarks.prism.global_audit import comparisons as global_comparisons,case_memory
+    (args.out/'l4-global-ablation.json').write_text(json.dumps({
+        'comparisons':global_comparisons(cases),
+        'memory_at_arrival':{c['path'].name:case_memory(c) for c in cases if c['case'].get('figure')==7}},indent=2)+'\n')
     files=render(cases,args.out)
     activations=[]
     for root in args.roots:

@@ -147,6 +147,33 @@ def test_global_ablation_has_identical_residency_and_worker_pool():
     assert "--enable-model-service" in off and "--enable-worker-pool" in off
 
 
+def test_global_memory_share_counts_outstanding_work_and_arrival_weighting():
+    from benchmarks.prism.global_audit import memory_at_arrival
+    requests=[{'id':rid,'ok':True,'server_timing':{'finish_timestamp':end}}
+              for rid,end in [('a',4),('b',2),('c',5)]]
+    events=[{'kind':'controlled_residency','wall_s':-1,'gpu':0,'pid':1,'model':'m','weight_charge_bytes':100},
+            {'kind':'gpu_arrival','wall_s':0,'gpu':0,'request_ids':['a']},
+            {'kind':'gpu_arrival','wall_s':1,'gpu':0,'request_ids':['b']},
+            {'kind':'gpu_arrival','wall_s':3,'gpu':0,'request_ids':['c']},
+            {'kind':'controlled_release','wall_s':3.5,'gpu':0,'owner':'1:m'}]
+    result=memory_at_arrival(events,requests,0,8,1000,1,bin_s=2)
+    assert [r['outstanding_requests'] for r in result['samples']]==[1,2,2]
+    assert [r['mean_bytes_per_request'] for r in result['series']['0']]==[675,450,0,0]
+    assert result['counts']=={'arrival_ids_included':3}
+
+
+def test_global_memory_share_uses_timeout_and_retires_old_gpu_on_routing():
+    from benchmarks.prism.global_audit import memory_at_arrival
+    requests=[{'id':'a','ok':False,'end_s':2},{'id':'b','ok':False,'end_s':4}]
+    events=[{'kind':'gpu_arrival','wall_s':10,'gpu':0,'request_ids':['a','warmup']},
+            {'kind':'gpu_arrival','wall_s':11,'gpu':1,'request_ids':['a']},
+            {'kind':'gpu_arrival','wall_s':13,'gpu':1,'request_ids':['b']}]
+    result=memory_at_arrival(events,requests,10,5,1000,2)
+    assert [r['outstanding_requests'] for r in result['samples']]==[1,1,1]
+    assert result['counts']['unknown_arrival_ids']==1
+    assert result['counts']['repeated_or_rerouted_arrival_ids']==1
+
+
 def test_missing_trace_and_infeasible_catalog_are_explicit_audit_results():
     audit = audit_cases(matrix("figures"))
     assert any(row["status"] == "needs_gpu_validation" and row["figure"] == 14 for row in audit)

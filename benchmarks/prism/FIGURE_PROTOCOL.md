@@ -62,7 +62,7 @@ for any separate L4-relative experiment. Reusing calibrated values requires
 | Figure | Implementation / attempted output | Remaining input or limitation |
 | --- | --- | --- |
 | 1 | Three-panel activity/rate/detail analysis; bundled diagnostic rendered | Actual Novita window, model identities, and original exposure duration |
-| 2 | 3×2 renderer for time/space sharing, throughput, memory and violations | Valid full QLM retry pending; exact private trace unavailable |
+| 2 | 3×2 renderer for time/space sharing, throughput, memory and violations; repaired five-second QLM run complete | Corrected one-second controller repeat queued; exact private trace unavailable |
 | 3 | Editable SVG/PDF/PNG architecture redraw | Conceptual illustration, not an executed topology |
 | 4 | Editable SVG/PDF/PNG memory-ballooning redraw | Conceptual illustration, not allocator telemetry |
 | 5 | 3×4 renderer and separate rate/SLO/GPU grids; fixed authors' thresholds | Original traces, full modified baselines; GPU axis scaled to 1–4 L4s |
@@ -145,6 +145,18 @@ with positive `kv_budget_bytes`, `token_tput_reference_per_s`, and a written
 maximum. Incomplete native token timestamps or invalid live-token accounting
 withhold that curve. Figure 8's queue slice uses Model 2 scale 1 as a declared
 choice because the paper does not identify which sweep run supplied panel b.
+
+Figure 7's memory panel reconstructs `(logical capacity - resident weight
+charges) / outstanding GPU-assigned requests` at each recorded GPU arrival,
+then computes arrival-weighted means in five-second bins. This follows the
+weights-subtracted-capacity/request-count definition in the pinned controller's
+`_print_stats_loop`, rather than plotting raw free memory. Successful requests
+retire at native finish; failed requests retire at the client timeout/end.
+Requests still waiting at the global router are not assigned to a GPU and are
+excluded. Zero bins mean no included arrivals, not zero physical capacity. The
+two enabled/disabled panels share the same y-axis limits. The full samples,
+counts, configuration-equality checks and output-parity results are retained in
+`l4-global-ablation.json`; the raw headroom events remain in each case archive.
 
 Native controller-off telemetry guards, allocation counters, queue samples,
 and idle/history parameters are applied only to the disposable research
