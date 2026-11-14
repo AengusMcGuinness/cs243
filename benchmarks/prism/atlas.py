@@ -102,6 +102,17 @@ def build(figures,output):
                      'concurrent output parity remains unestablished. They do not replace the primary curves.',
                      r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(dispatch)+r'}}\end{center}'])
         assets.append({'figure':'additional-dispatch','file':dispatch.name,'sha256':hashlib.sha256(dispatch.read_bytes()).hexdigest()})
+    native_limit=figures/'l4-native-limit-followup.pdf'
+    if native_limit.exists():
+        page.extend([r'\clearpage\section*{Exploratory native concurrency-limit follow-up}',
+                     'The primary adapter capped each engine at 128 running requests and the client at '
+                     '512 in-flight requests. Telemetry showed these limits binding. This separate pair '
+                     'uses the pinned backend\'s capacity-derived default and a client limit above the '
+                     'entire offered trace. The 120-second intended-arrival timeout remains. Original '
+                     'absolute SLOs were checked first. Both limits change, so their individual effects '
+                     'are not isolated. These single trials do not replace the primary five-method grid.',
+                     r'\begin{center}\includegraphics[width=\linewidth,height=0.72\textheight,keepaspectratio]{\detokenize{'+str(native_limit)+r'}}\end{center}'])
+        assets.append({'figure':'additional-native-limits','file':native_limit.name,'sha256':hashlib.sha256(native_limit.read_bytes()).hexdigest()})
     page.append(r'\end{document}')
     output.parent.mkdir(parents=True,exist_ok=True)
     with tempfile.TemporaryDirectory(prefix='prism-atlas-') as temporary:

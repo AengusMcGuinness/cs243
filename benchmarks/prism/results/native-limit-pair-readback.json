@@ -1,0 +1,65 @@
+{
+  "ssm_command_id": "39c10275-90c2-4d46-8f5f-aba6277a0abc",
+  "same_request_plan": true,
+  "same_slos": true,
+  "same_harness": true,
+  "output_parity": {
+    "passed": false,
+    "common_success": 2068,
+    "mismatch_count": 1116
+  },
+  "cases": [
+    {
+      "case": "native-limit-static-rate16-s5",
+      "max_batch": 338,
+      "gpu_peak_gib": {
+        "0": 21.8310546875,
+        "1": 21.5478515625
+      },
+      "observed_kvpr": {
+        "sample_count": 28,
+        "window_s": 60,
+        "p50": 0.1276096651002287,
+        "p95": 0.24803232796703975,
+        "max": 0.2766288353075488,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      },
+      "summary": {
+        "offered": 2068,
+        "successful": 2068,
+        "ttft_attainment": 0.508220502901354,
+        "tpot_attainment": 0.6726305609284333,
+        "mean_ttft_s": 2.8964866822142974,
+        "mean_tpot_s": 0.04715107782590401,
+        "wall_tokens_per_s": 4156.812871191286
+      }
+    },
+    {
+      "case": "native-limit-prism-rate16-s5",
+      "max_batch": 290,
+      "gpu_peak_gib": {
+        "0": 14.6103515625,
+        "1": 15.4833984375
+      },
+      "observed_kvpr": {
+        "sample_count": 28,
+        "window_s": 60,
+        "p50": 0.12267429044665265,
+        "p95": 0.1613117466788319,
+        "max": 0.16586607956926788,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      },
+      "summary": {
+        "offered": 2068,
+        "successful": 2068,
+        "ttft_attainment": 0.5294970986460348,
+        "tpot_attainment": 0.6963249516441006,
+        "mean_ttft_s": 0.3852222705175563,
+        "mean_tpot_s": 0.05016000497926175,
+        "wall_tokens_per_s": 4151.083698994652
+      }
+    }
+  ]
+}

@@ -36,6 +36,9 @@ def rebuild(evidence, destination):
     if (followup/'accepted-set-rate8-s5').exists():
         subprocess.run([sys.executable, '-m', 'benchmarks.prism.dispatch_report',
                         str(primary), str(followup), '--out', str(plots)], check=True)
+    if (primary/'native-limit-prism-original-slo').exists():
+        subprocess.run([sys.executable, '-m', 'benchmarks.prism.native_limit_report',
+                        str(primary), '--out', str(plots)], check=True)
     audit = json.loads((plots/'l4-diagnostic-audit.json').read_text())
     if audit['invalid']:
         raise ValueError('Rebuilt report contains invalid cases')

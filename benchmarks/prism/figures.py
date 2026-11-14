@@ -239,6 +239,14 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
                      'BF16 outputs limit this comparison.</p>'
                      '<img src="l4-accepted-set-followup.png" alt="Full accepted-set dispatch follow-up">'
                      '<p><a href="l4-accepted-set-followup.json">Matched inputs, metrics and provenance</a></p></article>')
+    if (output/'l4-native-limit-followup.png').exists():
+        cards.append('<article><h2>Exploratory native concurrency limits</h2>'
+                     '<p class="status">Separate static/PRISM pair; primary curves remain unchanged.</p>'
+                     '<p>The backend uses its capacity-derived batch limit. The client limit exceeds '
+                     'all offered requests; the 120-second intended-arrival timeout remains. '
+                     'Both limits change, so their individual effects are not isolated.</p>'
+                     '<img src="l4-native-limit-followup.png" alt="Native concurrency-limit comparison">'
+                     '<p><a href="l4-native-limit-followup.json">Matched inputs, resource samples and output parity</a></p></article>')
     (output / "coverage.json").write_text(json.dumps(manifest, indent=2) + "\n")
     (output / "figure-cases.json").write_text(json.dumps(experiment_cases(), indent=2) + "\n")
     (output / "index.html").write_text('<!doctype html><html><meta charset="utf-8"><title>Prism figure reproduction</title>'

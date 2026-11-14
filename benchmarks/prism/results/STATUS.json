@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T12:03:53Z",
+  "updated_utc": "2026-11-14T12:13:28Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -29,7 +29,7 @@
   },
   "current_execution": {
     "active_unit": "prism-verified-grid-v12.service",
-    "stage": "Separate native batch/client limit follow-up after completed TTFT and TPOT sweeps",
+    "stage": "Native-limit pair completed; final primary PRISM rate16 replay before budget cutoff",
     "next": [
       "Original-SLO native-limit check",
       "Matched static/PRISM rate16 native-limit pair",
@@ -136,9 +136,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 82,
+      "cases": 85,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T11:53:21Z"
+      "checkpoint_utc": "2026-11-14T12:08:54Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -174,6 +174,21 @@
       "metric_rows": 92,
       "byte_identical_pngs": 11,
       "report": "offline-report-rebuild.json"
+    },
+    "native_limit_followup": {
+      "cases": 3,
+      "offered": 4269,
+      "successful": 4269,
+      "original_slo_ttft_attainment": 0.2781954887218045,
+      "original_slo_tpot_attainment": 0,
+      "matched_rate16_static_ttft": 0.508220502901354,
+      "matched_rate16_prism_ttft": 0.5294970986460348,
+      "matched_rate16_static_tpot": 0.6726305609284333,
+      "matched_rate16_prism_tpot": 0.6963249516441006,
+      "full_output_parity": false,
+      "parity_mismatches": 1116,
+      "report": "native-limit-pair-readback.json",
+      "primary_curves_replaced": false
     }
   },
   "cpu_tests": {

@@ -102,6 +102,14 @@ found busy engines reaching the batch limit. A separately labelled follow-up
 uses the pinned backend's capacity-derived default and a client limit above
 the entire offered trace, with original SLOs first. It preserves the primary
 results; this does not establish matched H100 concurrency or KVPR.
+The matched native-limit pair completed 2,068/2,068 requests per method.
+PRISM attained 52.95% TTFT and 69.63% TPOT, versus static's 50.82% and 67.26%.
+Largest sampled per-model batches were 290 and 338 respectively, confirming
+that the old 128 cap was exceeded. Exact outputs differed for 1,116 requests.
+PRISM's mean TTFT was lower (0.385 versus 2.896 s), while mean TPOT was worse
+(50.16 versus 47.15 ms); throughput was similar (4,151 versus 4,157 tokens/s).
+These single runs show a modest observed SLO benefit with material validation
+limits and latency tradeoffs, not the paper's general advantage.
 
 Equivalent conditions already repeated across the figure panels are summarized
 in the [repeat audit](../../report/prism_figures/l4-repeat-audit.json). The first

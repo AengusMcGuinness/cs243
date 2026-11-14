@@ -947,6 +947,34 @@
       "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
     },
     {
+      "case": "l4-fig05-slo-ttft-muxserve-port-032",
+      "log_sha256": "3badbf853755a5da476ad302a07686efbf31ca312aaf3b806bbae11848ce66a5",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 3,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1234,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1241,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1248,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1255,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig05-slo-ttft-prism-017",
       "log_sha256": "6bd14e04a10485899c2ad40c12dcb26954969c66b8c8855f3555cd19bf1dcff1",
       "counts": {
@@ -1037,6 +1065,78 @@
       "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
     },
     {
+      "case": "l4-fig05-slo-ttft-qlm-port-045",
+      "log_sha256": "627afbedcf6743398939176ef38edfd2d3728d2d4ddbe1f63a75995fdd4f6fc7",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 14,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1311,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1385,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1486,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1570,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1643,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1773,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1920,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2015,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2110,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2217,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2341,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2422,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2513,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2544,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2684,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
       "case": "l4-fig05-slo-ttft-serverless-port-056",
       "log_sha256": "c6b5fa45b9160e4609b89bd45673f4082c0e946486e85ae02b29a667248b6750",
       "counts": {
@@ -1070,6 +1170,46 @@
         },
         {
           "line": 2158,
+          "category": "upstream_async_cleanup_error"
+        }
+      ],
+      "unclassified_error_lines": [],
+      "scope": "Terminal exception/CUDA-error scan plus native retraction counts; not exhaustive log or correctness validation"
+    },
+    {
+      "case": "l4-fig05-slo-ttft-serverless-port-058",
+      "log_sha256": "da963870e358e5f0e63a276e60fb586ba75623e0e574a2f72177f9fce2e60c79",
+      "counts": {
+        "ignored_shared_memory_double_unlink": 6,
+        "upstream_async_cleanup_error": 1
+      },
+      "known_diagnostics": [
+        {
+          "line": 1083,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1265,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1355,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1814,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 1949,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2067,
+          "category": "ignored_shared_memory_double_unlink"
+        },
+        {
+          "line": 2159,
           "category": "upstream_async_cleanup_error"
         }
       ],
