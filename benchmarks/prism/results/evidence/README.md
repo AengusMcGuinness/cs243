@@ -1,0 +1,26 @@
+# Audited GPU evidence
+
+Each archive contains one completed, independently audited live experiment:
+full token IDs and clocks, offered/tokenized plans, actual SLO thresholds,
+telemetry, server logs, runtime settings, and harness hashes. `index.json`
+records archive and individual-file SHA-256 hashes. Invalid attempts remain
+in the separately recorded AWS checkpoints and are excluded here.
+
+Extract all cases into a new directory to rebuild the diagnostics:
+
+```bash
+mkdir -p /tmp/prism-evidence
+for archive in benchmarks/prism/results/evidence/*.tar.gz; do
+  tar -xzf "$archive" -C /tmp/prism-evidence
+done
+python3 -m benchmarks.prism.adapted_report /tmp/prism-evidence --out /tmp/prism-plots
+```
+
+Original-SLO comparisons, shorter sweeps, and model profiles remain separate
+case identities. Successful request accounting does not establish identical
+outputs, statistical significance, or equivalence to the paper. Consult the
+per-pair parity audits and the figure protocol before making comparisons.
+
+`python3 -m benchmarks.prism.evidence ROOT... --out OUTPUT` rebuilds these
+deterministic archives and verifies every archived file by reading it back.
+Use exactly one checkpoint per case; the exporter rejects duplicate case names.

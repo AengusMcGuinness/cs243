@@ -1,0 +1,2611 @@
+{
+  "cases": [
+    {
+      "case": "original-elastic-s1-r0",
+      "archive": "original-elastic-s1-r0.tar.gz",
+      "archive_sha256": "0e501d5cc9d6878263cd64ff5364bf566c8dcc651b564d3346c8f78a837291bd",
+      "archive_bytes": 2168674,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-original-complete/results/original-slo/original-elastic-s1-r0",
+      "request_sha256": "87c6a6166cef5614242c3d372bc692ff126f40c11c0cf432df4d922672f75fd1",
+      "materialized_plan_sha256": "6e5a2ecf68c32dc1a0dbe1b85279d4d7f4263f67c8832aaec5ec395a44bd70d4",
+      "offered": 753,
+      "successful": 753,
+      "files": {
+        "case.json": {
+          "bytes": 462,
+          "sha256": "02a6fbf2e459d688693ae2fd615fb0f74b45ccc841476310548cdde8e6023689"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 9555331,
+          "sha256": "cfbd7e02e9c004893e5a54a1b6fe353780fcdc7bc9ef66ad64d68e90db5a4ebf"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1594611,
+          "sha256": "9d54b8e83d894b2bd3808e4179c6aaa9d31f313afcf4368c3001e8a9f49f6667"
+        },
+        "memory.jsonl": {
+          "bytes": 686822,
+          "sha256": "eefc7649bd727dcc53f1c366c9ee1fd111b266e5827210dc32225b2f6e49fce1"
+        },
+        "models.json": {
+          "bytes": 2035,
+          "sha256": "ba2c2986e97de0de42c9c4a00248b863f1a1eca84961666bddc598ad6b194d28"
+        },
+        "plan.jsonl": {
+          "bytes": 800519,
+          "sha256": "28c295029e23094bcb1849d32f65b44be18a3aa54a73fc5345829d665332befc"
+        },
+        "plan.meta.json": {
+          "bytes": 1075,
+          "sha256": "861af45189fbb7431da6cf5f1cb9c041e739b316959968aae2966aa11950aa31"
+        },
+        "requests.jsonl": {
+          "bytes": 5676974,
+          "sha256": "87c6a6166cef5614242c3d372bc692ff126f40c11c0cf432df4d922672f75fd1"
+        },
+        "requests.replay.json": {
+          "bytes": 2125,
+          "sha256": "4c5dfb16dbec420c2f7a3395a8c49563003506a2590ce3bedca755dbe30ec330"
+        },
+        "runtime-env.json": {
+          "bytes": 182,
+          "sha256": "cb3d8b5b670d28afa5c46e2e3872f660baf79b062946c867466b10fa5b2d1643"
+        },
+        "server-command.json": {
+          "bytes": 598,
+          "sha256": "a134e8066f02166d1b58f996d015a6f3a231d6403ebf8b30f0c7e171d0f085c4"
+        },
+        "server.log": {
+          "bytes": 515547,
+          "sha256": "7d5606e620341abedbf8fd5a85953b1420e73bc83b9ed0fa54c776ebd500cc6b"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "4ce4fc9fb85c65b94ac37681a626b548499061e7455dce7129243130c4f5d292"
+        },
+        "summary.json": {
+          "bytes": 3509,
+          "sha256": "d66a4d6b21e8c4f1a36d9532e1184d53d2a62a3d964d73cc889190df2b35ac56"
+        }
+      }
+    },
+    {
+      "case": "original-local-s1-r0",
+      "archive": "original-local-s1-r0.tar.gz",
+      "archive_sha256": "18991a28486a4ea88346803e2ccf3f446bdb5ead834368e6b84d2764732bb240",
+      "archive_bytes": 2249103,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-original-complete/results/original-slo/original-local-s1-r0",
+      "request_sha256": "f39cd90449489ec1a6925089ebb01276a8667e527799394d1c60081908e26bba",
+      "materialized_plan_sha256": "6e5a2ecf68c32dc1a0dbe1b85279d4d7f4263f67c8832aaec5ec395a44bd70d4",
+      "offered": 753,
+      "successful": 753,
+      "files": {
+        "case.json": {
+          "bytes": 458,
+          "sha256": "48a8e735b7a2a19b5dc25eea91a08c0446253e7e46a1a29a0f7aac0b5cecea3f"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 10271621,
+          "sha256": "d19e64a415c63a05d64473330a8f7da56de64f2dc3a1a76a7cdc571e6cbc6d5d"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1594611,
+          "sha256": "263180a73cb5f9bbf98441bbada67ef9b5a009a931ab49768d714a06380de80f"
+        },
+        "memory.jsonl": {
+          "bytes": 708373,
+          "sha256": "96554d509dd134cc20c33ea4c1c08c03582cfcfe579289027e2d1af449d443d6"
+        },
+        "models.json": {
+          "bytes": 2035,
+          "sha256": "ba2c2986e97de0de42c9c4a00248b863f1a1eca84961666bddc598ad6b194d28"
+        },
+        "plan.jsonl": {
+          "bytes": 800519,
+          "sha256": "28c295029e23094bcb1849d32f65b44be18a3aa54a73fc5345829d665332befc"
+        },
+        "plan.meta.json": {
+          "bytes": 1075,
+          "sha256": "861af45189fbb7431da6cf5f1cb9c041e739b316959968aae2966aa11950aa31"
+        },
+        "requests.jsonl": {
+          "bytes": 5675642,
+          "sha256": "f39cd90449489ec1a6925089ebb01276a8667e527799394d1c60081908e26bba"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "0ce257dfbd0b15ae4355055241973e6130baf8d189802995234d5daba5a311f1"
+        },
+        "retry.json": {
+          "bytes": 165,
+          "sha256": "e85eb35a4426622d0aa90da096031fddb5cfe982d002d7ab8fced186595ced8b"
+        },
+        "runtime-env.json": {
+          "bytes": 180,
+          "sha256": "2a272f7b8bd4611e6e56874d6647df01e3576a162c6ae89b1ab6d18c87b078c4"
+        },
+        "server-command.json": {
+          "bytes": 624,
+          "sha256": "ab480a943f455363509471697a7b85c5398fcf05094b4385643a58934aee202a"
+        },
+        "server.log": {
+          "bytes": 667396,
+          "sha256": "19bd85ff8b5c99086b93e29ec2a2d4ce8f82ae0591b3b9d8820a258cc3c38f36"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "7391f059ee8b711a525124dc82efca642c75649067e6ea59869ece054aa70bb9"
+        },
+        "summary.json": {
+          "bytes": 3506,
+          "sha256": "18c4fb64fa65858308c52a349151cc0b4b88f41fc2e634b7fc32fe5030a7f729"
+        }
+      }
+    },
+    {
+      "case": "original-prism-s1-r0",
+      "archive": "original-prism-s1-r0.tar.gz",
+      "archive_sha256": "46df03290d37bcebed919ea939b0c699fcd87c5ba239b01dd0ad66dd1c0f4908",
+      "archive_bytes": 2265165,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-original-complete/results/original-slo/original-prism-s1-r0",
+      "request_sha256": "a2e365d198b929d4ea2226cc8e62b2d9cb8aa518c1ec995a669fdbd9a543d4b6",
+      "materialized_plan_sha256": "6e5a2ecf68c32dc1a0dbe1b85279d4d7f4263f67c8832aaec5ec395a44bd70d4",
+      "offered": 753,
+      "successful": 753,
+      "files": {
+        "case.json": {
+          "bytes": 458,
+          "sha256": "acd2c0d0a4dcfe8fcc9b5ae54749d0bb3608ef312f93c55fda104252f688057f"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 9546246,
+          "sha256": "4a17cd268e1e0f1f5cd2abed0dd0e4ed0f35ec41efdec4e0756c0f1896342a3d"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1594611,
+          "sha256": "9d54b8e83d894b2bd3808e4179c6aaa9d31f313afcf4368c3001e8a9f49f6667"
+        },
+        "memory.jsonl": {
+          "bytes": 552444,
+          "sha256": "18470ee7ebf086ff2e36d9dec2fc99aa9dc4278b84df82454c8e80591dada77c"
+        },
+        "models.json": {
+          "bytes": 2041,
+          "sha256": "c71963988d3b12370e7d3f8eb4c8b811c9d6118969169188fab3cb2d9e38518b"
+        },
+        "plan.jsonl": {
+          "bytes": 800519,
+          "sha256": "28c295029e23094bcb1849d32f65b44be18a3aa54a73fc5345829d665332befc"
+        },
+        "plan.meta.json": {
+          "bytes": 1075,
+          "sha256": "861af45189fbb7431da6cf5f1cb9c041e739b316959968aae2966aa11950aa31"
+        },
+        "requests.jsonl": {
+          "bytes": 5676756,
+          "sha256": "a2e365d198b929d4ea2226cc8e62b2d9cb8aa518c1ec995a669fdbd9a543d4b6"
+        },
+        "requests.replay.json": {
+          "bytes": 2125,
+          "sha256": "32e088fc633f610947835fdd5ae05a457ab5440a24bc4f53a3327e78e104248e"
+        },
+        "runtime-env.json": {
+          "bytes": 180,
+          "sha256": "e93915be518e381ecea3a56724b724e2b1e93c3590a88ee2993ec8c2ce22f611"
+        },
+        "server-command.json": {
+          "bytes": 806,
+          "sha256": "429ef1a80b8f76810a376fa98f98e6e5ad021d859feaf1793501a1f3fa1ba6d2"
+        },
+        "server.log": {
+          "bytes": 1929761,
+          "sha256": "f00d13f6ddebd2039a2c2bda6bc0e3edf56d8c7d7d139002dbd8922bddc6fdc7"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "879125284d9cd38119ee3bf2bc47a3de73b96bdc72d5517769de0f13ac5a5073"
+        },
+        "summary.json": {
+          "bytes": 3508,
+          "sha256": "1059c2ca2947576fab978bb134748a98a20c93f48b95a21a9d6cfaae53da9c6a"
+        }
+      }
+    },
+    {
+      "case": "original-static-s1-r0",
+      "archive": "original-static-s1-r0.tar.gz",
+      "archive_sha256": "0d4588ff4c0aeac2d7e74fc3de5e52c616440933ceb97eb99728cc63c33b2788",
+      "archive_bytes": 2171708,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-original-complete/results/original-slo/original-static-s1-r0",
+      "request_sha256": "5e318ccf170dbe86051d00b497da306b0ffa967f9d4486465e3ac0d1fe82d4a4",
+      "materialized_plan_sha256": "6e5a2ecf68c32dc1a0dbe1b85279d4d7f4263f67c8832aaec5ec395a44bd70d4",
+      "offered": 753,
+      "successful": 753,
+      "files": {
+        "case.json": {
+          "bytes": 460,
+          "sha256": "98768a963f2c3960f45654971f80278db46e515e196cc6a3bf4d8098121a03ae"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 9658954,
+          "sha256": "aeb31d181d1870328392a3980b27fda47d7c0f8148e8cd60ffb9d432e35594c6"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1594611,
+          "sha256": "9d54b8e83d894b2bd3808e4179c6aaa9d31f313afcf4368c3001e8a9f49f6667"
+        },
+        "memory.jsonl": {
+          "bytes": 649218,
+          "sha256": "2a4fb0caeb2d9046f02d3ff8602cc2f343d24b43d192f71cf4421d4ced9f4684"
+        },
+        "models.json": {
+          "bytes": 2155,
+          "sha256": "74d68c444a4861345651b806cc0a2bf4a27a49afb0702a78acb6144dcbd3e4a1"
+        },
+        "plan.jsonl": {
+          "bytes": 800519,
+          "sha256": "28c295029e23094bcb1849d32f65b44be18a3aa54a73fc5345829d665332befc"
+        },
+        "plan.meta.json": {
+          "bytes": 1075,
+          "sha256": "861af45189fbb7431da6cf5f1cb9c041e739b316959968aae2966aa11950aa31"
+        },
+        "requests.jsonl": {
+          "bytes": 5675021,
+          "sha256": "5e318ccf170dbe86051d00b497da306b0ffa967f9d4486465e3ac0d1fe82d4a4"
+        },
+        "requests.replay.json": {
+          "bytes": 2125,
+          "sha256": "4facb625045e6326c7e0d49fce6b45268cf9eff6a308185fc3d69a47e84c0540"
+        },
+        "runtime-env.json": {
+          "bytes": 181,
+          "sha256": "84cb09a3fe3d4d26429bfb41720e19d37c06e84fb5219b5663cc65ebc2ee234e"
+        },
+        "server-command.json": {
+          "bytes": 545,
+          "sha256": "ee1b517e6b9fc23f3115ac179b4ecb07e2b22484b67e17a468b5a76a9215776c"
+        },
+        "server.log": {
+          "bytes": 509018,
+          "sha256": "d5cf6ca9edb4311562e0f3d0db7f213716514cac693fd267b3980d27444e1f8c"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "75c24a2a5269e1bc47a651523692c2061dea74f4bc8de6fa12d7b08e6cea9247"
+        },
+        "summary.json": {
+          "bytes": 3505,
+          "sha256": "4f9b44c1a35b38fee7237249dd9bd6b2048c1213d1154a1e22b377ace70950db"
+        }
+      }
+    },
+    {
+      "case": "pressure-elastic-s1-r0",
+      "archive": "pressure-elastic-s1-r0.tar.gz",
+      "archive_sha256": "922f826c24a749f7437547d7bc9180a28763afb047cdbd1194829e7a34fb7420",
+      "archive_bytes": 2227703,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-controlled-complete/results/pressure/pressure-elastic-s1-r0",
+      "request_sha256": "c06ea8176f02b435050d257367d38e38df23fbb65b66ef5143d692c5800f83ff",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "case.json": {
+          "bytes": 518,
+          "sha256": "ab283c0a4df29c7f415282e3ac8612a75080dff2fc2d858b1abcd72cb2a4db2d"
+        },
+        "controlled-spec.json": {
+          "bytes": 6544,
+          "sha256": "a413b1160cd3b86ce6d3b6c77f1109cdb56957ac97db6100fe4e329494320ea6"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 11145360,
+          "sha256": "60f6af01ea396dfd481ebfd41cf637ee4a76873af2dfc69486afdadc721d1d6c"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 590842,
+          "sha256": "1b55478e976697afacc4fa52cfc8f7d4c8373c2b24d991857bd3f64f4ca15a9c"
+        },
+        "models.json": {
+          "bytes": 2007,
+          "sha256": "74237ce9ca6773261c5ca643685fde35069acaf21cdbb0eba2feef2e474d0233"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 1984,
+          "sha256": "480dc517a12f64496367e1ab1addba3baf7b7e3398950dabbd38bfd712cec10a"
+        },
+        "requests.jsonl": {
+          "bytes": 5164443,
+          "sha256": "c06ea8176f02b435050d257367d38e38df23fbb65b66ef5143d692c5800f83ff"
+        },
+        "requests.replay.json": {
+          "bytes": 2124,
+          "sha256": "0e8044cc809e9374ad7d330923e477d0a9ebb07156def228c59313b14fb2dc52"
+        },
+        "runtime-env.json": {
+          "bytes": 413,
+          "sha256": "cb64ea2f7a19bc2903c4e267ad5caee88ddc6f55dae0a71b48b1c8c67525819d"
+        },
+        "server-command.json": {
+          "bytes": 594,
+          "sha256": "ba1ccf25a2ad9f909061d57ddda389682b2ef53ff2e976f8602ae8b5577a4d60"
+        },
+        "server.log": {
+          "bytes": 521774,
+          "sha256": "e559a6c78b06f7939696bd57904942a50bd6ee58744842806a0e66358c4b60f8"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "ece85c31137782c60a0f07873c1e3969ae606f133ed5f1005d7bf191f804bce8"
+        },
+        "summary.json": {
+          "bytes": 3511,
+          "sha256": "a32a224db901331f54e88d3b1bc42a4c35c5384184baa18602ace5c24c775a97"
+        }
+      }
+    },
+    {
+      "case": "pressure-local-s1-r0",
+      "archive": "pressure-local-s1-r0.tar.gz",
+      "archive_sha256": "f324d478e956907a109f863e709c4bf3e79bb9b13e617a8506c2c5c61c04840c",
+      "archive_bytes": 2304176,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-controlled-complete/results/pressure/pressure-local-s1-r0",
+      "request_sha256": "f1e7d87c8c76dc245a013ac19d0833742bb5681f3e52c6b006a544fd15f7d9d5",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "case.json": {
+          "bytes": 514,
+          "sha256": "391df7db2218e29fb29308c5a05eddb964487a84a88a8a4bc25007006e665c0a"
+        },
+        "controlled-spec.json": {
+          "bytes": 6542,
+          "sha256": "9a238a612a67cb9abfe445d4b59632828280949572fc85d5fa23218e29f22c04"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 11898821,
+          "sha256": "d1b973522d575b67ff7dca21ea26d9ac20e59548a3c0ca5974a9fb841ac4a0f7"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 597732,
+          "sha256": "bcc678dfc563287b8703446cb59a8de2e07280c367806a672a7ec2c3e860417a"
+        },
+        "models.json": {
+          "bytes": 2007,
+          "sha256": "74237ce9ca6773261c5ca643685fde35069acaf21cdbb0eba2feef2e474d0233"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 1984,
+          "sha256": "480dc517a12f64496367e1ab1addba3baf7b7e3398950dabbd38bfd712cec10a"
+        },
+        "requests.jsonl": {
+          "bytes": 5163902,
+          "sha256": "f1e7d87c8c76dc245a013ac19d0833742bb5681f3e52c6b006a544fd15f7d9d5"
+        },
+        "requests.replay.json": {
+          "bytes": 2124,
+          "sha256": "b78522d632fc85a10b00c90f53623ccbea5248c1402ac90887fdecebaa6ee685"
+        },
+        "runtime-env.json": {
+          "bytes": 503,
+          "sha256": "74f8c4afd0d5fee91c6d128e24146164ae462092cc19b529431833620b4bf6fc"
+        },
+        "server-command.json": {
+          "bytes": 620,
+          "sha256": "95618db6412abab2f1f281bd21754a55e54b279257e0875062d7121ff38f3ce5"
+        },
+        "server.log": {
+          "bytes": 580478,
+          "sha256": "48167b43dc138903cefc44cb8adf80298a9fcc0eccb0ffb35d7b784e32519fdf"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "6a1a8784f0a714f6d98370be701563b3dd6a1aaf667342b0b95dace611a682ca"
+        },
+        "summary.json": {
+          "bytes": 3511,
+          "sha256": "3fe9057f936e0c47dcdcca4afe51dd65fa8125e698c86e7c4d7d2fc610d29acb"
+        }
+      }
+    },
+    {
+      "case": "pressure-prism-s1-r0",
+      "archive": "pressure-prism-s1-r0.tar.gz",
+      "archive_sha256": "764f37efcaba34e0bed8b326a22290695d46fc87ed77409632a63c609bdfeaf2",
+      "archive_bytes": 2397993,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-controlled-complete/results/pressure/pressure-prism-s1-r0",
+      "request_sha256": "519398247e5a41bff86bdbaa1b89cd8c9446a8ac6ddfee2bbf2d2d38609ab348",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "case.json": {
+          "bytes": 460,
+          "sha256": "a11982d6b012bcda757d21c26e0f263bc02993d18cc95fb40a639bb4c4c51408"
+        },
+        "controlled-spec.json": {
+          "bytes": 6542,
+          "sha256": "2044f85689f3232a2fba81ba9a7e08fcb6398316818e8bd39c2c03323a30647a"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 11841813,
+          "sha256": "2c66301127aefe26fb45b5c557bee5dc09050b4b8ddc21ee9f01fe42b3cdbfda"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 413636,
+          "sha256": "0ad38fe423cdada2bb134dcd1381b5970c392ab8845ea3596d2f84da4f5d8c5e"
+        },
+        "models.json": {
+          "bytes": 2013,
+          "sha256": "88ff302169cd53d387ad44f01566b586744dd1995cf38a76ea3e8660fcf7fbb0"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 1986,
+          "sha256": "5f732399f6d91b6362237161f04be05a854591789c221a82e49a404f34356f9e"
+        },
+        "requests.jsonl": {
+          "bytes": 5163273,
+          "sha256": "519398247e5a41bff86bdbaa1b89cd8c9446a8ac6ddfee2bbf2d2d38609ab348"
+        },
+        "requests.replay.json": {
+          "bytes": 2125,
+          "sha256": "cd9a5cf94377e73b99b34c3064d263bfababb030aa5c3b461772d50aa6ed1899"
+        },
+        "runtime-env.json": {
+          "bytes": 463,
+          "sha256": "a81feca7630bff23f604eceaba956dd332a60a9f29a030791144440bda3f0d5e"
+        },
+        "server-command.json": {
+          "bytes": 802,
+          "sha256": "84f1c5743efc00d710f01a49ef7ec893219b742cc1558dd76e1691817609f0b4"
+        },
+        "server.log": {
+          "bytes": 1429445,
+          "sha256": "6c99308d350907044098dbe3a61c4d25301b4c574556986a143150c4926bf319"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "8d5a3b5bc25d95a766a9bfe6b4a7914d8e9fa9aa9d0a4abb9c3b6f0bee1437d4"
+        },
+        "summary.json": {
+          "bytes": 3507,
+          "sha256": "2e7f7160b51abe3e932b5f8d5b0f856304c0fbd1f8f97848ef525df8299c132d"
+        }
+      }
+    },
+    {
+      "case": "pressure-static-s1-r0",
+      "archive": "pressure-static-s1-r0.tar.gz",
+      "archive_sha256": "f056c19d35fd9cc0a06afbac9309856169bd0817ea0705f54d0d0ed75bf07607",
+      "archive_bytes": 2346294,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-controlled-complete/results/pressure/pressure-static-s1-r0",
+      "request_sha256": "e68b0abef72eab66c22faebdd32593e9039cf2fb2e109c34ab79cb65e8171e17",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "case.json": {
+          "bytes": 516,
+          "sha256": "c334104a056f9b6aa36ae830328b57d6246cb934f6c81f0cf17e56d2c86bb29c"
+        },
+        "controlled-spec.json": {
+          "bytes": 6543,
+          "sha256": "0c8af29910dfa4d8e3693a1ae6f1b2c1164444813c495b9412f80529320aabe0"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 12799646,
+          "sha256": "db33b86b6b7b26628efbd93d4df4ff2b2dab0b33a25b1126844f6595adb5029f"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 633992,
+          "sha256": "81ef889d4e49676a76a53976d86f8a537fede3383f06830a34f22a82daa0674f"
+        },
+        "models.json": {
+          "bytes": 2119,
+          "sha256": "3cb3d29631d901078770ce92c711cf7074f5f3ae8fd4ef51269c04f13bd0fbaa"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 1984,
+          "sha256": "480dc517a12f64496367e1ab1addba3baf7b7e3398950dabbd38bfd712cec10a"
+        },
+        "requests.jsonl": {
+          "bytes": 5164884,
+          "sha256": "e68b0abef72eab66c22faebdd32593e9039cf2fb2e109c34ab79cb65e8171e17"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "98b05413a7d4479fe49dfc2994b6b27a5be8da6314f8b836b38580c6b4962430"
+        },
+        "runtime-env.json": {
+          "bytes": 410,
+          "sha256": "a1dc9638571ec00c2c65d5b5ec4d4d520a3bdbd3289354c67da06cfe271713dc"
+        },
+        "server-command.json": {
+          "bytes": 541,
+          "sha256": "199f02a69da959160ef47350bf68e1e87d86670dd6b259d52d7dddb79aa5911b"
+        },
+        "server.log": {
+          "bytes": 560564,
+          "sha256": "4bc048a0a47559f49e3d7558b690c1886a2b410d12e528e22a6f87e0903765e3"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "ee7d3e872edb585821ab0752c060e633e1e4c8aab4c68c3fc4163cf3463864d0"
+        },
+        "summary.json": {
+          "bytes": 3507,
+          "sha256": "b95acf8887e77ed29468e961d0ffa0fdb981f3560e368ff66c907c6d404d88c5"
+        }
+      }
+    },
+    {
+      "case": "l4-fig06-memory-elastic-088",
+      "archive": "l4-fig06-memory-elastic-088.tar.gz",
+      "archive_sha256": "7d954ef31b1a77dc0463a75abc45ffe88bed23b9b3efeb98f6b61f7895c205c6",
+      "archive_bytes": 367038,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig06-memory-elastic-088",
+      "request_sha256": "7ea161f674ea698ebe21209deb765f123816e2822ffcbc54ae0f185f9a23fc7b",
+      "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
+      "offered": 120,
+      "successful": 120,
+      "files": {
+        "adaptation.json": {
+          "bytes": 167,
+          "sha256": "00b9c35667b7fc6d08aef028a297e8189ce86e96bfaba98f4631d888451d1e3d"
+        },
+        "case.json": {
+          "bytes": 552,
+          "sha256": "2ca1b2188d54cca05ef052d2178d014812860a2a81b1bc348bdbfc16d93e1a2a"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "b77196c5b418ddba85622f4dbc884c2b149baa39e3d9c0638ea05ea96ddf6732"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 674952,
+          "sha256": "c9a4185351c6236f57fe60f674dd8b92a82c500b04ddb150a0ce0b5bbdae07cb"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 692030,
+          "sha256": "3203386357e5eff1717efb2df4bc1e35e74e22251040524f5d0d074307299878"
+        },
+        "memory.jsonl": {
+          "bytes": 151834,
+          "sha256": "fd7aa7140ce0ea6a52b0b1436067188e8bdfeb34d69232b2761299ed3f3d8530"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "ad66e11f66d1f36837477f2908e0faa1d7bdc7601426c80263dca6aa92f663d2"
+        },
+        "plan.jsonl": {
+          "bytes": 13070,
+          "sha256": "de3fe6c0e557a184e69ad5a64246c7736e2ab4664352536a9bc772a417046e37"
+        },
+        "plan.meta.json": {
+          "bytes": 267,
+          "sha256": "1e46c0d972b6b833bda7e989d25449c5423a5c47fa12565dfaacd1ff2615b399"
+        },
+        "requests.jsonl": {
+          "bytes": 1645000,
+          "sha256": "7ea161f674ea698ebe21209deb765f123816e2822ffcbc54ae0f185f9a23fc7b"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "169e0e395dc0565c8f34ed73eb17b93829e8cd3e69b38267a021c889560152f5"
+        },
+        "runtime-env.json": {
+          "bytes": 354,
+          "sha256": "ecce4bcba36ce34228cffc849b23845032b0bc76842574443d18d04ccd958703"
+        },
+        "server-command.json": {
+          "bytes": 601,
+          "sha256": "aaa0c1cc5429a290e0b02cffb745fc7ddccb5ca4aa9335d70b2c66cd1ccdfafa"
+        },
+        "server.log": {
+          "bytes": 72885,
+          "sha256": "9ec643198dc955c36022877cfbb679caa31de6569c33df33a3e37a31d4129fba"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "1ad9aa3be3bf774cabf77b102a75f0880003634077c50bcfe430e210eb69ce9e"
+        },
+        "summary.json": {
+          "bytes": 3524,
+          "sha256": "b4fa223d451ae93f4472a95e5f53996ac7609d28f743a06aec66698ddc8682ff"
+        }
+      }
+    },
+    {
+      "case": "l4-fig06-memory-static-079",
+      "archive": "l4-fig06-memory-static-079.tar.gz",
+      "archive_sha256": "3e9e8ce6a24561914c47a0acc1e8ce732e3593f53a05a4cc3a2f41200ca4b6ff",
+      "archive_bytes": 355601,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig06-memory-static-079",
+      "request_sha256": "e5f334caee217f71260baeaf74a12f7834d2fa97efd082c22948ca410f7ef291",
+      "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
+      "offered": 120,
+      "successful": 120,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "5ee1dcc56b9e5c2d3602e88c04155417d75d9cabf0b8eb27a208efb31f6df3c4"
+        },
+        "case.json": {
+          "bytes": 550,
+          "sha256": "f60ccbfa110b97a232fae46e3573ab2f0ee7b21fed69a40673c0dcf51e935ae3"
+        },
+        "controlled-spec.json": {
+          "bytes": 539,
+          "sha256": "74383bfd3222e936658d1f05af4d467d3cb328f3a69145b80760d7225b0f8a41"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 763536,
+          "sha256": "157b6b1b9971c0304ab2049cb8532b15f8f8c26f86670491aa23e168a2c0aec7"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 692030,
+          "sha256": "3203386357e5eff1717efb2df4bc1e35e74e22251040524f5d0d074307299878"
+        },
+        "memory.jsonl": {
+          "bytes": 156425,
+          "sha256": "9f4d4fa566e9f2879400f4060e8436bb0665c80a44f860897f2839ba903240c9"
+        },
+        "models.json": {
+          "bytes": 515,
+          "sha256": "e4ba8d5bade15c26ebd508e1de7ab00a9f77d2fb68bcc6e1674847a1d8f508c9"
+        },
+        "plan.jsonl": {
+          "bytes": 13070,
+          "sha256": "de3fe6c0e557a184e69ad5a64246c7736e2ab4664352536a9bc772a417046e37"
+        },
+        "plan.meta.json": {
+          "bytes": 267,
+          "sha256": "1e46c0d972b6b833bda7e989d25449c5423a5c47fa12565dfaacd1ff2615b399"
+        },
+        "requests.jsonl": {
+          "bytes": 1644874,
+          "sha256": "e5f334caee217f71260baeaf74a12f7834d2fa97efd082c22948ca410f7ef291"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "68faa4b08e805e2fc3a45b3d00755a092de062f2ec0c41de045c5a2df9e12daa"
+        },
+        "runtime-env.json": {
+          "bytes": 351,
+          "sha256": "bc53f49af61869c781e722791e16388545e87a1c2b2a97d9449f4725008406b5"
+        },
+        "server-command.json": {
+          "bytes": 548,
+          "sha256": "fc6b68e8c737e2aa5966f197592e851bc44e87ffb8a7379f59843a3b9954021c"
+        },
+        "server.log": {
+          "bytes": 71275,
+          "sha256": "6fb8a56155d997e75ade55ae81e864747df04d8e97a2ebe709f8d8354ea85e66"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "10ed342995ea8f006fdc39d688cd042d8b740533b02d88d1f1a21fa8c6a6f6e0"
+        },
+        "summary.json": {
+          "bytes": 3527,
+          "sha256": "136b48603dbbd6479638637268b10900f4bb62bf19202f6a8f6b9ccf74cec22e"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-elastic-097",
+      "archive": "l4-fig08-arbitration-elastic-097.tar.gz",
+      "archive_sha256": "13d2bfeaaa6edae916e63f455957c82552e3bb83ab1bfef719f3743dfdb09812",
+      "archive_bytes": 396966,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-elastic-097",
+      "request_sha256": "7f69d02ac8274e80e6d9fc1bb6e72fd1edf3ce1cf33ab6d7b01c7d04a3330694",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 168,
+          "sha256": "e330ca3dad63af1f4bf4daecef5dd5b2cf226262a39e1d16ed0a19e17749ddff"
+        },
+        "case.json": {
+          "bytes": 562,
+          "sha256": "5575a2b66e83354468ebd0ec42372de3b0f0316e58fac85cdc853e1169a45d68"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "8b19e6dda3dd69d01f17ece7eddf0d307f0797442eaf4d1968e423b8ce39510a"
+        },
+        "effective-slos.json": {
+          "bytes": 2650,
+          "sha256": "c279de2f969357a40d18e164c17f8c0d4dcd91035f125b41467a092fbbb37aed"
+        },
+        "events.jsonl": {
+          "bytes": 391141,
+          "sha256": "fbb6c1470558e0a46983ba5d061f66036ed3c95c615159ca8276dc8649b38e1b"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 111064,
+          "sha256": "bbe9ef2f7d7da1bbcc1fd1a55728bd12d0b6c043d55b829531b1febc5a34bf44"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056575,
+          "sha256": "7f69d02ac8274e80e6d9fc1bb6e72fd1edf3ce1cf33ab6d7b01c7d04a3330694"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "ffdd14aec928cdef4bcdea2c06da30864e3c4b9a9ab418ecd188329abc9aa113"
+        },
+        "runtime-env.json": {
+          "bytes": 369,
+          "sha256": "c7c85d06e166e93f5d861f8ae675af4e983ca0810e41a769b8ec1a7337243500"
+        },
+        "server-command.json": {
+          "bytes": 606,
+          "sha256": "9f363d2bebdbffbdde729e4aa138db82af34ae1e7488bec7b2bed859292b5525"
+        },
+        "server.log": {
+          "bytes": 189647,
+          "sha256": "626fb724595f7d0636710f55729f77e44e77f578ec7a75fc638c51c94a6f54da"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "590d6b85ec7ab8518c15acbb23d1598ece6d35b6aa4da409e0f641df33c14e36"
+        },
+        "summary.json": {
+          "bytes": 3502,
+          "sha256": "3dd9705b09e3fa56f339ff935be476aa23c17c497468c958fdc61a2f3eee01bf"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-elastic-098",
+      "archive": "l4-fig08-arbitration-elastic-098.tar.gz",
+      "archive_sha256": "78cd5150350db2b7301555e5602bcda12608675e95141bc0de6599a186ae9832",
+      "archive_bytes": 393835,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-elastic-098",
+      "request_sha256": "a485db92ffd3ff8129b650b8fe07226bae3b6286e39d85c335aaeef11f83980e",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 168,
+          "sha256": "7e71be231e000b7310de00681a630e2a778288a12d44154da42770125ca4d9b7"
+        },
+        "case.json": {
+          "bytes": 538,
+          "sha256": "7439cbbb8f1893c545aff34f80bb7c6a953ecc7a0a294ea4a4a5968c038ae4a5"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "8b19e6dda3dd69d01f17ece7eddf0d307f0797442eaf4d1968e423b8ce39510a"
+        },
+        "effective-slos.json": {
+          "bytes": 2649,
+          "sha256": "edd7044456048b20ef19c3f3f71c9cf7e92dbb2ff0a9eaf513fe67e1d014198a"
+        },
+        "events.jsonl": {
+          "bytes": 386637,
+          "sha256": "a33aff88448383b31902076587492bef9723ccbfd804920d1d57b1f8400ed7a6"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 111446,
+          "sha256": "8be3ad62b526318800eac92a0ad924197f3a6a6eaf80aa03cd5781344b682f6c"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056281,
+          "sha256": "a485db92ffd3ff8129b650b8fe07226bae3b6286e39d85c335aaeef11f83980e"
+        },
+        "requests.replay.json": {
+          "bytes": 2121,
+          "sha256": "8a53c1b7033cc0cb4ed04307dd07f909ad3afc57a309c41e7df9b585630b8e5c"
+        },
+        "runtime-env.json": {
+          "bytes": 369,
+          "sha256": "8bbbeee933aa8cb733e11c116943f32c3a28a985f75f84da443ae28fd793d1b3"
+        },
+        "server-command.json": {
+          "bytes": 606,
+          "sha256": "9a677f4cafe7d94863aabccc9644c90af1474e8114672340e1b73538d7e50dea"
+        },
+        "server.log": {
+          "bytes": 192212,
+          "sha256": "be280fe0d38d07c54a561b33e84feecd2afc0e9514dfff3382b011a8780f50ed"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "3d09556ed705321dbb43eaf3525403aa4d104970746a8d364038a7008e00fe12"
+        },
+        "summary.json": {
+          "bytes": 3504,
+          "sha256": "5677e5e03ba29068eb27ea7d18dedc848b7e9c32bc3c7bfa5d73dc0958678871"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-elastic-099",
+      "archive": "l4-fig08-arbitration-elastic-099.tar.gz",
+      "archive_sha256": "fc915cb42d612441f30428e69be563c976221ca4de47c60848a7bd4e5acbab19",
+      "archive_bytes": 395966,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-elastic-099",
+      "request_sha256": "49bf3c0981050ad3b4557bc93948bb963d3804aff34591015f67d7d40a62003e",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 168,
+          "sha256": "3b85c5a3fdfaf03f3765cd346e054b55132dc8422c3dbccff8839791c3cd051f"
+        },
+        "case.json": {
+          "bytes": 538,
+          "sha256": "266a4a297519d4974b815f258c8fb09fc5f658e5e5805f846e6c735fe89f6957"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "8b19e6dda3dd69d01f17ece7eddf0d307f0797442eaf4d1968e423b8ce39510a"
+        },
+        "effective-slos.json": {
+          "bytes": 2656,
+          "sha256": "a90ed2b5bb2fda5597a42018c4f4f5255f076c1a663180a53e2420d771680feb"
+        },
+        "events.jsonl": {
+          "bytes": 385704,
+          "sha256": "ed6542068650156b5125fd333d26a1a2a84952c0e5b0070cda1068546a4a6202"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 111436,
+          "sha256": "c6ba215a0f19815ac853d1e8eceaa959c3bf55b6206b1e237ba3b890b14158fb"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2057800,
+          "sha256": "49bf3c0981050ad3b4557bc93948bb963d3804aff34591015f67d7d40a62003e"
+        },
+        "requests.replay.json": {
+          "bytes": 2121,
+          "sha256": "9b909224a4f29ed5b8bad010e7aa067513b6176b1b405fd7b6b24ca1ced7ca89"
+        },
+        "runtime-env.json": {
+          "bytes": 369,
+          "sha256": "b8a0d026cc8e9f546445db4537ce2f2d9ce12f46d4578d305db77841fe743dfe"
+        },
+        "server-command.json": {
+          "bytes": 606,
+          "sha256": "24db2fc0c99e7e6d048bd414ab7182db5796ee6dd01c8f65892a282863fb40a0"
+        },
+        "server.log": {
+          "bytes": 190629,
+          "sha256": "13ab9cdb5cd04aeff5040eb3d6e3bf1c214f1ca3b795b5d1bbc111ee666f555f"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "64c7a4a990d91750b66c4261e7bc29fc1fc2f3b5cdd226749f47d951e641072b"
+        },
+        "summary.json": {
+          "bytes": 3514,
+          "sha256": "daa2103673a93d52152a688cccbaee49a4e0852996edb5b27f2c7a56a1ea4e75"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-elastic-100",
+      "archive": "l4-fig08-arbitration-elastic-100.tar.gz",
+      "archive_sha256": "7d29403b081e078d5c23d931b1c8728e43de72715d1cc991655502eefaa375d7",
+      "archive_bytes": 394628,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-elastic-100",
+      "request_sha256": "40dc84dc1be0283e3e4a844a722d831fb6f0b79e98ee18a75de5117bae548882",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 168,
+          "sha256": "fc19273b10fd9bda3be6c7d17853d5163e801c0bafe5cb7592d538a305038ec3"
+        },
+        "case.json": {
+          "bytes": 538,
+          "sha256": "9e90a924a22d5fd686ad0345e9e87da62eee86ca460b389934232f44a11e524c"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "8b19e6dda3dd69d01f17ece7eddf0d307f0797442eaf4d1968e423b8ce39510a"
+        },
+        "effective-slos.json": {
+          "bytes": 2649,
+          "sha256": "02ec5f50828b55a1789983f68be1fd982eab34dfc218225c751af6cb2a19fe8e"
+        },
+        "events.jsonl": {
+          "bytes": 388370,
+          "sha256": "1914c6f6bceb126aa8574c49daf4362d5f48eaba5d28fe2f4f14586747671a16"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 111045,
+          "sha256": "5dc27a9e3ab28bc94c67bf4794016e0d3ebadd6005d7fa44ecc024a308e6ca64"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056226,
+          "sha256": "40dc84dc1be0283e3e4a844a722d831fb6f0b79e98ee18a75de5117bae548882"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "b675cb9f7c89e16c807784fd23367cffd8942001dcd42d87615272adcf6f6aeb"
+        },
+        "runtime-env.json": {
+          "bytes": 369,
+          "sha256": "1c1e99c13d358a18c76aa47b9dfb6524eb788927cbb9a42e4183a2a1e9be965e"
+        },
+        "server-command.json": {
+          "bytes": 606,
+          "sha256": "475c181357da98e33b354495b9c80e976eaff05bec3fcad8ce0350ca98ea732c"
+        },
+        "server.log": {
+          "bytes": 189923,
+          "sha256": "639c5d07921af15aba262a27703563b5edd580ca3ed67d77c3fb43016c5068df"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "4a8f1c1bafd0d10e749eb46d44caece8c0f04ac57c5cccb639f639323cbc74cd"
+        },
+        "summary.json": {
+          "bytes": 3502,
+          "sha256": "9ee9520c625bce27d3d240a9c21976a92125ce73aa3f13f860e1a5ba93f91fe1"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-elastic-101",
+      "archive": "l4-fig08-arbitration-elastic-101.tar.gz",
+      "archive_sha256": "1d10d197151804205cad52c5629b71880c0bb69ae21ad8b75c0627739b4a5160",
+      "archive_bytes": 394458,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-elastic-101",
+      "request_sha256": "6b63bec32bd56fc34ff0f0737d027a1e1f52ee8dd4ae86cd99dc7a9556547ff1",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 168,
+          "sha256": "e160c28059e1a6d14e8183cb0979c97011b294de521124c533ebead39c0f4b78"
+        },
+        "case.json": {
+          "bytes": 538,
+          "sha256": "5b42d53b17a4b732f6cd217b3ace2c3a99c6e220355484f930beaf1df34c1261"
+        },
+        "controlled-spec.json": {
+          "bytes": 540,
+          "sha256": "8b19e6dda3dd69d01f17ece7eddf0d307f0797442eaf4d1968e423b8ce39510a"
+        },
+        "effective-slos.json": {
+          "bytes": 2665,
+          "sha256": "c23dedd1991c17c06c1000a7d677d4ed5bec908a9bd3eeb5e19ee6de1f40572d"
+        },
+        "events.jsonl": {
+          "bytes": 386263,
+          "sha256": "033769efdafc8adea7001887f00259974f856f5ccaff38e731005bb452a2c59e"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "16ef076316537c154a8d83eeac5b885f3b78a03a980345bf034b4b7ddccd6a34"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 111026,
+          "sha256": "54ffa4c8b5de67599abc54e82efa7a7f6ac48bf6cd602d6d659879d149d06169"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2057813,
+          "sha256": "6b63bec32bd56fc34ff0f0737d027a1e1f52ee8dd4ae86cd99dc7a9556547ff1"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "94d1f03bf0503f432f6f0f89a31e22061ecee65cfc828b42b3865a62ffb39eae"
+        },
+        "runtime-env.json": {
+          "bytes": 369,
+          "sha256": "0a3ab52e6cfcc72f0d680ea8c67d5af21624919b83703de6a1128040e451ec14"
+        },
+        "server-command.json": {
+          "bytes": 606,
+          "sha256": "30c8d1b6de3e2ec3f78388a8d48a91c72a8835507c2f2d29593579b5dea3ab7d"
+        },
+        "server.log": {
+          "bytes": 189571,
+          "sha256": "1c400f81a6f5884df389e2b6c942ae87f3fde09e5ce9b023af67b51dd7dfb259"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "2ecb1fbecd46660c939d446613f4dc53ab27507c47d61a6305dfd0a566ebf2a9"
+        },
+        "summary.json": {
+          "bytes": 3523,
+          "sha256": "fd44f55af56aaa0f4922c86bce173a946a310019c7615413ab02ca290dce17da"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-local-102",
+      "archive": "l4-fig08-arbitration-local-102.tar.gz",
+      "archive_sha256": "cbfd17cc361ca5fc81312aedd25b23fba79a0bab236ec1f9131f249b5bcbcf0c",
+      "archive_bytes": 427395,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-local-102",
+      "request_sha256": "8960fc3b31314fc6f164340100ebdb301df21fc55c925e10e6ec549f740d014a",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "7041af3a5c195c9e4e87a18d1e7321e2c47e874ec88574fe7c84673190d980ed"
+        },
+        "case.json": {
+          "bytes": 534,
+          "sha256": "18f2395de9a4754d8215c50985ad2abccb170bd2c3ba570a63a9450bfca91b1a"
+        },
+        "controlled-spec.json": {
+          "bytes": 538,
+          "sha256": "bc824a1f6afaf618b5ee1281a5b792f977b85ebcbee8a652638c61d0b25b19b8"
+        },
+        "effective-slos.json": {
+          "bytes": 2650,
+          "sha256": "c279de2f969357a40d18e164c17f8c0d4dcd91035f125b41467a092fbbb37aed"
+        },
+        "events.jsonl": {
+          "bytes": 644648,
+          "sha256": "ffab83d1a41cfe6c6fc4a8a409345cd53e00b024b31f98b4517b400f48ba4b83"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 127295,
+          "sha256": "41d01589a18f65edc3f414d346cfde4d4a60f81a246ddddbb85cd31b283140fb"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056676,
+          "sha256": "8960fc3b31314fc6f164340100ebdb301df21fc55c925e10e6ec549f740d014a"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "5d1b54a890772e683896b67cc9c3b6834a2bb64c4b231ae9de97ab5493ad8595"
+        },
+        "runtime-env.json": {
+          "bytes": 471,
+          "sha256": "fc5e3ecf988c7c650536deffc9452b9d06f0f0c2a474a0519610a9ba83eff4d4"
+        },
+        "server-command.json": {
+          "bytes": 632,
+          "sha256": "8c84990fea707caaa58c9a3c5585a8d0f4d2fc2ec4c670286b543e4abfb7be52"
+        },
+        "server.log": {
+          "bytes": 258957,
+          "sha256": "5a3ba7f984244c570ce73c7faa1585b897a413125183b08aba2e57d84a9ae0a2"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "7948bf1008311e256be46c658db53f12d3a3a5e7df88f11cece65b703b90b03e"
+        },
+        "summary.json": {
+          "bytes": 3504,
+          "sha256": "f87750c69f8172377b2eb97ea17c8fd2491813ea77e14b84716ee5063d00218a"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-local-103",
+      "archive": "l4-fig08-arbitration-local-103.tar.gz",
+      "archive_sha256": "421e045519244bcdc2d2b8b2df18f248892e97e3fae96860a0d43006ed7f5931",
+      "archive_bytes": 427562,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-local-103",
+      "request_sha256": "5e04bb165f8d756b7f603fa57c407968e4168170134aae921e3134d3fd29a2aa",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "6c8e8b4eba421701b622eb176cbabf0d3ce430c95dcb7765935e410894baa96d"
+        },
+        "case.json": {
+          "bytes": 534,
+          "sha256": "34c4e7595dfc9e2ebadd387154d96f31134878e0f48abf41549a78f98dd5b25d"
+        },
+        "controlled-spec.json": {
+          "bytes": 538,
+          "sha256": "bc824a1f6afaf618b5ee1281a5b792f977b85ebcbee8a652638c61d0b25b19b8"
+        },
+        "effective-slos.json": {
+          "bytes": 2649,
+          "sha256": "edd7044456048b20ef19c3f3f71c9cf7e92dbb2ff0a9eaf513fe67e1d014198a"
+        },
+        "events.jsonl": {
+          "bytes": 645244,
+          "sha256": "6cd559ad318c7c12a1191079189907ece4fbee9d0fd0a8bde0e8a44c74957b61"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 127629,
+          "sha256": "f8553fe34ebe289c63f7fcc879e9012c6a2a8689423a8025cc3c10ade3bee746"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056688,
+          "sha256": "5e04bb165f8d756b7f603fa57c407968e4168170134aae921e3134d3fd29a2aa"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "798085da43b0c6ecd16a30b25b3880bb4470fb176161040fbd5787b81ed16a91"
+        },
+        "runtime-env.json": {
+          "bytes": 471,
+          "sha256": "5aee1d672e35210fe928f2af5f88eaa3fb079796e3158bb57eec64199853fc83"
+        },
+        "server-command.json": {
+          "bytes": 632,
+          "sha256": "c96551462db4271b1a77ab89b66df791b605ddf5910f3be44e997aa27c4908d8"
+        },
+        "server.log": {
+          "bytes": 259281,
+          "sha256": "801af0d80584839d80faf7c7a169c3e0b254ed27a58f3329130f0ec847e830f4"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "081977ff23639c4927f0dfe8c2fa895c7ed34c295407e4b0dd2996bd03618200"
+        },
+        "summary.json": {
+          "bytes": 3504,
+          "sha256": "f4d9c974672af6282be9baaf62703df872973edba16993d97ff89e640c52fb17"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-local-104",
+      "archive": "l4-fig08-arbitration-local-104.tar.gz",
+      "archive_sha256": "c6a8d3c5c372fd22a6fb6f14791c83cc71f0aec306f978d38c19d19243b18c86",
+      "archive_bytes": 426154,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-local-104",
+      "request_sha256": "3704eede359b3f2789e56b01e74a5f65d71cfbc4a26f56d284e2f6acf74a9ea3",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "95042a23b7c3b5a72de87c764970e89a613b84d950698c8d57094162549a48bc"
+        },
+        "case.json": {
+          "bytes": 534,
+          "sha256": "a2f7edd439e8a5dbae7fb89fc8d26e1cbd90a1bd8f839ca4970f2ada7a18c6a5"
+        },
+        "controlled-spec.json": {
+          "bytes": 538,
+          "sha256": "bc824a1f6afaf618b5ee1281a5b792f977b85ebcbee8a652638c61d0b25b19b8"
+        },
+        "effective-slos.json": {
+          "bytes": 2656,
+          "sha256": "a90ed2b5bb2fda5597a42018c4f4f5255f076c1a663180a53e2420d771680feb"
+        },
+        "events.jsonl": {
+          "bytes": 644847,
+          "sha256": "5e2bedeb7a2963790ce7e4b265e91188572f3b724e649f11b1ea52bdbf295325"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 127225,
+          "sha256": "905134f67c64ae32ad03176af9be8549b2bc6e62d981109f386bbaf4564f9d64"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2058190,
+          "sha256": "3704eede359b3f2789e56b01e74a5f65d71cfbc4a26f56d284e2f6acf74a9ea3"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "bc059c780e3879a24b94ed8e46309f195cb21c8f5cbec281f08529871c9c4a2b"
+        },
+        "runtime-env.json": {
+          "bytes": 471,
+          "sha256": "bff11e7b961786177a73b2d3e8cf68271ef4bc9f41d33713eb17e91ff7dcd84d"
+        },
+        "server-command.json": {
+          "bytes": 632,
+          "sha256": "f4fa13221024b683dfa28181c73473d50ca7fb450d58eb06fc2ace22bccd9aa5"
+        },
+        "server.log": {
+          "bytes": 258948,
+          "sha256": "4dd2cba723336f37c9cf8241fcdc7373e7a0b0dca39ff140661dd0b948bc9010"
+        },
+        "startup.json": {
+          "bytes": 67,
+          "sha256": "4de1a8cf358021e1968d7a59fe8e734fc9e2f9ecafdb33d4aa12a8ee57d4a44a"
+        },
+        "summary.json": {
+          "bytes": 3512,
+          "sha256": "a3202be4215733ae81dbb9ff3b088189448705d5c6269fe0caf2573fe8bf834b"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-local-105",
+      "archive": "l4-fig08-arbitration-local-105.tar.gz",
+      "archive_sha256": "d2caaa6e5147428ecb2acdf4e603d9539bb426d45708606bf740d4a0543ec84d",
+      "archive_bytes": 426810,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-local-105",
+      "request_sha256": "61d442eab18f9b6cf34fbdd3fe567df6dbbe3006f00d00d3f08bd3d9c5e8a1a2",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "e686cf9340ce88d1a0ef3a7360c6af53b0e22e66ddec7b3de0be8d342eae523c"
+        },
+        "case.json": {
+          "bytes": 534,
+          "sha256": "2edb098ebb2d8bc3b79c495ac49e1caf7f22bc9ecb9c3f39105f007896cbfba4"
+        },
+        "controlled-spec.json": {
+          "bytes": 538,
+          "sha256": "bc824a1f6afaf618b5ee1281a5b792f977b85ebcbee8a652638c61d0b25b19b8"
+        },
+        "effective-slos.json": {
+          "bytes": 2649,
+          "sha256": "02ec5f50828b55a1789983f68be1fd982eab34dfc218225c751af6cb2a19fe8e"
+        },
+        "events.jsonl": {
+          "bytes": 646915,
+          "sha256": "250716b28b5e3fd7133abc8a1487852435c6be03bea28c3c319bf65fc67e8f2e"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 127649,
+          "sha256": "12e2f6935924ea24dc344098ecdbce7cb904d7235750b820b5e5dc3dd2e2c6df"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2056673,
+          "sha256": "61d442eab18f9b6cf34fbdd3fe567df6dbbe3006f00d00d3f08bd3d9c5e8a1a2"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "1cb13f57baab786524fc6126a87639897861fe542eeb81333ec03329e0975208"
+        },
+        "runtime-env.json": {
+          "bytes": 471,
+          "sha256": "371ae062d03ec12eca57c7b40c6ed5964bf45dbc42431d45ae44bb8992876872"
+        },
+        "server-command.json": {
+          "bytes": 632,
+          "sha256": "22332a7497fcdb3ffafeed878db4c2a4c702ff87e33a548412c7cdc45692e8d4"
+        },
+        "server.log": {
+          "bytes": 258948,
+          "sha256": "0b88dd65dea100f7cdb7fce0ec16d0580744a8934aa6ac491b114d7a497895c6"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "43142347d40569a035c7a31ca521d0d9a9d4e51a370e90688347173d5bbd8cd0"
+        },
+        "summary.json": {
+          "bytes": 3500,
+          "sha256": "3a238b5ec8b77d5c4d00e4d4e40bf73a813eaecf19124192fd646f5feeee255d"
+        }
+      }
+    },
+    {
+      "case": "l4-fig08-arbitration-local-106",
+      "archive": "l4-fig08-arbitration-local-106.tar.gz",
+      "archive_sha256": "10030cdd16041b0fbfffe9527505de1dc16476cc293fdc8157e37437790aa971",
+      "archive_bytes": 427356,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig08-arbitration-local-106",
+      "request_sha256": "68431e11cc5dd465c50b0f6388c79a43dae811cfaa88639258d66f167fb7a2ae",
+      "materialized_plan_sha256": "d3c539d8db4be5659705a446ee20fc6c865809165f798cd539b8ed1fb0a75168",
+      "offered": 512,
+      "successful": 512,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "7611d860874c31fc44713a9a64214221062d2063e22804b2291ec9a1aa2c317f"
+        },
+        "case.json": {
+          "bytes": 534,
+          "sha256": "df6469c8e5a22cf0e7e7ba93055bf4cb927e870fcf6f3656341f224b9db11658"
+        },
+        "controlled-spec.json": {
+          "bytes": 538,
+          "sha256": "bc824a1f6afaf618b5ee1281a5b792f977b85ebcbee8a652638c61d0b25b19b8"
+        },
+        "effective-slos.json": {
+          "bytes": 2665,
+          "sha256": "c23dedd1991c17c06c1000a7d677d4ed5bec908a9bd3eeb5e19ee6de1f40572d"
+        },
+        "events.jsonl": {
+          "bytes": 645915,
+          "sha256": "7d9708a3b87ed67d3ee84068e94c19df14afbb2f6319185e3ed1981c37328de2"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1692210,
+          "sha256": "3dd8ce65a2f7480e635fc42b80a865a9e49d38c29261c9b674f4bfdf7c290f13"
+        },
+        "memory.jsonl": {
+          "bytes": 127198,
+          "sha256": "4eb4290dd11745b453b6ee7b89d603d92cec8f0039bc596d6b72e2ec5388bfa7"
+        },
+        "models.json": {
+          "bytes": 509,
+          "sha256": "a8b9bd6def0e490cbcb80b51f1cbc19c790b0229825bf744c62286a46d65d263"
+        },
+        "plan.jsonl": {
+          "bytes": 56882,
+          "sha256": "eb2a820b5f52ec23dd849c0ca231044205a7905a68cf76c9ea8049bbc1953a7a"
+        },
+        "plan.meta.json": {
+          "bytes": 270,
+          "sha256": "9e2fa15cd4d2f4ac31487eabeb0928c4df8a6ca22cb6e1f9cd32a528f76db6b1"
+        },
+        "requests.jsonl": {
+          "bytes": 2057941,
+          "sha256": "68431e11cc5dd465c50b0f6388c79a43dae811cfaa88639258d66f167fb7a2ae"
+        },
+        "requests.replay.json": {
+          "bytes": 2122,
+          "sha256": "1bf6682daa93419e28dcef7d965df1b6b42ac76aed156151dfea32fbe14447a5"
+        },
+        "runtime-env.json": {
+          "bytes": 471,
+          "sha256": "069f618bfcee946219db8473f54373b47f7016a9fdd90dec4a49632fa1174d38"
+        },
+        "server-command.json": {
+          "bytes": 632,
+          "sha256": "97bca9f6d37e3d1280fd8f890a78a90be8a161a9599fe4f031b64233127fe807"
+        },
+        "server.log": {
+          "bytes": 262107,
+          "sha256": "c03a484444f8ac4c6e90650787c2461e4d3afc9d2c3b7cf75a1c4eff90acd397"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "10d0a98322b6f51c360612621db2342e941d72f79224f6e3c66147a70a5568b8"
+        },
+        "summary.json": {
+          "bytes": 3522,
+          "sha256": "126489984e7f7bde0c2788dd5fd762e870527e72ad8e368232515220037d6946"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-elastic-090",
+      "archive": "l4-fig14-constant-elastic-090.tar.gz",
+      "archive_sha256": "05a27838b8763857f5c02d28ae7224a5bc95f96b58deb81e873de9ad35c03dec",
+      "archive_bytes": 367566,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-elastic-090",
+      "request_sha256": "ec5d786096284755ab009c922eb18921292403afd5294430c8534c82b5e60b27",
+      "materialized_plan_sha256": "501aea0f9d2c0d528d167c3e5671cab0692aeb5f979c10278af6f8bc22bf5633",
+      "offered": 480,
+      "successful": 480,
+      "files": {
+        "adaptation.json": {
+          "bytes": 166,
+          "sha256": "5a722d0feabec224caddcd053424fb0e1efb3c008a536032dba9fa85ebc341ae"
+        },
+        "case.json": {
+          "bytes": 530,
+          "sha256": "eb657daebd939e90b8e3069d790c7aa5aa54a85d609ae8c1521f94e108b14be3"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 410097,
+          "sha256": "e14f83d4e3c22c4657da4ba3223f90709f7e48fe611e3fd6b90b8f66bf0e70db"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 862490,
+          "sha256": "614c060546007f4af2392fd6010b8215a5ae949af5488eb3909a61f513600c71"
+        },
+        "memory.jsonl": {
+          "bytes": 86087,
+          "sha256": "3549d7eccfe415399b78ff4a153e9b777ac53090a154abab85b9b7058c310f91"
+        },
+        "models.json": {
+          "bytes": 511,
+          "sha256": "1c1cb75948f222e056db50921d3618d809fc5b494de9e9258d2da778609a9e86"
+        },
+        "plan.jsonl": {
+          "bytes": 420410,
+          "sha256": "856db19158f79614a3e48d9a882bf9b74e663447ee553dfb83f1bd8b88b4b273"
+        },
+        "plan.meta.json": {
+          "bytes": 415,
+          "sha256": "c2a674553f9faa48cf9814eaa6bd38e277747694ae0b3913ec42d720323c29a3"
+        },
+        "requests.jsonl": {
+          "bytes": 1846884,
+          "sha256": "ec5d786096284755ab009c922eb18921292403afd5294430c8534c82b5e60b27"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "081116b073e10bead3ce171f7687c2e01b500eb86baecddfb21b5057b2a704cb"
+        },
+        "runtime-env.json": {
+          "bytes": 147,
+          "sha256": "6e62a52917a85eba8427f46abf8492c50707f8357cc1a6b52dbe0c8dfb8e4043"
+        },
+        "server-command.json": {
+          "bytes": 603,
+          "sha256": "20d92f706a938e4b6a971f648fd855af1760713ce98d33b9f2b7a742aff51a2b"
+        },
+        "server.log": {
+          "bytes": 205378,
+          "sha256": "9c3a7b6cf258a155fdad82973cf33720393dc7fc1c0a3975daf36bd14cd2e6b9"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "e7ff9a3bfc4c219b6c9297cce678cc3f0a9a251303529f2451aa6250b33b170b"
+        },
+        "summary.json": {
+          "bytes": 3521,
+          "sha256": "28b9892eb65f311697ed6cbad62a66369b308be09a537b964858be3933fea0c3"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-elastic-091",
+      "archive": "l4-fig14-constant-elastic-091.tar.gz",
+      "archive_sha256": "62fd630a2a91b5e7ebf9173df1172d1a992a8e9c8963d94e266f2cd41f7c0aa1",
+      "archive_bytes": 526000,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-elastic-091",
+      "request_sha256": "766c3477de8aebac3724d438746c98e7b1ef16dc775d67a04160a0007b411df8",
+      "materialized_plan_sha256": "7228e22b72440b502b04ac58b59b58811940773cbf4b8c7041d683f05ae097f4",
+      "offered": 720,
+      "successful": 720,
+      "files": {
+        "adaptation.json": {
+          "bytes": 167,
+          "sha256": "0c6fe962589ac99e242782126c6b4b4fe84f5bf3a883b83e832b72fc10270bf0"
+        },
+        "case.json": {
+          "bytes": 531,
+          "sha256": "5f9503f11b9c3259adbf5df7c0748a2fc9d25ac0afaf29d91d49c0bff07f3918"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 445343,
+          "sha256": "8c07d908b5b61192dedc6c88cb10a82f6b75974d0f5719c9eb5c34a0d0415070"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1299764,
+          "sha256": "216618360b1159bbb9109e108885fb2206ec56c4c2890ab329e1755b1b369319"
+        },
+        "memory.jsonl": {
+          "bytes": 91615,
+          "sha256": "c728c954b1f695f571a4634c72ca3b86e2a5ede0660d2a655107196e6f41701a"
+        },
+        "models.json": {
+          "bytes": 511,
+          "sha256": "1c1cb75948f222e056db50921d3618d809fc5b494de9e9258d2da778609a9e86"
+        },
+        "plan.jsonl": {
+          "bytes": 636644,
+          "sha256": "fa63c0d1e74c03827e57a3f6fd1fe75639a56fdf2e4417294020ab0a2fec672a"
+        },
+        "plan.meta.json": {
+          "bytes": 416,
+          "sha256": "8653fd0e5b40bcef8fa51c03b519dab9e0507a8552be851ac8c62fb14c4b02da"
+        },
+        "requests.jsonl": {
+          "bytes": 2774687,
+          "sha256": "766c3477de8aebac3724d438746c98e7b1ef16dc775d67a04160a0007b411df8"
+        },
+        "requests.replay.json": {
+          "bytes": 2122,
+          "sha256": "2592f3a5c30632c0bb50bb81e521a96d4c52bfc80049ba51b79dc6d51f51493d"
+        },
+        "runtime-env.json": {
+          "bytes": 147,
+          "sha256": "a3d16346610f2b148d669cb62d10ac2bc01b5eb0defcbec369e4290870496dd7"
+        },
+        "server-command.json": {
+          "bytes": 603,
+          "sha256": "abfb1c21b7d972c5e804569dab75265706fd64340a964c7451d1d25fe062de1d"
+        },
+        "server.log": {
+          "bytes": 280891,
+          "sha256": "842ddebf1f303181f1e2868246be5000dab028d0714c1e7484b4955018138bbd"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "352bc337dba37176de74ef732302084257362ae9deacc0cc0534f8e02f08251b"
+        },
+        "summary.json": {
+          "bytes": 3506,
+          "sha256": "e1e7bd56f2aced65ce5e8a1587c21da35aecffff40ea914f6bce5103165a2cab"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-elastic-094",
+      "archive": "l4-fig14-constant-elastic-094.tar.gz",
+      "archive_sha256": "61c6d0011d7d0e59cd7a33e4c8bae7b2f4e6be300578220430130e43a7e1389e",
+      "archive_bytes": 767133,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-elastic-094",
+      "request_sha256": "48c920c16bf45ae3eadae4eeb0b99365f7fd6249c8ee4539dcf97eef97044b36",
+      "materialized_plan_sha256": "e447ab84564776a52e7075d40c36cf6f00dd010bfd210194410e492b5fabb777",
+      "offered": 1440,
+      "successful": 1058,
+      "files": {
+        "adaptation.json": {
+          "bytes": 167,
+          "sha256": "f71345b4c014795dfe982aaabcecb9049f6c4f481c7c9fa64f5c02ec22e98df7"
+        },
+        "case.json": {
+          "bytes": 531,
+          "sha256": "b542d6a2ca1eab68c0787e79ae8c00d54b762a86d44dbaa4090bcf4818da90fa"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 450358,
+          "sha256": "ae61dc725abd60247a19bc0a1412d6eeb92cc84c938272fcb62a97e2ec39a95f"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 2600439,
+          "sha256": "a5113f7a388cf75babe18b53726b72b6488ee5eca7bfea6dae1bc217b4aff585"
+        },
+        "memory.jsonl": {
+          "bytes": 106723,
+          "sha256": "056194e3ea4939a90f58aa0a07b8b7cb42f745549a43d3f83d098a045dfbe27b"
+        },
+        "models.json": {
+          "bytes": 511,
+          "sha256": "1c1cb75948f222e056db50921d3618d809fc5b494de9e9258d2da778609a9e86"
+        },
+        "plan.jsonl": {
+          "bytes": 1274199,
+          "sha256": "b38a012ab45cdad045834b7d5106878b37790fa42cbb2d34f61e44e4403adf7a"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "27f6bfbe49cbbb72f1b477d5fa7649440d68f7508e4bbba882ac3486cc0ae0af"
+        },
+        "requests.jsonl": {
+          "bytes": 4156525,
+          "sha256": "48c920c16bf45ae3eadae4eeb0b99365f7fd6249c8ee4539dcf97eef97044b36"
+        },
+        "requests.replay.json": {
+          "bytes": 2122,
+          "sha256": "cf910b9226db9b93975e2254b4be696c20584fb35d81e06cadafcd501ebffa6a"
+        },
+        "runtime-env.json": {
+          "bytes": 147,
+          "sha256": "4dcd16f287e61ad3597bab552563a03d72ba7e49654ffa510d5a38de5259a34b"
+        },
+        "server-command.json": {
+          "bytes": 603,
+          "sha256": "7a1c781ac58312d112711828f78e33dbb40e8e605b112b6d202d55d1a45f6e16"
+        },
+        "server.log": {
+          "bytes": 281720,
+          "sha256": "d62dc674b209856dc54832b18a614f43f66b82a41fff74d0b866e684749bd8d9"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "803021a773f84fc735f66bccd0af457d8956687b8ae4942afbb3fa007010bfa6"
+        },
+        "summary.json": {
+          "bytes": 3529,
+          "sha256": "3c19f5e506eef34125640cb74ebdc665004acc60f9a401fa584628d7a5f0db15"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-elastic-096",
+      "archive": "l4-fig14-constant-elastic-096.tar.gz",
+      "archive_sha256": "010fc3fa14a39195d3bc65727382a53e5073119c12f544db8ea3cc2c9ef151a7",
+      "archive_bytes": 822033,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-elastic-096",
+      "request_sha256": "58ed28b1e3915a998711a5fa57fd04daf8ee6a42617f4fb243e287c39fb582b9",
+      "materialized_plan_sha256": "12ff1548f7de9dffcea6787134201f21a3e823c85edc4d041e24db401d2d3906",
+      "offered": 1920,
+      "successful": 1132,
+      "files": {
+        "adaptation.json": {
+          "bytes": 167,
+          "sha256": "ea53c0fe8609448e9f8fe141d5901f99de38062ccad4f76ff4e5b00d4b874692"
+        },
+        "case.json": {
+          "bytes": 531,
+          "sha256": "0a83d3e46384bb176805ec1d2de80a8aaf4f13889bcb2bf73e05db40d3533e79"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 402496,
+          "sha256": "4b6afbd4eca892f3d9bac6fb6acafeddab7a11f85d5b089bdbef17979c9dc8a2"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 3454690,
+          "sha256": "4b6d639907bf17bb8cda27d58f4db8b829925734daf67acd763168e1eb8d3a6f"
+        },
+        "memory.jsonl": {
+          "bytes": 104200,
+          "sha256": "8d6a6aa65842a9fcd79084d6907d2eadecee584bd6159262a98b2c1907c4a247"
+        },
+        "models.json": {
+          "bytes": 511,
+          "sha256": "1c1cb75948f222e056db50921d3618d809fc5b494de9e9258d2da778609a9e86"
+        },
+        "plan.jsonl": {
+          "bytes": 1686370,
+          "sha256": "a59905378a0434a0c71d7faf256bf4fe229f1806c63702768c2b390a458510b1"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "3231def8923d5ee09c72c9f17e5d9cafe12773ac5c33343eb71329483a4d7bbb"
+        },
+        "requests.jsonl": {
+          "bytes": 4512602,
+          "sha256": "58ed28b1e3915a998711a5fa57fd04daf8ee6a42617f4fb243e287c39fb582b9"
+        },
+        "requests.replay.json": {
+          "bytes": 2122,
+          "sha256": "f720b4251960ab5ce8e9e862da6c9920a9fbed9b9a81bf2e86a688a6c9823d9d"
+        },
+        "runtime-env.json": {
+          "bytes": 147,
+          "sha256": "21fff17e8b0dfce7cc0fba66c0a1264b97ed9f3c5d7ffbab587777d3caf43bc3"
+        },
+        "server-command.json": {
+          "bytes": 603,
+          "sha256": "c3ff739b71d1042bc449a11589494f5d80943096aabfde22b9a5106f92fa3918"
+        },
+        "server.log": {
+          "bytes": 270005,
+          "sha256": "4ac7e95c9aa6d6f01fd9383aebc434aa91566539e0e6c317d0f4d454abda7fe0"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "cd6258c9cc48b393debdeb0dd0e6488591515a57d5da9b68b6c717e13f84546b"
+        },
+        "summary.json": {
+          "bytes": 3524,
+          "sha256": "1f5c2b86a358fc1eacdbde01debd66a9c7035d845ce0fc1913251e2167c89a91"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-081",
+      "archive": "l4-fig14-constant-static-081.tar.gz",
+      "archive_sha256": "d60732f1abdce2ad37190f1b50935c0d3f35e785abf6de7d752e96b32d6e88c8",
+      "archive_bytes": 364853,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-081",
+      "request_sha256": "8f63adf56a623c330b1fdb0a64837e5257a2b2707093218122fcb0fd0bd2b62f",
+      "materialized_plan_sha256": "501aea0f9d2c0d528d167c3e5671cab0692aeb5f979c10278af6f8bc22bf5633",
+      "offered": 480,
+      "successful": 480,
+      "files": {
+        "adaptation.json": {
+          "bytes": 164,
+          "sha256": "12e23328965302d5fc1a84847c3723172e71a99f62356c2c7db8ba331950d83d"
+        },
+        "case.json": {
+          "bytes": 528,
+          "sha256": "135d05e5e1be12d932435f7719269d4546a5ed5774760667f2b8aacd1fa69a59"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 412928,
+          "sha256": "0dc7da766a96be3bbfedf47ef3ddbaf518525d26c25da1c7982a02713557a98c"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 862490,
+          "sha256": "614c060546007f4af2392fd6010b8215a5ae949af5488eb3909a61f513600c71"
+        },
+        "memory.jsonl": {
+          "bytes": 83426,
+          "sha256": "71ed9acaa0ae0b5cd01239f16feabaa69c1931eb9f94843619f920afe9d681b4"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 420410,
+          "sha256": "856db19158f79614a3e48d9a882bf9b74e663447ee553dfb83f1bd8b88b4b273"
+        },
+        "plan.meta.json": {
+          "bytes": 415,
+          "sha256": "c2a674553f9faa48cf9814eaa6bd38e277747694ae0b3913ec42d720323c29a3"
+        },
+        "requests.jsonl": {
+          "bytes": 1847048,
+          "sha256": "8f63adf56a623c330b1fdb0a64837e5257a2b2707093218122fcb0fd0bd2b62f"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "4c43121accb643caec5cf7d4105b08546df5cf0912b21ae9a2858b526a2a196a"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "2465c20ced5948c5d189b62610622343a4ddf62f98d77522b2ee4f36e128bd26"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "b5af76788a601f76b67d62c526c2cf4d9ff81a6db48c4dcfc7a7f50c5d1a638c"
+        },
+        "server.log": {
+          "bytes": 205565,
+          "sha256": "7c6ec5c3abbe2b7a730a3f70c1363c64ec33540fc699f6435362144a3671ab9f"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "368d4b71a83dbb2f3211473c6be975a5a4878b3809c7408469a1c0fb3ae52ed2"
+        },
+        "summary.json": {
+          "bytes": 3524,
+          "sha256": "3f9a70190263f6ff6aa01f0632ab64d5ee042afa4f5cb4053fa2a4cc87de90ea"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-082",
+      "archive": "l4-fig14-constant-static-082.tar.gz",
+      "archive_sha256": "f83158ca4b165abd22e4871258bf94bb1cade016478de2f63bec76f1aabd52bd",
+      "archive_bytes": 522781,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-082",
+      "request_sha256": "f36597beb0e1d080fbfc4a21e57d9689344ac84f27435af4d785576dad58dd6f",
+      "materialized_plan_sha256": "7228e22b72440b502b04ac58b59b58811940773cbf4b8c7041d683f05ae097f4",
+      "offered": 720,
+      "successful": 720,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "eafeb6e3a80a82b0fd1400861896f4f4251ea7003cb3a0b394831949f8f157e2"
+        },
+        "case.json": {
+          "bytes": 553,
+          "sha256": "733295841a75be91601a5d6ef2ba6dcba2ecb4895a9c86e9e8159579962b6baa"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 432264,
+          "sha256": "856011ac7466a9d5a6bcf8809b6db2d0a01ca8b5d48a3ce9ede7acbeaf76ccf6"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1299764,
+          "sha256": "216618360b1159bbb9109e108885fb2206ec56c4c2890ab329e1755b1b369319"
+        },
+        "memory.jsonl": {
+          "bytes": 86716,
+          "sha256": "d47809604ca95ab6365518c639ef7efec85cb4faba6fcde4905f54816b9a2b1c"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 636644,
+          "sha256": "fa63c0d1e74c03827e57a3f6fd1fe75639a56fdf2e4417294020ab0a2fec672a"
+        },
+        "plan.meta.json": {
+          "bytes": 416,
+          "sha256": "8653fd0e5b40bcef8fa51c03b519dab9e0507a8552be851ac8c62fb14c4b02da"
+        },
+        "requests.jsonl": {
+          "bytes": 2775141,
+          "sha256": "f36597beb0e1d080fbfc4a21e57d9689344ac84f27435af4d785576dad58dd6f"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "f180f95a8ae256cd52d2811e128c9da131f38eca866fd48f5272595d0d9123d5"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "e30db60dd37f1c068b9ba5b0288358ecc3a80fa13fdd37feb3142d0a6ada7315"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "2807bb81b068eeb8c3c078db7393ce1273822043bbe8e6cdc6566bf659b527f3"
+        },
+        "server.log": {
+          "bytes": 292184,
+          "sha256": "4eacf18fb1613baa90772ce0f1a344e5a42dd25133d338deab8b3cd0909b26c6"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "1671ce98b947778beeb916915adb1ffb100417f60b61a972ddd6a1c29f17088f"
+        },
+        "summary.json": {
+          "bytes": 3522,
+          "sha256": "bf3f5a1a3ef36539a14c4f44bb86b1a53647e87ff4a88080ad855b699b29b134"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-083",
+      "archive": "l4-fig14-constant-static-083.tar.gz",
+      "archive_sha256": "f13498f0d0f0fedb67ab8d0c8248419b3747e15a42a05d4374d0e151a64eb999",
+      "archive_bytes": 667388,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-083",
+      "request_sha256": "1941aa76c23d744a61de58409fdfd6c88536af8f1ec4011c995811959cf64d04",
+      "materialized_plan_sha256": "0cc8b5e9bc754416eb98027a23dd69d8cea98d90955eaf8430e25abf0ec8e357",
+      "offered": 960,
+      "successful": 960,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "095f6aca0b6df8b25f4d21e07a68e754cbdddccd1cd1f682c13576a603944629"
+        },
+        "case.json": {
+          "bytes": 529,
+          "sha256": "e67e440def7d6c612e29e1b911624529bda239d4a26c589e7a9fc60afd26e0c3"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 421219,
+          "sha256": "7542df92a387a9ebce55d6c2cf3908427d5a2e7170788cdc5d95d903f1f412fb"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1725930,
+          "sha256": "677ef7ea33dfc348db558263423fe95e8aac30003e3c59880ed0c20c4347847e"
+        },
+        "memory.jsonl": {
+          "bytes": 93345,
+          "sha256": "0729fba2f9b4c2a0fc7459d48ae8248241bd2f338ba7b7c4097400e9dfd92732"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 841770,
+          "sha256": "9ed2b98f2be1f02e61a2a52993a72bd9115be514de75a17d605d75ced6e311e9"
+        },
+        "plan.meta.json": {
+          "bytes": 416,
+          "sha256": "0787903938b147a2a6bb50cc4c24fda15c64c61f846d3981513bc15b6f6f8f53"
+        },
+        "requests.jsonl": {
+          "bytes": 3692396,
+          "sha256": "1941aa76c23d744a61de58409fdfd6c88536af8f1ec4011c995811959cf64d04"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "f68da4ba8833ffce845a4fbcc7ed41aa9ea3b6123a0172d1070c82de06010ddf"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "4d1295b051e372dd99afd23da08b6d59f8c2495e0026737d30f4616f146a64ed"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "e42fb73120ac51f912daddb3a7581a91d17b4dc172859d246f9c64724f5d08bc"
+        },
+        "server.log": {
+          "bytes": 294432,
+          "sha256": "4720855fa9ff57a120c2c73efb52b17f66e3e5d8acae437c21be1118c8b7f1dd"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "ee55c19e20547e1c36c6e8272135cba67a1ef1068904d6cb6b5642f503e754c2"
+        },
+        "summary.json": {
+          "bytes": 3522,
+          "sha256": "88c7886ba930a94b7425a6179f76de5be910b5a31945a921518b94b0c3f0a24e"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-084",
+      "archive": "l4-fig14-constant-static-084.tar.gz",
+      "archive_sha256": "f6d1593a9af34d8ad0693d916310fb5c983c1ff83fa10a29e4e374f39dc509f0",
+      "archive_bytes": 750888,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-084",
+      "request_sha256": "294922c59dd9e433031b928c46ed0e01a8e05e9275fba386108c1f97967c9e69",
+      "materialized_plan_sha256": "a23dd4b19440fa5d45d91c45ed96f85ca6ba6c7d7608f041051f5fc545684b7d",
+      "offered": 1200,
+      "successful": 1087,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "eba0f6b2fd688a147a6351695802668dfe0b55fa0fd0a82ec63658f3db6785f0"
+        },
+        "case.json": {
+          "bytes": 553,
+          "sha256": "3dcfef7df9adfc56d9b741b50a613cf8d113c42fd09ad9d660876fffa36457ef"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 400228,
+          "sha256": "1cf5f09c69da2714df3c87bc1a70ea2836ce364915db40c5d1e7474e8b82d233"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 2155690,
+          "sha256": "fdf97aa0d3832862f809d077e6aa65492b0092570d40dcacac4a7049c9ced5cd"
+        },
+        "memory.jsonl": {
+          "bytes": 96194,
+          "sha256": "c2042611f91bd64cd00e6cb5b4f0e69d58091d172ccc4b1a697b37d7c664a85d"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 1050490,
+          "sha256": "7861d534c9cf507bf1c4c2b24c072a935a7582e492559735134b282cc229dfbe"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "a6499695afc9ab0436687ae61765db814e452dbac6b6d18e6b00f7a26b98e4fe"
+        },
+        "requests.jsonl": {
+          "bytes": 4201437,
+          "sha256": "294922c59dd9e433031b928c46ed0e01a8e05e9275fba386108c1f97967c9e69"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "23ed7564156dfa7d7248da8294dd4daed9827edfdcc15e7bd497649ce0e77e00"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "c533a664ac44fa45d4ea797ce7a7aeb2e21c9ca1456ff52be72a5dd75d1ed9be"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "64593322822ec619bb1eb4cb7436d6f90a6b03c5d33fe1704390b08fe9700c50"
+        },
+        "server.log": {
+          "bytes": 275726,
+          "sha256": "488157eae6340310d1a86c2b4d8be14dbbd01ada4722328da310fad02d8773cf"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "1bb703e19209c26f11d6b0da9a58677fa60ec2952d3ff168542e6a3c1342f792"
+        },
+        "summary.json": {
+          "bytes": 3526,
+          "sha256": "d60f0d05834a7a836d171e69a5e50defbe5f167eaed0c29de72b11ed3701b0a9"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-085",
+      "archive": "l4-fig14-constant-static-085.tar.gz",
+      "archive_sha256": "e8d031f55b317e7417aab4aa34c6dfede25a3cf182f855130eae19d9fe03b0a3",
+      "archive_bytes": 814978,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-085",
+      "request_sha256": "0b0c2502b293998248e1ecd158c910e93f42f19e4de74d42cecd4e44eeb85d5f",
+      "materialized_plan_sha256": "e447ab84564776a52e7075d40c36cf6f00dd010bfd210194410e492b5fabb777",
+      "offered": 1440,
+      "successful": 1141,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "069cede02948c02ea614b9b75ed5a9231f4f933b008df8b9d4a22468b89f5db7"
+        },
+        "case.json": {
+          "bytes": 529,
+          "sha256": "9ad7718c68929900c4df719fc3f09fab8ee867c8d79dce0b93ba41f5ce0b12d1"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 422223,
+          "sha256": "c299ae458c6416628088e6eb77614a750343ce52393321b4be5dc102683b8ff8"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 2600439,
+          "sha256": "a5113f7a388cf75babe18b53726b72b6488ee5eca7bfea6dae1bc217b4aff585"
+        },
+        "memory.jsonl": {
+          "bytes": 101162,
+          "sha256": "db33634b17c0f7fc738c07e46877c478cb1567788ebb349aaa84fbe5a7b723fa"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 1274199,
+          "sha256": "b38a012ab45cdad045834b7d5106878b37790fa42cbb2d34f61e44e4403adf7a"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "27f6bfbe49cbbb72f1b477d5fa7649440d68f7508e4bbba882ac3486cc0ae0af"
+        },
+        "requests.jsonl": {
+          "bytes": 4459382,
+          "sha256": "0b0c2502b293998248e1ecd158c910e93f42f19e4de74d42cecd4e44eeb85d5f"
+        },
+        "requests.replay.json": {
+          "bytes": 2122,
+          "sha256": "5f1b8af0e33b4c78ab2a566486b6e9104f40787a70562f410fa78f7462c212c5"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "3fa0fdce52aacb6ce8f36ea7aa4c80f1994cd2f6d7acdf78a5cb92516a8753b7"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "32916dac95275e9a183a56e7971f310b84075d26ef43c3fca9cd9d8cb81f467d"
+        },
+        "server.log": {
+          "bytes": 272043,
+          "sha256": "2c80486941a348b84e3f6141c5c6ac2aa5695cc200889adff973e9d1cc582f42"
+        },
+        "startup.json": {
+          "bytes": 70,
+          "sha256": "157b99324f21fa605a009f16c715c15895e794520ebad8f0732afbb7f62e5298"
+        },
+        "summary.json": {
+          "bytes": 3525,
+          "sha256": "0e2864cdacd3b0fd500e1e4239eb0bb7b2ec204f6fd7d1f1dabf8a1b105c25c7"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-086",
+      "archive": "l4-fig14-constant-static-086.tar.gz",
+      "archive_sha256": "947d5ad1bef5daec7754dfef9cb75ee6759cedf74209dd48818e756bcb783669",
+      "archive_bytes": 824411,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-086",
+      "request_sha256": "f10fb7a2ab490197100c6563a011a8c767721f643b323d345b0369605473f97d",
+      "materialized_plan_sha256": "e52a4a8b2cddcba2e44f2906e0f81a0110f914991107e62b3e4283c889a5ad13",
+      "offered": 1680,
+      "successful": 1148,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "0f0cb16987774ac96157057464925ea909accd6dc14f77b5d3928f4d661e7010"
+        },
+        "case.json": {
+          "bytes": 529,
+          "sha256": "3b25117dbc9d814a5e51d03131876b064a8687a3e4cf64981aa91894ef35c953"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 408176,
+          "sha256": "9f9a8947c5ed8903148798ff0f340854c74020e1a226b8f5810e376b8ed53c52"
+        },
+        "harness-sha256.json": {
+          "bytes": 3562,
+          "sha256": "1b74e94677f569428dd763ac81a040e33f3d29abacdd6e30263c5bb55d48eb09"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 3037716,
+          "sha256": "18f8b95f409fe10733157081ac8bf65a18119a7af55c4be48cf134040be7aba0"
+        },
+        "memory.jsonl": {
+          "bytes": 100334,
+          "sha256": "633d9760dcb3f5d1f39bc0bb99f271ea455e3241a969ed957c57061c96642315"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 1490436,
+          "sha256": "b0e2313d5dc0a0d0159aae780556128c410a2c0ab56d359e0ffb499fdf90f3cf"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "7c3bfd06b9a77adc9e459245e87be53f586e179694f16e3f0440c905a05a8bea"
+        },
+        "requests.jsonl": {
+          "bytes": 4538298,
+          "sha256": "f10fb7a2ab490197100c6563a011a8c767721f643b323d345b0369605473f97d"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "b70771dc7e9ba5f1cfb8a6bdcb64e2ee8e0821e269da3d962e669b560695408e"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "3f7988b88813b6bf23a47a4a121885c26b79d588f06b55c1a230458147b0aa99"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "f5433a14474d357c790ace6e195acab492d5e9981f9b3fe7d6498a2b2bc2e172"
+        },
+        "server.log": {
+          "bytes": 261677,
+          "sha256": "cb38d1af80cc7027ad9d2ad1cebaaeabdee6764446d2144752294c3090b445aa"
+        },
+        "startup.json": {
+          "bytes": 68,
+          "sha256": "a4851ee0710796853112f24b11e39a057a28a307cf379c662cebf3b2ea8dce9a"
+        },
+        "summary.json": {
+          "bytes": 3526,
+          "sha256": "7387c2287290cf3429ae8e03917203ff4df4d5246b42d53b48add8f439288e5b"
+        }
+      }
+    },
+    {
+      "case": "l4-fig14-constant-static-087",
+      "archive": "l4-fig14-constant-static-087.tar.gz",
+      "archive_sha256": "c2cf307165f489beec45606f1820de613e50ecb1561fb853f997d6d7e975794a",
+      "archive_bytes": 821611,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig14-constant-static-087",
+      "request_sha256": "15583818c6f8ecd0d9de6f3f880043f8a458e8ca5cbca7b82e6da9e2156fb08e",
+      "materialized_plan_sha256": "12ff1548f7de9dffcea6787134201f21a3e823c85edc4d041e24db401d2d3906",
+      "offered": 1920,
+      "successful": 1149,
+      "files": {
+        "adaptation.json": {
+          "bytes": 165,
+          "sha256": "f1d82d8d157ae510b9d351e291854735835c904f9f6323db19ec5d70ed710f69"
+        },
+        "case.json": {
+          "bytes": 553,
+          "sha256": "fe85a37c120faa23a380d4eaa1369dec9455f0c990c652cc5d02d82ea67457c1"
+        },
+        "effective-slos.json": {
+          "bytes": 2664,
+          "sha256": "34a2008932397386ba6c4f1f1c6eba7e3f5ba019440ef9693a6fa72d5a3f4efe"
+        },
+        "events.jsonl": {
+          "bytes": 400061,
+          "sha256": "d9f1f3d23fdf44820c36a8fe5606900c7a5b61ed1858e14950330f8ce30a932a"
+        },
+        "harness-sha256.json": {
+          "bytes": 3660,
+          "sha256": "bc55104362c79a25c36ec5699be44be697711419e1992f809099d92020977b50"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 3454690,
+          "sha256": "4b6d639907bf17bb8cda27d58f4db8b829925734daf67acd763168e1eb8d3a6f"
+        },
+        "memory.jsonl": {
+          "bytes": 100386,
+          "sha256": "8bd8fa5587f01cf24253526eec9d0dfcfed6b6356bbd62c7bfcea45d14f675b9"
+        },
+        "models.json": {
+          "bytes": 541,
+          "sha256": "5d03bddd59a64efd34eecaea6a9a3426c39590ac9c3e59ac988790f96052ca0b"
+        },
+        "plan.jsonl": {
+          "bytes": 1686370,
+          "sha256": "a59905378a0434a0c71d7faf256bf4fe229f1806c63702768c2b390a458510b1"
+        },
+        "plan.meta.json": {
+          "bytes": 417,
+          "sha256": "3231def8923d5ee09c72c9f17e5d9cafe12773ac5c33343eb71329483a4d7bbb"
+        },
+        "requests.jsonl": {
+          "bytes": 4574251,
+          "sha256": "15583818c6f8ecd0d9de6f3f880043f8a458e8ca5cbca7b82e6da9e2156fb08e"
+        },
+        "requests.replay.json": {
+          "bytes": 2123,
+          "sha256": "b18549ac94654b9185a5808ad5678ffefce9aff3844184ab24f45456f1fcdc74"
+        },
+        "runtime-env.json": {
+          "bytes": 146,
+          "sha256": "6a1cf3416be4c3c2ff5bdf3d3db253dcebf6d688113bf274dae12a5cdfad0ce9"
+        },
+        "server-command.json": {
+          "bytes": 550,
+          "sha256": "d840e96f257e1fe0db5629d5cc683ebcfcad62bf0d76fddca02b8ccbeefd1a10"
+        },
+        "server.log": {
+          "bytes": 252209,
+          "sha256": "c0d937db41faed9692275ee882dba2319108e303d0d8c7a984d62720d43e6d99"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "7796bf7a16238c0e9ea24a76c5dd7c6bf1fa999c89ca2f5dd23343fc7ae1e620"
+        },
+        "summary.json": {
+          "bytes": 3529,
+          "sha256": "d4393e427f835301a226246e43b2450b9ea8f382e731fbea436f6060f049ad53"
+        }
+      }
+    },
+    {
+      "case": "serverless-port-s1-r0",
+      "archive": "serverless-port-s1-r0.tar.gz",
+      "archive_sha256": "5870f147b097357c33e56c8df871a274e63acd7161303b958e458cb166d96794",
+      "archive_bytes": 1931463,
+      "source_checkpoint_directory": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/baseline-full/serverless-port-s1-r0",
+      "request_sha256": "3d3f6314542a95048d56e8fdad1731750b83b284bfdbaa71a3709f270563e087",
+      "materialized_plan_sha256": "59c7012fe3cfb72409dbbf375b977ded520f8edc1d868f124be3505d6e270e94",
+      "offered": 678,
+      "successful": 678,
+      "files": {
+        "baseline-method.json": {
+          "bytes": 152,
+          "sha256": "cb747aa3294d330fbddc1f4c07e18ae4cb0923ce3c823fa68eadb4bfba83f3cc"
+        },
+        "case.json": {
+          "bytes": 530,
+          "sha256": "e1bedfd6c7bad251a09da866816393c872fe58c51fb09ac4020e31d4f90b3d2a"
+        },
+        "controlled-spec.json": {
+          "bytes": 6591,
+          "sha256": "ca1af0dedd848ef1df887aad805c7ce4541442355fe65f5e6afe59715eb6057c"
+        },
+        "effective-slos.json": {
+          "bytes": 2645,
+          "sha256": "f5070fa549474c35edd1ff371500383b2510a828cf17880fa68c8030c36cd861"
+        },
+        "events.jsonl": {
+          "bytes": 7275491,
+          "sha256": "789c09a47bdd44996ddc57f517c6bb979eb0678868e7edb2711ab861054f1c2b"
+        },
+        "harness-sha256.json": {
+          "bytes": 3286,
+          "sha256": "4763557bf9c7b2263c47095ec0b83d4f108580409c9ba48003289d1c9dd56ac7"
+        },
+        "materialized-plan.jsonl": {
+          "bytes": 1514758,
+          "sha256": "dabd80952acf8fb8da257aaed30821274478032f806902146524bdcf830fd72e"
+        },
+        "memory.jsonl": {
+          "bytes": 396683,
+          "sha256": "1bd5500361346747aaeccd788bbe16f04f46e3ea938b61b151b09f5f0dd463ca"
+        },
+        "models.json": {
+          "bytes": 2013,
+          "sha256": "88ff302169cd53d387ad44f01566b586744dd1995cf38a76ea3e8660fcf7fbb0"
+        },
+        "plan.jsonl": {
+          "bytes": 769502,
+          "sha256": "b4383368e38962e0817a9ab892d230a90322b186c4cbeab116a738d79329e930"
+        },
+        "plan.meta.json": {
+          "bytes": 2010,
+          "sha256": "1a30e8131eee68881f7eeff41aeb45761d760df8ed566eaab005f675827f6b96"
+        },
+        "requests.jsonl": {
+          "bytes": 5160933,
+          "sha256": "3d3f6314542a95048d56e8fdad1731750b83b284bfdbaa71a3709f270563e087"
+        },
+        "requests.replay.json": {
+          "bytes": 2124,
+          "sha256": "0437615f4f4f736fac71954aaa43f6a6c678724b080fd348fed8e849e82b88ec"
+        },
+        "runtime-env.json": {
+          "bytes": 548,
+          "sha256": "b11ff98fa65d22ff3aa12df824da53bb103d94acf5985703e97deaef71cb1045"
+        },
+        "server-command.json": {
+          "bytes": 808,
+          "sha256": "b1a629f2e2d00b81f6a78955ebc33f4729738586cd1d865f5e4172e224c5f2ab"
+        },
+        "server.log": {
+          "bytes": 1184385,
+          "sha256": "a6d482707b373efce094fd5fe7dbaf933b6fdd3a3ac983ce1e8a46e253f702b4"
+        },
+        "startup.json": {
+          "bytes": 69,
+          "sha256": "1d9713f1a9e8eee8da6ef23acfc33f80d71cd43b8fd23ec482a384f38d923f41"
+        },
+        "summary.json": {
+          "bytes": 3488,
+          "sha256": "3e8606092eda34efed17511dc71e4c52513ebf10d5a446e5db6366b3fa7dd24d"
+        }
+      }
+    }
+  ],
+  "rejected": [
+    {
+      "case": "qlm-port-s1-r0",
+      "reason": "Explicitly invalidated experiment: {\"status\":\"invalid\",\"reason\":\"Pinned frontend does not retire cancelled requests from global tracker; timed-out running IDs occupied QLM head groups while engine was idle.\",\"evidence\":\"314/678 successes; global model_1 running count 10 versus engine running/waiting zero; upstream abort_request omits controller FinishReq.\",\"action\":\"Retain this attempt and repeat after forced GPU cancellation validation.\"}\n"
+    }
+  ],
+  "scope": "Audited live GPU case records; archives include full token IDs, timestamps, plans, SLOs, telemetry and runtime metadata. Successful accounting does not establish output parity or paper fidelity."
+}

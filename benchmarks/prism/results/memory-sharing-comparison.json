@@ -1,0 +1,67 @@
+{
+  "scope": "Figure 6 single-trial synthetic phase-shift diagnostic; complete offering plus drain throughput",
+  "cases": {
+    "elastic": {
+      "name": "l4-fig06-memory-elastic-088",
+      "request_sha256": "7ea161f674ea698ebe21209deb765f123816e2822ffcbc54ae0f185f9a23fc7b",
+      "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig06-memory-elastic-088"
+    },
+    "static": {
+      "name": "l4-fig06-memory-static-079",
+      "request_sha256": "e5f334caee217f71260baeaf74a12f7834d2fa97efd082c22948ca410f7ef291",
+      "materialized_plan_sha256": "c4f2ad6e96f128bb8088025a43c9f89bca6ee8e4b5ea95ae876096bac77b56e0",
+      "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/l4-figures/l4-fig06-memory-static-079"
+    }
+  },
+  "weights_plus_kv_budget_gib": 18,
+  "requests_per_mode": 120,
+  "successful_per_mode": 120,
+  "parity": {
+    "baseline": "l4-fig06-memory-static-079",
+    "candidate": "l4-fig06-memory-elastic-088",
+    "offered_ids_match": true,
+    "common_success": 120,
+    "common_success_coverage": 1.0,
+    "mismatches": [],
+    "missing_token_ids": [],
+    "passed": true
+  },
+  "metrics": {
+    "wall_tokens_per_s": {
+      "static": 364.91890738420045,
+      "elastic": 385.89494769245346,
+      "relative_change_percent": 5.748137431028932
+    },
+    "mean_ttft_s": {
+      "static": 38.081180098292315,
+      "elastic": 36.70827034640915,
+      "relative_change_percent": -3.6052185051500762
+    },
+    "mean_tpot_s": {
+      "static": 0.0724863790563719,
+      "elastic": 0.07944990129775653,
+      "relative_change_percent": 9.60666311662386
+    },
+    "mean_e2e_s": {
+      "static": 75.12532341681741,
+      "elastic": 77.41222838047601,
+      "relative_change_percent": 3.0441199580202527
+    },
+    "ttft_attainment": {
+      "static": 0.016666666666666666,
+      "elastic": 0.008333333333333333,
+      "relative_change_percent": -50.0
+    },
+    "tpot_attainment": {
+      "static": 0.375,
+      "elastic": 0.125,
+      "relative_change_percent": -66.66666666666667
+    }
+  },
+  "limitations": [
+    "One trial per mode; no confidence interval",
+    "Declared synthetic workload and smaller common budget; exact private trace unavailable",
+    "Throughput benefit coexists with worse TPOT and E2E; not an overall SLO advantage"
+  ]
+}

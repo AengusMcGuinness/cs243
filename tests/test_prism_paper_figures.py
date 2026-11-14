@@ -168,6 +168,16 @@ def test_constant_rate_has_no_stochastic_gaps_or_invented_production_identity():
     assert meta["requests"] == 8 and "diagnostic" in meta["source_identity"]
 
 
+def test_figure_arrival_rates_preserve_idle_bins_and_offered_counts():
+    from benchmarks.prism.adapted_report import normalized_arrival_rates
+    rows=[{'model':'a','offset_s':0},{'model':'a','offset_s':4},
+          {'model':'b','offset_s':2},{'model':'b','offset_s':2.5}]
+    result=normalized_arrival_rates(rows,6,2,2)
+    assert result['a']==[(0,.25),(2,0),(4,.25)]
+    assert result['b']==[(0,0),(2,.5),(4,0)]
+    assert sum(value*2*2 for points in result.values() for _,value in points)==len(rows)
+
+
 def test_activity_expiry_and_arrival_at_same_time_do_not_create_false_switches():
     trace = Trace("test", [{"model": "a", "timestamp_s": 0}, {"model": "a", "timestamp_s": 120},
                            {"model": "b", "timestamp_s": 120}], 360, "hash")

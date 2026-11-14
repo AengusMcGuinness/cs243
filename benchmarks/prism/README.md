@@ -55,6 +55,15 @@ have queueing and client-limit failures.
 [Paired audit](results/native-allocator-rate8-comparison.json) retains the exact
 plans, parity result and latency differences.
 
+The Figure 6 synthetic phase-shift pair also passed exact output parity for all
+120 requests. Elastic sharing achieved **385.9 versus 364.9 output tokens/s**
+including drain (+5.7%), under the same 18 GiB weights-plus-KV budget. Mean TTFT
+was 36.71 versus 38.08 s, but mean TPOT was worse: 79.45 versus 72.49 ms.
+This single-run component benefit does not establish an overall SLO advantage.
+[Paired evidence](results/memory-sharing-comparison.json) retains both directions
+of the result. The [raw case archives](results/evidence/README.md) include full
+outputs and clocks for independently rebuilding the measured diagnostics.
+
 ## Paper, code and model pins
 
 The paper was reread, including the appendix, before resuming this campaign:

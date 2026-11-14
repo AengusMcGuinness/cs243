@@ -1,0 +1,33 @@
+{
+  "passed": true,
+  "first_timed_out": true,
+  "followup_succeeded": true,
+  "tokens_before_cancel": 656,
+  "cancel_events": [
+    {
+      "kind": "benchmark_cancelled",
+      "monotonic_s": 18197.001438301,
+      "wall_s": 1794637426.2698345,
+      "pid": 104420,
+      "model": "model_1",
+      "rid": "cancel-running",
+      "controller_notified": true
+    }
+  ],
+  "final_controller_decision": {
+    "kind": "baseline_decision",
+    "monotonic_s": 18206.331476671,
+    "wall_s": 1794637435.5998728,
+    "pid": 104647,
+    "baseline": "qlm-port",
+    "heads": {},
+    "solver": {}
+  },
+  "requests": 2,
+  "expected_successes": 1,
+  "scope": "Forced timeout and subsequent admission on one active Qwen1.5B queue",
+  "admission_samples": 47,
+  "logical_bound_binds": 47,
+  "bounds_verified": true,
+  "source": "/home/aengus/243/cs243/benchmarks/prism/results/aws-figures-064152/results/cancellation-probe-admission"
+}

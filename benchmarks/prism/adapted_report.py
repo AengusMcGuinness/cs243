@@ -22,6 +22,14 @@ def jsonl(path):
     return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
 
 
+def normalized_arrival_rates(plan,duration,bin_s,reference_rate):
+    counts=collections.Counter((r['model'],int(r['offset_s']//bin_s)) for r in plan
+                               if 0<=r['offset_s']<duration)
+    return {model:[(b*bin_s,counts[model,b]/min(bin_s,duration-b*bin_s)/reference_rate)
+                   for b in range(math.ceil(duration/bin_s))]
+            for model in sorted({r['model'] for r in plan})}
+
+
 def read_case(path):
     path=Path(path);case=json.loads((path/'case.json').read_text())
     if (path/'invalidation.json').exists():
@@ -281,8 +289,7 @@ def render(cases,out):
         if len(budgets)!=1:raise ValueError('Figure 6 modes require one common memory budget')
         budget=budgets.pop()
         fig,axes=plt.subplots(3,1,figsize=(10,8));series=[collections.defaultdict(list) for _ in axes]
-        first=get(6)[0];rates=collections.Counter((r['model'],int(r['offset_s']//2)) for r in first['plan'])
-        for (model,bucket),n in sorted(rates.items()):series[0][model].append((2*bucket,n/4))
+        first=get(6)[0];series[0]=normalized_arrival_rates(first['plan'],60,2,2)
         for c in get(6):
             label=LABELS[c['case']['mode']];epoch=json.loads((c['path']/'requests.replay.json').read_text())
             state={};tokens=collections.Counter()
