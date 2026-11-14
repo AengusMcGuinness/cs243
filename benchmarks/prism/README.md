@@ -54,6 +54,11 @@ not a general scheduler advantage. It is one trial per mode; higher-rate points
 have queueing and client-limit failures.
 [Paired audit](results/native-allocator-rate8-comparison.json) retains the exact
 plans, parity result and latency differences.
+The complete [eight-rate audit](results/native-allocator-all-rates-comparison.json)
+also retains the less favorable results. At 4 requests/s, both modes pass exact
+parity; elastic peak memory is 15.69 versus 19.62 GiB, with TTFT +2.41% and TPOT
+−0.17%. From 12 requests/s onward, substantial queueing makes the differences
+unsuitable as isolated allocator-overhead estimates.
 
 The Figure 6 synthetic phase-shift pair also passed exact output parity for all
 120 requests. Elastic sharing achieved **385.9 versus 364.9 output tokens/s**

@@ -385,6 +385,8 @@ def main():
             'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
                            'Model/rate scaling does not establish matched observed KVPR or bottlenecks']}
     (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+    from benchmarks.prism.comparison_report import comparisons
+    (args.out/'l4-matched-comparisons.json').write_text(json.dumps(comparisons(cases),indent=2)+'\n')
     files=render(cases,args.out)
     activations=[]
     for root in args.roots:

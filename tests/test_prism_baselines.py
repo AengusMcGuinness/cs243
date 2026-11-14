@@ -227,3 +227,28 @@ def test_global_ablation_parity_matches_on_and_off_panels(tmp_path):
            for state,token in [('global-off',1),('global-on',2)]]
     checks=matching(cases)
     assert len(checks)==1 and checks[0]['mismatches']==['r'] and not checks[0]['passed']
+
+
+def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
+    import json
+    from benchmarks.prism.comparison_report import comparisons
+    cases=[]
+    for mode,ttft,tpot,token in [('static',.5,.8,1),('prism',.8,.4,2)]:
+        path=tmp_path/mode;path.mkdir()
+        (path/'controlled-spec.json').write_text(json.dumps(
+            {'capacity_bytes':1000,'slots':{'m':{'weight_charge_bytes':100}},'logical_slab_pages':1}))
+        cases.append({'path':path,'case':{'mode':mode,'gpus':2,'figure':5,'panel':'rate'},
+                      'audit':{'materialized_plan_sha256':'same','request_sha256':mode},
+                      'slos':{'m':{'ttft_s':1}},
+                      'requests':[{'id':'r','ok':True,'output_ids':[token]}],
+                      'summary':{'failed':0,'ttft_attainment':ttft,'tpot_attainment':tpot,
+                                 'wall_tokens_per_s':10}})
+    result=comparisons(cases);pair=result['comparisons'][0]
+    assert pair['metrics']['ttft_attainment']['outcome']=='higher'
+    assert pair['metrics']['tpot_attainment']['outcome']=='lower'
+    assert not pair['output_parity']['passed']
+    assert result['counts_by_baseline']['static'].get('complete_exact_output_pairs',0)==0
+    path=cases[0]['path']/'controlled-spec.json';spec=json.loads(path.read_text())
+    spec['capacity_bytes']=2000;path.write_text(json.dumps(spec))
+    with pytest.raises(ValueError,match='memory/model geometry'):
+        comparisons(cases)
