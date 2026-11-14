@@ -18,6 +18,28 @@ from benchmarks.prism.workload import ROOT, EIGHT_RANKS, freeze, read_trace, wri
 BASELINES=('muxserve-port','qlm-port','serverless-port')
 
 
+def control_error_audit(output):
+    """Keep runtime errors fatal, distinguishing our own process teardown."""
+    output = Path(output)
+    cleanup = json.loads((output / 'process-cleanup.json').read_text())
+    boundary = cleanup.get('cleanup_started_monotonic_s')
+    errors = [json.loads(line) for line in (output / 'events.jsonl').read_text().splitlines()
+              if json.loads(line).get('kind') == 'baseline_error']
+    measured, teardown = [], []
+    for error in errors:
+        timestamp = error.get('monotonic_s')
+        # Missing timing must never make an error disappear from validation.
+        after = (isinstance(boundary, (int, float)) and isinstance(timestamp, (int, float))
+                 and timestamp >= boundary and 'parent_returncode_before' in cleanup
+                 and cleanup['parent_returncode_before'] is None)
+        (teardown if after else measured).append(error)
+    record = {'cleanup_started_monotonic_s': boundary,
+              'measurement_errors': measured, 'teardown_errors': teardown,
+              'scope': 'Exclude only errors emitted after harness-owned teardown began with a live server'}
+    (output / 'control-error-audit.json').write_text(json.dumps(record, indent=2) + '\n')
+    return record
+
+
 def environment(out,plan,slos,mode,profile=None,controller_interval_s=None):
     path=out/'controlled-spec.json'
     value=write_runtime_spec(path,plan,slos,'prism' if mode!='muxserve-port' else 'elastic')
@@ -125,8 +147,7 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
                 verify_clients(output,mps_env)
             summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,
                                       duration=duration,max_inflight=max_inflight))
-    errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
-            if json.loads(l).get('kind')=='baseline_error']
+    errors=control_error_audit(output)['measurement_errors']
     if errors: raise RuntimeError(f'Baseline control failure: {errors}')
     (output/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
     return summary

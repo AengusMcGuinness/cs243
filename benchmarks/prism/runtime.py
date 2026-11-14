@@ -163,6 +163,8 @@ def stop_server_group(process):
     by this invocation. Never signal unrelated Python or CUDA processes.
     """
     record = {"group": process.pid, "parent_returncode_before": process.poll(),
+              "cleanup_started_monotonic_s": time.monotonic(),
+              "cleanup_started_wall_s": time.time(),
               "sent_term": False, "sent_kill": False}
     try:
         os.killpg(process.pid, signal.SIGTERM)

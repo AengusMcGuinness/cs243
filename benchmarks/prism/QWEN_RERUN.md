@@ -68,6 +68,13 @@ with a 19 GiB logical capacity and actual model weights without ballast. Their
 timings include this allocator/accounting adapter. This repair changes only
 activation measurements; the completed original-SLO inference trials are retained.
 
+After 64 inference trials, the campaign stopped because a ServerlessLLM controller
+call raced with intentional process teardown after replay. The harness now records
+the teardown start on the monotonic clock and excludes only errors emitted after
+that boundary with a still-live server; measured errors remain fatal. This changes
+post-run validation, not inference or scheduling. The affected trial is preserved
+and rerun, and every excluded teardown event remains in an explicit audit file.
+
 Every completed or invalid trial retains its request IDs, output tokens, native
 token clocks, source hashes, SLO table, memory samples and policy events. Each
 trial is compressed and uploaded to S3 with a verified size/hash metadata record.

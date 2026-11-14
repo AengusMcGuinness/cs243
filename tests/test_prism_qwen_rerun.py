@@ -49,6 +49,8 @@ def test_named_baseline_receives_native_limits_and_records_them(tmp_path, monkey
     def server(command, output, **kw):
         (output / 'events.jsonl').write_text('')
         yield
+        (output / 'process-cleanup.json').write_text(json.dumps({
+            'cleanup_started_monotonic_s': 100, 'parent_returncode_before': None}))
     async def replay(*a, **kw):
         observed['replay'] = kw
         return {'offered': 1}
