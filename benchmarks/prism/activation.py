@@ -33,6 +33,24 @@ def run(output, repeats=5):
     output.mkdir(parents=True, exist_ok=False)
     prepare_runtime(ROOT / "prism", controlled=True)
     records = []
+    # A fresh serving engine for every activation. This observable interval also
+    # includes HTTP setup and warmup, so retain its broader scope explicitly.
+    for key,size in (("small",1),("medium",3)):
+        for repeat in range(repeats):
+            root=output/f"fresh-{size}b-{repeat}";root.mkdir()
+            config_path=root/'models.json'
+            config_path.write_text(json.dumps([{'model_name':'model_1',
+                'model_path':ARTIFACTS['models'][key]['path'],'tp_size':1,
+                'init_placements':[{'gpu_ids':[0],'on':True,'max_memory_pool_size':8}]}],indent=2)+'\n')
+            with server(command(config_path.resolve(),4,'elastic'),root):
+                elapsed=json.loads((root/'startup.json').read_text())['startup_s']
+            row={'figure':10,'panel':'activation','series':'Fresh engine + warmup (broader scope)',
+                 'x':size,'y':elapsed,'repeat':repeat,'origin':'measured',
+                 'source_file':str((root/'startup.json').resolve()),'gpu_host_count':4,
+                 'measurement_scope':'Fresh server/engine through completed warmup; local checkpoints may be OS-cached',
+                 'excluded':'Not load-only timing and not a measured cold-storage service'}
+            records.append(row)
+            with (output/'measurements.jsonl').open('a') as sink:sink.write(json.dumps(row)+'\n')
     for parallel in (False, True):
         root = output / ("parallel" if parallel else "preinitialized")
         root.mkdir()
@@ -59,6 +77,8 @@ def run(output, repeats=5):
                            "excluded": "Cold engine initialization and GPU inference warmup after activation"}
                     records.append(row)
                     with (root / "activation.jsonl").open("a") as sink:
+                        sink.write(json.dumps(row) + "\n")
+                    with (output / "measurements.jsonl").open("a") as sink:
                         sink.write(json.dumps(row) + "\n")
     (output / "measurements.jsonl").write_text("".join(json.dumps(r) + "\n" for r in records))
     return records

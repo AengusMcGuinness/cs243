@@ -227,3 +227,17 @@ replacing the joint-threshold draft. The actual base thresholds remain unchanged
 Repeated factor-5 cases are retained as separate scheduled observations rather
 than selecting whichever is better. No figure-sweep observations informed this
 correction; it follows the paper's axis definitions.
+
+Figure 10 additionally measures five fresh server/engine startups per available
+model size. That series includes readiness and inference warmup, while the
+reused-engine series measures acknowledged activation RPCs; the broader scope is
+visible in the series label and every measurement record. Checkpoints may be in
+the OS page cache. These timings must not be described as identical load-only
+measurements or as evidence about cold remote storage.
+
+The queued on-host campaign is `prism-next-campaign-v2.service`, serialized by
+`/run/prism-manual-experiment.lock`. It extracts its staged code only after the
+existing controlled campaign releases the lock. Bundle SHA-256:
+`2e9520bfd2b73cad9545e74275913ea37e09983d4fac2d5d89be24dc53651f49`.
+It neither allocates nor terminates an EC2 instance. The independent budget guards
+remain unchanged. Raw result checkpointing continues on its existing timer.
