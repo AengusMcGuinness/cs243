@@ -1,0 +1,109 @@
+{
+  "checked_utc": "2026-11-14T17:11:45.205327+00:00",
+  "instance": [
+    {
+      "InstanceId": "i-02f10a79e2c03b002",
+      "InstanceType": "g6.12xlarge",
+      "State": {
+        "Code": 16,
+        "Name": "running"
+      },
+      "LaunchTime": "2026-11-14T17:08:03+00:00",
+      "PublicIpAddress": "34.219.173.216"
+    }
+  ],
+  "status_checks": {
+    "InstanceStatuses": [
+      {
+        "AvailabilityZone": "us-west-2b",
+        "AvailabilityZoneId": "usw2-az1",
+        "Operator": {
+          "Managed": false,
+          "HiddenByDefault": false
+        },
+        "InstanceId": "i-02f10a79e2c03b002",
+        "InstanceState": {
+          "Code": 16,
+          "Name": "running"
+        },
+        "InstanceStatus": {
+          "Details": [
+            {
+              "Name": "reachability",
+              "Status": "passed"
+            }
+          ],
+          "Status": "ok"
+        },
+        "SystemStatus": {
+          "Details": [
+            {
+              "Name": "reachability",
+              "Status": "passed"
+            }
+          ],
+          "Status": "ok"
+        },
+        "AttachedEbsStatus": {
+          "Details": [
+            {
+              "Name": "reachability",
+              "Status": "passed"
+            }
+          ],
+          "Status": "ok"
+        }
+      }
+    ]
+  },
+  "ssm": [
+    {
+      "InstanceId": "i-02f10a79e2c03b002",
+      "PingStatus": "Online",
+      "LastPingDateTime": "2026-11-14T17:10:45.394000+00:00"
+    }
+  ],
+  "stop_schedule": {
+    "State": "ENABLED",
+    "ScheduleExpression": "at(2026-11-15T01:53:51)",
+    "ScheduleExpressionTimezone": "UTC",
+    "Target": {
+      "Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances",
+      "Input": "{\"InstanceIds\": [\"i-02f10a79e2c03b002\"]}",
+      "RetryPolicy": {
+        "MaximumEventAgeInSeconds": 3600,
+        "MaximumRetryAttempts": 185
+      },
+      "RoleArn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-resume-stop-20261114"
+    }
+  },
+  "gpu_readback": {
+    "CommandId": "c87c52bb-e35a-497e-97b6-5b6803d8f74e",
+    "Status": "Success",
+    "ResponseCode": 0,
+    "StandardOutputContent": "0, NVIDIA L4, 23034 MiB, 0 MiB, 0 %\n1, NVIDIA L4, 23034 MiB, 0 MiB, 0 %\n2, NVIDIA L4, 23034 MiB, 0 MiB, 0 %\n3, NVIDIA L4, 23034 MiB, 0 MiB, 0 %\nprism-runtime Exited (137) 5 hours ago\nprism-redis Exited (0) 5 hours ago\n  UNIT LOAD ACTIVE SUB DESCRIPTION\n0 loaded units listed.\nNextElapseUSecRealtime=\nId=prism-budget-stop.timer\nActiveState=active\n\nNextElapseUSecRealtime=\nId=prism-checkpoint.timer\nActiveState=active\n/opt/prism-bench\n/opt/prism-bench/results\n/opt/prism-bench/models\n",
+    "StandardErrorContent": ""
+  },
+  "host_timer_and_model_directories": {
+    "CommandId": "80029ffd-4207-4ccc-aaaf-a2925c9f14b6",
+    "Status": "Success",
+    "ResponseCode": 0,
+    "StandardOutputContent": "NextElapseUSecRealtime=\nId=prism-budget-stop.timer\nActiveState=active\n\nNextElapseUSecRealtime=\nId=prism-checkpoint.timer\nActiveState=inactive\n# /etc/systemd/system/prism-budget-stop.service\n[Unit]\nDescription=Stop PRISM host at the user-authorized nightly budget boundary\n[Service]\nType=oneshot\nExecStart=/usr/sbin/shutdown -h now\nQwen2.5-3B-Instruct\nSmolLM2-135M\nLlama-3.2-1B-Instruct\nQwen2.5-0.5B-Instruct\nQwen2.5-1.5B-Instruct\nLlama-3.2-3B-Instruct\n",
+    "StandardErrorContent": "Removed /etc/systemd/system/timers.target.wants/prism-checkpoint.timer.\n"
+  },
+  "final_timer_and_idle_verification": {
+    "CommandId": "09d9fc56-1faf-42ed-ab75-1a3cf5b1ad68",
+    "Status": "Success",
+    "ResponseCode": 0,
+    "StandardOutputContent": "TimersCalendar={ OnCalendar=2026-11-15 01:53:51 UTC ; next_elapse=Sun 2026-11-15 01:53:51 UTC }\nNextElapseUSecRealtime=Sun 2026-11-15 01:53:51 UTC\nActiveState=active\nSubState=waiting\ndisabled\n",
+    "StandardErrorContent": ""
+  },
+  "poller": {
+    "resumed_utc": "2026-11-14T17:08:03Z",
+    "email_accepted_utc": "2026-11-14T17:09:02Z",
+    "service_state": "inactive",
+    "service_enabled": false,
+    "exit_result": "success"
+  },
+  "benchmark_started": false
+}

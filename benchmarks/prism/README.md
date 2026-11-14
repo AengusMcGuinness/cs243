@@ -35,6 +35,12 @@ most $50.6176 of scheduled compute and leaving $9.3824 for other charges and
 timing margin. Polling was enabled at 14:55 UTC. Its first start attempt received
 `InsufficientInstanceCapacity`; the existing host remains the only target.
 The deadline is fixed even if capacity takes time to become available.
+The retained host resumed at 17:08:03 UTC and the success email was accepted at
+17:09:02 UTC. [Post-resume verification](results/resumed-host-verified-20261114.json)
+confirmed all EC2 health checks, four idle L4 GPUs, retained model directories,
+and stopped benchmark containers. The poller exited and was disabled. The old
+checkpoint timer was disabled, and the host stop timer was re-armed for the same
+01:53:51 UTC deadline as the independent AWS schedule. No benchmark was started.
 
 ## Measured results
 
