@@ -81,20 +81,24 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     configs,plan=configuration(gpus=gpus,mode='elastic' if mode=='muxserve-port' else 'prism',
                                max_engines_per_gpu=max(4,8//gpus))
     rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration,replication=replication)
-    rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling)
+    rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling,source_requests=metadata['requests'],requests=len(rows),
+                                                                         model_profile='controlled-pressure')
     slos=scaled_slos(reference_slos(8),slo_scale,slo_scale)
     write_plan(rows,metadata,output/'plan.jsonl')
     config=output/'models.json'; config.write_text(json.dumps(configs,indent=2)+'\n')
     tokens=materialize(rows,configs)
     (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     case=Case(f'baseline-{mode}-s{slo_scale}',mode,8,gpus,replication=replication,slo_scale=slo_scale,
-              model_profile='controlled-pressure',figure=figure,panel=panel)
+              model_profile='controlled-pressure',figure=figure,panel=panel,duration_s=duration)
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     env=environment(output,plan,slos,mode,profile_path)
     if preempt:
         if mode!='qlm-port': raise ValueError('Preemption is specific to QLM')
         env['PRISM_BASELINE_PREEMPT']='1'
+    (output/'baseline-method.json').write_text(json.dumps({'mode':mode,'preemption':preempt,
+        'kv_transport':'token-preserving recompute' if preempt else 'drain',
+        'profile':str(profile_path)},indent=2)+'\n')
     with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env=env):
         summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
     errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
@@ -104,18 +108,66 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     return summary
 
 
+def hardware_profile(output,profile_path):
+    """QLM section 6 calls for a batch hardware profile, not serial throughput.
+
+    Profile the fixed maximum group size (10) before evaluation, using synthetic
+    prompts and no evaluation outputs. Retain the serial smoke profile separately.
+    """
+    import copy
+    from benchmarks.prism.metrics import summarize
+    out=Path(output);out.mkdir(parents=True,exist_ok=False)
+    base=json.loads(Path(profile_path).read_text());record=copy.deepcopy(base)
+    configs,plan=configuration();slos=reference_slos(8)
+    for model in ('model_1','model_2','model_3'):
+        case=out/model;case.mkdir()
+        config=[copy.deepcopy(next(c for c in configs if c['model_name']==model))]
+        weight=next(s['scaled_reference_weights_gib'] for s in plan['slots'] if s['slot']==model)
+        config[0]['init_placements']=[{'gpu_ids':[0],'on':True,'max_memory_pool_size':16-weight}]
+        path=case/'models.json';path.write_text(json.dumps(config,indent=2)+'\n')
+        rows=materialize([{'id':f'{model}-batch-{i}','model':model,'prompt':'Hello ',
+                         'input_tokens':128,'output_tokens':256,'offset_s':0} for i in range(10)],config)
+        env=environment(case,plan,slos,'muxserve-port')
+        with server(command(path.resolve(),1,'static'),case,env=env):
+            asyncio.run(replay(rows,'http://127.0.0.1:30000',slos,case/'requests.jsonl'))
+        requests=[json.loads(l) for l in (case/'requests.jsonl').read_text().splitlines()]
+        if len(requests)!=10 or not all(r['ok'] for r in requests):raise ValueError('Incomplete batched hardware profile')
+        stats=summarize(requests,slos)
+        intervals=[b-a for r in requests for a,b in zip(
+            [r['server_timing']['prefill_finish_timestamp'],*r['server_decode_timestamps'][:-1]],
+            r['server_decode_timestamps']) if b>a]
+        if len(intervals)!=2550:raise ValueError('Incomplete per-token hardware profile')
+        decode=statistics.median(intervals)
+        inefficiency=max(1,statistics.mean(r['tpot_s'] for r in requests)/decode)
+        repo=next(s['proposed_repo'] for s in plan['slots'] if s['slot']==model)
+        for slot in (s for s in plan['slots'] if s['proposed_repo']==repo):
+            record['models'][slot['slot']].update(decode_s=decode,inefficiency=inefficiency,
+                decode_tokens_per_s=stats['active_tokens_per_s'],profile_batch_size=10)
+        (case/'summary.json').write_text(json.dumps(stats,indent=2)+'\n')
+    record['hardware_profile']={'batch_size':10,'input_tokens':128,'output_tokens':256,
+        'source':'dedicated live GPU inference before evaluation',
+        'inefficiency':'mean native TPOT / median native inter-token interval, bounded below by 1',
+        'throughput':'generated tokens / union of successful service intervals'}
+    record['limitations']=[x for x in record['limitations'] if not x.startswith('Serial 16-')]
+    record['limitations'].append('One fixed batch size; no workload-specific throughput curve fit')
+    (out/'profile.json').write_text(json.dumps(record,indent=2)+'\n')
+
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('action',choices=['profile','run'])
+    parser.add_argument('action',choices=['profile','hardware-profile','run'])
     parser.add_argument('--out',type=Path,required=True)
     parser.add_argument('--preflight',type=Path,default=Path('results/controlled-preflight'))
     parser.add_argument('--profile',type=Path,default=Path('results/baseline-profile/profile.json'))
     parser.add_argument('--duration',type=float,default=600)
     parser.add_argument('--modes',nargs='+',choices=BASELINES,default=list(BASELINES))
+    parser.add_argument('--preempt-qlm',action='store_true')
     args=parser.parse_args()
     prepare_runtime(ROOT/'prism',controlled=True)
     if args.action=='profile': profile(args.out,args.preflight)
+    elif args.action=='hardware-profile':hardware_profile(args.out,args.profile)
     else:
-        for mode in args.modes: run_case(mode,args.out/f'{mode}-s1-r0',args.profile,args.duration)
+        for mode in args.modes: run_case(mode,args.out/f'{mode}-s1-r0',args.profile,args.duration,
+                                       preempt=args.preempt_qlm and mode=='qlm-port')
 
 if __name__=='__main__': main()

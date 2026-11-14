@@ -1,0 +1,238 @@
+{
+  "status": "GPU smoke only; original fixed reference SLOs",
+  "duration_s": 60,
+  "methods": {
+    "serverless-port-s1-r0": {
+      "offered": 52,
+      "successful": 52,
+      "failed": 0,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table"
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 13.317078759955656,
+      "mean_tpot_s": 0.017942856380785622,
+      "p50_ttft_s": 9.598596030894441,
+      "p95_ttft_s": 32.625288305531924,
+      "p99_ttft_s": 36.98594516539135,
+      "p95_tpot_s": 0.021278153346677126,
+      "generated_tokens": 9204,
+      "wall_duration_s": 105.50217975199848,
+      "wall_tokens_per_s": 87.23990368384453,
+      "wall_requests_per_s": 0.4928808117731329,
+      "active_duration_s": 104.26741795999988,
+      "active_tokens_per_s": 88.27302123786102,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+    },
+    "qlm-port-s1-r0": {
+      "offered": 52,
+      "successful": 52,
+      "failed": 0,
+      "ttft_attainment": 0.0,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table"
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 25.4320806554763,
+      "mean_tpot_s": 0.01887983566417076,
+      "p50_ttft_s": 22.875668752841193,
+      "p95_ttft_s": 66.22201831641333,
+      "p99_ttft_s": 66.77687083558202,
+      "p95_tpot_s": 0.022101494073867797,
+      "generated_tokens": 9204,
+      "wall_duration_s": 102.5789813320007,
+      "wall_tokens_per_s": 89.72598363217227,
+      "wall_requests_per_s": 0.5069264611987134,
+      "active_duration_s": 101.34599564400014,
+      "active_tokens_per_s": 90.81759907249865,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+    },
+    "muxserve-port-s1-r0": {
+      "offered": 52,
+      "successful": 52,
+      "failed": 0,
+      "ttft_attainment": 0.07692307692307693,
+      "tpot_attainment": 0.0,
+      "joint_attainment": 0.0,
+      "tpot_undefined_successes": 0,
+      "slo_scale": 1,
+      "slo_provenance": {
+        "kind": "authors_reference_absolute",
+        "models": 8,
+        "source": "prism/benchmark/multi-model/trace.py",
+        "source_method": "generate_e2e_benchmark_reqs",
+        "source_commit": "595ec1f170e75a43897a7a2ad58ac5a9820aa2e8",
+        "source_sha256": "f7f033183a39361c05ba586ce6662d4546d7cf663d70b4d508d463706388a267",
+        "source_line": 417,
+        "units": {
+          "ttft_source": "seconds",
+          "tpot_source": "milliseconds",
+          "normalized": "seconds"
+        },
+        "l4_recalibrated": false,
+        "paper_v3_numeric_match": "not verified",
+        "caveat": "Historical artifact values; paper v3 gives ranges rather than a complete per-model table"
+      },
+      "effective_slos": {
+        "model_1": {
+          "ttft_s": 0.04286971092,
+          "tpot_s": 0.01146289839
+        },
+        "model_2": {
+          "ttft_s": 0.04077239752,
+          "tpot_s": 0.009607242716
+        },
+        "model_3": {
+          "ttft_s": 0.02226704121,
+          "tpot_s": 0.006097079518000001
+        },
+        "model_4": {
+          "ttft_s": 0.04649914742,
+          "tpot_s": 0.01123110303
+        },
+        "model_5": {
+          "ttft_s": 0.04855853081,
+          "tpot_s": 0.01108433425
+        },
+        "model_6": {
+          "ttft_s": 0.03988536596,
+          "tpot_s": 0.008795845509
+        },
+        "model_7": {
+          "ttft_s": 0.03698700905,
+          "tpot_s": 0.006114510298
+        },
+        "model_8": {
+          "ttft_s": 0.02187654972,
+          "tpot_s": 0.005484097324000001
+        }
+      },
+      "mean_ttft_s": 0.07001915439825378,
+      "mean_tpot_s": 0.028261828072149185,
+      "p50_ttft_s": 0.06523652233408939,
+      "p95_ttft_s": 0.11916506376310275,
+      "p99_ttft_s": 0.1496295528674455,
+      "p95_tpot_s": 0.035103095590654346,
+      "generated_tokens": 9204,
+      "wall_duration_s": 73.46636440200018,
+      "wall_tokens_per_s": 125.28182216336016,
+      "wall_requests_per_s": 0.707806904877741,
+      "active_duration_s": 67.8401935969996,
+      "active_tokens_per_s": 135.67178264077168,
+      "active_time_definition": "union of successful HTTP service intervals, including their queue time"
+    }
+  },
+  "preemption": {
+    "passed": false,
+    "successful": 3,
+    "evicted": [],
+    "resumed": [],
+    "output_parity": true
+  },
+  "preemption_caveat": "Initial probe evicted before scheduled arrival; corrected probe pending",
+  "metadata_correction": "Old plan.meta.json requests count precedes resampling. Actual measured plans and summaries have 52 requests. Raw metadata retained.",
+  "source_checkpoint": "20261114T041506Z.tar.gz"
+}

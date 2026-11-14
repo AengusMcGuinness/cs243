@@ -158,7 +158,7 @@ def policy_class():
                 p=self.profile['models'][m]
                 w,c=rwt(len(request_group),p['output_mean'],p['output_std'],p['decode_tokens_per_s'],
                         max((r.prompt_len or 1024)/p['prefill_tokens_per_s'] for r in request_group),
-                        p['decode_s'],p['output_upper_bound'])
+                        p['decode_s'],p['output_upper_bound'],inefficiency=p.get('inefficiency',1))
                 groups.append(Group(m,tuple(r.rid for r in request_group),
                                     min(r.arrival_time+r.slo for r in request_group),w,c,p['load_s'],
                                     self.affinity.get(m) if self.preempt else None))

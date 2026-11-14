@@ -144,13 +144,14 @@ def run_two(case,out,prefill_profile):
     (out/'summary.json').write_text(json.dumps(summary,indent=2)+'\n')
 
 
-def execute(case,out,prefill_profile,baseline_profile,two_profile):
+def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=False):
     if case.get('two_model'):
         return run_two(case,out,two_profile)
     if case['mode'] in BASELINES:
         return run_baseline(case['mode'],out,baseline_profile,case['duration'],gpus=case.get('gpus',2),
                             replication=case.get('replication',1),slo_scale=case.get('slo_scale',5),
-                            figure=case['figure'],panel=case['panel'])
+                            figure=case['figure'],panel=case['panel'],
+                            preempt=preempt_qlm and case['mode']=='qlm-port')
     fields={f.name for f in dataclasses.fields(Case)}
     values={k:v for k,v in case.items() if k in fields}
     values.update(models=8,gpus=case.get('gpus',2),model_profile='controlled-pressure',duration_s=case['duration'])
@@ -166,6 +167,8 @@ def main():
     p.add_argument('--prefill-profile',default='results/controlled-preflight/prefill-profile.json')
     p.add_argument('--baseline-profile',default='results/baseline-profile/profile.json')
     p.add_argument('--two-profile',default='results/two-prefill/prefill-profile.json')
+    p.add_argument('--preempt-qlm',action='store_true')
+    p.add_argument('--continue-on-error',action='store_true')
     args=p.parse_args();cases=matrix()
     if args.figures:cases=[c for c in cases if c['figure'] in args.figures]
     if args.action=='matrix':
@@ -181,11 +184,11 @@ def main():
         out=args.out/case['name']
         if (out/'summary.json').exists():continue
         try:
-            execute(case,out,args.prefill_profile,args.baseline_profile,args.two_profile)
+            execute(case,out,args.prefill_profile,args.baseline_profile,args.two_profile,args.preempt_qlm)
             result={'case':case['name'],'status':'complete'}
         except Exception as exc:
             result={'case':case['name'],'status':'invalid','error':str(exc)}
         with (args.out/'status.jsonl').open('a') as sink:sink.write(json.dumps(result)+'\n')
-        if result['status']!='complete':raise RuntimeError(result)
+        if result['status']!='complete' and not args.continue_on_error:raise RuntimeError(result)
 
 if __name__=='__main__':main()

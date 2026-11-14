@@ -89,8 +89,10 @@ def install(engine_class):
 
 def preserve_first_token_time(request_class):
     """Recomputation must not erase time spent decoding or waiting while evicted."""
+    if getattr(request_class,"_benchmark_first_token_time",False): return
     original=request_class.set_prefill_finish_time
     def set_time(self):
         if not self.output_ids or self.prefill_finish_timestamp is None:
             original(self)
     request_class.set_prefill_finish_time=set_time
+    request_class._benchmark_first_token_time=True

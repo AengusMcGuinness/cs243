@@ -47,6 +47,11 @@ def install_engine(engine_class):
 
     def process_result(self, batch, value):
         before = [(req, len(req.output_ids)) for req in batch.reqs]
+        # KV retractions must not reset the first-token clock and hide stalls.
+        from benchmarks.prism.native_preemption import preserve_first_token_time
+        for req, _ in before:
+            if hasattr(type(req), "set_prefill_finish_time"):
+                preserve_first_token_time(type(req))
         answer = result(self, batch, value)
         produced = sum(max(0, len(req.output_ids) - length) for req, length in before
                        if not getattr(req, "is_warmup", False))

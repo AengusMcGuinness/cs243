@@ -2,6 +2,7 @@
 import argparse
 import asyncio
 import json
+import time
 from pathlib import Path
 import urllib.request
 from benchmarks.prism.baseline_campaign import environment
@@ -42,8 +43,25 @@ def run(output):
                                                ('auxiliary','model_2',16)]],configs)
     async def experiment():
         await replay(rows[:1],'http://127.0.0.1:30000',slos,out/'reference.jsonl')
+        events=out/'events.jsonl'
+        position=events.stat().st_size
         task=asyncio.create_task(replay(rows[1:2],'http://127.0.0.1:30000',slos,out/'preempted.jsonl'))
-        await asyncio.sleep(.5)
+        # replay has a one-second scheduled-start offset. Wait for observed
+        # decoding, not a guessed delay that could evict an idle model.
+        deadline=time.monotonic()+15
+        observed=False
+        while time.monotonic()<deadline and not observed:
+            with events.open() as stream:
+                stream.seek(position)
+                while True:
+                    start=stream.tell(); line=stream.readline()
+                    if not line or not line.endswith('\n'):
+                        position=start; break
+                    event=json.loads(line)
+                    if event['kind']=='paper_tokens' and event['model']=='model_1' and event['decode_tokens']>0:
+                        observed=True
+            if not observed: await asyncio.sleep(.05)
+        if not observed: raise RuntimeError('No observed decoding before forced preemption')
         await asyncio.to_thread(transition,'deactivate','model_1')
         await asyncio.to_thread(transition,'activate','model_2')
         await replay(rows[2:],'http://127.0.0.1:30000',slos,out/'auxiliary.jsonl')
@@ -58,7 +76,9 @@ def run(output):
     passed=(all(r['ok'] for r in records.values()) and len(evicted)==len(resumed)==1
             and evicted[0]['generated_tokens']>0
             and evicted[0]['generated_tokens']==resumed[0]['generated_tokens']
-            and records['reference']['output_ids']==records['preempted']['output_ids'])
+            and records['reference']['output_ids']==records['preempted']['output_ids']
+            and records['preempted']['server_timing']['prefill_finish_timestamp'] < evicted[0]['wall_s']
+            < resumed[0]['wall_s'] < records['preempted']['server_timing']['finish_timestamp'])
     validation={'passed':passed,'successful':sum(r['ok'] for r in records.values()),
                 'evicted':evicted,'resumed':resumed,'output_parity':
                 records['reference'].get('output_ids')==records['preempted'].get('output_ids')}

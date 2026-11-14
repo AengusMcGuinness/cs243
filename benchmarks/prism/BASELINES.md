@@ -53,3 +53,20 @@ The recompute transport is not the paper’s asynchronous CPU KV swap.
 Startup repairs mark fixed engines activated only after their constructor has
 completed and limit TorchInductor compilation fan-out to one worker per process.
 The latter is recorded in each runtime environment; no kernel algorithm changes.
+
+The first forced-preemption probe completed 3/3 requests with full output parity,
+but correctly failed its eviction assertion: the control RPC ran before the
+replay's one-second scheduled start. The revised probe waits for an actual decode
+token event before evicting. This first result does not validate preemption.
+
+The recorded original-SLO smoke results are in `results/baseline-smoke-results.json`.
+All three ports completed 52/52 requests; none met TPOT. These are runtime smoke
+results, not final comparative evidence. QLM and ServerlessLLM also incurred
+substantial queue time. The smoke profiler used serial throughput. Before the
+full comparison, `hardware-profile` measures ten simultaneous requests (the
+fixed maximum QLM group size), with 128 input and 256 output tokens, separately
+for each architecture. This follows QLM section 6's batched hardware profiling;
+the original serial profile remains available. No evaluation outputs are used.
+The conservative 4096-token decode upper bound remains, following the paper's
+maximum-output rule. First-token timing is preserved across KV recomputation,
+so eviction delays cannot disappear from TPOT.

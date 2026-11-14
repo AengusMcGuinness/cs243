@@ -1,0 +1,97 @@
+{
+  "status": "measured_common_backend_profile",
+  "models": {
+    "model_1": {
+      "decode_s": 0.014528218905131021,
+      "decode_tokens_per_s": 68.83156197810482,
+      "prefill_tokens_per_s": 14405.990375800659,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.5057017310009542
+    },
+    "model_4": {
+      "decode_s": 0.014528218905131021,
+      "decode_tokens_per_s": 68.83156197810482,
+      "prefill_tokens_per_s": 14405.990375800659,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.5057017310009542
+    },
+    "model_5": {
+      "decode_s": 0.014528218905131021,
+      "decode_tokens_per_s": 68.83156197810482,
+      "prefill_tokens_per_s": 14405.990375800659,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.5057017310009542
+    },
+    "model_2": {
+      "decode_s": 0.01019888718922933,
+      "decode_tokens_per_s": 98.04991284304657,
+      "prefill_tokens_per_s": 25679.567698989555,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.3428379489996587
+    },
+    "model_3": {
+      "decode_s": 0.012046082814534505,
+      "decode_tokens_per_s": 83.01453803666573,
+      "prefill_tokens_per_s": 21530.93656694579,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.2954054919991904
+    },
+    "model_6": {
+      "decode_s": 0.012046082814534505,
+      "decode_tokens_per_s": 83.01453803666573,
+      "prefill_tokens_per_s": 21530.93656694579,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.2954054919991904
+    },
+    "model_7": {
+      "decode_s": 0.012046082814534505,
+      "decode_tokens_per_s": 83.01453803666573,
+      "prefill_tokens_per_s": 21530.93656694579,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.2954054919991904
+    },
+    "model_8": {
+      "decode_s": 0.012046082814534505,
+      "decode_tokens_per_s": 83.01453803666573,
+      "prefill_tokens_per_s": 21530.93656694579,
+      "output_mean": 242.98927613941018,
+      "output_std": 206.36569844229902,
+      "output_upper_bound": 4096,
+      "load_s": 0.2954054919991904
+    }
+  },
+  "workload_history": {
+    "source_sha256": "e36022a9eb4bb40f5acb2bcf2c5db00213e42275523dc1440c0c9f49de93f2c8",
+    "excluded_ranks": [
+      2,
+      14,
+      3,
+      10,
+      5,
+      19,
+      23,
+      24
+    ],
+    "requests": 746,
+    "method": "Pooled output lengths from non-evaluation model ranks in the bundled trace"
+  },
+  "limitations": [
+    "Serial 16-output-token decode profile; batch throughput/epsilon not fitted",
+    "Conservative 4096-token context upper bound, not future request outputs",
+    "Reusable CPU-preloaded engine activation, not cold process startup"
+  ]
+}
