@@ -178,6 +178,14 @@ already expired. The initial controlled Prism run used migration threshold 0;
 it caused many transitions. The subsequent declared default is 0.01, with a
 0/0.01/0.05/0.1 sensitivity sweep. The paper does not publish its numeric threshold.
 
+The local adapter runs on the public runtime's 10 ms dispatch loop, waits for an
+empty backend queue, and sends at most one request per model per tick. Its prefill
+estimate includes measured HTTP/framework overhead. This differs from an ideal
+per-inference-step implementation. Decode retraction remains the pinned backend's
+memory-pressure policy; no new cross-model decode-preemption policy is claimed.
+Migration confirms destination readiness before draining the source. These
+details matter when interpreting the local/global ablations.
+
 The controlled allocator disables speculative preallocation and serializes
 budget accounting. These costs are experimental adaptations, not claims about
 native Prism overhead. Figure 14 uses the native allocator without that adapter.
