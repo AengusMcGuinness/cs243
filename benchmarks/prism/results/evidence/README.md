@@ -25,6 +25,17 @@ per-pair parity audits and the figure protocol before making comparisons.
 deterministic archives and verifies every archived file by reading it back.
 Use exactly one checkpoint per case; the exporter rejects duplicate case names.
 
+To verify the preserved records without contacting AWS or loading models:
+
+```bash
+python3 -m benchmarks.prism.verify_evidence benchmarks/prism/results/evidence \
+  --out /tmp/prism-evidence-verification.json
+```
+
+This checks every archive and member digest, extracts to a fresh temporary
+directory, validates request identities and token clocks, and recomputes every
+saved summary field. Floating-point summaries use a `1e-12` comparison tolerance.
+
 The adjacent [validation archive](../validation-evidence.tar.gz) preserves raw
 architecture parity probes, hardware profiles, MPS client checks, cancellation
 and CPU-KV recovery probes, serial comparisons, and activation timings. Its
