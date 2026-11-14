@@ -162,11 +162,12 @@ def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_wor
            'input_tokens':1,'output_tokens':2,'output_ids':[2,3],'sent_s':0,'end_s':1,'client_lag_s':0,
            'service_ttft_s':.05,'server_decode_timestamps':[.15],
            'server_timing':{'prefill_finish_timestamp':.1,'finish_timestamp':.15}},
-          {'id':'b','model':'m','ok':False,'status':'request_failed','end_s':10,'client_lag_s':0}]
+          {'id':'b','model':'m','ok':False,'status':'client_overload','end_s':10}]
     lines('requests.jsonl',rows)
     case=read_case(tmp_path)
     assert case['summary']['offered']==2 and case['summary']['ttft_attainment']==.5
     assert case['summary']['failed']==1 and not case['audit']['metadata_request_count_matches']
+    assert case['audit']['not_dispatched_client_overload']==1
     rows[0]['server_decode_timestamps']=[];lines('requests.jsonl',rows)
     with pytest.raises(ValueError,match='timestamps'):read_case(tmp_path)
     rows[0]['server_decode_timestamps']=[.15]

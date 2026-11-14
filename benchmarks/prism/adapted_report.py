@@ -60,11 +60,14 @@ def read_case(path):
                          offered_duration=meta['duration_s']) for m in sorted({r['model'] for r in requests})}
     request_digest=hashlib.sha256((path/'requests.jsonl').read_bytes()).hexdigest()
     plan_digest=hashlib.sha256(json.dumps(sorted(plan,key=lambda r:r['id']),sort_keys=True).encode()).hexdigest()
+    sent_lags=[r['client_lag_s'] for r in requests if 'client_lag_s' in r]
     audit={'case':path.name,'mode':case['mode'],'figure':case.get('figure'),'panel':case.get('panel'),
            'source':str(path.resolve()),'request_sha256':request_digest,'materialized_plan_sha256':plan_digest,
            'duration_s':meta['duration_s'],'summary':summary,'per_model':per_model,
-           'client_lag_max_s':max(r['client_lag_s'] for r in requests),
-           'client_lag_p99_s':percentile([r['client_lag_s'] for r in requests],.99),
+           'client_lag_max_s':max(sent_lags,default=None),
+           'client_lag_p99_s':percentile(sent_lags,.99),
+           'client_lag_scope':'Requests with a dispatch timestamp; cap rejections were never dispatched',
+           'not_dispatched_client_overload':sum(r['status']=='client_overload' and 'sent_s' not in r for r in requests),
            'failures':dict(collections.Counter(r['status'] for r in requests if not r['ok'])),
            'event_counts':dict(collections.Counter(e['kind'] for e in events)),
            'metadata_request_count_matches':meta['requests']==len(requests),
@@ -122,11 +125,11 @@ def render(cases,out):
     import matplotlib.pyplot as plt
     plt.rcParams.update({'font.size':9})
     out=Path(out);out.mkdir(parents=True,exist_ok=True);files=[];points=[]
-    def save(fig,number,title):
+    def save(fig,number,title,suffix=''):
         fig.suptitle(title,fontsize=11)
         fig.text(.5,.005,'L4 adaptation • single runs • concurrent output parity audited separately • fixed reference SLOs with declared factors',
                  ha='center',fontsize=7,color='#555555')
-        fig.tight_layout(rect=(0,.035,1,.95));stem=f'l4-figure{number:02d}-diagnostic'
+        fig.tight_layout(rect=(0,.035,1,.95));stem=f'l4-figure{number:02d}{suffix}-diagnostic'
         for ext in ('png','pdf','svg'):fig.savefig(out/f'{stem}.{ext}',dpi=170,bbox_inches='tight')
         plt.close(fig);files.append(stem+'.png')
     def draw(ax,series,xlabel,ylabel,attainment=False):
@@ -179,6 +182,18 @@ def render(cases,out):
             ylabel='TTFT attainment' if panel=='attainment' else 'Waiting requests' if panel=='queues' else 'Mean '+('TPOT' if panel=='tpot' else 'TTFT')+' (ms; successes)'
             draw(ax,groups,xlabel,ylabel,panel=='attainment')
         save(fig,number,f'Figure {number} adaptation — '+('synthetic two-model workload' if number in (8,14) else 'bundled trace; 180-second window'))
+    if get(14):
+        fig,axes=plt.subplots(1,2,figsize=(11,3.7));completion=collections.defaultdict(list);throughput=collections.defaultdict(list);demand={}
+        for c in get(14):
+            rate=c['case']['request_rate'];label=LABELS[c['case']['mode']]
+            completion[label].append((rate,c['summary']['successful']/c['summary']['offered']))
+            throughput[label].append((rate,c['summary']['wall_tokens_per_s']))
+            demand[rate]=sum(r['output_tokens'] for r in c['plan'])/c['meta']['duration_s']
+        draw(axes[0],completion,'Aggregate requests/s','Successful / all offered requests',True)
+        draw(axes[1],throughput,'Aggregate requests/s','Completed output tokens/s, including drain')
+        axes[1].plot(sorted(demand),[demand[r] for r in sorted(demand)],'k--',label='Offered output demand')
+        axes[1].legend(fontsize=7)
+        save(fig,14,'Figure 14 companion — completion coverage for interpreting success-only latency means',suffix='-coverage')
     if get(7):
         fig,axes=plt.subplots(1,3,figsize=(14,3.7));groups=collections.defaultdict(list)
         for c in get(7):
@@ -258,6 +273,19 @@ def render(cases,out):
             axes[0,col].set_title('QLM time-sharing port' if col==0 else 'Static space-sharing adaptation')
         save(fig,2,'Figure 2 adaptation — bundled ten-minute trace; original absolute SLOs')
     (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
+    import csv
+    with (out/'l4-completion-summary.csv').open('w',newline='') as sink:
+        writer=csv.DictWriter(sink,fieldnames=['case','figure','panel','method','offered','successful','failed',
+            'client_overload','completion_fraction','wall_tokens_per_s','ttft_attainment','tpot_attainment',
+            'mean_ttft_s_successes','mean_tpot_s_successes'])
+        writer.writeheader()
+        for c in cases:
+            s=c['summary'];writer.writerow({'case':c['path'].name,'figure':c['case'].get('figure'),
+                'panel':c['case'].get('panel'),'method':c['case']['mode'],
+                **{k:s[k] for k in ('offered','successful','failed','wall_tokens_per_s','ttft_attainment','tpot_attainment')},
+                'client_overload':c['audit']['failures'].get('client_overload',0),
+                'completion_fraction':s['successful']/s['offered'],
+                'mean_ttft_s_successes':s['mean_ttft_s'],'mean_tpot_s_successes':s['mean_tpot_s']})
     return files
 
 

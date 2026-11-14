@@ -198,6 +198,10 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=()):
             figure.update(status="blocked_missing_measurements", unmet=figure["inputs"])
         preview = (f'<img src="{html.escape(figure["output"])}" alt="Figure {n}">'
                    if "output" in figure else '<p class="missing">No measured data available</p>')
+        if n==14 and (output/'l4-figure14-coverage-diagnostic.png').exists():
+            preview += ('<p>Latency means include successful requests only; check completion coverage below.</p>'
+                        '<img src="l4-figure14-coverage-diagnostic.png" alt="Completion and achieved throughput">'
+                        '<p><a href="l4-completion-summary.csv">All-case completion and latency table</a></p>')
         cards.append(f'<article id="figure-{n}"><h2>Figure {n}: {html.escape(figure["title"])}</h2>'
                      f'<p class="status">{html.escape(figure["status"])}</p>{preview}'+
                      (f'<p><a href="{figure["audit"]}">Measurement audit and limitations</a></p>' if figure.get('audit') else '')+
