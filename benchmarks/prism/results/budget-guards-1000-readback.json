@@ -1,0 +1,29 @@
+{
+  "verified_utc": "2026-11-14T10:00:00Z",
+  "aws": {
+    "State": "ENABLED",
+    "ScheduleExpression": "at(2026-11-14T12:20:13)",
+    "ScheduleExpressionTimezone": "UTC",
+    "FlexibleTimeWindow": {
+      "Mode": "OFF"
+    },
+    "ActionAfterCompletion": "DELETE",
+    "Target": {
+      "Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances",
+      "Input": "{\"InstanceIds\":[\"i-02f10a79e2c03b002\"]}",
+      "RetryPolicy": {
+        "MaximumEventAgeInSeconds": 3600,
+        "MaximumRetryAttempts": 185
+      },
+      "RoleArn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-budget-stop-20261114"
+    }
+  },
+  "host": {
+    "CommandId": "258a7ae4-d96a-4794-a67a-dbb27fd3989b",
+    "Status": "Success",
+    "StandardOutputContent": "TimersCalendar={ OnCalendar=2026-11-14 12:20:13 UTC ; next_elapse=Sat 2026-11-14 12:20:13 UTC }\nNextElapseUSecRealtime=Sat 2026-11-14 12:20:13 UTC\nActiveState=active\n# /etc/systemd/system/prism-budget-stop.service\n[Unit]\nDescription=Stop PRISM host at the user-authorized nightly budget boundary\n[Service]\nType=oneshot\nExecStart=/usr/sbin/shutdown -h now\n",
+    "StandardErrorContent": ""
+  },
+  "changed": false,
+  "cutoff_utc": "2026-11-14T12:20:13Z"
+}

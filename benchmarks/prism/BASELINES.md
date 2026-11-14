@@ -184,3 +184,15 @@ The failed point and interrupted follow-on MuxServe replay are retained, and
 the same four-GPU condition is retried with unchanged SLOs and workload.
 Earlier full two-GPU baseline logs contain no mismatched instance/GPU
 deactivation; see `results/baseline-replica-historical-audit.json`.
+
+## Warm-request routing source check
+
+The pinned ServerlessLLM `RoundRobinRouter._load_balancer_loop` waits one second
+before reading ready instances for each queued request; its autoscaler also
+polls every second. Thus an immediate warm-routing path was not established by
+that source. Our port instead admits the current queued IDs at each one-second
+global decision and uses native continuous batching. It does not reproduce the
+upstream serial router or Ray actors. This remains a routing/concurrency
+adaptation, not an exact backend reproduction. No policy or SLO was changed
+after this check; `results/serverless-routing-source-audit.json` records the
+pinned source and finding.

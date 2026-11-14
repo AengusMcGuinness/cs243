@@ -404,3 +404,26 @@ def test_deactivation_updates_the_instance_on_the_requested_gpu():
     assert resident_instance(active, 'model_5', 0) is new
     with pytest.raises(RuntimeError, match='Ambiguous'):
         resident_instance(active, 'model_5', 1)
+
+
+def test_budget_order_preserves_grid_and_groups_five_methods():
+    from benchmarks.prism.figure_campaign import matrix
+    from benchmarks.prism.equivalent_conditions import plan, condition
+    from benchmarks.prism.campaign_order import matched_sets
+    cases, _ = plan([c for c in matrix() if c['figure'] == 5])
+    ordered = matched_sets(cases)
+    assert sorted(c['name'] for c in ordered) == sorted(c['name'] for c in cases)
+    assert len(ordered) == 55
+    assert ordered == matched_sets(list(reversed(cases)))
+    for start in range(0, len(ordered), 5):
+        group = ordered[start:start + 5]
+        assert len({c['mode'] for c in group}) == 5
+        inputs = []
+        for case in group:
+            value = condition(case)
+            value.pop('mode'); value.pop('migration_threshold')
+            inputs.append(value)
+        assert all(value == inputs[0] for value in inputs)
+    assert all(c.get('gpus', 2) == 2 and c['panel'] == 'gpu' for c in ordered[:5])
+    assert all(c.get('gpus') == 4 for c in ordered[5:10])
+    assert all(c.get('gpus') == 1 for c in ordered[-5:])

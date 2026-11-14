@@ -1,0 +1,15 @@
+{
+  "reviewed_utc": "2026-11-14T10:15:00Z",
+  "repository": "ServerlessLLM/ServerlessLLM",
+  "commit": "5fcbb441231d4c4cac6c62d0f2c5f6979a46ffff",
+  "router_path": "serverless_llm/serve/routers/roundrobin_router.py",
+  "router_blob_sha": "cb3cf09f167536de545165d1ad962e5040859d09",
+  "finding": "The pinned RoundRobinRouter load-balancer awaits asyncio.sleep(1) before reading ready_instances for every request; its autoscaler also sleeps one second. StorageAwareScheduler independently polls one second.",
+  "port": "A one-second global decision admits all queued IDs for a selected resident model; local backend-empty admission and native continuous batching follow. It does not replicate the upstream serial router or Ray actors.",
+  "conclusion": "The suspected extra warm-request delay relative to an immediate upstream router was not substantiated by this pinned source. No policy or SLO was changed following this review. Different routing/concurrency semantics remain a fidelity limit; these are explicitly named common-backend ports.",
+  "paper_basis": "PRISM v3 section 7.1-7.2 describes exclusive time sharing, inactive-model unload, locality-aware cold starts, and unbounded batching.",
+  "source_urls": [
+    "https://github.com/ServerlessLLM/ServerlessLLM/blob/5fcbb441231d4c4cac6c62d0f2c5f6979a46ffff/serverless_llm/serve/routers/roundrobin_router.py",
+    "https://github.com/ServerlessLLM/ServerlessLLM/blob/5fcbb441231d4c4cac6c62d0f2c5f6979a46ffff/serverless_llm/serve/schedulers/storage_aware_scheduler.py"
+  ]
+}

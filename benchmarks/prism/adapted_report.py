@@ -246,10 +246,19 @@ def render(cases,out):
         for ext in ('png','pdf','svg'):
             metadata={'CreationDate':None,'ModDate':None} if ext=='pdf' else {'Date':None} if ext=='svg' else {}
             fig.savefig(out/f'{stem}.{ext}',dpi=170,bbox_inches='tight',metadata=metadata)
+            if ext=='svg':
+                path=out/f'{stem}.{ext}'
+                path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
         plt.close(fig);files.append(stem+'.png')
     def draw(ax,series,xlabel,ylabel,attainment=False):
         for label,values in sorted(series.items()):
-            values=sorted(values);ax.plot([x for x,y in values],[y for x,y in values],marker='o',ms=3,label=label)
+            values=sorted(values)
+            mode=next((m for m,name in LABELS.items() if label.split(' / ')[0]==name),None)
+            style={'color':COLORS[mode]} if mode else {}
+            # A method keeps its color even while some partial panels lack it.
+            # Two-model panels distinguish the model by line style as well.
+            if label.endswith(' / model_2'):style['linestyle']='--'
+            ax.plot([x for x,y in values],[y for x,y in values],marker='o',ms=3,label=label,**style)
         ax.set(xlabel=xlabel,ylabel=ylabel);ax.grid(alpha=.2)
         if series:ax.legend(fontsize=7)
         else:ax.text(.5,.5,'Not measured',ha='center',transform=ax.transAxes)

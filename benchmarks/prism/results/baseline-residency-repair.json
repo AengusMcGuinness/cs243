@@ -5,5 +5,19 @@
   "before": "366320a5f3b1f4b1577a145af88d393ca6ce5a09221ef362d2c343f0214ce7ee",
   "after": "a9c938c7b50b15d6e15acab2286a754277428e11e9f7d36e14d812a0ce19d465",
   "reason": "Select resident replica by target GPU when deactivating; first replica index can refer to the migration destination",
-  "activation": "Subsequent serving-process starts; existing running process unchanged"
+  "activation": "Subsequent serving-process starts; existing running process unchanged",
+  "gpu_validation": {
+    "case": "l4-fig05-gpu-serverless-port-064",
+    "offered": 133,
+    "successful": 133,
+    "errors": 0,
+    "replica_overlap_observed": {
+      "model": "model_5",
+      "existing_gpu": 2,
+      "new_gpu": 0
+    },
+    "deactivations": 17,
+    "mismatched_instance_gpu": 0,
+    "ssm_readback": "19ebebdc-031c-4d87-935a-55fa57e6ea11"
+  }
 }

@@ -187,6 +187,7 @@ def main():
     p.add_argument('--mps-mux',action='store_true')
     p.add_argument('--continue-on-error',action='store_true')
     p.add_argument('--reuse-equivalent-conditions',action='store_true')
+    p.add_argument('--group-matched-conditions',action='store_true')
     args=p.parse_args();cases=matrix()
     if args.figures:cases=[c for c in cases if c['figure'] in args.figures]
     if args.action=='matrix':
@@ -218,7 +219,17 @@ def main():
     (manifests/f'phase-{phase}.json').write_text(json.dumps(cases,indent=2)+'\n')
     (args.out/'matrix-all.json').write_text(json.dumps(matrix(),indent=2)+'\n')
     (args.out/'manifest.json').write_text(json.dumps(cases,indent=2)+'\n')
-    random.Random(243).shuffle(cases)
+    if args.group_matched_conditions:
+        from benchmarks.prism.campaign_order import matched_sets
+        cases=matched_sets(cases)
+        (args.out/'execution-order.json').write_text(json.dumps({
+            'case_names':[c['name'] for c in cases],
+            'seed':243,'condition_grid_changed':False,
+            'reason':'Complete matched five-method sets before the fixed spending cutoff; default two/four-GPU sets first, one-GPU capacity stress last',
+            'selection':'Only declared input settings determine order; completed trials are retained and skipped; no measured score enters ordering'
+        },indent=2)+'\n')
+    else:
+        random.Random(243).shuffle(cases)
     for case in cases:
         out=args.out/case['name']
         if (out/'summary.json').exists():continue

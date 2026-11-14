@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T09:54:20Z",
+  "updated_utc": "2026-11-14T10:15:17Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -24,11 +24,12 @@
       "AWS Scheduler StopInstances"
     ],
     "readback": "nightly-budget.json",
-    "scope": "Conservative compute cutoff; not an account-wide hard billing cap"
+    "scope": "Conservative compute cutoff; not an account-wide hard billing cap",
+    "latest_readback": "budget-guards-1000-readback.json"
   },
   "current_execution": {
-    "active_unit": "prism-verified-grid-v9.service",
-    "stage": "Figure 5 TTFT-SLO sweep; repaired four-GPU ServerlessLLM and MuxServe load completed",
+    "active_unit": "prism-verified-grid-v10.service",
+    "stage": "Figure 5 matched five-method settings; default two/four-GPU comparisons first",
     "next": [
       "remaining Figure 5 grid",
       "optional diagnostics only if time remains before noon UTC"
@@ -43,7 +44,8 @@
       "prism-remaining-campaign-v5.service",
       "prism-final-grid-v6.service",
       "prism-verified-grid-v7.service",
-      "prism-verified-grid-v8.service"
+      "prism-verified-grid-v8.service",
+      "prism-verified-grid-v9.service"
     ]
   },
   "completed": {
@@ -116,11 +118,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 47,
+      "cases": 53,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T09:54:20Z"
+      "observed_utc": "2026-11-14T10:15:06Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -130,9 +132,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 44,
+      "cases": 52,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T09:45:30Z"
+      "checkpoint_utc": "2026-11-14T10:11:41Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -154,7 +156,7 @@
     }
   },
   "cpu_tests": {
-    "passed": 85,
+    "passed": 86,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"
