@@ -191,11 +191,12 @@
         "Tick labels were read from the PDF; unpublished sampled points/fixed settings are not inferred as exact",
         "Reference CLI default 5 is an explicit fallback for unreported fixed scales"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure05-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Hyperbolic and Arena-Chat traces",
-        "8-model and 18-model catalogs",
-        "five published serving methods"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     },
     {
@@ -414,10 +415,11 @@
         "70B uses TP=8 in the paper and exceeds the four-L4 topology",
         "HTTP lifecycle timings must be labeled separately from direct CPU-to-GPU load-only timings"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_activation_adaptation_partial",
+      "output": "figure10-measured.svg",
+      "audit": "l4-activation-measurements.json",
       "unmet": [
-        "pageable CPU weights",
-        "native lifecycle activation measurements"
+        "Only the architectures and repeat counts recorded in the audit; fresh-engine warmup and reuse RPC timings have different scopes"
       ]
     },
     {
@@ -600,6 +602,7 @@
     "l4-diagnostic-audit.json",
     "l4-plot-points.json",
     "l4-matched-comparisons.json",
-    "l4-original-slo-diagnostic.json"
+    "l4-original-slo-diagnostic.json",
+    "l4-activation-measurements.json"
   ]
 }

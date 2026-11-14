@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 5/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 6/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -37,12 +37,12 @@ Counts include every measured condition and retain losses. Identical settings re
 | 2 | measured L4 diagnostic not full reproduction |
 | 3 | redrawn schematic |
 | 4 | redrawn schematic |
-| 5 | blocked missing measurements |
+| 5 | measured L4 diagnostic not full reproduction |
 | 6 | blocked missing measurements |
 | 7 | blocked missing measurements |
 | 8 | blocked missing measurements |
 | 9 | blocked missing measurements |
-| 10 | blocked missing measurements |
+| 10 | measured activation adaptation partial |
 | 11 | blocked missing measurements |
 | 12 | blocked missing measurements |
 | 13 | bundled trace diagnostic only |
