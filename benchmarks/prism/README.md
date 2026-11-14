@@ -1,9 +1,12 @@
 # PRISM on four L4 GPUs
 
 This branch, `prism-benchmarks`, runs the pinned PRISM research runtime on one
-AWS `g6.12xlarge` with four L4 GPUs. It is an ongoing, explicitly scaled
+AWS `g6.12xlarge` with four L4 GPUs. It is a budget-limited, explicitly scaled
 reimplementation. The results currently do **not** establish the paper's
-performance advantage or equivalent observed KV pressure.
+performance advantage or equivalent observed KV pressure. The GPU campaign
+ended at the fixed nightly cutoff: **86/97 unique primary trials** completed.
+The [unfinished grid](results/budget-unfinished-grid.json) records the remaining
+11 trials. All completed measurements and the final checkpoint are preserved.
 
 ## Measured results
 
@@ -203,10 +206,11 @@ of offered workload plus startup/drain. It uses a recorded seed and retains
 failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
-All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. The 65-case Figure 5
-grid is running after timing and eviction-lifecycle repairs; the initial attempts
-remain archived. Its 65 plotted settings use 55 distinct trials, with ten exactly
-identical panel settings explicitly sharing a measurement. A historical idle
+All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. Figure 5 completed
+44/55 unique trials, supporting 54/65 plotted settings; ten exactly identical
+panel settings share a measurement. Its TTFT/TPOT-factor sweeps and two/four-GPU
+groups are complete. Some rate settings and every one-GPU point remain unmeasured.
+Initial attempts remain archived. A historical idle
 256 MiB CUDA context was removed before the first repaired Figure 5 request;
 the earlier mechanism/full-baseline trials retained it. See the
 [cleanup record](results/orphan-context-cleanup.json). No idle eviction
@@ -360,10 +364,11 @@ python3 -m benchmarks.prism.figure_campaign matrix --out /tmp/l4-figure-matrix.j
 python3 -m benchmarks.prism.figures build --out report/prism_figures
 ```
 
-GPU execution is serialized on the existing host by
-`/run/prism-manual-experiment.lock`. The current unit is
-`prism-verified-grid-v12.service`, testing native concurrency limits separately
-after completing the primary TTFT/TPOT-factor sweeps. The Figure 5 grid runs in
+GPU execution was serialized on the existing host by
+`/run/prism-manual-experiment.lock`. The last unit,
+`prism-verified-grid-v12.service`, completed the native concurrency-limit follow-up
+after the primary TTFT/TPOT-factor sweeps, then completed one more rate point.
+It is inactive. The Figure 5 grid ran in
 matched five-method sets. The declared two- and four-GPU settings run first;
 other settings use a seeded order, with one-GPU capacity stress last. This
 ordering uses settings rather than observed performance. The four-GPU
@@ -371,6 +376,13 @@ ServerlessLLM retry and forced idle-eviction probe passed. Both Figure 6 modes
 share an 18 GiB logical budget; the first
 19 GiB static attempt could not satisfy the native initialization reserve and
 served no benchmark requests. Invalid/interrupted attempts are retained.
+The final primary rate-16 PRISM point used the configuration interface added for
+the native-limit follow-up, with its original default limits. Its shared source
+hash differs from older MuxServe/ServerlessLLM points. Those two comparisons
+retain descriptive values but are excluded from matched-result counts. The
+native-limit pair has identical source versions. The [comparison audit](../../report/prism_figures/l4-matched-comparisons.json)
+records this distinction.
+
 The `runtime` context owns and cleans up its serving process group. Historical
 acquisition/bootstrap files are retained as provenance, not the current run path.
 
@@ -378,13 +390,20 @@ acquisition/bootstrap files are retained as provenance, not the current run path
 
 Only existing host `i-02f10a79e2c03b002` in `us-west-2` is authorized; no further
 machines may be launched. It costs $4.6016/hour. A host timer and independent AWS
-schedule stop it at **2026-11-14 12:20:13 UTC**, 11 hours after allocation:
+schedule requested its stop at **2026-11-14 12:20:13 UTC**, 11 hours after allocation:
 $50.6176 compute, leaving $9.3824 of tonight's $60 budget for other charges and
 delivery/stop delay. This is a conservative compute cutoff, not an account-wide
 hard billing cap. [Budget readback](results/nightly-budget.json) records both guards.
 
-After completion, preserve and push results, then terminate the instance. If the
-budget deadline arrives first, stop and retain EBS and report the unfinished work.
+The deadline arrived before completion. The final checkpoint finished at
+12:19:22 UTC and was downloaded before final reporting. The host was confirmed **stopped** at 12:29:28 UTC, after a force-stop request
+finished the prolonged stopping transition. See the [final readback](results/budget-stop-readback.json).
+EBS is retained because the reproduction is unfinished. The 200 GiB standard
+gp3 disk continues to cost approximately $16/month (about $0.53/day), plus retained
+checkpoint storage; the [price readback](results/budget-cost-recheck.json) records
+the inputs. Standard EC2 stopping/stopped instances do not accrue compute usage
+charges ([AWS billing-by-state documentation](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html)).
+Do not restart GPU work without a new budget authorization.
 The acquisition program has exited, and its user service is now disabled so it
 cannot automatically restart after a reboot. The [readback](results/acquisition-disabled-readback.json)
 records this state. No replacement may be launched.

@@ -372,6 +372,16 @@ def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
     assert len(shared['comparisons'])==2
     assert shared['counts_by_baseline']['static']['matched_conditions']==1
     assert sum(r['reused_trial_pair'] for r in shared['comparisons'])==1
+    core=('native_memory.py','native_cancel.py','replay.py','runtime.py','instrumentation.py',
+          'controlled.py','configure.py','metrics.py','native_preemption.py')
+    for c in cases:c['audit']['harness_sha256']={name:'same' for name in core}
+    cases[1]['audit']['harness_sha256']['configure.py']='changed'
+    changed=comparisons(cases)
+    assert changed['counts_by_baseline']=={}
+    assert changed['comparisons'][0]['shared_core_hashes_match'] is False
+    assert changed['comparisons'][0]['included_in_matched_counts'] is False
+    assert set(changed['comparisons'][0]['changed_core_modules'])=={'configure.py'}
+    assert changed['comparisons'][0]['metrics']['tpot_attainment']['outcome']=='lower'
     path=cases[0]['path']/'controlled-spec.json';spec=json.loads(path.read_text())
     spec['capacity_bytes']=2000;path.write_text(json.dumps(spec))
     with pytest.raises(ValueError,match='memory/model geometry'):

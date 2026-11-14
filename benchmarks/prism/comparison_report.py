@@ -32,8 +32,8 @@ def comparisons(cases):
                   'controlled.py','configure.py','metrics.py','native_preemption.py')
             source=[c['audit'].get('harness_sha256',{}) for c in (prism,baseline)]
             sources_known=all(all(name in hashes for name in core) for hashes in source)
-            if sources_known and any(source[0][name]!=source[1][name] for name in core):
-                raise ValueError('Compared methods used different shared runtime implementations')
+            changed_core={name:{'prism':source[0][name],'baseline':source[1][name]}
+                          for name in core if sources_known and source[0][name]!=source[1][name]}
             a,b=baseline['summary'],prism['summary']
             output=parity(baseline['requests'],prism['requests'])
             pair=(str(prism['path'].resolve()),str(baseline['path'].resolve()))
@@ -45,12 +45,12 @@ def comparisons(cases):
                 outcome='higher' if delta>1e-12 else 'lower' if delta<-1e-12 else 'equal'
                 metrics[name]={'baseline':a[name],'prism':b[name],
                                'difference_percentage_points':100*delta,'outcome':outcome}
-                if count_pair:counts[mode][name+'_'+outcome]+=1
+                if count_pair and not changed_core:counts[mode][name+'_'+outcome]+=1
             complete=a['failed']==0 and b['failed']==0
             both_nonworse=all(v['outcome']!='lower' for v in metrics.values())
             any_higher=any(v['outcome']=='higher' for v in metrics.values())
-            if count_pair:counts[mode]['matched_conditions']+=1
-            if count_pair and complete and output['passed'] and sources_known:
+            if count_pair and not changed_core:counts[mode]['matched_conditions']+=1
+            if count_pair and not changed_core and complete and output['passed'] and sources_known:
                 counts[mode]['complete_exact_output_pairs']+=1
                 if both_nonworse and any_higher:
                     counts[mode]['complete_exact_output_pairs_with_nonworse_slos_and_one_higher']+=1
@@ -61,12 +61,14 @@ def comparisons(cases):
                 'baseline':mode,'panel':prism['case']['panel'],
                 'materialized_plan_sha256':prism['audit']['materialized_plan_sha256'],
                 'gpus':prism['case']['gpus'],'capacity_bytes_per_gpu':spec['capacity_bytes'],
-                'shared_core_hashes_match':True if sources_known else None,
+                'shared_core_hashes_match':not changed_core if sources_known else None,
+                'changed_core_modules':changed_core,'included_in_matched_counts':not bool(changed_core),
                 'request_sha256':{'prism':prism['audit']['request_sha256'],
                                   'baseline':baseline['audit']['request_sha256']},
                 'complete_both':complete,'output_parity':output,'metrics':metrics,
                 'wall_tokens_per_s':{'baseline':a['wall_tokens_per_s'],'prism':b['wall_tokens_per_s']},
-                'interpretation':'Single-trial observation; no significance claim. All offered requests remain in SLO denominators.'})
+                'interpretation':('Source versions differ: descriptive values only; excluded from matched comparison counts.'
+                                  if changed_core else 'Single-trial observation; no significance claim. All offered requests remain in SLO denominators.')})
     return {'scope':'All available matched Figure 5 conditions; no best-result selection',
             'counting':'Counts deduplicate the same measured pair reused across panels; panel records retain all plotted points',
             'comparisons':records,'counts_by_baseline':dict(counts),

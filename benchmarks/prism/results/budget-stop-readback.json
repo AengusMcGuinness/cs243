@@ -1,0 +1,65 @@
+{
+  "verified_utc": "2026-11-14T12:29:28Z",
+  "instance": {
+    "InstanceId": "i-02f10a79e2c03b002",
+    "InstanceType": "g6.12xlarge",
+    "State": {
+      "Code": 80,
+      "Name": "stopped"
+    },
+    "StateTransitionReason": "User initiated",
+    "LaunchTime": "2026-11-14T01:20:13+00:00",
+    "BlockDeviceMappings": [
+      {
+        "DeviceName": "/dev/sda1",
+        "Ebs": {
+          "AttachTime": "2026-11-14T01:20:14+00:00",
+          "DeleteOnTermination": true,
+          "Status": "attached",
+          "VolumeId": "vol-071f6d4624f68cca6",
+          "EbsCardIndex": 0
+        }
+      }
+    ]
+  },
+  "initial_stop_deadline_utc": "2026-11-14T12:20:13Z",
+  "force_stop": {
+    "state_before": {
+      "Code": 64,
+      "Name": "stopping"
+    },
+    "instance_id": "i-02f10a79e2c03b002",
+    "checkpoint_complete_before_stop": true,
+    "force_stop": {
+      "StoppingInstances": [
+        {
+          "InstanceId": "i-02f10a79e2c03b002",
+          "CurrentState": {
+            "Code": 64,
+            "Name": "stopping"
+          },
+          "PreviousState": {
+            "Code": 64,
+            "Name": "stopping"
+          }
+        }
+      ]
+    }
+  },
+  "final_checkpoint": {
+    "start_utc": "2026-11-14T12:17:51Z",
+    "exit_utc": "2026-11-14T12:19:22Z",
+    "exit_code": 0,
+    "ssm_command_id": "ebe3dddc-e628-4c13-bfe2-ed46882b5f7d",
+    "checkpoint": {
+      "Key": "runs/prism-20261112/20261114T121751Z.tar.gz",
+      "Size": 151582848,
+      "LastModified": "2026-11-14T12:19:21+00:00"
+    }
+  },
+  "disk_retained": true,
+  "additional_instances_launched": false,
+  "acquisition_service": "inactive and disabled",
+  "compute_billing_source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html",
+  "note": "Compute usage billing ended on entry to stopping. Final account charges are not asserted; EBS/checkpoint storage persists."
+}

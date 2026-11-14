@@ -1,0 +1,41 @@
+{
+  "selected_after_primary_outcomes": true,
+  "primary_results_replaced": false,
+  "basis": "Pinned tp_worker.update_memory_info derives max_running_requests from native token capacity when unspecified; primary adapter explicitly imposed 128",
+  "observation": "At 32x load, model_1 median running batch reached 128 while sampled physical memory stayed below device capacity; this does not prove the bottleneck",
+  "max_running_requests": null,
+  "max_inflight": 8192,
+  "timeout_s": 120,
+  "local_dispatch_policy": "accepted_set",
+  "original_slos_first": true,
+  "source_window_seconds": [
+    150,
+    270
+  ],
+  "cases": [
+    {
+      "name": "native-limit-prism-original-slo",
+      "mode": "prism",
+      "replication": 1,
+      "slo_scale": 1
+    },
+    {
+      "name": "native-limit-static-rate16-s5",
+      "mode": "static",
+      "replication": 16,
+      "slo_scale": 5
+    },
+    {
+      "name": "native-limit-prism-rate16-s5",
+      "mode": "prism",
+      "replication": 16,
+      "slo_scale": 5
+    }
+  ],
+  "limitations": [
+    "Exploratory single runs, not the five-method primary grid",
+    "Client limit exceeds every offered request in these replays; intended-arrival timeout remains",
+    "Both client and backend limits change; their individual causal effects are not isolated",
+    "No matching H100 measurement or general PRISM advantage is assumed"
+  ]
+}

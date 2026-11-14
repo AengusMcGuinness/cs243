@@ -1,15 +1,15 @@
 {
-  "updated_utc": "2026-11-14T12:13:28Z",
+  "updated_utc": "2026-11-14T12:29:28Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
-  "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
+  "conclusion": "Budget cutoff reached. Primary grid and full paper reproduction remain incomplete. A separate native-limit pair shows modest observed SLO improvements, with output-parity failure and higher mean TPOT. H100 KVPR equivalence is unverified.",
   "current_instance": {
     "id": "i-02f10a79e2c03b002",
     "region": "us-west-2",
     "type": "g6.12xlarge",
     "gpus": 4,
     "gpu": "NVIDIA L4",
-    "state": "running",
+    "state": "stopped",
     "additional_instances_authorized": false
   },
   "budget": {
@@ -25,16 +25,18 @@
     ],
     "readback": "nightly-budget.json",
     "scope": "Conservative compute cutoff; not an account-wide hard billing cap",
-    "latest_readback": "budget-guards-1144-readback.json"
+    "latest_readback": "budget-guards-1144-readback.json",
+    "final_checkpoint": "budget-final-checkpoint.json",
+    "billing_note": "Standard stopping/stopped instances are not billed for compute; retained EBS and checkpoint storage continue to incur charges.",
+    "billing_source": "https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-instance-lifecycle.html",
+    "final_readback": "budget-stop-readback.json",
+    "guard_cleanup": "budget-guard-cleanup.json",
+    "remaining_storage": "Stopped 200 GiB gp3 root volume and S3 evidence retained; approximately $16/month for the volume at the verified rate"
   },
   "current_execution": {
-    "active_unit": "prism-verified-grid-v12.service",
-    "stage": "Native-limit pair completed; final primary PRISM rate16 replay before budget cutoff",
-    "next": [
-      "Original-SLO native-limit check",
-      "Matched static/PRISM rate16 native-limit pair",
-      "Remaining primary Figure 5 only if time permits"
-    ],
+    "active_unit": null,
+    "stage": "GPU campaign ended at budget cutoff; host confirmed stopped; disk and evidence retained",
+    "next": [],
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
     "next_phase_repair": "Native eviction lifecycle and final-token timestamp fixes GPU-validated; no SLO recalibration",
@@ -122,11 +124,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 85,
+      "cases": 86,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T12:02:55Z"
+      "observed_utc": "2026-11-14T12:16:34Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -136,9 +138,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 85,
+      "cases": 86,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T12:08:54Z"
+      "checkpoint_utc": "2026-11-14T12:17:51Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -170,9 +172,9 @@
       "report": "../../../report/prism_figures/l4-accepted-set-followup.json"
     },
     "offline_report_rebuild": {
-      "archives": 84,
-      "metric_rows": 92,
-      "byte_identical_pngs": 11,
+      "archives": 104,
+      "metric_rows": 112,
+      "byte_identical_pngs": 12,
       "report": "offline-report-rebuild.json"
     },
     "native_limit_followup": {
@@ -189,6 +191,11 @@
       "parity_mismatches": 1116,
       "report": "native-limit-pair-readback.json",
       "primary_curves_replaced": false
+    },
+    "raw_evidence": {
+      "cases": 104,
+      "successful_native_token_timelines": 86075,
+      "report": "evidence-rebuild-validation.json"
     }
   },
   "cpu_tests": {
@@ -233,9 +240,7 @@
       "Requested-profile fixed SLOs",
       "Controlled-profile fixed SLOs"
     ],
-    "gpu_sweeps_pending": [
-      5
-    ],
+    "gpu_sweeps_pending": [],
     "blocked_original_inputs_or_scale": [
       9,
       11
@@ -244,7 +249,9 @@
     "measured_activation": [
       10
     ],
-    "measured_partial_sweeps": [],
+    "measured_partial_sweeps": [
+      5
+    ],
     "completed_gpu_sweeps": [
       6,
       7,
@@ -254,7 +261,9 @@
     ],
     "measured_baseline_timelines": [
       2
-    ]
+    ],
+    "unrun_primary_trials": 11,
+    "unfinished_grid": "budget-unfinished-grid.json"
   },
   "validation_limits": [
     "Single main-comparison repetitions",
