@@ -185,7 +185,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 86 tests, including controlled admission, process-group cleanup, controller-cadence checks, and preservation of the full grid when grouping matched conditions. Serial static/elastic probes passed for both
+The CPU suite passes 87 tests, including controlled admission, process-group cleanup, controller-cadence checks, preservation of the full grid when grouping matched conditions, and resource-bounded accepted-set dispatch. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
@@ -482,3 +482,19 @@ uncertainty estimate. This reduces redundant GPU time within the unchanged cap.
 The active queue is `prism-verified-grid-v7.service`, running
 `run_verified_grid.sh`; v5 and v6 are stopped. It validates forced preemption
 and the full original-SLO QLM replay before restarting Figure 5.
+
+## Exploratory accepted-set dispatch check (10:57 UTC)
+
+Rereading Algorithm 2 after the rate-8 primary result highlighted a fidelity
+limit: the conservative adapter admits at most one selected request per model
+per dispatch tick, although the pseudocode returns the full accepted set S.
+`dispatch_sensitivity.py` tests full accepted-set admission within the same
+resource bound, backend-empty gate, and already-late fallback. The first
+120-second replay uses unscaled absolute reference SLOs; the second matches the
+primary rate-8 factor-5 case. These are explicitly exploratory, not predeclared
+paper reproductions, and do not overwrite the primary matrix or its losses.
+The case and controlled spec record `local_dispatch_policy`; admitted-set events
+record the number dispatched and remaining budget. A native-queue CPU test
+checks deadline order, two same-model admissions, and preservation of the
+third request when the resource limit binds. The unchanged primary grid
+resumes after both checks. Both spending guards retain the same cutoff.

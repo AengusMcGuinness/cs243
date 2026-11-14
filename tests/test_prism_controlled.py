@@ -257,6 +257,37 @@ def test_real_native_queue_keeps_deferred_work_and_honors_budget(tmp_path, monke
     assert len(queue) == 0
 
 
+def test_full_accepted_set_dispatch_keeps_order_and_shared_budget(tmp_path, monkeypatch):
+    source = ROOT / 'prism/python/sglang/multi_model/scheduling/gpu/request_queue.py'
+    stub = types.ModuleType('sglang.srt.managers.io_struct')
+    stub.GenerateReqInput = object
+    monkeypatch.setitem(sys.modules, stub.__name__, stub)
+    namespace = {}
+    exec(compile(source.read_text(), str(source), 'exec'), namespace)
+    profile = tmp_path / 'profile.json'
+    profile.write_text(json.dumps({'status':'measured_dedicated_prefill','tokens_per_s':{'m':1000}}))
+    spec = tmp_path / 'spec.json'
+    spec.write_text(json.dumps({'prefill_profile':str(profile),'local_dispatch_policy':'accepted_set'}))
+    monkeypatch.setenv('PRISM_POLICY_SPEC',str(spec))
+    monkeypatch.delenv('PRISM_BASELINE_SPEC',raising=False)
+    from benchmarks.prism import native_policy
+    monkeypatch.setattr(native_policy.time,'time',lambda:100.0)
+    observations=[]
+    monkeypatch.setattr(native_policy,'emit',lambda kind,**fields:observations.append(fields))
+    native_policy.install_queue(namespace['RequestQueue'])
+    queue=namespace['RequestQueue']({'m':10})
+    requests=[types.SimpleNamespace(model='m',rid=str(i),prompt_len=100,slo=2+i/10,arrival_time=99.9)
+              for i in range(3)]
+    queue.add_requests(requests[::-1])
+    assert not queue.admission_control(10000,{'m':1},{'m':'activated'})
+    admitted=queue.admission_control(2400,{'m':0},{'m':'activated'})
+    assert admitted=={'m':requests[:2]} and len(queue)==1
+    assert observations[-1]['admitted']=={'m':2}
+    assert observations[-1]['remaining_resources']==0
+    assert queue.admission_control(1200,{'m':0},{'m':'activated'})=={'m':[requests[2]]}
+    assert len(queue)==0
+
+
 def test_engine_observes_each_prompt_once_and_only_actual_generated_tokens(monkeypatch):
     from benchmarks.prism import native_policy
     observed = []

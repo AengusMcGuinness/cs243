@@ -114,6 +114,9 @@ def install_queue(queue_class):
     if profile.get("status") != "measured_dedicated_prefill":
         raise ValueError("Unmeasured prefill speeds are forbidden")
     speeds = profile["tokens_per_s"]
+    dispatch = spec.get("local_dispatch_policy", "one_per_model")
+    if dispatch not in ("one_per_model", "accepted_set"):
+        raise ValueError("Unknown local dispatch policy")
 
     def admission(self, available_resources, model_backend_queue_lens, model_states,
                   allow_sending_when_activating=False):
@@ -139,12 +142,13 @@ def install_queue(queue_class):
             accepted = [str(w.req.rid) for w in warmups] + accepted
             available = max(0, available_resources)
             selected, admitted = set(), collections.defaultdict(list)
-            # At most one dispatch per model per tick; actual KV mapping still
-            # has its independent, atomic shared physical budget.
+            # Keep the predeclared conservative adapter as the default. The
+            # separately labelled accepted-set variant dispatches Algorithm 2's
+            # full feasible set, subject to the same shared memory budget.
             for key in accepted:
                 wrapper = by_id[key]
                 amount = self._get_request_resources(wrapper.req)
-                if amount <= available and not admitted[wrapper.model_name]:
+                if amount <= available and (dispatch == "accepted_set" or not admitted[wrapper.model_name]):
                     admitted[wrapper.model_name].append(wrapper.req)
                     selected.add(wrapper)
                     available -= amount
@@ -153,6 +157,9 @@ def install_queue(queue_class):
                         del self._model_requests[wrapper.model_name]
             self._queue = [w for w in self._queue if w not in selected]
             heapq.heapify(self._queue)
+            if dispatch == "accepted_set" and admitted:
+                emit("paper_accepted_set_dispatch", accepted=len(accepted), deferred=len(deferred),
+                     admitted={m:len(reqs) for m,reqs in admitted.items()}, remaining_resources=available)
             return admitted
 
     queue_class.admission_control = admission

@@ -41,6 +41,7 @@ class Case:
     model_profile: str = "llama-provisional"
     migration_threshold: float = 0.0
     workers_per_gpu: int = 4
+    local_dispatch_policy: str = "one_per_model"
 
 
 def matrix(profile):
@@ -133,6 +134,7 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
         runtime_spec = write_runtime_spec(spec_path, controlled_plan, slos, case.mode,
                            str(Path(prefill_profile).resolve()) if prefill_profile else None)
         runtime_spec["migration_threshold"] = case.migration_threshold
+        runtime_spec["local_dispatch_policy"] = case.local_dispatch_policy
         spec_path.write_text(json.dumps(runtime_spec, indent=2) + "\n")
         runtime_env.update(PRISM_CONTROLLED_SPEC=str(spec_path.resolve()),
                            PRISM_MEMORY_LEDGER=str((output / "memory-ledger").resolve()))

@@ -260,7 +260,7 @@ did not reproduce the paper's local-scheduler improvement.
 
 ## Validation and provenance
 
-The latest local suite has **86 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **87 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.
@@ -327,7 +327,8 @@ python3 -m benchmarks.prism.figures build --out report/prism_figures
 
 GPU execution is serialized on the existing host by
 `/run/prism-manual-experiment.lock`. The current unit is
-`prism-verified-grid-v10.service`, continuing the unchanged Figure 5 grid in
+`prism-verified-grid-v11.service`, testing full accepted-set dispatch separately,
+then continuing the unchanged Figure 5 grid in
 matched five-method sets. The declared two- and four-GPU settings run first;
 other settings use a seeded order, with one-GPU capacity stress last. This
 ordering uses settings rather than observed performance. The four-GPU
