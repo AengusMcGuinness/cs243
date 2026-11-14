@@ -5,6 +5,24 @@ from pathlib import Path
 from types import SimpleNamespace as NS
 
 
+def test_fatal_cuda_initialization_exits_without_waiting_for_warmup(tmp_path,monkeypatch):
+    import json,time,urllib.error
+    import pytest
+    from benchmarks.prism import runtime
+    config=tmp_path/'models.json';config.write_text('[{"init_placements":[{"on":true}]}]')
+    monkeypatch.setattr(runtime,'monitor',lambda path,stop:stop.wait())
+    def unavailable(*args,**kwargs):raise urllib.error.URLError('not ready')
+    monkeypatch.setattr(runtime.urllib.request,'urlopen',unavailable)
+    code="import time;print('torch.OutOfMemoryError: CUDA out of memory',flush=True);time.sleep(30)"
+    before=time.monotonic()
+    with pytest.raises(RuntimeError,match='initialization failed'):
+        with runtime.server([sys.executable,'-c',code,'--model-config-file',str(config),'--port','29999'],tmp_path/'case'):
+            pytest.fail('Failed initialization must not run inference')
+    assert time.monotonic()-before<5
+    assert json.loads((tmp_path/'case/process-cleanup.json').read_text())['parent_returncode_after'] is not None
+    assert runtime.fatal_initialization_error('Decode out of memory happened. #retracted_reqs: 3') is None
+
+
 def test_server_cleanup_retires_orphan_worker_and_preserves_unrelated_group():
     import json
     import subprocess

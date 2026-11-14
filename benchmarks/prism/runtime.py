@@ -115,11 +115,14 @@ def server(args, out, startup_timeout=600, *, env=None):
         while time.monotonic() - start < startup_timeout:
             if process.poll() is not None:
                 raise RuntimeError(f"Prism initialization exited {process.returncode}; see {out / 'server.log'}")
+            content = (out / "server.log").read_text(errors="replace")
+            fatal = fatal_initialization_error(content)
+            if fatal:
+                raise RuntimeError(f"Prism initialization failed: {fatal}; see {out / 'server.log'}")
             try:
                 with urllib.request.urlopen(f"http://127.0.0.1:{port}/health", timeout=2) as response:
                     if response.status == 200:
                         # /health is only HTTP liveness. Require explicit engine warmup completion.
-                        content = (out / "server.log").read_text(errors="replace")
                         if content.count("is fired up and ready to roll!") >= expected_ready:
                             break
             except (urllib.error.URLError, TimeoutError):
@@ -136,6 +139,15 @@ def server(args, out, startup_timeout=600, *, env=None):
         stop.set()
         observer.join(timeout=12)
         log.close()
+
+
+def fatal_initialization_error(content):
+    # Only fatal CUDA exception markers, before readiness. Native decode
+    # retraction messages are recoverable and deliberately do not match.
+    markers=('torch.OutOfMemoryError:', 'torch.cuda.OutOfMemoryError:',
+             'RuntimeError: CUDA out of memory', 'RuntimeError: CUDA error:')
+    return next((line.strip() for line in content.splitlines()
+                 if any(marker in line for marker in markers)),None)
 
 
 def stop_server_group(process):
