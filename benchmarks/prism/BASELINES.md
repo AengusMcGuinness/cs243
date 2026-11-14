@@ -98,3 +98,9 @@ exact 1,024-token reference/resume parity, 131 KV tokens (3,756,032 bytes) offlo
 and restored, and all 1,023 decode timestamps retained. The request was evicted
 after four generated tokens; the roughly 3.27-second eviction interval remains
 in TPOT. This validates the tested path, not arbitrary concurrent preemption.
+
+The MPS probe completed 52/52 requests with eight verified CUDA client processes.
+`results/mps-smoke-validation.json` records the controller/client evidence.
+The full MuxServe-port comparison now uses this MPS option. The batched hardware
+profile is committed in `results/baseline-batched-profile.json`; all three
+architectures completed ten simultaneous 128-input/256-output-token requests.

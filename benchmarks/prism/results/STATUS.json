@@ -4,7 +4,7 @@
   "requested_topology": "one EC2 instance with four L4 GPUs, per user clarification",
   "gpu_runs_completed": 7,
   "cpu_tests": {
-    "passed": 61,
+    "passed": 62,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"
@@ -960,5 +960,26 @@
     "cases": 92,
     "execution": "not yet started",
     "fixed_reference_slos": true
+  },
+  "current_execution": {
+    "as_of_utc": "2026-11-14T04:46:36Z",
+    "instance": "i-02f10a79e2c03b002",
+    "region": "us-west-2",
+    "state": "running",
+    "no_additional_instances": true,
+    "primary_original_slo_cases_completed": 4,
+    "controlled_original_slo_cases_completed": 4,
+    "baseline_initial_smokes_completed": 3,
+    "qlm_cpu_kv_forced_preemption_passed": true,
+    "figure_cases_planned": 107,
+    "active_unit": "prism-next-campaign-v4.service",
+    "active_stage": "MPS smoke validation after successful batched hardware profiling",
+    "next_stages": [
+      "activation measurements",
+      "full named-baseline comparisons",
+      "figure sweeps"
+    ],
+    "scope": "Single-run diagnostics; paper advantage and full fidelity not established",
+    "cutoff_utc": "2026-11-14T12:20:13Z"
   }
 }
