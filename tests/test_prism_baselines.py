@@ -124,3 +124,25 @@ def test_preemption_preserves_tokens_budget_and_timing():
     r=Request(); r.set_prefill_finish_time(); assert r.prefill_finish_timestamp==20
     r.output_ids=[1]; r.prefill_finish_timestamp=10
     r.set_prefill_finish_time(); assert r.prefill_finish_timestamp==10
+
+
+def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance():
+    from benchmarks.prism.figure_campaign import matrix,two_workload,two_config
+    from benchmarks.prism.controlled import configuration
+    cases=matrix()
+    assert len({c['name'] for c in cases})==len(cases)
+    assert {c['figure'] for c in cases}=={5,6,7,8,14,15}
+    for mode in ('static','elastic','local','prism'):
+        configs,plan=configuration(gpus=1,mode=mode,max_engines_per_gpu=8)
+        assert len(configs)==8
+        assert all(c['init_placements'][0]['gpu_ids']==[0] for c in configs)
+    for c in cases:
+        if c.get('two_model'):
+            rows,meta=two_workload(c)
+            assert len({r['id'] for r in rows})==len(rows)
+            assert max(r['input_tokens']+r['output_tokens'] for r in rows)<=4096
+            if c['figure']!=14: assert 'synthetic' in meta['source_identity']
+    configs=two_config('static')
+    from benchmarks.prism.workload import ARTIFACTS
+    weight=ARTIFACTS['models']['medium']['weight_gib']
+    assert sum(c['init_placements'][0]['max_memory_pool_size']+weight for c in configs)==pytest.approx(19)

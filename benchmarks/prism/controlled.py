@@ -9,16 +9,16 @@ from pathlib import Path
 from benchmarks.prism.scaling_proposal import proposal
 
 
-def configuration(gpus=2, mode="static", model_root="/models", alpha=.2, reference_capacity_gib=80):
-    if not 1 <= gpus <= 4 or mode not in ("static", "elastic", "local", "prism"):
+def configuration(gpus=2, mode="static", model_root="/models", alpha=.2, reference_capacity_gib=80, *, max_engines_per_gpu=4):
+    if not 1 <= max_engines_per_gpu <= 8 or not 1 <= gpus <= 4 or mode not in ("static", "elastic", "local", "prism"):
         raise ValueError("Invalid controlled configuration")
     plan = proposal(alpha, reference_capacity_gib)
     slots = plan["slots"]
     assignments = {g: [] for g in range(gpus)}
     for slot in sorted(slots, key=lambda s: (-s["scaled_reference_weights_gib"], s["slot"])):
-        possible = [g for g in assignments if len(assignments[g]) < 4]
+        possible = [g for g in assignments if len(assignments[g]) < max_engines_per_gpu]
         if not possible:
-            raise ValueError("Controlled profile requires at most four engines per GPU")
+            raise ValueError("Controlled profile exceeds the configured engine slots")
         gpu = min(possible, key=lambda g: (sum(s["scaled_reference_weights_gib"] for s in assignments[g]), g))
         assignments[gpu].append(slot)
     capacity = alpha * reference_capacity_gib

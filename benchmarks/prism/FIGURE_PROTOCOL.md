@@ -167,3 +167,44 @@ The separate controlled-pressure profile is undergoing GPU validation.
 The latest instruction sets a $60 nightly budget. The existing host stops at
 2026-11-14 12:20:13 UTC if work remains; no further instances may be launched.
 Completed results must be preserved and pushed before requested final teardown.
+
+## Predeclared L4 campaign (2026-11-14)
+
+`figure_campaign.py` and `results/l4-figure-matrix.json` specify 92 measured
+adaptations, totalling 2.76 hours of offered traffic before startup/drain. The
+matrix is frozen before those runs. All cases use real BF16 weights; the primary
+2×3B + 6×1B original-SLO results remain separate.
+
+- Figure 5: the controlled eight-slot model mix, five methods, rate factors
+  4/8/16/32, SLO factors 1/5/10, and 1/2/4 L4 GPUs. Each case uses the first
+  120 seconds of the bundled trace. The factor-5 fixed target is the historical
+  artifact default, not a new L4 calibration. This is one trace, not fabricated
+  Hyperbolic and Arena-Chat panels. The GPU sweep uses eight rather than 18 models.
+- Figure 6: two 3B models, a declared 60-second synthetic phase shift at 20 s,
+  2 aggregate requests/s, 1024 input and 512 output tokens. These lengths fit
+  the original trace's context range. They intentionally create KV demand near
+  the two-model fixed-cache capacity; this is a mechanism probe, not the private
+  Arena-Chat segment. One common normalization denominator applies to both modes.
+- Figure 7: two GPUs, identical initial residency and five worker slots per GPU
+  in both arms, global placement on/off, rate factors 4/16, 180 seconds. The extra
+  worker permits destination-first migration of four resident models per GPU.
+- Figure 8: two 3B models, 32-second synthetic mixed-length traffic, 16 requests/s,
+  1024/128 input tokens for Model1/Model2 and 128 output tokens. Model1 TTFT factor
+  stays 8; Model2 varies 1–5; TPOT stays at factor 5. Dedicated measured prefill
+  speeds are required before Algorithm 2 runs.
+- Figure 10: actual acknowledged activation RPCs for 1B and 3B, five repeats,
+  with/without the public parallel loading service. No H100/NVLink claim.
+- Figure 14: two 3B models, the native allocator, 4–32 aggregate requests/s,
+  60-second constant arrivals, 128/128 tokens. The controlled budget adapter is
+  disabled here so its serialized accounting is not counted as native overhead.
+- Figure 15: 20/45/90-second idle thresholds and 20/60/120-second rate windows,
+  180-second bundled-trace windows at rate factor 16. Additional migration
+  threshold trials at 0/.01/.05/.1 are an explicitly separate sensitivity test.
+
+These are reduced experimental grids, not exact replicas of unpublished points.
+Figures 9 and 11 still lack the paper's scale and private production evidence;
+Figure 12's consecutive-day correlation cannot be measured from ten minutes.
+Do not duplicate the bundled trace into two named production datasets, extrapolate
+32-GPU results from four GPUs, or infer production revenue from token throughput.
+All failures, output-parity deviations, client lag, startup/drain time, and source
+revisions remain in the evidence. A win is not a condition for retaining a run.

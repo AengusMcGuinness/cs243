@@ -4,11 +4,10 @@
   "requested_topology": "one EC2 instance with four L4 GPUs, per user clarification",
   "gpu_runs_completed": 7,
   "cpu_tests": {
-    "passed": 49,
+    "passed": 61,
     "skipped": 0,
     "warnings": 2,
-    "junit": "benchmarks/prism/results/runtime-fix-tests.xml",
-    "last_run_utc": "2026-11-13T22:16:24.974481-05:00"
+    "junit": "benchmarks/prism/results/baseline-integration-tests.xml"
   },
   "launch_attempts": [
     {
@@ -710,7 +709,7 @@
     "verified_locally": true,
     "gpu_boot_validated": false
   },
-  "updated_utc": "2026-11-14T03:29:49.818773+00:00",
+  "updated_utc": "2026-11-14T04:08:08.917544+00:00",
   "replacement_state": "benchmarks/prism/results/replacement-state.json",
   "replacement_tests": {
     "passed": 25,
@@ -925,5 +924,41 @@
       "Delete cs243-prism-budget-20261114 schedule group",
       "Delete StopOnlyPrismHost role policy and cs243-prism-budget-stop-20261114 role"
     ]
+  },
+  "baseline_ports": {
+    "cpu_policy_validation": "passed",
+    "gpu_smoke": {
+      "muxserve-port": {
+        "successful": 52,
+        "offered": 52
+      },
+      "qlm-port": {
+        "successful": 52,
+        "offered": 52
+      },
+      "serverless-port": {
+        "successful": 52,
+        "offered": 52
+      }
+    },
+    "preemption_validation": "pending forced GPU probe",
+    "fidelity": "See BASELINES.md; common-backend ports, not exact original systems"
+  },
+  "controlled_campaign": {
+    "prism": {
+      "successful": 678,
+      "offered": 678,
+      "ttft_attainment": 0.2994100294985251,
+      "tpot_attainment": 0
+    },
+    "static": "startup failed before offered traffic; preserved and retry queued",
+    "elastic": "pending",
+    "local": "pending"
+  },
+  "figure_campaign": {
+    "manifest": "benchmarks/prism/results/l4-figure-matrix.json",
+    "cases": 92,
+    "execution": "not yet started",
+    "fixed_reference_slos": true
   }
 }

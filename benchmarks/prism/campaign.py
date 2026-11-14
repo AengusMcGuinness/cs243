@@ -106,7 +106,8 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
     if case.model_profile == "controlled-pressure":
         from benchmarks.prism.controlled import configuration as controlled_configuration, resample
         config, controlled_plan = controlled_configuration(case.gpus,
-            "local" if case.all_resident and case.mode == "prism" else case.mode)
+            "local" if case.all_resident and case.mode == "prism" else case.mode,
+            max_engines_per_gpu=case.workers_per_gpu)
         rows, resampling = resample(rows, controlled_plan["slots"])
         metadata = {**metadata, "requests": len(rows), "controlled_resampling": resampling,
                     "model_profile": case.model_profile}

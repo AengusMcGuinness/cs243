@@ -11,7 +11,7 @@ from benchmarks.prism.configure import command
 from benchmarks.prism.controlled import configuration, resample, write_runtime_spec
 from benchmarks.prism.replay import materialize, replay
 from benchmarks.prism.runtime import prepare_runtime, server
-from benchmarks.prism.slos import reference_slos
+from benchmarks.prism.slos import reference_slos, scaled_slos
 from benchmarks.prism.workload import ROOT, EIGHT_RANKS, freeze, read_trace, write_plan
 
 BASELINES=('muxserve-port','qlm-port','serverless-port')
@@ -73,23 +73,29 @@ def profile(output,preflight):
     return record
 
 
-def run_case(mode,output,profile_path,duration=600):
+def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
+             preempt=False, figure=None, panel=None):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
-    configs,plan=configuration(mode='elastic' if mode=='muxserve-port' else 'prism')
-    rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration)
+    configs,plan=configuration(gpus=gpus,mode='elastic' if mode=='muxserve-port' else 'prism',
+                               max_engines_per_gpu=max(4,8//gpus))
+    rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration,replication=replication)
     rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling)
-    slos=reference_slos(8)
+    slos=scaled_slos(reference_slos(8),slo_scale,slo_scale)
     write_plan(rows,metadata,output/'plan.jsonl')
     config=output/'models.json'; config.write_text(json.dumps(configs,indent=2)+'\n')
     tokens=materialize(rows,configs)
     (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
-    case=Case(f'baseline-{mode}-s1',mode,8,2,slo_scale=1,model_profile='controlled-pressure')
+    case=Case(f'baseline-{mode}-s{slo_scale}',mode,8,gpus,replication=replication,slo_scale=slo_scale,
+              model_profile='controlled-pressure',figure=figure,panel=panel)
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     env=environment(output,plan,slos,mode,profile_path)
-    with server(command(config.resolve(),2,base_mode),output,env=env):
+    if preempt:
+        if mode!='qlm-port': raise ValueError('Preemption is specific to QLM')
+        env['PRISM_BASELINE_PREEMPT']='1'
+    with server(command(config.resolve(),gpus,base_mode,workers_per_gpu=max(4,8//gpus)),output,env=env):
         summary=asyncio.run(replay(tokens,'http://127.0.0.1:30000',slos,output/'requests.jsonl',1,duration=duration))
     errors=[json.loads(l) for l in (output/'events.jsonl').read_text().splitlines()
             if json.loads(l).get('kind')=='baseline_error']
