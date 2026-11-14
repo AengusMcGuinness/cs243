@@ -45,6 +45,15 @@ def main():
               'rate_basis':'Initial 16 req/s two-3B run had tens of seconds of queueing; fixed eightfold reduction tests the same policy outside that overloaded regime'}
     (args.out/'protocol.json').write_text(json.dumps(protocol,indent=2)+'\n')
     prepare_runtime(ROOT/'prism',controlled=True)
+    # The primary idle sweep observed no idle evictions. Validate that path with
+    # explicit memory pressure, while retaining the inactive primary results.
+    if datetime.datetime.now(datetime.timezone.utc)<deadline:
+        probe=args.out.parent/'idle-eviction-probe'
+        if not (probe/'validation.json').exists():
+            from benchmarks.prism.idle_probe import run as idle_probe
+            idle_probe(probe,'results/controlled-preflight/prefill-profile.json')
+        if not json.loads((probe/'validation.json').read_text())['passed']:
+            raise RuntimeError('Idle-eviction probe did not validate the pressure path')
     for case in protocol['cases']:
         now=datetime.datetime.now(datetime.timezone.utc)
         if now>=deadline:

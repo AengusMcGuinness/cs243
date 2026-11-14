@@ -158,6 +158,15 @@ two enabled/disabled panels share the same y-axis limits. The full samples,
 counts, configuration-equality checks and output-parity results are retained in
 `l4-global-ablation.json`; the raw headroom events remain in each case archive.
 
+The completed primary Figure 15 idle-threshold cases observed **zero idle
+evictions**. Their means are descriptive run outcomes, not evidence of the
+paper's eviction-threshold tradeoff; the plot shows unconnected points with an
+explicit annotation. A separate optional correctness probe is queued after the
+main grid: two Qwen1.5B instances share one L4 under an enforced 5 GiB logical
+cap, so only one charged weight set fits at once. A second model request forces
+the 20-second idle-eviction path. This deliberately constrained synthetic probe
+does not replace the trace sweep or establish its missing convex tradeoff.
+
 Native controller-off telemetry guards, allocation counters, queue samples,
 and idle/history parameters are applied only to the disposable research
 runtime checkout, with before/after hashes. They still require CUDA validation.
@@ -173,7 +182,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 71 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
+The CPU suite passes 76 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
