@@ -51,13 +51,17 @@ def configuration(models, gpus, mode, usable_gib=19.0, context=4096, *, all_resi
     return config
 
 
-def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, global_scheduler=None, workers_per_gpu=4):
+def command(config, gpus, mode, port=30000, usable_gib=19.0, context=4096, *, global_scheduler=None, workers_per_gpu=4, max_running_requests=128):
+    if max_running_requests is not None and max_running_requests < 1:
+        raise ValueError('max_running_requests must be positive or None for the native default')
     args = ["python3", "-m", "sglang.launch_multi_model_server", "--model-config-file", str(config),
             "--host", "127.0.0.1", "--port", str(port), "--num-gpus", str(gpus),
             "--dtype", "bfloat16", "--context-length", str(context), "--random-seed", "243",
             "--disable-cuda-graph", "--disable-radix-cache", "--enable-cpu-share-memory",
             "--mem-fraction-static", "0.85", "--max-mem-usage", str(usable_gib),
-            "--chunked-prefill-size", "1024", "--max-running-requests", "128"]
+            "--chunked-prefill-size", "1024"]
+    if max_running_requests is not None:
+        args += ["--max-running-requests", str(max_running_requests)]
     if mode != "static":
         args += ["--enable-elastic-memory", "--use-kvcached-v0"]
     if mode in ("local", "prism"):

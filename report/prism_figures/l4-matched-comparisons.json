@@ -6398,6 +6398,476 @@
       "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
     },
     {
+      "prism_case": "l4-fig05-slo-tpot-prism-022",
+      "baseline_case": "l4-fig05-slo-tpot-muxserve-port-035",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-022",
+        "baseline": "l4-fig05-slo-tpot-muxserve-port-035"
+      },
+      "reused_trial_pair": false,
+      "baseline": "muxserve-port",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "9c9027397e9008af55b8e0bc8aeed196e1f35839fade3bc8d31050f3831533fa",
+        "baseline": "e05d81599cd8087202585d965877979deabe957dcba947cf31dfe019340a3cad"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r393-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r522-m1-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9774436090225563,
+          "difference_percentage_points": -2.2556390977443663,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 279.2875255702149,
+        "prism": 279.5664340360999
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-tpot-prism-022",
+      "baseline_case": "l4-fig05-slo-tpot-qlm-port-048",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-022",
+        "baseline": "l4-fig05-slo-tpot-qlm-port-048"
+      },
+      "reused_trial_pair": false,
+      "baseline": "qlm-port",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "9c9027397e9008af55b8e0bc8aeed196e1f35839fade3bc8d31050f3831533fa",
+        "baseline": "4589a1320f1dfef3ec2e947c067f1f17b39fb7435911f9451b87297055e592e9"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r369-m1-c0-pressure0",
+          "r377-m1-c0-pressure0",
+          "r378-m1-c0-pressure0",
+          "r386-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r394-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r411-m1-c0-pressure0",
+          "r412-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r433-m5-c0-pressure0",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r439-m1-c0-pressure0",
+          "r440-m1-c0-pressure0",
+          "r442-m5-c0-pressure0",
+          "r457-m1-c0-pressure0",
+          "r458-m1-c0-pressure0",
+          "r495-m4-c0-pressure0",
+          "r501-m4-c0-pressure0",
+          "r503-m4-c0-pressure0",
+          "r505-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r523-m1-c0-pressure0",
+          "r529-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r560-m4-c0-pressure0",
+          "r564-m4-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r577-m4-c0-pressure0",
+          "r582-m4-c0-pressure0",
+          "r584-m2-c0-pressure0",
+          "r584-m2-c0-pressure1",
+          "r585-m4-c0-pressure0",
+          "r593-m4-c0-pressure0",
+          "r594-m4-c0-pressure0",
+          "r595-m4-c0-pressure0",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.07518796992481203,
+          "prism": 0.9774436090225563,
+          "difference_percentage_points": 90.22556390977444,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 0.9849624060150376,
+          "prism": 1.0,
+          "difference_percentage_points": 1.5037593984962405,
+          "outcome": "higher"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 275.71934430110014,
+        "prism": 279.5664340360999
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-tpot-prism-022",
+      "baseline_case": "l4-fig05-slo-tpot-serverless-port-061",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-022",
+        "baseline": "l4-fig05-slo-tpot-serverless-port-061"
+      },
+      "reused_trial_pair": false,
+      "baseline": "serverless-port",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "9c9027397e9008af55b8e0bc8aeed196e1f35839fade3bc8d31050f3831533fa",
+        "baseline": "c6d7127887dc65ecd4d3416320a87f7b8e168c99582ea13696eb10b9c5523409"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r368-m1-c0-pressure0",
+          "r369-m1-c0-pressure0",
+          "r374-m1-c0-pressure0",
+          "r377-m1-c0-pressure0",
+          "r386-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r410-m5-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r423-m1-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r454-m1-c0-pressure0",
+          "r456-m1-c0-pressure0",
+          "r476-m4-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r495-m4-c0-pressure0",
+          "r501-m4-c0-pressure0",
+          "r503-m4-c0-pressure0",
+          "r504-m4-c0-pressure0",
+          "r505-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r529-m1-c0-pressure0",
+          "r534-m5-c0-pressure0",
+          "r541-m5-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r552-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r564-m4-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r578-m4-c0-pressure0",
+          "r584-m2-c0-pressure0",
+          "r584-m2-c0-pressure1",
+          "r595-m4-c0-pressure0",
+          "r596-m4-c0-pressure0",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1",
+          "r599-m4-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.05263157894736842,
+          "prism": 0.9774436090225563,
+          "difference_percentage_points": 92.48120300751879,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 281.02077251827217,
+        "prism": 279.5664340360999
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-tpot-prism-022",
+      "baseline_case": "l4-fig05-slo-tpot-static-009",
+      "source_cases": {
+        "prism": "l4-fig05-slo-tpot-prism-022",
+        "baseline": "l4-fig05-slo-tpot-static-009"
+      },
+      "reused_trial_pair": false,
+      "baseline": "static",
+      "panel": "slo-tpot",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "9c9027397e9008af55b8e0bc8aeed196e1f35839fade3bc8d31050f3831533fa",
+        "baseline": "6dff72043a94ae836baf98b810953e19636c83194f857b867aed4b16fc6d3b84"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r384-m1-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r518-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r603-m2-c0-pressure0"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9774436090225563,
+          "difference_percentage_points": -2.2556390977443663,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 283.8882503304662,
+        "prism": 279.5664340360999
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-ttft-prism-017",
+      "baseline_case": "l4-fig05-slo-ttft-muxserve-port-030",
+      "source_cases": {
+        "prism": "l4-fig05-slo-ttft-prism-017",
+        "baseline": "l4-fig05-slo-ttft-muxserve-port-030"
+      },
+      "reused_trial_pair": false,
+      "baseline": "muxserve-port",
+      "panel": "slo-ttft",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "8991e63add6a3fe4ab6e97a64fd5ff507b91d45b2c5ea1371c426c574403a4c2",
+        "baseline": "a944a54d6a0d8f3e5878fade21b7d931b374cc9fe765c160342c8aea68cee797"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r378-m1-c0-pressure0",
+          "r384-m1-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r421-m5-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r522-m1-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r584-m2-c0-pressure0",
+          "r584-m2-c0-pressure1",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.11278195488721804,
+          "prism": 0.15037593984962405,
+          "difference_percentage_points": 3.7593984962406015,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 279.2581092666141,
+        "prism": 279.0676052458868
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-ttft-prism-017",
+      "baseline_case": "l4-fig05-slo-ttft-qlm-port-043",
+      "source_cases": {
+        "prism": "l4-fig05-slo-ttft-prism-017",
+        "baseline": "l4-fig05-slo-ttft-qlm-port-043"
+      },
+      "reused_trial_pair": false,
+      "baseline": "qlm-port",
+      "panel": "slo-ttft",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "8991e63add6a3fe4ab6e97a64fd5ff507b91d45b2c5ea1371c426c574403a4c2",
+        "baseline": "0913b0091c5a5d6ffb647c526bb47afaaa9b65358cd180baa00cbcdc20251d02"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r369-m1-c0-pressure0",
+          "r377-m1-c0-pressure0",
+          "r378-m1-c0-pressure0",
+          "r384-m1-c0-pressure0",
+          "r386-m1-c0-pressure0",
+          "r391-m1-c0-pressure0",
+          "r394-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r412-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r420-m1-c0-pressure0",
+          "r427-m1-c0-pressure0",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r439-m1-c0-pressure0",
+          "r442-m5-c0-pressure0",
+          "r454-m1-c0-pressure0",
+          "r456-m1-c0-pressure0",
+          "r495-m4-c0-pressure0",
+          "r501-m4-c0-pressure0",
+          "r505-m4-c0-pressure0",
+          "r513-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r529-m1-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r560-m4-c0-pressure0",
+          "r564-m4-c0-pressure0",
+          "r569-m4-c0-pressure0",
+          "r577-m4-c0-pressure0",
+          "r582-m4-c0-pressure0",
+          "r585-m4-c0-pressure0",
+          "r593-m4-c0-pressure0",
+          "r596-m4-c0-pressure0",
+          "r598-m2-c0-pressure0",
+          "r598-m2-c0-pressure1",
+          "r599-m4-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.0,
+          "prism": 0.15037593984962405,
+          "difference_percentage_points": 15.037593984962406,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 0.9699248120300752,
+          "prism": 1.0,
+          "difference_percentage_points": 3.007518796992481,
+          "outcome": "higher"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 282.1119574229213,
+        "prism": 279.0676052458868
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
       "prism_case": "l4-fig05-slo-ttft-prism-017",
       "baseline_case": "l4-fig05-slo-ttft-serverless-port-056",
       "source_cases": {
@@ -6487,6 +6957,134 @@
       "wall_tokens_per_s": {
         "baseline": 281.0999784237775,
         "prism": 279.0676052458868
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-ttft-prism-017",
+      "baseline_case": "l4-fig05-slo-ttft-static-004",
+      "source_cases": {
+        "prism": "l4-fig05-slo-ttft-prism-017",
+        "baseline": "l4-fig05-slo-ttft-static-004"
+      },
+      "reused_trial_pair": false,
+      "baseline": "static",
+      "panel": "slo-ttft",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "8991e63add6a3fe4ab6e97a64fd5ff507b91d45b2c5ea1371c426c574403a4c2",
+        "baseline": "01ca912440a9a7afaa6053379d53f95be1a8861e0c07090a51e8bcfce173ec0c"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r378-m1-c0-pressure0",
+          "r384-m1-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r518-m4-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r565-m2-c0-pressure0",
+          "r565-m2-c0-pressure1",
+          "r584-m2-c0-pressure0",
+          "r584-m2-c0-pressure1",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.5112781954887218,
+          "prism": 0.15037593984962405,
+          "difference_percentage_points": -36.09022556390977,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 283.9183996017137,
+        "prism": 279.0676052458868
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-slo-ttft-prism-019",
+      "baseline_case": "l4-fig05-slo-ttft-static-006",
+      "source_cases": {
+        "prism": "l4-fig05-slo-ttft-prism-019",
+        "baseline": "l4-fig05-slo-ttft-static-006"
+      },
+      "reused_trial_pair": false,
+      "baseline": "static",
+      "panel": "slo-ttft",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 2,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "request_sha256": {
+        "prism": "cd9110bc33d84e1a081db2eed96350f069c505b152085d0fd45ba97eef3b37a8",
+        "baseline": "07c6c292dd188ac02923f9fe725de0259d7bb4d0f7f6213d1a534b1614f4087f"
+      },
+      "complete_both": true,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 133,
+        "common_success_coverage": 1.0,
+        "mismatches": [
+          "r378-m1-c0-pressure0",
+          "r394-m1-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r436-m2-c0-pressure0",
+          "r436-m2-c0-pressure1",
+          "r442-m5-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r498-m5-c0-pressure0",
+          "r500-m1-c0-pressure0",
+          "r518-m4-c0-pressure0",
+          "r521-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r556-m1-c0-pressure0",
+          "r603-m2-c0-pressure1"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 1.0,
+          "prism": 0.9699248120300752,
+          "difference_percentage_points": -3.007518796992481,
+          "outcome": "lower"
+        },
+        "tpot_attainment": {
+          "baseline": 1.0,
+          "prism": 1.0,
+          "difference_percentage_points": 0.0,
+          "outcome": "equal"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 283.96342862875247,
+        "prism": 279.2687314427184
       },
       "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
     },
@@ -7125,29 +7723,30 @@
   ],
   "counts_by_baseline": {
     "muxserve-port": {
-      "ttft_attainment_lower": 4,
-      "tpot_attainment_equal": 3,
-      "matched_conditions": 5,
+      "ttft_attainment_lower": 5,
+      "tpot_attainment_equal": 5,
+      "matched_conditions": 7,
       "ttft_attainment_equal": 1,
       "tpot_attainment_lower": 1,
-      "tpot_attainment_higher": 1
+      "tpot_attainment_higher": 1,
+      "ttft_attainment_higher": 1
     },
     "qlm-port": {
-      "ttft_attainment_higher": 5,
-      "tpot_attainment_higher": 3,
-      "matched_conditions": 5,
+      "ttft_attainment_higher": 7,
+      "tpot_attainment_higher": 5,
+      "matched_conditions": 7,
       "tpot_attainment_equal": 2
     },
     "serverless-port": {
-      "ttft_attainment_higher": 6,
-      "tpot_attainment_equal": 4,
-      "matched_conditions": 6,
+      "ttft_attainment_higher": 7,
+      "tpot_attainment_equal": 5,
+      "matched_conditions": 7,
       "tpot_attainment_lower": 2
     },
     "static": {
-      "ttft_attainment_lower": 4,
-      "tpot_attainment_equal": 3,
-      "matched_conditions": 5,
+      "ttft_attainment_lower": 7,
+      "tpot_attainment_equal": 6,
+      "matched_conditions": 8,
       "ttft_attainment_equal": 1,
       "tpot_attainment_lower": 2
     }

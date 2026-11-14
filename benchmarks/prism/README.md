@@ -96,6 +96,13 @@ At the lower rate, both modes completed 882/882: global placement improved TPOT
 attainment from 94.33% to 96.03%, but reduced TTFT attainment from 83.45% to 80.73%.
 Both rates are retained; the observed advantage is not uniform across metrics.
 
+The primary engine batch limit of 128 and client limit of 512 are additional
+scaling constraints, not verified paper settings. The [concurrency audit](results/concurrency-limit-audit.json)
+found busy engines reaching the batch limit. A separately labelled follow-up
+uses the pinned backend's capacity-derived default and a client limit above
+the entire offered trace, with original SLOs first. It preserves the primary
+results; this does not establish matched H100 concurrency or KVPR.
+
 Equivalent conditions already repeated across the figure panels are summarized
 in the [repeat audit](../../report/prism_figures/l4-repeat-audit.json). The first
 matched 45-second idle/60-second history pair completed 3,121 and 3,127 of 3,498
@@ -205,6 +212,12 @@ for Figure 5 and 120–300 for Figures 7/15 to span the main demand shift. At ra
 1 these windows have four and five traffic-bearing slots, respectively, despite
 eight configured instances. All eight receive traffic in the full 600-second
 comparisons. Arrival gaps and token lengths are preserved within each window.
+The main eight-model rate/SLO comparisons use two GPUs because paper section
+7.2 explicitly uses eight models on two shared GPUs. The four-GPU host also
+supports the separate GPU-supply sweep; using all four devices for every case
+would change that main comparison's model-to-GPU ratio. This preserves the GPU
+count relationship, not the H100/L4 hardware behavior or the paper's 18-model
+GPU-supply workload.
 
 | Figures | Available adaptation / limitation |
 |---|---|
@@ -341,8 +354,8 @@ python3 -m benchmarks.prism.figures build --out report/prism_figures
 
 GPU execution is serialized on the existing host by
 `/run/prism-manual-experiment.lock`. The current unit is
-`prism-verified-grid-v11.service`, testing full accepted-set dispatch separately,
-then continuing the unchanged Figure 5 grid in
+`prism-verified-grid-v12.service`, testing native concurrency limits separately
+after completing the primary TTFT/TPOT-factor sweeps. The Figure 5 grid runs in
 matched five-method sets. The declared two- and four-GPU settings run first;
 other settings use a seeded order, with one-GPU capacity stress last. This
 ordering uses settings rather than observed performance. The four-GPU

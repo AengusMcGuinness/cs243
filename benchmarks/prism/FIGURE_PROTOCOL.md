@@ -307,6 +307,27 @@ then verifies new admission and an empty final controller queue. It is a
 correctness test, not an SLO comparison. Native first/last-token clocks, every
 decode timestamp, and intended-arrival TTFT identities are audited before plots.
 
+## Native concurrency-limit follow-up (12:03 UTC)
+
+After the full primary TTFT/TPOT-factor groups completed, telemetry showed the
+primary 128-request engine limit binding: at 32x load, model_1's median running
+batch was 128. The pinned `tp_worker.update_memory_info` instead derives the
+default from native token capacity and request-pool size when no override is
+provided. Physical memory was below device capacity, which does not itself
+identify a compute, bandwidth or scheduling bottleneck.
+
+`native_limit_sensitivity.py` preserves the primary results and separately runs
+PRISM at original SLOs first, then static and full-accepted-set PRISM at 16x load
+and factor-5 SLOs. It removes the backend override and raises the client limit
+to 8192, above every offered request in these replays. The intended-arrival
+120-second timeout, model mapping, source window and memory budget remain.
+Both limits change, so their individual causal effects are not isolated.
+This is an exploratory two-method comparison, not a replacement of the five
+primary methods or proof of matching the paper's concurrency/KVPR. It takes
+priority over the remaining rate and one-GPU points within the unchanged
+12:18 job cutoff and 12:20:13 host stop. The source-based change and primary
+telemetry are recorded in `results/concurrency-limit-audit.json`.
+
 ## Post-primary mechanism diagnostics (selected at 05:53 UTC)
 
 The first 16 requests/s Figure 8 cases queued for tens of seconds. A separate

@@ -1,0 +1,373 @@
+{
+  "selected_after_primary_outcomes": true,
+  "observed_utc": "2026-11-14T12:00:00Z",
+  "primary_backend_cap": 128,
+  "primary_client_cap": 512,
+  "native_source": "prism/python/sglang/srt/managers/tp_worker.py:update_memory_info",
+  "native_formula": "min(max_total_num_tokens // 2, req_to_token_pool.size) when max_running_requests is None",
+  "cases": [
+    {
+      "case": "l4-fig05-rate-prism-016",
+      "http_inflight": {
+        "peak": 512,
+        "time_mean": 447.7973865853344,
+        "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+      },
+      "gpus": {
+        "0": {
+          "memory_used_gib": {
+            "samples": 174,
+            "p50": 13.1865234375,
+            "p95": 15.1142578125,
+            "max": 15.4423828125
+          },
+          "utilization_percent": {
+            "samples": 174,
+            "p50": 91.0,
+            "p95": 100.0,
+            "max": 100.0
+          },
+          "device_memory_gib": {
+            "samples": 174,
+            "p50": 22.494140625,
+            "p95": 22.494140625,
+            "max": 22.494140625
+          }
+        },
+        "1": {
+          "memory_used_gib": {
+            "samples": 174,
+            "p50": 8.3076171875,
+            "p95": 11.438085937499999,
+            "max": 12.1103515625
+          },
+          "utilization_percent": {
+            "samples": 174,
+            "p50": 80.0,
+            "p95": 91.35,
+            "max": 99.0
+          },
+          "device_memory_gib": {
+            "samples": 174,
+            "p50": 22.494140625,
+            "p95": 22.494140625,
+            "max": 22.494140625
+          }
+        }
+      },
+      "per_model_engine_samples": {
+        "model_4": {
+          "running": {
+            "samples": 231,
+            "p50": 43.0,
+            "p95": 128.0,
+            "max": 128
+          },
+          "waiting": {
+            "samples": 231,
+            "p50": 0.0,
+            "p95": 9.0,
+            "max": 13
+          },
+          "live_kv_gib": {
+            "samples": 231,
+            "p50": 0.18967056274414062,
+            "p95": 1.584869384765625,
+            "max": 1.9409523010253906
+          }
+        },
+        "model_1": {
+          "running": {
+            "samples": 230,
+            "p50": 128.0,
+            "p95": 128.0,
+            "max": 128
+          },
+          "waiting": {
+            "samples": 230,
+            "p50": 6.0,
+            "p95": 8.0,
+            "max": 8
+          },
+          "live_kv_gib": {
+            "samples": 230,
+            "p50": 1.1970901489257812,
+            "p95": 1.9306556701660138,
+            "max": 2.386463165283203
+          }
+        },
+        "model_5": {
+          "running": {
+            "samples": 221,
+            "p50": 29.0,
+            "p95": 128.0,
+            "max": 128
+          },
+          "waiting": {
+            "samples": 221,
+            "p50": 0.0,
+            "p95": 3.0,
+            "max": 4
+          },
+          "live_kv_gib": {
+            "samples": 221,
+            "p50": 0.65667724609375,
+            "p95": 1.9839439392089844,
+            "max": 2.477813720703125
+          }
+        },
+        "model_2": {
+          "running": {
+            "samples": 163,
+            "p50": 0.0,
+            "p95": 62.0,
+            "max": 62
+          },
+          "waiting": {
+            "samples": 163,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "live_kv_gib": {
+            "samples": 163,
+            "p50": 0.0,
+            "p95": 0.1651794433593751,
+            "max": 0.2682037353515625
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 36,
+        "window_s": 60,
+        "p50": 0.13514848935530616,
+        "p95": 0.17571746623468712,
+        "max": 0.18706310244765043,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    },
+    {
+      "case": "l4-fig05-rate-static-003",
+      "http_inflight": {
+        "peak": 512,
+        "time_mean": 447.56061471536003,
+        "scope": "Dispatched HTTP requests including queue time, not GPU-running batch size"
+      },
+      "gpus": {
+        "0": {
+          "memory_used_gib": {
+            "samples": 204,
+            "p50": 20.7666015625,
+            "p95": 20.7685546875,
+            "max": 20.7685546875
+          },
+          "utilization_percent": {
+            "samples": 204,
+            "p50": 99.0,
+            "p95": 100.0,
+            "max": 100.0
+          },
+          "device_memory_gib": {
+            "samples": 204,
+            "p50": 22.494140625,
+            "p95": 22.494140625,
+            "max": 22.494140625
+          }
+        },
+        "1": {
+          "memory_used_gib": {
+            "samples": 204,
+            "p50": 20.0283203125,
+            "p95": 20.5419921875,
+            "max": 20.5419921875
+          },
+          "utilization_percent": {
+            "samples": 204,
+            "p50": 78.5,
+            "p95": 97.0,
+            "max": 100.0
+          },
+          "device_memory_gib": {
+            "samples": 204,
+            "p50": 22.494140625,
+            "p95": 22.494140625,
+            "max": 22.494140625
+          }
+        }
+      },
+      "per_model_engine_samples": {
+        "model_4": {
+          "running": {
+            "samples": 236,
+            "p50": 8.0,
+            "p95": 128.0,
+            "max": 128
+          },
+          "waiting": {
+            "samples": 236,
+            "p50": 0.0,
+            "p95": 9.0,
+            "max": 18
+          },
+          "live_kv_gib": {
+            "samples": 236,
+            "p50": 0.014833450317382812,
+            "p95": 1.2236394882202148,
+            "max": 1.5783004760742188
+          }
+        },
+        "model_1": {
+          "running": {
+            "samples": 228,
+            "p50": 128.0,
+            "p95": 128.0,
+            "max": 128
+          },
+          "waiting": {
+            "samples": 228,
+            "p50": 7.0,
+            "p95": 9.0,
+            "max": 10
+          },
+          "live_kv_gib": {
+            "samples": 228,
+            "p50": 1.2064094543457031,
+            "p95": 1.9531408309936522,
+            "max": 2.2265663146972656
+          }
+        },
+        "model_5": {
+          "running": {
+            "samples": 232,
+            "p50": 29.0,
+            "p95": 108.0,
+            "max": 109
+          },
+          "waiting": {
+            "samples": 232,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 4
+          },
+          "live_kv_gib": {
+            "samples": 232,
+            "p50": 0.4432411193847656,
+            "p95": 1.651637268066406,
+            "max": 1.9558258056640625
+          }
+        },
+        "model_2": {
+          "running": {
+            "samples": 239,
+            "p50": 0.0,
+            "p95": 46.19999999999993,
+            "max": 57
+          },
+          "waiting": {
+            "samples": 239,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 7
+          },
+          "live_kv_gib": {
+            "samples": 239,
+            "p50": 0.0,
+            "p95": 0.38147964477539004,
+            "max": 0.7690773010253906
+          }
+        },
+        "model_6": {
+          "running": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "waiting": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "live_kv_gib": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          }
+        },
+        "model_3": {
+          "running": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "waiting": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "live_kv_gib": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          }
+        },
+        "model_8": {
+          "running": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "waiting": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "live_kv_gib": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          }
+        },
+        "model_7": {
+          "running": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "waiting": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0
+          },
+          "live_kv_gib": {
+            "samples": 240,
+            "p50": 0.0,
+            "p95": 0.0,
+            "max": 0.0
+          }
+        }
+      },
+      "observed_kvpr": {
+        "sample_count": 32,
+        "window_s": 60,
+        "p50": 0.15840734654659908,
+        "p95": 0.2542497810261055,
+        "max": 0.256043527251227,
+        "reference_equivalence_established": false,
+        "basis": "Observed admitted-input/generated-output token rates and actual resident weight charges; logical KV budget excludes runtime overhead"
+      }
+    }
+  ],
+  "interpretation": "Both imposed concurrency caps can constrain the regime before physical memory fills. These samples do not identify the limiting hardware resource or establish reference KVPR equivalence."
+}

@@ -1,5 +1,5 @@
 {
-  "updated_utc": "2026-11-14T11:42:19Z",
+  "updated_utc": "2026-11-14T12:03:53Z",
   "branch": "prism-benchmarks",
   "claim_reproduced": false,
   "conclusion": "The completed scale-1 comparisons do not establish Prism advantage or matched observed KVPR. Baseline and figure experiments remain active.",
@@ -25,14 +25,15 @@
     ],
     "readback": "nightly-budget.json",
     "scope": "Conservative compute cutoff; not an account-wide hard billing cap",
-    "latest_readback": "budget-guards-1000-readback.json"
+    "latest_readback": "budget-guards-1144-readback.json"
   },
   "current_execution": {
-    "active_unit": "prism-verified-grid-v11.service",
-    "stage": "Figure 5 original TTFT-factor comparison; TPOT-factor sweep completed",
+    "active_unit": "prism-verified-grid-v12.service",
+    "stage": "Separate native batch/client limit follow-up after completed TTFT and TPOT sweeps",
     "next": [
-      "remaining Figure 5 grid",
-      "optional diagnostics only if time remains before noon UTC"
+      "Original-SLO native-limit check",
+      "Matched static/PRISM rate16 native-limit pair",
+      "Remaining primary Figure 5 only if time permits"
     ],
     "gpu_lock": "/run/prism-manual-experiment.lock",
     "optional_latest_case_start_utc": "2026-11-14T12:00:00Z",
@@ -46,7 +47,8 @@
       "prism-verified-grid-v7.service",
       "prism-verified-grid-v8.service",
       "prism-verified-grid-v9.service",
-      "prism-verified-grid-v10.service"
+      "prism-verified-grid-v10.service",
+      "prism-verified-grid-v11.service"
     ],
     "acquisition_service": "inactive and disabled"
   },
@@ -120,11 +122,11 @@
       "report": "cancellation-gpu-validation.json"
     },
     "figure_sweeps_live": {
-      "cases": 78,
+      "cases": 85,
       "planned_unique_trials": 97,
       "planned_plot_settings": 107,
       "shared_figure5_settings": 10,
-      "observed_utc": "2026-11-14T11:42:19Z"
+      "observed_utc": "2026-11-14T12:02:55Z"
     },
     "native_allocator_rate8": {
       "requests_per_mode": 480,
@@ -134,9 +136,9 @@
       "audit": "native-allocator-rate8-comparison.json"
     },
     "figure_sweeps_downloaded": {
-      "cases": 76,
+      "cases": 82,
       "invalid": 0,
-      "checkpoint_utc": "2026-11-14T11:38:02Z"
+      "checkpoint_utc": "2026-11-14T11:53:21Z"
     },
     "qlm_full_repaired": {
       "requests": 678,
@@ -175,7 +177,7 @@
     }
   },
   "cpu_tests": {
-    "passed": 87,
+    "passed": 88,
     "skipped": 0,
     "warnings": 2,
     "junit": "benchmarks/prism/results/baseline-integration-tests.xml"

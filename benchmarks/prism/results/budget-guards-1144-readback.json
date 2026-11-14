@@ -1,0 +1,37 @@
+{
+  "verified_utc": "2026-11-14T11:44:33Z",
+  "schedule": {
+    "State": "ENABLED",
+    "ScheduleExpression": "at(2026-11-14T12:20:13)",
+    "ScheduleExpressionTimezone": "UTC",
+    "FlexibleTimeWindow": {
+      "Mode": "OFF"
+    },
+    "Target": {
+      "Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances",
+      "Input": "{\"InstanceIds\":[\"i-02f10a79e2c03b002\"]}",
+      "RetryPolicy": {
+        "MaximumEventAgeInSeconds": 3600,
+        "MaximumRetryAttempts": 185
+      },
+      "RoleArn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-budget-stop-20261114"
+    },
+    "ActionAfterCompletion": "DELETE"
+  },
+  "instance": {
+    "InstanceId": "i-02f10a79e2c03b002",
+    "InstanceType": "g6.12xlarge",
+    "LaunchTime": "2026-11-14T01:20:13+00:00",
+    "State": {
+      "Code": 16,
+      "Name": "running"
+    }
+  },
+  "host": {
+    "CommandId": "8e5df58f-6f96-4879-86b2-bd9a8c751ec5",
+    "Status": "Success",
+    "StandardOutputContent": "2026-11-14T11:44:33+00:00\nTimersCalendar={ OnCalendar=2026-11-14 12:20:13 UTC ; next_elapse=Sat 2026-11-14 12:20:13 UTC }\nNextElapseUSecRealtime=Sat 2026-11-14 12:20:13 UTC\nActiveState=active\n# /etc/systemd/system/prism-budget-stop.service\n[Unit]\nDescription=Stop PRISM host at the user-authorized nightly budget boundary\n[Service]\nType=oneshot\nExecStart=/usr/sbin/shutdown -h now\nResult=success\nExecMainStatus=0\nActiveState=activating\n0, NVIDIA L4, 11497 MiB, 67 %\n1, NVIDIA L4, 9365 MiB, 68 %\n2, NVIDIA L4, 38 MiB, 0 %\n3, NVIDIA L4, 38 MiB, 0 %\n",
+    "StandardErrorContent": ""
+  },
+  "changed": false
+}

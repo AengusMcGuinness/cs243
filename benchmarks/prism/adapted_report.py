@@ -275,8 +275,15 @@ def render(cases,out):
                     y=c['summary'][metric+'_attainment'];groups[LABELS[c['case']['mode']]].append((x,y))
                     points.append({'figure':5,'panel':panel,'metric':metric,'case':c.get('plot_case_id',c['path'].name),
                                    'source_case':c['path'].name,'independent_trial':not bool(c.get('measurement_reuse')),'x':x,'y':y})
+                grid={'rate':(4,8,16,32),'slo':(1,5,10),'gpu':(1,2,4)}[panel]
+                # Keep unfinished settings visible, without drawing a line
+                # through an unmeasured intermediate grid point.
+                for values in groups.values():
+                    measured_x={x for x,y in values}
+                    values.extend((x,float('nan')) for x in grid if x not in measured_x)
                 draw(axes[i,j],groups,{'rate':'Offered rate multiplier','slo':'Reference SLO factor','gpu':'L4 GPUs'}[panel],metric.upper()+' attainment',True)
-        save(fig,5,'Figure 5 adaptation — source 150–270 s; eight instances; identical settings share one trial')
+                axes[i,j].set_xticks(grid)
+        save(fig,5,'Figure 5 adaptation — source 150–270 s; eight instances; shared identical settings\nGaps mark unmeasured planned settings')
     for number in (8,14,15):
         if not get(number):continue
         panels=('attainment','queues') if number==8 else ('ttft','tpot') if number==14 else ('idle','window')

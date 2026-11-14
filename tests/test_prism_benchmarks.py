@@ -24,6 +24,13 @@ def measured(rid="r", **extra):
 SLOS = {"model_1": {"ttft_s": .2, "tpot_s": .03}}
 
 
+def test_native_batch_limit_followup_does_not_change_primary_default():
+    bounded=command('models.json',2,'prism')
+    assert bounded[bounded.index('--max-running-requests')+1]=='128'
+    assert '--max-running-requests' not in command('models.json',2,'prism',max_running_requests=None)
+    with pytest.raises(ValueError):command('models.json',2,'prism',max_running_requests=0)
+
+
 def test_failures_and_single_token_requests_do_not_inflate_attainment():
     rows = [measured("ok"), {"id": "failed", "model": "model_1", "ok": False},
             measured("one", tpot_s=None, output_tokens=1)]

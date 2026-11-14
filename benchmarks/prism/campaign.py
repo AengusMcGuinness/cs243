@@ -42,6 +42,8 @@ class Case:
     migration_threshold: float = 0.0
     workers_per_gpu: int = 4
     local_dispatch_policy: str = "one_per_model"
+    max_running_requests: int | None = 128
+    max_inflight: int = 512
 
 
 def matrix(profile):
@@ -143,9 +145,10 @@ def run_case(case, rows, metadata, slos, output, duration, prefill_profile=None)
                 raise ValueError("Paper scheduling requires measured --prefill-profile; SLOs remain fixed")
             runtime_env["PRISM_POLICY_SPEC"] = str(spec_path.resolve())
     with server(command(config_path.resolve(), case.gpus, case.mode,
-                        global_scheduler=case.global_scheduler, workers_per_gpu=case.workers_per_gpu), output, env=runtime_env):
+                        global_scheduler=case.global_scheduler, workers_per_gpu=case.workers_per_gpu,
+                        max_running_requests=case.max_running_requests), output, env=runtime_env):
         summary = asyncio.run(replay(tokens, "http://127.0.0.1:30000", slos, output / "requests.jsonl",
-                                     1, duration=duration))
+                                     1, duration=duration, max_inflight=case.max_inflight))
     events = output / "events.jsonl"
     if events.exists() and any(json.loads(line).get("kind") == "paper_policy_error"
                                for line in events.read_text().splitlines()):
