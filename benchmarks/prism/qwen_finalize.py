@@ -1,5 +1,6 @@
 """Preserve campaign metadata; stop the existing host only after full completion."""
 import argparse
+import datetime
 import hashlib
 import json
 import subprocess
@@ -26,7 +27,12 @@ def completion(root):
                 and activation == {'measurements': 45, 'repeats': 5, 'models': 3}
                 and 'activation' in durable and cancellation
                 and len(parity) == 3 and all(p['passed'] and p['common_success_coverage'] == 1 for p in parity))
+    exit_path = root / 'campaign-exit-status'
+    exit_status = int(exit_path.read_text().strip()) if exit_path.exists() else None
     return {'complete': bool(complete), 'expected_trials': len(expected), 'completed_trials': len(finished),
+            'generated_utc': datetime.datetime.now(datetime.timezone.utc).isoformat(),
+            'runner_exit_status': exit_status,
+            'state': 'complete' if complete else 'failed' if exit_status else 'incomplete',
             'missing_trials': sorted(expected - finished), 'missing_checkpoints': sorted(expected - durable),
             'activation': activation, 'stop_authorized_by_completion': bool(complete),
             'budget_deadline_unchanged': '2026-11-15T01:53:51Z'}

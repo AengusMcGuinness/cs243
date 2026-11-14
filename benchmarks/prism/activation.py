@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import math
 import time
 import urllib.request
 from pathlib import Path
@@ -9,6 +10,32 @@ from pathlib import Path
 from benchmarks.prism.configure import command
 from benchmarks.prism.runtime import prepare_runtime, server
 from benchmarks.prism.workload import ARTIFACTS, ROOT
+
+
+def memory_environment(output, models):
+    """Use the validated three-page geometry for SmolLM's 384-byte KV cell.
+
+    Keep actual weights (no residency ballast) for activation timing. The
+    accounting/allocator adapter is part of the reported timing scope.
+    """
+    from benchmarks.prism.scaling_proposal import proposal
+    catalog = {v['path']: v for v in ARTIFACTS['models'].values()}
+    for slot in proposal()['slots']:
+        catalog['/models/' + slot['proposed_repo'].split('/')[-1]] = {
+            'weight_gib': slot['actual_proposed_bf16_weights_gib'],
+            'kv_bytes_per_token': slot['scaled_kv_bytes_per_token']}
+    slots = {}
+    for i, (_, _, model_path) in enumerate(models):
+        model = catalog[model_path]
+        slots[f'model_{i+1}'] = {'weight_charge_bytes': math.ceil(model['weight_gib'] * 2**30),
+                               'ballast_bytes': 0,
+                               'scaled_kv_bytes_per_token': model['kv_bytes_per_token']}
+    path = Path(output) / 'controlled-spec.json'
+    path.write_text(json.dumps({'schema': 1, 'mode': 'elastic', 'capacity_bytes': 19 * 2**30,
+                               'logical_slab_pages': 3, 'slots': slots}, indent=2) + '\n')
+    return {'PRISM_CONTROLLED_SPEC': str(path.resolve()),
+            'PRISM_MEMORY_LEDGER': str((Path(output) / 'memory-ledger').resolve()),
+            'PRISM_BENCH_EVENT_FILE': str((Path(output) / 'events.jsonl').resolve())}
 
 
 def lifecycle(endpoint, operation, model, gpu=0):
@@ -44,12 +71,14 @@ def run(output, repeats=5, models=None, gpus=4):
             config_path.write_text(json.dumps([{'model_name':'model_1',
                 'model_path':model_path,'tp_size':1,
                 'init_placements':[{'gpu_ids':[0],'on':True,'max_memory_pool_size':8}]}],indent=2)+'\n')
-            with server(command(config_path.resolve(),gpus,'elastic'),root):
+            env = memory_environment(root, [(key, size, model_path)])
+            with server(command(config_path.resolve(),gpus,'elastic'),root,env=env):
                 elapsed=json.loads((root/'startup.json').read_text())['startup_s']
             row={'figure':10,'panel':'activation','series':'Fresh engine + warmup (broader scope)',
                  'x':size,'y':elapsed,'repeat':repeat,'origin':'measured',
                  'source_file':str((root/'startup.json').resolve()),'gpu_host_count':gpus,
                  'model_path':model_path,
+                 'allocator_scope':'Validated three-page alignment and accounting adapter; actual weights; no ballast',
                  'measurement_scope':'Fresh server/engine through completed warmup; local checkpoints may be OS-cached',
                  'excluded':'Not load-only timing and not a measured cold-storage service'}
             records.append(row)
@@ -65,7 +94,8 @@ def run(output, repeats=5, models=None, gpus=4):
         args = command(config_path.resolve(), gpus, "prism", global_scheduler=False)
         if not parallel:
             args.remove("--enable-model-service")
-        with server(args, root, env={"PRISM_CONFIRM_TRANSITIONS": "1"}):
+        env = memory_environment(root, models)
+        with server(args, root, env={**env,"PRISM_CONFIRM_TRANSITIONS": "1"}):
             current = "model_1"
             for repeat in range(repeats):
                 for i in [*range(1, len(models)), 0]:
@@ -79,6 +109,7 @@ def run(output, repeats=5, models=None, gpus=4):
                            "source_file": str((root / "activation.jsonl").resolve()),
                            "measurement_scope": "native HTTP activation including RPC; weights already on pageable CPU",
                            "gpu_host_count": gpus, "native_result": result, "model_path":model_path,
+                           "allocator_scope":"Validated three-page alignment and accounting adapter; actual weights; no ballast",
                            "excluded": "Cold engine initialization and GPU inference warmup after activation"}
                     records.append(row)
                     with (root / "activation.jsonl").open("a") as sink:

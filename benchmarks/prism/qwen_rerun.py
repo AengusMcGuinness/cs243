@@ -82,6 +82,8 @@ def protocol():
             'attempt': 'reserve86', 'logical_weights_plus_kv_gib_per_gpu': 16,
             'local_dispatch_policy': 'accepted_set', 'original_slos_first': True,
             'activation': {'visible_gpus': 4, 'repeats': 5, 'architectures': 3,
+                           'logical_slab_pages': 3, 'capacity_gib': 19, 'ballast_bytes': 0,
+                           'timing_includes': 'Validated allocator/alignment and accounting adapter',
                            'topology': 'Four L4s connected over PCIe; no H100 NVLink equivalence'},
             'slo_recalibration': False, 'timeout_s': 120,
             'all_failures_retained': True, 'cases': cases, 'shared_conditions': aliases,

@@ -61,6 +61,13 @@ serial static/elastic parity, measured prefill/activation/batched profiles, and
 a forced timeout/recovery check precede comparisons. Cases finish in matched
 groups, with ordering based on declared inputs, not observed gains.
 
+The first activation attempt failed before producing a measurement because the
+native 2 MiB allocator cannot align SmolLM's 384-byte KV cell. Activation tests
+now use the same validated three-page grouping as the inference comparisons,
+with a 19 GiB logical capacity and actual model weights without ballast. Their
+timings include this allocator/accounting adapter. This repair changes only
+activation measurements; the completed original-SLO inference trials are retained.
+
 Every completed or invalid trial retains its request IDs, output tokens, native
 token clocks, source hashes, SLO table, memory samples and policy events. Each
 trial is compressed and uploaded to S3 with a verified size/hash metadata record.

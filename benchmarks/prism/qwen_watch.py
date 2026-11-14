@@ -150,7 +150,8 @@ def main():
         final_path = root / 'finalization.json'
         complete = final_path.exists() and json.loads(final_path.read_text())['complete']
         expired = time.time() >= deadline
-        if (count > previous_count and (previous_count <= 0 or count - previous_count >= 3 or time.time() - last_publish >= 600)) or complete or expired:
+        terminal_update = any(r['key'].startswith(PREFIX + 'final/') for r in added)
+        if (count > previous_count and (previous_count <= 0 or count - previous_count >= 3 or time.time() - last_publish >= 600)) or terminal_update or complete or expired:
             progress = publish(a.repo, root, a.python, a.commit)
             print(json.dumps({k:progress[k] for k in ('completed_inference_trials', 'planned_inference_trials', 'updated_utc')}), flush=True)
             previous_count, last_publish = count, time.time()
