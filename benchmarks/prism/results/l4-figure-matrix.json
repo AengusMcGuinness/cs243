@@ -37,27 +37,57 @@
   },
   {
     "figure": 5,
-    "panel": "slo",
-    "mode": "static",
-    "slo_scale": 1,
-    "duration": 120,
-    "name": "l4-fig05-slo-static-004"
-  },
-  {
-    "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "static",
     "slo_scale": 5,
+    "ttft_scale": 1,
     "duration": 120,
-    "name": "l4-fig05-slo-static-005"
+    "name": "l4-fig05-slo-ttft-static-004"
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "static",
-    "slo_scale": 10,
+    "slo_scale": 5,
+    "ttft_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-slo-static-006"
+    "name": "l4-fig05-slo-ttft-static-005"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "static",
+    "slo_scale": 5,
+    "ttft_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-ttft-static-006"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "static",
+    "slo_scale": 5,
+    "tpot_scale": 1,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-static-007"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "static",
+    "slo_scale": 5,
+    "tpot_scale": 5,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-static-008"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "static",
+    "slo_scale": 5,
+    "tpot_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-static-009"
   },
   {
     "figure": 5,
@@ -66,7 +96,7 @@
     "gpus": 1,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-static-007"
+    "name": "l4-fig05-gpu-static-010"
   },
   {
     "figure": 5,
@@ -75,7 +105,7 @@
     "gpus": 2,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-static-008"
+    "name": "l4-fig05-gpu-static-011"
   },
   {
     "figure": 5,
@@ -84,43 +114,13 @@
     "gpus": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-static-009"
+    "name": "l4-fig05-gpu-static-012"
   },
   {
     "figure": 5,
     "panel": "rate",
     "mode": "prism",
     "replication": 4,
-    "slo_scale": 5,
-    "duration": 120,
-    "migration_threshold": 0.01,
-    "name": "l4-fig05-rate-prism-010"
-  },
-  {
-    "figure": 5,
-    "panel": "rate",
-    "mode": "prism",
-    "replication": 8,
-    "slo_scale": 5,
-    "duration": 120,
-    "migration_threshold": 0.01,
-    "name": "l4-fig05-rate-prism-011"
-  },
-  {
-    "figure": 5,
-    "panel": "rate",
-    "mode": "prism",
-    "replication": 16,
-    "slo_scale": 5,
-    "duration": 120,
-    "migration_threshold": 0.01,
-    "name": "l4-fig05-rate-prism-012"
-  },
-  {
-    "figure": 5,
-    "panel": "rate",
-    "mode": "prism",
-    "replication": 32,
     "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
@@ -128,30 +128,93 @@
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "rate",
     "mode": "prism",
-    "slo_scale": 1,
-    "duration": 120,
-    "migration_threshold": 0.01,
-    "name": "l4-fig05-slo-prism-014"
-  },
-  {
-    "figure": 5,
-    "panel": "slo",
-    "mode": "prism",
+    "replication": 8,
     "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
-    "name": "l4-fig05-slo-prism-015"
+    "name": "l4-fig05-rate-prism-014"
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "rate",
     "mode": "prism",
-    "slo_scale": 10,
+    "replication": 16,
+    "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
-    "name": "l4-fig05-slo-prism-016"
+    "name": "l4-fig05-rate-prism-015"
+  },
+  {
+    "figure": 5,
+    "panel": "rate",
+    "mode": "prism",
+    "replication": 32,
+    "slo_scale": 5,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-rate-prism-016"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "prism",
+    "slo_scale": 5,
+    "ttft_scale": 1,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-ttft-prism-017"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "prism",
+    "slo_scale": 5,
+    "ttft_scale": 5,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-ttft-prism-018"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "prism",
+    "slo_scale": 5,
+    "ttft_scale": 10,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-ttft-prism-019"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "prism",
+    "slo_scale": 5,
+    "tpot_scale": 1,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-tpot-prism-020"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "prism",
+    "slo_scale": 5,
+    "tpot_scale": 5,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-tpot-prism-021"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "prism",
+    "slo_scale": 5,
+    "tpot_scale": 10,
+    "duration": 120,
+    "migration_threshold": 0.01,
+    "name": "l4-fig05-slo-tpot-prism-022"
   },
   {
     "figure": 5,
@@ -161,7 +224,7 @@
     "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
-    "name": "l4-fig05-gpu-prism-017"
+    "name": "l4-fig05-gpu-prism-023"
   },
   {
     "figure": 5,
@@ -171,7 +234,7 @@
     "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
-    "name": "l4-fig05-gpu-prism-018"
+    "name": "l4-fig05-gpu-prism-024"
   },
   {
     "figure": 5,
@@ -181,7 +244,7 @@
     "slo_scale": 5,
     "duration": 120,
     "migration_threshold": 0.01,
-    "name": "l4-fig05-gpu-prism-019"
+    "name": "l4-fig05-gpu-prism-025"
   },
   {
     "figure": 5,
@@ -190,7 +253,7 @@
     "replication": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-muxserve-port-020"
+    "name": "l4-fig05-rate-muxserve-port-026"
   },
   {
     "figure": 5,
@@ -199,7 +262,7 @@
     "replication": 8,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-muxserve-port-021"
+    "name": "l4-fig05-rate-muxserve-port-027"
   },
   {
     "figure": 5,
@@ -208,7 +271,7 @@
     "replication": 16,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-muxserve-port-022"
+    "name": "l4-fig05-rate-muxserve-port-028"
   },
   {
     "figure": 5,
@@ -217,31 +280,61 @@
     "replication": 32,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-muxserve-port-023"
+    "name": "l4-fig05-rate-muxserve-port-029"
   },
   {
     "figure": 5,
-    "panel": "slo",
-    "mode": "muxserve-port",
-    "slo_scale": 1,
-    "duration": 120,
-    "name": "l4-fig05-slo-muxserve-port-024"
-  },
-  {
-    "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "muxserve-port",
     "slo_scale": 5,
+    "ttft_scale": 1,
     "duration": 120,
-    "name": "l4-fig05-slo-muxserve-port-025"
+    "name": "l4-fig05-slo-ttft-muxserve-port-030"
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "muxserve-port",
-    "slo_scale": 10,
+    "slo_scale": 5,
+    "ttft_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-slo-muxserve-port-026"
+    "name": "l4-fig05-slo-ttft-muxserve-port-031"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "muxserve-port",
+    "slo_scale": 5,
+    "ttft_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-ttft-muxserve-port-032"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "muxserve-port",
+    "slo_scale": 5,
+    "tpot_scale": 1,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-muxserve-port-033"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "muxserve-port",
+    "slo_scale": 5,
+    "tpot_scale": 5,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-muxserve-port-034"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "muxserve-port",
+    "slo_scale": 5,
+    "tpot_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-muxserve-port-035"
   },
   {
     "figure": 5,
@@ -250,7 +343,7 @@
     "gpus": 1,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-muxserve-port-027"
+    "name": "l4-fig05-gpu-muxserve-port-036"
   },
   {
     "figure": 5,
@@ -259,7 +352,7 @@
     "gpus": 2,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-muxserve-port-028"
+    "name": "l4-fig05-gpu-muxserve-port-037"
   },
   {
     "figure": 5,
@@ -268,7 +361,7 @@
     "gpus": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-muxserve-port-029"
+    "name": "l4-fig05-gpu-muxserve-port-038"
   },
   {
     "figure": 5,
@@ -277,7 +370,7 @@
     "replication": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-qlm-port-030"
+    "name": "l4-fig05-rate-qlm-port-039"
   },
   {
     "figure": 5,
@@ -286,7 +379,7 @@
     "replication": 8,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-qlm-port-031"
+    "name": "l4-fig05-rate-qlm-port-040"
   },
   {
     "figure": 5,
@@ -295,7 +388,7 @@
     "replication": 16,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-qlm-port-032"
+    "name": "l4-fig05-rate-qlm-port-041"
   },
   {
     "figure": 5,
@@ -304,31 +397,61 @@
     "replication": 32,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-qlm-port-033"
+    "name": "l4-fig05-rate-qlm-port-042"
   },
   {
     "figure": 5,
-    "panel": "slo",
-    "mode": "qlm-port",
-    "slo_scale": 1,
-    "duration": 120,
-    "name": "l4-fig05-slo-qlm-port-034"
-  },
-  {
-    "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "qlm-port",
     "slo_scale": 5,
+    "ttft_scale": 1,
     "duration": 120,
-    "name": "l4-fig05-slo-qlm-port-035"
+    "name": "l4-fig05-slo-ttft-qlm-port-043"
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "qlm-port",
-    "slo_scale": 10,
+    "slo_scale": 5,
+    "ttft_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-slo-qlm-port-036"
+    "name": "l4-fig05-slo-ttft-qlm-port-044"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "qlm-port",
+    "slo_scale": 5,
+    "ttft_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-ttft-qlm-port-045"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "qlm-port",
+    "slo_scale": 5,
+    "tpot_scale": 1,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-qlm-port-046"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "qlm-port",
+    "slo_scale": 5,
+    "tpot_scale": 5,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-qlm-port-047"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "qlm-port",
+    "slo_scale": 5,
+    "tpot_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-qlm-port-048"
   },
   {
     "figure": 5,
@@ -337,7 +460,7 @@
     "gpus": 1,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-qlm-port-037"
+    "name": "l4-fig05-gpu-qlm-port-049"
   },
   {
     "figure": 5,
@@ -346,7 +469,7 @@
     "gpus": 2,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-qlm-port-038"
+    "name": "l4-fig05-gpu-qlm-port-050"
   },
   {
     "figure": 5,
@@ -355,7 +478,7 @@
     "gpus": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-qlm-port-039"
+    "name": "l4-fig05-gpu-qlm-port-051"
   },
   {
     "figure": 5,
@@ -364,7 +487,7 @@
     "replication": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-serverless-port-040"
+    "name": "l4-fig05-rate-serverless-port-052"
   },
   {
     "figure": 5,
@@ -373,7 +496,7 @@
     "replication": 8,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-serverless-port-041"
+    "name": "l4-fig05-rate-serverless-port-053"
   },
   {
     "figure": 5,
@@ -382,7 +505,7 @@
     "replication": 16,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-serverless-port-042"
+    "name": "l4-fig05-rate-serverless-port-054"
   },
   {
     "figure": 5,
@@ -391,31 +514,61 @@
     "replication": 32,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-rate-serverless-port-043"
+    "name": "l4-fig05-rate-serverless-port-055"
   },
   {
     "figure": 5,
-    "panel": "slo",
-    "mode": "serverless-port",
-    "slo_scale": 1,
-    "duration": 120,
-    "name": "l4-fig05-slo-serverless-port-044"
-  },
-  {
-    "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "serverless-port",
     "slo_scale": 5,
+    "ttft_scale": 1,
     "duration": 120,
-    "name": "l4-fig05-slo-serverless-port-045"
+    "name": "l4-fig05-slo-ttft-serverless-port-056"
   },
   {
     "figure": 5,
-    "panel": "slo",
+    "panel": "slo-ttft",
     "mode": "serverless-port",
-    "slo_scale": 10,
+    "slo_scale": 5,
+    "ttft_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-slo-serverless-port-046"
+    "name": "l4-fig05-slo-ttft-serverless-port-057"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-ttft",
+    "mode": "serverless-port",
+    "slo_scale": 5,
+    "ttft_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-ttft-serverless-port-058"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "serverless-port",
+    "slo_scale": 5,
+    "tpot_scale": 1,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-serverless-port-059"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "serverless-port",
+    "slo_scale": 5,
+    "tpot_scale": 5,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-serverless-port-060"
+  },
+  {
+    "figure": 5,
+    "panel": "slo-tpot",
+    "mode": "serverless-port",
+    "slo_scale": 5,
+    "tpot_scale": 10,
+    "duration": 120,
+    "name": "l4-fig05-slo-tpot-serverless-port-061"
   },
   {
     "figure": 5,
@@ -424,7 +577,7 @@
     "gpus": 1,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-serverless-port-047"
+    "name": "l4-fig05-gpu-serverless-port-062"
   },
   {
     "figure": 5,
@@ -433,7 +586,7 @@
     "gpus": 2,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-serverless-port-048"
+    "name": "l4-fig05-gpu-serverless-port-063"
   },
   {
     "figure": 5,
@@ -442,7 +595,7 @@
     "gpus": 4,
     "slo_scale": 5,
     "duration": 120,
-    "name": "l4-fig05-gpu-serverless-port-049"
+    "name": "l4-fig05-gpu-serverless-port-064"
   },
   {
     "figure": 7,
@@ -455,7 +608,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig07-global-off-prism-050"
+    "name": "l4-fig07-global-off-prism-065"
   },
   {
     "figure": 7,
@@ -468,7 +621,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig07-global-off-prism-051"
+    "name": "l4-fig07-global-off-prism-066"
   },
   {
     "figure": 7,
@@ -481,7 +634,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig07-global-on-prism-052"
+    "name": "l4-fig07-global-on-prism-067"
   },
   {
     "figure": 7,
@@ -494,7 +647,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig07-global-on-prism-053"
+    "name": "l4-fig07-global-on-prism-068"
   },
   {
     "figure": 15,
@@ -503,7 +656,7 @@
     "migration_threshold": 0,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-migration-prism-054"
+    "name": "l4-fig15-migration-prism-069"
   },
   {
     "figure": 15,
@@ -512,7 +665,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-migration-prism-055"
+    "name": "l4-fig15-migration-prism-070"
   },
   {
     "figure": 15,
@@ -521,7 +674,7 @@
     "migration_threshold": 0.05,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-migration-prism-056"
+    "name": "l4-fig15-migration-prism-071"
   },
   {
     "figure": 15,
@@ -530,7 +683,7 @@
     "migration_threshold": 0.1,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-migration-prism-057"
+    "name": "l4-fig15-migration-prism-072"
   },
   {
     "figure": 15,
@@ -541,7 +694,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-idle-prism-058"
+    "name": "l4-fig15-idle-prism-073"
   },
   {
     "figure": 15,
@@ -552,7 +705,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-idle-prism-059"
+    "name": "l4-fig15-idle-prism-074"
   },
   {
     "figure": 15,
@@ -563,7 +716,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-idle-prism-060"
+    "name": "l4-fig15-idle-prism-075"
   },
   {
     "figure": 15,
@@ -574,7 +727,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-window-prism-061"
+    "name": "l4-fig15-window-prism-076"
   },
   {
     "figure": 15,
@@ -585,7 +738,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-window-prism-062"
+    "name": "l4-fig15-window-prism-077"
   },
   {
     "figure": 15,
@@ -596,7 +749,7 @@
     "migration_threshold": 0.01,
     "slo_scale": 5,
     "duration": 180,
-    "name": "l4-fig15-window-prism-063"
+    "name": "l4-fig15-window-prism-078"
   },
   {
     "figure": 6,
@@ -604,7 +757,7 @@
     "mode": "static",
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig06-memory-static-064"
+    "name": "l4-fig06-memory-static-079"
   },
   {
     "figure": 14,
@@ -613,7 +766,7 @@
     "request_rate": 4,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-065"
+    "name": "l4-fig14-constant-static-080"
   },
   {
     "figure": 14,
@@ -622,7 +775,7 @@
     "request_rate": 8,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-066"
+    "name": "l4-fig14-constant-static-081"
   },
   {
     "figure": 14,
@@ -631,7 +784,7 @@
     "request_rate": 12,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-067"
+    "name": "l4-fig14-constant-static-082"
   },
   {
     "figure": 14,
@@ -640,7 +793,7 @@
     "request_rate": 16,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-068"
+    "name": "l4-fig14-constant-static-083"
   },
   {
     "figure": 14,
@@ -649,7 +802,7 @@
     "request_rate": 20,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-069"
+    "name": "l4-fig14-constant-static-084"
   },
   {
     "figure": 14,
@@ -658,7 +811,7 @@
     "request_rate": 24,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-070"
+    "name": "l4-fig14-constant-static-085"
   },
   {
     "figure": 14,
@@ -667,7 +820,7 @@
     "request_rate": 28,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-071"
+    "name": "l4-fig14-constant-static-086"
   },
   {
     "figure": 14,
@@ -676,7 +829,7 @@
     "request_rate": 32,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-static-072"
+    "name": "l4-fig14-constant-static-087"
   },
   {
     "figure": 6,
@@ -684,7 +837,7 @@
     "mode": "elastic",
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig06-memory-elastic-073"
+    "name": "l4-fig06-memory-elastic-088"
   },
   {
     "figure": 14,
@@ -693,7 +846,7 @@
     "request_rate": 4,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-074"
+    "name": "l4-fig14-constant-elastic-089"
   },
   {
     "figure": 14,
@@ -702,7 +855,7 @@
     "request_rate": 8,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-075"
+    "name": "l4-fig14-constant-elastic-090"
   },
   {
     "figure": 14,
@@ -711,7 +864,7 @@
     "request_rate": 12,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-076"
+    "name": "l4-fig14-constant-elastic-091"
   },
   {
     "figure": 14,
@@ -720,7 +873,7 @@
     "request_rate": 16,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-077"
+    "name": "l4-fig14-constant-elastic-092"
   },
   {
     "figure": 14,
@@ -729,7 +882,7 @@
     "request_rate": 20,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-078"
+    "name": "l4-fig14-constant-elastic-093"
   },
   {
     "figure": 14,
@@ -738,7 +891,7 @@
     "request_rate": 24,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-079"
+    "name": "l4-fig14-constant-elastic-094"
   },
   {
     "figure": 14,
@@ -747,7 +900,7 @@
     "request_rate": 28,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-080"
+    "name": "l4-fig14-constant-elastic-095"
   },
   {
     "figure": 14,
@@ -756,7 +909,7 @@
     "request_rate": 32,
     "duration": 60,
     "two_model": true,
-    "name": "l4-fig14-constant-elastic-081"
+    "name": "l4-fig14-constant-elastic-096"
   },
   {
     "figure": 8,
@@ -765,7 +918,7 @@
     "slo_scale": 1,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-elastic-082"
+    "name": "l4-fig08-arbitration-elastic-097"
   },
   {
     "figure": 8,
@@ -774,7 +927,7 @@
     "slo_scale": 2,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-elastic-083"
+    "name": "l4-fig08-arbitration-elastic-098"
   },
   {
     "figure": 8,
@@ -783,7 +936,7 @@
     "slo_scale": 3,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-elastic-084"
+    "name": "l4-fig08-arbitration-elastic-099"
   },
   {
     "figure": 8,
@@ -792,7 +945,7 @@
     "slo_scale": 4,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-elastic-085"
+    "name": "l4-fig08-arbitration-elastic-100"
   },
   {
     "figure": 8,
@@ -801,7 +954,7 @@
     "slo_scale": 5,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-elastic-086"
+    "name": "l4-fig08-arbitration-elastic-101"
   },
   {
     "figure": 8,
@@ -810,7 +963,7 @@
     "slo_scale": 1,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-local-087"
+    "name": "l4-fig08-arbitration-local-102"
   },
   {
     "figure": 8,
@@ -819,7 +972,7 @@
     "slo_scale": 2,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-local-088"
+    "name": "l4-fig08-arbitration-local-103"
   },
   {
     "figure": 8,
@@ -828,7 +981,7 @@
     "slo_scale": 3,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-local-089"
+    "name": "l4-fig08-arbitration-local-104"
   },
   {
     "figure": 8,
@@ -837,7 +990,7 @@
     "slo_scale": 4,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-local-090"
+    "name": "l4-fig08-arbitration-local-105"
   },
   {
     "figure": 8,
@@ -846,6 +999,6 @@
     "slo_scale": 5,
     "duration": 32,
     "two_model": true,
-    "name": "l4-fig08-arbitration-local-091"
+    "name": "l4-fig08-arbitration-local-106"
   }
 ]

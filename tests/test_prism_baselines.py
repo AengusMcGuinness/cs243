@@ -146,3 +146,24 @@ def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance()
     from benchmarks.prism.workload import ARTIFACTS
     weight=ARTIFACTS['models']['medium']['weight_gib']
     assert sum(c['init_placements'][0]['max_memory_pool_size']+weight for c in configs)==pytest.approx(19)
+
+
+def test_diagnostic_report_preserves_failure_denominator_and_rejects_missing_work(tmp_path):
+    import json
+    from benchmarks.prism.adapted_report import read_case
+    def write(name,value): (tmp_path/name).write_text(json.dumps(value))
+    def lines(name,rows): (tmp_path/name).write_text(''.join(json.dumps(r)+'\n' for r in rows))
+    write('case.json',{'mode':'static','gpus':1})
+    write('summary.json',{'offered':999,'ttft_attainment':1})  # Must recompute, not trust cached metrics.
+    write('plan.meta.json',{'duration_s':10,'requests':999})
+    write('effective-slos.json',{'m':{'ttft_s':.1,'tpot_s':.1},'_metadata':{'kind':'authors_reference_absolute'}})
+    lines('materialized-plan.jsonl',[{'id':i,'model':'m','input_ids':[1],'output_tokens':2} for i in ('a','b')])
+    rows=[{'id':'a','model':'m','ok':True,'status':'ok','ttft_s':.05,'tpot_s':.05,
+           'input_tokens':1,'output_tokens':2,'output_ids':[2,3],'sent_s':0,'end_s':1,'client_lag_s':0},
+          {'id':'b','model':'m','ok':False,'status':'request_failed','end_s':10,'client_lag_s':0}]
+    lines('requests.jsonl',rows)
+    case=read_case(tmp_path)
+    assert case['summary']['offered']==2 and case['summary']['ttft_attainment']==.5
+    assert case['summary']['failed']==1 and not case['audit']['metadata_request_count_matches']
+    lines('requests.jsonl',rows[:1])
+    with pytest.raises(ValueError,match='accounting'):read_case(tmp_path)

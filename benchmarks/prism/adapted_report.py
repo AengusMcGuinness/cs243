@@ -1,0 +1,264 @@
+"""Audited raw diagnostics for the L4 adaptations, separate from parity-gated figures.
+
+No paper measurements or expected gains are imported. Concurrent BF16 output
+parity is reported explicitly; these plots do not override the strict exporter.
+"""
+import argparse
+import collections
+import hashlib
+import json
+import math
+from pathlib import Path
+from benchmarks.prism.metrics import summarize, parity, percentile
+
+LABELS={'static':'S-Partition adaptation','elastic':'Elastic fixed placement',
+        'local':'Prism local policy','prism':'Prism policy adaptation',
+        'muxserve-port':'MuxServe port','qlm-port':'QLM port','serverless-port':'ServerlessLLM port'}
+COLORS={'static':'#9467bd','elastic':'#e69f00','local':'#009e73','prism':'#1675be',
+        'muxserve-port':'#d55e00','qlm-port':'#cc79a7','serverless-port':'#555555'}
+
+
+def jsonl(path):
+    return [json.loads(l) for l in Path(path).read_text().splitlines() if l.strip()]
+
+
+def read_case(path):
+    path=Path(path);case=json.loads((path/'case.json').read_text())
+    if not (path/'summary.json').exists():return None
+    plan=jsonl(path/'materialized-plan.jsonl');requests=jsonl(path/'requests.jsonl')
+    meta=json.loads((path/'plan.meta.json').read_text())
+    slos=json.loads((path/'effective-slos.json').read_text())
+    wanted={r['id']:r for r in plan};seen={r['id']:r for r in requests}
+    if len(wanted)!=len(plan) or len(seen)!=len(requests) or wanted.keys()!=seen.keys():
+        raise ValueError(f'Incomplete/duplicate offered request accounting: {path}')
+    for r in requests:
+        p=wanted[r['id']]
+        if r['model']!=p['model']:raise ValueError('Model identity mismatch')
+        if r['ok'] and (r['input_tokens']!=len(p['input_ids']) or r['output_tokens']!=p['output_tokens']
+                         or len(r['output_ids'])!=p['output_tokens']):raise ValueError('Token accounting mismatch')
+    if slos.get('_metadata',{}).get('kind')!='authors_reference_absolute':
+        raise ValueError('Unexpected SLO calibration in fixed-reference report')
+    events=jsonl(path/'events.jsonl') if (path/'events.jsonl').exists() else []
+    errors=[e for e in events if e['kind'] in ('paper_policy_error','baseline_error')]
+    if errors:raise ValueError(f'Controller error in purported completed case: {path}')
+    adaptation=json.loads((path/'adaptation.json').read_text()) if (path/'adaptation.json').exists() else {}
+    summary=summarize(requests,slos,offered_duration=meta['duration_s'])
+    per_model={m:summarize([r for r in requests if r['model']==m],slos,
+                         offered_duration=meta['duration_s']) for m in sorted({r['model'] for r in requests})}
+    request_digest=hashlib.sha256((path/'requests.jsonl').read_bytes()).hexdigest()
+    plan_digest=hashlib.sha256(json.dumps(sorted(plan,key=lambda r:r['id']),sort_keys=True).encode()).hexdigest()
+    audit={'case':path.name,'mode':case['mode'],'figure':case.get('figure'),'panel':case.get('panel'),
+           'source':str(path.resolve()),'request_sha256':request_digest,'materialized_plan_sha256':plan_digest,
+           'duration_s':meta['duration_s'],'summary':summary,'per_model':per_model,
+           'client_lag_max_s':max(r['client_lag_s'] for r in requests),
+           'client_lag_p99_s':percentile([r['client_lag_s'] for r in requests],.99),
+           'failures':dict(collections.Counter(r['status'] for r in requests if not r['ok'])),
+           'event_counts':dict(collections.Counter(e['kind'] for e in events)),
+           'metadata_request_count_matches':meta['requests']==len(requests),
+           'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
+           'adaptation':adaptation}
+    if (path/'harness-sha256.json').exists():audit['harness_sha256']=json.loads((path/'harness-sha256.json').read_text())
+    return {'path':path,'case':case,'plan':plan,'meta':meta,'requests':requests,'slos':slos,
+            'events':events,'audit':audit,'summary':summary,'adaptation':adaptation}
+
+
+def collect(roots):
+    cases=[];invalid=[];seen=set()
+    for root in roots:
+        for path in sorted(Path(root).rglob('case.json')):
+            if path.parent.resolve() in seen:continue
+            seen.add(path.parent.resolve())
+            try:
+                case=read_case(path.parent)
+                if case:cases.append(case)
+            except (ValueError,KeyError,OSError) as exc:invalid.append({'path':str(path),'error':str(exc)})
+    return cases,invalid
+
+
+def matching(cases):
+    groups=collections.defaultdict(list)
+    for c in cases:
+        key=(c['audit']['materialized_plan_sha256'],json.dumps(c['slos'],sort_keys=True),
+             c['case']['gpus'],c['case'].get('figure'),c['case'].get('panel'))
+        groups[key].append(c)
+    checks=[]
+    for group in groups.values():
+        baseline=next((c for c in group if c['case']['mode']=='static'),group[0])
+        for candidate in group:
+            if candidate is baseline:continue
+            checks.append({'baseline':baseline['path'].name,'candidate':candidate['path'].name,
+                           **parity(baseline['requests'],candidate['requests'])})
+    return checks
+
+
+def render(cases,out):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    plt.rcParams.update({'font.size':9})
+    out=Path(out);out.mkdir(parents=True,exist_ok=True);files=[];points=[]
+    def save(fig,number,title):
+        fig.suptitle(title,fontsize=11)
+        fig.text(.5,.005,'L4 adaptation • single runs • concurrent output parity audited separately • fixed reference SLOs with declared factors',
+                 ha='center',fontsize=7,color='#555555')
+        fig.tight_layout(rect=(0,.035,1,.95));stem=f'l4-figure{number:02d}-diagnostic'
+        for ext in ('png','pdf','svg'):fig.savefig(out/f'{stem}.{ext}',dpi=170,bbox_inches='tight')
+        plt.close(fig);files.append(stem+'.png')
+    def draw(ax,series,xlabel,ylabel,attainment=False):
+        for label,values in sorted(series.items()):
+            values=sorted(values);ax.plot([x for x,y in values],[y for x,y in values],marker='o',ms=3,label=label)
+        ax.set(xlabel=xlabel,ylabel=ylabel);ax.grid(alpha=.2)
+        if series:ax.legend(fontsize=7)
+        else:ax.text(.5,.5,'Not measured',ha='center',transform=ax.transAxes)
+        if attainment:ax.set_ylim(0,1.02);ax.axhline(.99,color='gray',ls=':',lw=.7)
+    def get(number):return [c for c in cases if c['case'].get('figure')==number]
+    if get(5):
+        fig,axes=plt.subplots(3,2,figsize=(10,9))
+        for i,panel in enumerate(('rate','slo','gpu')):
+            for j,metric in enumerate(('ttft','tpot')):
+                groups=collections.defaultdict(list)
+                for c in get(5):
+                    if c['case']['panel']!=('slo-'+metric if panel=='slo' else panel):continue
+                    x=c['case'][{'rate':'replication','slo':metric+'_scale','gpu':'gpus'}[panel]]
+                    y=c['summary'][metric+'_attainment'];groups[LABELS[c['case']['mode']]].append((x,y))
+                    points.append({'figure':5,'panel':panel,'metric':metric,'case':c['path'].name,'x':x,'y':y})
+                draw(axes[i,j],groups,{'rate':'Offered rate multiplier','slo':'Reference SLO factor','gpu':'L4 GPUs'}[panel],metric.upper()+' attainment',True)
+        save(fig,5,'Figure 5 adaptation — one bundled trace; eight scaled model instances')
+    for number in (8,14,15):
+        if not get(number):continue
+        panels=('attainment','queues') if number==8 else ('ttft','tpot') if number==14 else ('idle','window')
+        fig,axes=plt.subplots(1,2,figsize=(11,3.7))
+        for ax,panel in zip(axes,panels):
+            groups=collections.defaultdict(list)
+            for c in get(number):
+                label=LABELS[c['case']['mode']];a=c['adaptation'] or c['case']
+                if number==14:
+                    x=c['case']['request_rate'];y=c['summary']['mean_'+panel+'_s']
+                    if y is not None:groups[label].append((x,1000*y))
+                elif number==15 and c['case']['panel']==panel:
+                    x=c['case']['idle_threshold_s' if panel=='idle' else 'history_window_s'];y=c['summary']['mean_ttft_s']
+                    if y is not None:groups[label].append((x,1000*y))
+                elif number==8 and panel=='attainment':
+                    for model,sub in c['audit']['per_model'].items():groups[label+' / '+model].append((a['slo_scale'],sub['ttft_attainment']))
+                elif number==8 and a['slo_scale']==1:
+                    epoch=json.loads((c['path']/'requests.replay.json').read_text())['monotonic_epoch_s']
+                    for e in c['events']:
+                        t=e['monotonic_s']-epoch
+                        if e['kind']=='gpu_queue' and 0<=t<=32:
+                            local=e.get('local_waiting',{});backend=e.get('backend_waiting',{})
+                            for model in ('model_1','model_2'):
+                                groups[label+' / '+model].append((t,local.get(model,0)+backend.get(model,0)))
+            xlabel={'attainment':'Model 2 TTFT factor (Model 1 = 8)','queues':'Time (s)',
+                    'ttft':'Aggregate requests/s','tpot':'Aggregate requests/s',
+                    'idle':'Idle threshold (s)','window':'History window (s)'}[panel]
+            ylabel='TTFT attainment' if panel=='attainment' else 'Waiting requests' if panel=='queues' else 'Mean '+('TPOT' if panel=='tpot' else 'TTFT')+' (ms; successes)'
+            draw(ax,groups,xlabel,ylabel,panel=='attainment')
+        save(fig,number,f'Figure {number} adaptation — '+('synthetic two-model workload' if number in (8,14) else 'bundled trace; 180-second window'))
+    if get(7):
+        fig,axes=plt.subplots(1,3,figsize=(14,3.7));groups=collections.defaultdict(list)
+        for c in get(7):
+            state='global on' if c['case']['global_scheduler'] else 'global off'
+            for metric in ('ttft','tpot'):groups[state+' / '+metric.upper()].append((c['case']['replication'],c['summary'][metric+'_attainment']))
+        draw(axes[0],groups,'Rate multiplier','SLO attainment',True)
+        for ax,enabled in zip(axes[1:],(True,False)):
+            groups=collections.defaultdict(list)
+            for c in get(7):
+                if c['case']['global_scheduler']!=enabled or c['case']['replication']!=16:continue
+                epoch=json.loads((c['path']/'requests.replay.json').read_text())['monotonic_epoch_s']
+                for e in c['events']:
+                    t=e['monotonic_s']-epoch
+                    if e['kind']=='gpu_arrival' and 0<=t<=180:groups[f"GPU {e['gpu']}"].append((t,e['available_kv_bytes']/2**30))
+            draw(ax,groups,'Time (s), rate ×16','Available KV at arrival (GiB)');ax.set_title('global on' if enabled else 'global off')
+        save(fig,7,'Figure 7 adaptation — identical pools and initial residency')
+    if get(6):
+        from benchmarks.prism.workload import ARTIFACTS
+        budget=(19-2*ARTIFACTS['models']['medium']['weight_gib'])*2**30
+        fig,axes=plt.subplots(3,1,figsize=(10,8));series=[collections.defaultdict(list) for _ in axes]
+        first=get(6)[0];rates=collections.Counter((r['model'],int(r['offset_s']//2)) for r in first['plan'])
+        for (model,bucket),n in sorted(rates.items()):series[0][model].append((2*bucket,n/4))
+        for c in get(6):
+            label=LABELS[c['case']['mode']];epoch=json.loads((c['path']/'requests.replay.json').read_text())
+            state={};tokens=collections.Counter()
+            for e in c['events']:
+                t=e['wall_s']-epoch['wall_epoch_s']
+                if not 0<=t<60:continue
+                if e['kind']=='engine_queue' and e.get('live_token_counter_valid') is True:
+                    state[e['model']]=e['used_kv_bytes']
+                    if len(state)==2:series[1][label].append((t,sum(state.values())/budget))
+                if e['kind']=='paper_tokens':tokens[int(t//2)]+=e['decode_tokens']
+            series[2][label]=[(b*2,tokens[b]/2/1024) for b in range(30)]
+        for ax,s,y in zip(axes,series,('Requests / shared 2 req/s reference','Live KV / common capacity','Output tokens/s / offered 1024 tokens/s')):
+            draw(ax,s,'Time (s)',y);ax.axvline(20,color='gray',ls=':')
+        save(fig,6,'Figure 6 adaptation — declared synthetic phase shift; common normalization')
+    migration=[c for c in get(15) if c['case']['panel']=='migration']
+    if migration:
+        fig,axes=plt.subplots(1,2,figsize=(10,3.5));groups=collections.defaultdict(list);moves=collections.defaultdict(list)
+        for c in migration:
+            x=c['case']['migration_threshold'];groups['Mean TTFT'].append((x,c['summary']['mean_ttft_s']*1000))
+            moves['Residency activations'].append((x,c['audit']['event_counts'].get('controlled_residency',0)))
+        draw(axes[0],groups,'Migration threshold','Mean TTFT (ms)');draw(axes[1],moves,'Migration threshold','Activations (including startup)')
+        save(fig,16,'Additional migration sensitivity — not an original paper figure')
+    time_case=next((c for c in cases if c['case']['mode']=='qlm-port' and c['meta']['duration_s']==600),None)
+    space_case=next((c for c in cases if c['case']['mode']=='static' and c['meta']['duration_s']==600
+                     and time_case and c['audit']['materialized_plan_sha256']==time_case['audit']['materialized_plan_sha256']),None)
+    if time_case and space_case:
+        fig,axes=plt.subplots(3,2,figsize=(12,8))
+        for col,c in enumerate((time_case,space_case)):
+            epoch=json.loads((c['path']/'requests.replay.json').read_text())['wall_epoch_s']
+            events=sorted(c['events'],key=lambda e:e['wall_s']);tokens=collections.Counter()
+            for e in events:
+                t=e['wall_s']-epoch
+                if e['kind']=='paper_tokens' and 0<=t<600:tokens[e['model'],int(t//5)]+=e['decode_tokens']
+            groups={m:[(b*5,tokens[m,b]/5) for b in range(120)] for m in sorted({r['model'] for r in c['plan']})}
+            draw(axes[0,col],groups,'Time (s)','Output tokens/s')
+            residents={};live={};cursor=0;memory=collections.defaultdict(list)
+            for b in range(120):
+                now=epoch+b*5
+                while cursor<len(events) and events[cursor]['wall_s']<=now:
+                    e=events[cursor];key=f"{e['pid']}:{e.get('model')}"
+                    if e['kind']=='controlled_residency':residents[key]=e['weight_charge_bytes']
+                    elif e['kind']=='controlled_release':
+                        residents.pop(e['owner'],None);live.pop(e['owner'],None)
+                    elif e['kind']=='engine_queue' and e.get('live_token_counter_valid') is True:live[key]=e['used_kv_bytes']
+                    cursor+=1
+                memory['Resident weight charge'].append((b*5,sum(residents.values())/2**30))
+                memory['Live KV'].append((b*5,sum(live.values())/2**30))
+            draw(axes[1,col],memory,'Time (s)','Logical weight / live KV (GiB)')
+            violation=collections.defaultdict(list)
+            for metric in ('ttft','tpot'):
+                missed=sorted(r['end_s'] for r in c['requests'] if not r['ok'] or r.get(metric+'_s') is None
+                              or r[metric+'_s']>c['slos'][r['model']][metric+'_s'])
+                violation[metric.upper()]=[(b*5,sum(t<=b*5 for t in missed)) for b in range(120)]
+            draw(axes[2,col],violation,'Completion time (s)','Cumulative SLO misses')
+            axes[0,col].set_title('QLM time-sharing port' if col==0 else 'Static space-sharing adaptation')
+        save(fig,2,'Figure 2 adaptation — bundled ten-minute trace; original absolute SLOs')
+    (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
+    return files
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('roots',type=Path,nargs='+');p.add_argument('--out',type=Path,required=True)
+    args=p.parse_args();cases,invalid=collect(args.roots);args.out.mkdir(parents=True,exist_ok=True)
+    checks=matching(cases)
+    report={'status':'raw measured diagnostics; not a claim of faithful full-paper reproduction',
+            'cases':[c['audit'] for c in cases],'invalid':invalid,'output_parity':checks,
+            'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
+                           'Model/rate scaling does not establish matched observed KVPR or bottlenecks']}
+    (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')
+    files=render(cases,args.out)
+    activations=[]
+    for root in args.roots:
+        for path in Path(root).rglob('measurements.jsonl'):
+            rows=jsonl(path)
+            if rows and all(r.get('figure')==10 for r in rows):
+                for row in rows:
+                    # Relocate provenance from container to the downloaded snapshot.
+                    row['source_file']=str(path.resolve())
+                activations.extend(rows)
+    if activations:
+        from benchmarks.prism.figure_plots import render as render_activation
+        files.append(render_activation(10,activations,args.out))
+        (args.out/'l4-activation-measurements.json').write_text(json.dumps(activations,indent=2)+'\n')
+    print(json.dumps({'cases':len(cases),'invalid':len(invalid),'figures':files}))
+
+if __name__=='__main__':main()

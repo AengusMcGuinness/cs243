@@ -219,3 +219,11 @@ sensitivity retains all four settings. Future runs also implement the paper's
 idle eviction under resident KV pressure, as well as blocked model activation;
 the earlier controlled run only checked blocked activation. Each new case records
 SHA-256 hashes of all harness modules so this distinction remains auditable.
+
+A second pre-execution correction separates Figure 5's TTFT and TPOT SLO sweeps:
+each varies factors 1/5/10 while the other metric stays at factor 5. The matrix
+therefore contains 107 cases (3.26 hours of offered load, plus startup/drain),
+replacing the joint-threshold draft. The actual base thresholds remain unchanged.
+Repeated factor-5 cases are retained as separate scheduled observations rather
+than selecting whichever is better. No figure-sweep observations informed this
+correction; it follows the paper's axis definitions.

@@ -28,8 +28,10 @@ def matrix():
     for mode in ('static','prism')+BASELINES:
         for rate in (4,8,16,32):
             cases.append(dict(figure=5,panel='rate',mode=mode,replication=rate,slo_scale=5,duration=120))
-        for scale in (1,5,10):
-            cases.append(dict(figure=5,panel='slo',mode=mode,slo_scale=scale,duration=120))
+        for metric in ('ttft','tpot'):
+            for scale in (1,5,10):
+                cases.append(dict(figure=5,panel='slo-'+metric,mode=mode,slo_scale=5,
+                                  **{metric+'_scale':scale},duration=120))
         for gpus in (1,2,4):
             cases.append(dict(figure=5,panel='gpu',mode=mode,gpus=gpus,slo_scale=5,duration=120))
     for enabled in (False,True):
@@ -152,7 +154,8 @@ def execute(case,out,prefill_profile,baseline_profile,two_profile,preempt_qlm=Fa
         return run_baseline(case['mode'],out,baseline_profile,case['duration'],gpus=case.get('gpus',2),
                             replication=case.get('replication',1),slo_scale=case.get('slo_scale',5),
                             figure=case['figure'],panel=case['panel'],
-                            preempt=preempt_qlm and case['mode']=='qlm-port')
+                            preempt=preempt_qlm and case['mode']=='qlm-port',
+                            ttft_scale=case.get('ttft_scale'),tpot_scale=case.get('tpot_scale'))
     fields={f.name for f in dataclasses.fields(Case)}
     values={k:v for k,v in case.items() if k in fields}
     values.update(models=8,gpus=case.get('gpus',2),model_profile='controlled-pressure',duration_s=case['duration'])

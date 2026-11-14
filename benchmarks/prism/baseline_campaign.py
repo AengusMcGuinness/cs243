@@ -74,7 +74,7 @@ def profile(output,preflight):
 
 
 def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
-             preempt=False, figure=None, panel=None):
+             preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
@@ -83,13 +83,15 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
     rows,metadata=freeze(ROOT/'prism/benchmark/multi-model/real_trace.pkl',duration=duration,replication=replication)
     rows,resampling=resample(rows,plan['slots']); metadata.update(controlled_resampling=resampling,source_requests=metadata['requests'],requests=len(rows),
                                                                          model_profile='controlled-pressure')
-    slos=scaled_slos(reference_slos(8),slo_scale,slo_scale)
+    slos=scaled_slos(reference_slos(8),slo_scale if ttft_scale is None else ttft_scale,
+                    slo_scale if tpot_scale is None else tpot_scale)
     write_plan(rows,metadata,output/'plan.jsonl')
     config=output/'models.json'; config.write_text(json.dumps(configs,indent=2)+'\n')
     tokens=materialize(rows,configs)
     (output/'materialized-plan.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in tokens))
     case=Case(f'baseline-{mode}-s{slo_scale}',mode,8,gpus,replication=replication,slo_scale=slo_scale,
-              model_profile='controlled-pressure',figure=figure,panel=panel,duration_s=duration)
+              model_profile='controlled-pressure',figure=figure,panel=panel,duration_s=duration,
+              ttft_scale=ttft_scale,tpot_scale=tpot_scale)
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
     env=environment(output,plan,slos,mode,profile_path)
