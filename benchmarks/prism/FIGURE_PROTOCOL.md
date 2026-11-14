@@ -62,20 +62,20 @@ for any separate L4-relative experiment. Reusing calibrated values requires
 | Figure | Implementation / attempted output | Remaining input or limitation |
 | --- | --- | --- |
 | 1 | Three-panel activity/rate/detail analysis; bundled diagnostic rendered | Actual Novita window, model identities, and original exposure duration |
-| 2 | 3×2 measured-data renderer for time/space sharing, throughput, memory, violations | Validated QLM/time-sharing implementation and exact trace; no substitute QLM curve |
+| 2 | 3×2 renderer for time/space sharing, throughput, memory and violations | Valid full QLM retry pending; exact private trace unavailable |
 | 3 | Editable SVG/PDF/PNG architecture redraw | Conceptual illustration, not an executed topology |
 | 4 | Editable SVG/PDF/PNG memory-ballooning redraw | Conceptual illustration, not allocator telemetry |
 | 5 | 3×4 renderer and separate rate/SLO/GPU grids; fixed authors' thresholds | Original traces, full modified baselines; GPU axis scaled to 1–4 L4s |
-| 6 | 60s memory-sharing cases, 20s marker, live-KV counters, per-token throughput export | Exact trace and one common measured normalization budget |
-| 7 | Same worker pools and all-resident placements; controller on/off only; queue/headroom hooks | Exact 1200s trace; public policy is older than v3 KVPR |
-| 8 | Model 1 scale 8, Model 2 scales 1–5; per-model attainment and queue plots | Exact priority trace; older native queue heuristic |
+| 6 | Both 60s memory-sharing cases completed; 20s marker and common 18 GiB weights-plus-KV budget | Synthetic phase shift replaces the unavailable exact trace |
+| 7 | Same worker pools and all-resident placements; controller on/off; paper-v3 KVPR adapter | 180s public-trace window replaces the exact private 1200s trace |
+| 8 | Model 1 scale 8, Model 2 scales 1–5; Algorithm 2 adapter and per-model queues | Synthetic lengths/rates replace the unavailable exact priority trace |
 | 9 | Attainment/cost layouts and missing-vs-censored GPU-count logic | 58-model targets/catalog absent; 16–32 H100 axis cannot be measured with four L4s |
-| 10 | `activation.py`: 1B/3B native activation RPCs, preinitialized vs parallel service | GPU measurements; naive and larger-model series; RPC scope differs from load-only timing |
+| 10 | Thirty measured 1B/3B startups and activation RPCs, five repeats per method/size | Larger sizes unmeasured; fresh startup and RPC scopes differ |
 | 11 | Measured-data renderer for paired production throughput/revenue | Private shadow replay records, GPU counts and actual model prices |
 | 12 | Atomic active-set transitions with 120s window; full-hour switch counts and full-day correlations | Four production traces; bundled ten minutes cannot yield full-day correlations |
 | 13 | Internal idle gaps >10s/hour and per-minute CV including zero bins; diagnostic rendered | Full original four-trace comparison |
-| 14 | 3B/3B constant-rate cases at 4,8,…,32 req/s; mean TTFT/TPOT | GPU run; A100 replaced by L4; 128/128 token lengths are an explicit diagnostic choice |
-| 15 | Idle/window sweeps with recorded parameter patches; mean TTFT plots | Original traces and GPU runs; native history window is not literal KVPR |
+| 14 | 3B/3B constant-rate GPU sweeps at 4,8,…,32 req/s; TTFT/TPOT and completion | A100 replaced by L4; 128/128 token lengths are an explicit diagnostic choice |
+| 15 | Idle/window sweeps with paper-v3 KVPR adapter and mean TTFT plots | Public-trace window and smaller models replace original traces/catalog |
 
 The [gallery](../../report/prism_figures/index.html) and
 [coverage JSON](../../report/prism_figures/coverage.json) identify measured,
@@ -95,7 +95,7 @@ python3 -m benchmarks.prism.campaign audit --profile figures \
 python3 -m benchmarks.prism.figures build --out report/prism_figures
 ```
 
-The figure matrix has 180 cases and at least 30.79 host-hours per repeat,
+The original-trace planning matrix has 180 cases and at least 30.79 host-hours per repeat,
 before startup/drain, and excludes unavailable large-scale/production baselines.
 It is a schedule of attempts, not an estimate that all figures are reproducible.
 Use selected `--case` names in bounded GPU allocations. A primary smoke run
@@ -161,7 +161,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 65 tests. Serial static/elastic probes passed for both
+The CPU suite passes 68 tests, including the controlled admission-budget repair. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
@@ -170,14 +170,15 @@ Completed results must be preserved and pushed before requested final teardown.
 
 ## Predeclared L4 campaign (2026-11-14)
 
-`figure_campaign.py` and `results/l4-figure-matrix.json` specify 92 measured
-adaptations, totalling 2.76 hours of offered traffic before startup/drain. The
-matrix is frozen before those runs. All cases use real BF16 weights; the primary
+`figure_campaign.py` and `results/l4-figure-matrix.json` specify 107 planned
+measured adaptations, totalling 3.26 hours of offered traffic before startup/drain.
+Axis and source-window revisions were recorded before their affected cases ran,
+as described below. All cases use real BF16 weights; the primary
 2×3B + 6×1B original-SLO results remain separate.
 
 - Figure 5: the controlled eight-slot model mix, five methods, rate factors
-  4/8/16/32, SLO factors 1/5/10, and 1/2/4 L4 GPUs. Each case uses the first
-  120 seconds of the bundled trace. The factor-5 fixed target is the historical
+  4/8/16/32, SLO factors 1/5/10, and 1/2/4 L4 GPUs. Each case uses source
+  seconds [150,270) of the bundled trace. The factor-5 fixed target is the historical
   artifact default, not a new L4 calibration. This is one trace, not fabricated
   Hyperbolic and Arena-Chat panels. The GPU sweep uses eight rather than 18 models.
 - Figure 6: two 3B models, a declared 60-second synthetic phase shift at 20 s,
@@ -186,7 +187,7 @@ matrix is frozen before those runs. All cases use real BF16 weights; the primary
   the two-model fixed-cache capacity; this is a mechanism probe, not the private
   Arena-Chat segment. One common normalization denominator applies to both modes.
 - Figure 7: two GPUs, identical initial residency and five worker slots per GPU
-  in both arms, global placement on/off, rate factors 4/16, 180 seconds. The extra
+  in both arms, global placement on/off, rate factors 4/16, source seconds [120,300). The extra
   worker permits destination-first migration of four resident models per GPU.
 - Figure 8: two 3B models, 32-second synthetic mixed-length traffic, 16 requests/s,
   1024/128 input tokens for Model1/Model2 and 128 output tokens. Model1 TTFT factor
@@ -198,7 +199,7 @@ matrix is frozen before those runs. All cases use real BF16 weights; the primary
   60-second constant arrivals, 128/128 tokens. The controlled budget adapter is
   disabled here so its serialized accounting is not counted as native overhead.
 - Figure 15: 20/45/90-second idle thresholds and 20/60/120-second rate windows,
-  180-second bundled-trace windows at rate factor 16. Additional migration
+  source seconds [120,300) of the bundled trace at rate factor 16. Additional migration
   threshold trials at 0/.01/.05/.1 are an explicitly separate sensitivity test.
 
 These are reduced experimental grids, not exact replicas of unpublished points.
@@ -235,12 +236,13 @@ visible in the series label and every measurement record. Checkpoints may be in
 the OS page cache. These timings must not be described as identical load-only
 measurements or as evidence about cold remote storage.
 
-The active on-host campaign is `prism-next-campaign-v4.service`, serialized by
-`/run/prism-manual-experiment.lock`. It extracts its staged code only after the
-existing controlled campaign releases the lock. Bundle SHA-256:
-`4962dad1498837e406700a8140ff1f38a0930225b8ea95123cd00bf17efd53c0`.
-It neither allocates nor terminates an EC2 instance. The independent budget guards
-remain unchanged. Raw result checkpointing continues on its existing timer.
+The active on-host campaign is `prism-remaining-campaign-v5.service`, serialized
+by `/run/prism-manual-experiment.lock`; its committed entry point is
+`run_remaining.sh`. It resumes completed cases, retries invalidated baselines,
+and completes placement/sensitivity figures before the larger Figure 5 grid.
+It neither allocates nor terminates an EC2 instance. The independent budget
+guards remain unchanged. Raw result checkpointing continues on its existing timer.
+`results/remaining-campaign-v5.json` records the deployed bundle and readback.
 
 ## Additional public timestamp proxy
 
@@ -316,7 +318,7 @@ metadata, ignoring that smaller logical bound. This could admit work that the
 controlled allocator could not immediately satisfy, and its arrival telemetry
 was native estimated headroom rather than controlled-budget headroom.
 
-The next phase's runtime preparation installs a cap: effective admission
+Runtime preparation installs a cap: effective admission
 headroom is max(0, min(native estimate, logical unmapped bytes)). Native safety
 reserves remain effective; cached mapped pages remain charged, as in upstream.
 It is conservative and does not count unused token slots within already mapped
@@ -367,3 +369,10 @@ retries full MuxServe/QLM, then runs Figures 7/15 before the large Figure 5 grid
 Optional diagnostics remain last. The old waiting retry/supplemental units were
 stopped before taking the lock. New commands have a 12:18 UTC cleanup deadline;
 the independent 12:20:13 UTC host/AWS stop guards remain unchanged.
+
+The fresh GPU recovery probe with the admission cap passed before v5 resumed:
+656 tokens preceded the forced timeout, the follow-up completed, and the final
+controller head set was empty. Its 47 admission samples record the native,
+logical and effective bounds. Both repaired Figure 6 modes completed 120/120
+requests. These checks establish recovery and request accounting, not a
+scheduler performance advantage.
