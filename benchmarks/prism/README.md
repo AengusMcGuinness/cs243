@@ -6,6 +6,11 @@ five methods. See the [predeclared Qwen protocol](QWEN_RERUN.md). Fresh results
 are stored separately in `results/qwen-rerun-20261114`; the measurements below
 describe the earlier campaign.
 
+The [fresh report](../../report/prism_qwen_figures/README.md) and
+[figure gallery](../../report/prism_qwen_figures/index.html) update as trials
+are checkpointed. [Operating state](results/qwen-rerun-20261114/operations.json)
+records the existing host, service names, evidence location and fixed deadline.
+
 The parent branch, `prism-benchmarks`, runs the pinned PRISM research runtime on one
 AWS `g6.12xlarge` with four L4 GPUs. It is a budget-limited, explicitly scaled
 reimplementation. The results currently do **not** establish the paper's
