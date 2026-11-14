@@ -594,10 +594,12 @@
         "Default idle threshold 45s and history window 60s follow paper text",
         "The L4 sweep uses observed admitted-input plus generated-decode rates in the paper's KVPR formula"
       ],
-      "status": "blocked_missing_measurements",
+      "status": "measured_L4_diagnostic_not_full_reproduction",
+      "output": "l4-figure15-diagnostic.png",
+      "audit": "l4-diagnostic-audit.json",
       "unmet": [
-        "Hyperbolic/Arena-Chat traces",
-        "native global scheduler parameters"
+        "Concurrent BF16 output parity and exact paper workload equivalence are not established",
+        "Single repetitions; baseline ports and reduced axes are explicitly documented"
       ]
     }
   ],
