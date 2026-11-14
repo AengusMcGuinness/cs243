@@ -62,7 +62,7 @@ for any separate L4-relative experiment. Reusing calibrated values requires
 | Figure | Implementation / attempted output | Remaining input or limitation |
 | --- | --- | --- |
 | 1 | Three-panel activity/rate/detail analysis; bundled diagnostic rendered | Actual Novita window, model identities, and original exposure duration |
-| 2 | 3×2 renderer for time/space sharing, throughput, memory and violations; repaired five-second QLM run complete | Corrected one-second controller repeat queued; exact private trace unavailable |
+| 2 | 3×2 renderer for time/space sharing, throughput, memory and violations; repaired one-second QLM run complete | Exact private trace unavailable; common-backend port |
 | 3 | Editable SVG/PDF/PNG architecture redraw | Conceptual illustration, not an executed topology |
 | 4 | Editable SVG/PDF/PNG memory-ballooning redraw | Conceptual illustration, not allocator telemetry |
 | 5 | 3×4 renderer and separate rate/SLO/GPU grids; fixed authors' thresholds | Original traces, full modified baselines; GPU axis scaled to 1–4 L4s |
@@ -161,10 +161,13 @@ counts, configuration-equality checks and output-parity results are retained in
 The completed primary Figure 15 idle-threshold cases observed **zero idle
 evictions**. Their means are descriptive run outcomes, not evidence of the
 paper's eviction-threshold tradeoff; the plot shows unconnected points with an
-explicit annotation. A separate optional correctness probe is queued after the
-main grid: two Qwen1.5B instances share one L4 under an enforced 5 GiB logical
+explicit annotation. A separate correctness probe passed: two Qwen1.5B
+instances share one L4 under an enforced 5 GiB logical
 cap, so only one charged weight set fits at once. A second model request forces
-the 20-second idle-eviction path. This deliberately constrained synthetic probe
+the 20-second idle-eviction path. Both requests completed, and the first model's
+weights were released before the second became resident. Poll-based last-active
+accounting yielded a measured 16.812-second gap after the last native finish;
+the probe records that five-second polling resolution. This constrained synthetic probe
 does not replace the trace sweep or establish its missing convex tradeoff.
 
 Native controller-off telemetry guards, allocation counters, queue samples,
@@ -182,7 +185,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 79 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
+The CPU suite passes 86 tests, including controlled admission, process-group cleanup, controller-cadence checks, and preservation of the full grid when grouping matched conditions. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
