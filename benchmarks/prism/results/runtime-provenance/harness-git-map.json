@@ -1,560 +1,399 @@
 {
-  "git_commit_at_audit": "c54f733dc3ac5f38d1a28018760bce64b51646c7",
+  "git_commit_at_audit": "307589e46737313a5ec83c2fa6e73e194f6fafae",
+  "evidence_index_sha256": "2a9bef9d47b48b4cb662985525a25897ac0fed036339e6e1897e7973e3975548",
+  "archived_cases": 46,
   "source_versions": [
     {
       "file": "__init__.py",
       "sha256": "662b599dd7623aca50b655cbe6435ec19064754ce3c5b01e65b8b5c665a45de3",
+      "case_count": 38,
       "git_blob": "644053f8a85e9a4eac1080091251e85f76acef53",
-      "path": "benchmarks/prism/__init__.py",
-      "case_count": 29
+      "path": "benchmarks/prism/__init__.py"
+    },
+    {
+      "file": "acquire.py",
+      "sha256": "e493a56d0276904fc096d152fcbb148988333e7986a5278f60e9ba32c28b4023",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "acquire.py"
     },
     {
       "file": "activation.py",
       "sha256": "69fda3cfe13fe76b3febaa206ddd526feb19a60468cc66b50593182474f9e590",
+      "case_count": 38,
       "git_blob": "63f9ceea0a25cd80fc8cfce4f92e6540037ef8a3",
-      "path": "benchmarks/prism/activation.py",
-      "case_count": 29
-    },
-    {
-      "file": "baseline_campaign.py",
-      "sha256": "865cb46f6db5d7b2be348a8e73ad4ee32c6eb0dde3bdd6f83707536eef0120c0",
-      "git_blob": "88d435403a1c1ad6f6ffbf3ddefaa67b0aa01b84",
-      "path": "benchmarks/prism/baseline_campaign.py",
-      "case_count": 11
-    },
-    {
-      "file": "baseline_policy.py",
-      "sha256": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
-      "git_blob": "d0981ce5f781e4ee1d80d39a4ba351e0dd5936d9",
-      "path": "benchmarks/prism/baseline_policy.py",
-      "case_count": 29
-    },
-    {
-      "file": "campaign.py",
-      "sha256": "064c59f9735bbd97315f3e490e8ea71bd1e71be1e762c2712007af4ea893d071",
-      "git_blob": "7d79ce8ea4b6658d463afc1088d5559602547153",
-      "path": "benchmarks/prism/campaign.py",
-      "case_count": 11
-    },
-    {
-      "file": "cancellation_probe.py",
-      "sha256": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
-      "git_blob": "5bd8b495e94ef685651ad14e3e728b77942b0762",
-      "path": "benchmarks/prism/cancellation_probe.py",
-      "case_count": 28
-    },
-    {
-      "file": "configure.py",
-      "sha256": "346a745e9a7fde5340cbe9071e14e179c90aed013a6a4f44c9a364df476f690f",
-      "git_blob": "b05cb9ba72bfb41bceab6c08898f11d7533752de",
-      "path": "benchmarks/prism/configure.py",
-      "case_count": 29
-    },
-    {
-      "file": "controlled.py",
-      "sha256": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
-      "git_blob": "0a615df55fa7e7923c2f6da4161276970a96363e",
-      "path": "benchmarks/prism/controlled.py",
-      "case_count": 29
-    },
-    {
-      "file": "download_models.py",
-      "sha256": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
-      "git_blob": "079d0bd063e80c4d8a32502dc54c43d829829b14",
-      "path": "benchmarks/prism/download_models.py",
-      "case_count": 29
-    },
-    {
-      "file": "figure_campaign.py",
-      "sha256": "aaa7e6d9b9059fc6a8278c6e4cf91ff52ea097fdc25bc1e7323b017cd9fd3341",
-      "git_blob": "8081ff66ca50d7519731ba535e59069a268f6c7c",
-      "path": "benchmarks/prism/figure_campaign.py",
-      "case_count": 11
-    },
-    {
-      "file": "gpu_preflight.py",
-      "sha256": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
-      "git_blob": "c184e8dce68614bfebb5df88a6e590b7c62ca112",
-      "path": "benchmarks/prism/gpu_preflight.py",
-      "case_count": 29
-    },
-    {
-      "file": "instrumentation.py",
-      "sha256": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
-      "git_blob": "590f76459361e5a38fe91c0d03fbf46bfa5f4c08",
-      "path": "benchmarks/prism/instrumentation.py",
-      "case_count": 29
-    },
-    {
-      "file": "mechanism_sensitivity.py",
-      "sha256": "a385f9aeed35a919d62b4b36af73bb23cf6b6e46f630d651f4293094df68d700",
-      "git_blob": "907e94b3e697344303f31f195403871a993cb0d9",
-      "path": "benchmarks/prism/mechanism_sensitivity.py",
-      "case_count": 11
-    },
-    {
-      "file": "memory_budget.py",
-      "sha256": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
-      "git_blob": "46a89b13e3d2104bd1b588c1da35adbe186dc6e8",
-      "path": "benchmarks/prism/memory_budget.py",
-      "case_count": 29
-    },
-    {
-      "file": "metrics.py",
-      "sha256": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
-      "git_blob": "f585cc78ff5317f45466332091ff4d74b2c412d2",
-      "path": "benchmarks/prism/metrics.py",
-      "case_count": 29
-    },
-    {
-      "file": "mps_runtime.py",
-      "sha256": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
-      "git_blob": "6aeaebbdf16fc33e836ce678ab6df07774a64019",
-      "path": "benchmarks/prism/mps_runtime.py",
-      "case_count": 29
-    },
-    {
-      "file": "native_baselines.py",
-      "sha256": "366320a5f3b1f4b1577a145af88d393ca6ce5a09221ef362d2c343f0214ce7ee",
-      "git_blob": "3aac673aea122a77cd0f50376713c1bff63a2253",
-      "path": "benchmarks/prism/native_baselines.py",
-      "case_count": 29
-    },
-    {
-      "file": "native_cancel.py",
-      "sha256": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
-      "git_blob": "8cb3cb03d169aa85f4092804cf7a9fd2827fa2b1",
-      "path": "benchmarks/prism/native_cancel.py",
-      "case_count": 28
-    },
-    {
-      "file": "native_memory.py",
-      "sha256": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
-      "git_blob": "4564722fb40225cbb628ac27102417c39988a58b",
-      "path": "benchmarks/prism/native_memory.py",
-      "case_count": 12
-    },
-    {
-      "file": "native_policy.py",
-      "sha256": "5273177641bbd117394ddeb62f0e950851be62d1b5c682edb0918f2f5ba421f9",
-      "git_blob": "24b8756eb67aee8f53010b59f7b6ce8a0611a021",
-      "path": "benchmarks/prism/native_policy.py",
-      "case_count": 28
-    },
-    {
-      "file": "native_preemption.py",
-      "sha256": "2785d0d338a121e3b5a50117a8244067a5a2d326d844050e508e1041cc4d4d5c",
-      "git_blob": "f3d9fb3586fb1dfeb2b0e7bfc5752224a4381752",
-      "path": "benchmarks/prism/native_preemption.py",
-      "case_count": 29
-    },
-    {
-      "file": "paper_policy.py",
-      "sha256": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
-      "git_blob": "669154a721a70de574da08bd07258d94ba54c3d6",
-      "path": "benchmarks/prism/paper_policy.py",
-      "case_count": 29
-    },
-    {
-      "file": "patch_runtime.py",
-      "sha256": "709cf4b530f9542146dfa5ba66036679f41cbcd276c1130fe8f06e3e3c883793",
-      "git_blob": "6d74902c4db2f04d6c3e90aa1f92b318acb50a92",
-      "path": "benchmarks/prism/patch_runtime.py",
-      "case_count": 12
-    },
-    {
-      "file": "preemption_probe.py",
-      "sha256": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
-      "git_blob": "f2d49173ed851b9c012ac3c1edf18704fb22743f",
-      "path": "benchmarks/prism/preemption_probe.py",
-      "case_count": 29
-    },
-    {
-      "file": "pressure_audit.py",
-      "sha256": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
-      "git_blob": "bbe8308515fa0cfad4b0b1ee0fff752f007688b4",
-      "path": "benchmarks/prism/pressure_audit.py",
-      "case_count": 29
-    },
-    {
-      "file": "replay.py",
-      "sha256": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
-      "git_blob": "784b10d49012171de6312501557439f6312b0086",
-      "path": "benchmarks/prism/replay.py",
-      "case_count": 29
-    },
-    {
-      "file": "runtime.py",
-      "sha256": "ef6f8a8d1615fd7fb1013572e902b36038ee785615228f856a95d2dceb3f70d5",
-      "git_blob": "2094b5e72ed39e3605ba3b845812c4b75993ae25",
-      "path": "benchmarks/prism/runtime.py",
-      "case_count": 29
-    },
-    {
-      "file": "scaling_proposal.py",
-      "sha256": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
-      "git_blob": "6ad3adc315449ab3001244ccaf2a8fb2564a17f5",
-      "path": "benchmarks/prism/scaling_proposal.py",
-      "case_count": 29
-    },
-    {
-      "file": "schematics.py",
-      "sha256": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
-      "git_blob": "2839f5413a81b119d24deb0fabc15a9f91c858d1",
-      "path": "benchmarks/prism/schematics.py",
-      "case_count": 29
-    },
-    {
-      "file": "slos.py",
-      "sha256": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
-      "git_blob": "277de491bc6ca0981bd13eb6ec24320ba40c7a32",
-      "path": "benchmarks/prism/slos.py",
-      "case_count": 29
-    },
-    {
-      "file": "workload.py",
-      "sha256": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
-      "git_blob": "a0ad488b27c93584b93d1b0bc416c91fa0162524",
-      "path": "benchmarks/prism/workload.py",
-      "case_count": 29
-    },
-    {
-      "file": "baseline_campaign.py",
-      "sha256": "3d9ecf99af74d5e7702f2cad569040bf17d4fda11907fce8355b7b726d7d6194",
-      "git_blob": "682777a3e0f60a0aadaf512b6811fc6a12ec7b74",
-      "path": "benchmarks/prism/baseline_campaign.py",
-      "case_count": 18
-    },
-    {
-      "file": "campaign.py",
-      "sha256": "201ca8fe18303633f369c4cc8d615abebee7b9a014e345770ba7f0fe295f2f9c",
-      "git_blob": "0437525c07ba94d1900aa6393c8f15dda93c5702",
-      "path": "benchmarks/prism/campaign.py",
-      "case_count": 18
-    },
-    {
-      "file": "native_memory.py",
-      "sha256": "1289c83deea4a7593f5174773a7dd793b8627d04b68fe41ebd23795b6a7abca9",
-      "git_blob": "05ac217df8d7263b0f6298068ea8cbe9c93fbef2",
-      "path": "benchmarks/prism/native_memory.py",
-      "case_count": 17
-    },
-    {
-      "file": "patch_runtime.py",
-      "sha256": "f7cb45328c9d157b38c6c80b70c35396066714e532aee654fa7ca6566b27758b",
-      "git_blob": "b265d9c4d801647876d56fe37827bb5e831b303b",
-      "path": "benchmarks/prism/patch_runtime.py",
-      "case_count": 16
-    },
-    {
-      "file": "figure_campaign.py",
-      "sha256": "80d6c7fdef37cc101728d3e53576136fe7c8ab0a7e396d45167c2a49d7dfb8ce",
-      "git_blob": "65d10a11d734594481550495c5e84c82c9ce43ef",
-      "path": "benchmarks/prism/figure_campaign.py",
-      "case_count": 17
+      "path": "benchmarks/prism/activation.py"
     },
     {
       "file": "adapted_report.py",
       "sha256": "bc5e63805e2d98bb1b72ca58f87e7a28783ed90eb032a08fae1d81ee297be6b8",
+      "case_count": 37,
       "git_blob": "b21f2a41fc7e75a1319c05bc5460ac81eed7ad61",
-      "path": "benchmarks/prism/adapted_report.py",
-      "case_count": 28
+      "path": "benchmarks/prism/adapted_report.py"
     },
     {
-      "file": "report.py",
-      "sha256": "0d96c0bfe70d033cb6a33fcbe741ff73158f7ca7b9712fcd8cce7339c12b22f8",
-      "git_blob": "0c60efaceaf815c8bda147ba201959bb4bbf9129",
-      "path": "benchmarks/prism/report.py",
-      "case_count": 29
+      "file": "baseline_cadence.py",
+      "sha256": "c4e7afc22b342924ca3b3c21e869307ad5fa991ea14a0251ad8d47766f72eb33",
+      "case_count": 4,
+      "git_blob": "b34144e6c6a748da9105ad24144673c358894697",
+      "path": "benchmarks/prism/baseline_cadence.py"
+    },
+    {
+      "file": "baseline_campaign.py",
+      "sha256": "3d9ecf99af74d5e7702f2cad569040bf17d4fda11907fce8355b7b726d7d6194",
+      "case_count": 18,
+      "git_blob": "682777a3e0f60a0aadaf512b6811fc6a12ec7b74",
+      "path": "benchmarks/prism/baseline_campaign.py"
+    },
+    {
+      "file": "baseline_campaign.py",
+      "sha256": "865cb46f6db5d7b2be348a8e73ad4ee32c6eb0dde3bdd6f83707536eef0120c0",
+      "case_count": 16,
+      "git_blob": "88d435403a1c1ad6f6ffbf3ddefaa67b0aa01b84",
+      "path": "benchmarks/prism/baseline_campaign.py"
+    },
+    {
+      "file": "baseline_campaign.py",
+      "sha256": "bd28cfd1a01650c3a1224e9004f6df6f1d3b6cf6491af3bb7261dd7788015142",
+      "case_count": 4,
+      "git_blob": "96a0cd7df75bd8b5c43e57e71afa5cb8552946f4",
+      "path": "benchmarks/prism/baseline_campaign.py"
+    },
+    {
+      "file": "baseline_policy.py",
+      "sha256": "40f56cec6f7a1d284a0c15d0a8986bb4e8ac81ac05715ee86a22fcc8e503b52d",
+      "case_count": 38,
+      "git_blob": "d0981ce5f781e4ee1d80d39a4ba351e0dd5936d9",
+      "path": "benchmarks/prism/baseline_policy.py"
+    },
+    {
+      "file": "build_bundle.py",
+      "sha256": "e392c9e9a4f38bf0c825080a5d54d70d3b92b6be7b21e3abe8b92db0c3f81dae",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "build_bundle.py"
+    },
+    {
+      "file": "campaign.py",
+      "sha256": "064c59f9735bbd97315f3e490e8ea71bd1e71be1e762c2712007af4ea893d071",
+      "case_count": 20,
+      "git_blob": "7d79ce8ea4b6658d463afc1088d5559602547153",
+      "path": "benchmarks/prism/campaign.py"
+    },
+    {
+      "file": "campaign.py",
+      "sha256": "201ca8fe18303633f369c4cc8d615abebee7b9a014e345770ba7f0fe295f2f9c",
+      "case_count": 18,
+      "git_blob": "0437525c07ba94d1900aa6393c8f15dda93c5702",
+      "path": "benchmarks/prism/campaign.py"
+    },
+    {
+      "file": "cancellation_probe.py",
+      "sha256": "e46e1dc6a9f4167a7c3b785ae1ccfd11c320546d0cc402fd9a13fa8e6077aa41",
+      "case_count": 37,
+      "git_blob": "5bd8b495e94ef685651ad14e3e728b77942b0762",
+      "path": "benchmarks/prism/cancellation_probe.py"
+    },
+    {
+      "file": "configure.py",
+      "sha256": "346a745e9a7fde5340cbe9071e14e179c90aed013a6a4f44c9a364df476f690f",
+      "case_count": 38,
+      "git_blob": "b05cb9ba72bfb41bceab6c08898f11d7533752de",
+      "path": "benchmarks/prism/configure.py"
+    },
+    {
+      "file": "controlled.py",
+      "sha256": "7449f7ab1d80e7645157b9146cd0320ac1046783a8bae782e5d776339f87d14d",
+      "case_count": 38,
+      "git_blob": "0a615df55fa7e7923c2f6da4161276970a96363e",
+      "path": "benchmarks/prism/controlled.py"
+    },
+    {
+      "file": "download_models.py",
+      "sha256": "11c84e96663e6882cf6abe72e1c0c8d5d5b4b9f8225967ead4fd81fadc02d415",
+      "case_count": 38,
+      "git_blob": "079d0bd063e80c4d8a32502dc54c43d829829b14",
+      "path": "benchmarks/prism/download_models.py"
+    },
+    {
+      "file": "figure_campaign.py",
+      "sha256": "0ead52335ab1059badb59f18f7363c016891dfeb141c08963b0226bae381cf45",
+      "case_count": 4,
+      "git_blob": "5f06883969d2728b17612331c8f243f88114dd90",
+      "path": "benchmarks/prism/figure_campaign.py"
+    },
+    {
+      "file": "figure_campaign.py",
+      "sha256": "80d6c7fdef37cc101728d3e53576136fe7c8ab0a7e396d45167c2a49d7dfb8ce",
+      "case_count": 17,
+      "git_blob": "65d10a11d734594481550495c5e84c82c9ce43ef",
+      "path": "benchmarks/prism/figure_campaign.py"
+    },
+    {
+      "file": "figure_campaign.py",
+      "sha256": "aaa7e6d9b9059fc6a8278c6e4cf91ff52ea097fdc25bc1e7323b017cd9fd3341",
+      "case_count": 16,
+      "git_blob": "8081ff66ca50d7519731ba535e59069a268f6c7c",
+      "path": "benchmarks/prism/figure_campaign.py"
     },
     {
       "file": "figure_campaign.py",
       "sha256": "c816a3598c1dc219911385862f80ef09f60cbf10a3292c9c756cbb666dc83fb1",
+      "case_count": 1,
       "git_blob": "f7796e69f2b966047a1386330640882ae6fec773",
-      "path": "benchmarks/prism/figure_campaign.py",
-      "case_count": 1
-    },
-    {
-      "file": "native_policy.py",
-      "sha256": "54966aab5a74ab8bf42d9e7b212bde76bac0e906ceaa7900607dd6b4b829bbe7",
-      "git_blob": "01c710a3e6d425531e2af2adef4cc53d27a95e8a",
-      "path": "benchmarks/prism/native_policy.py",
-      "case_count": 1
-    },
-    {
-      "file": "patch_runtime.py",
-      "sha256": "cf7b57fb2950d9f630c67445bf8990189f7978cacb33363c9e8790531b4da552",
-      "git_blob": "7fd80e841df2f528c66c615cd51d430d88f57e1a",
-      "path": "benchmarks/prism/patch_runtime.py",
-      "case_count": 1
+      "path": "benchmarks/prism/figure_campaign.py"
     },
     {
       "file": "figure_plots.py",
       "sha256": "1d2ab1fddd2242e6ea2b5a5c5cfc8f2b210ee609a723ff956c479b0b3335cd84",
+      "case_count": 38,
       "git_blob": "58539d1ad713d430f51a21168d16ec3a5a3c5544",
-      "path": "benchmarks/prism/figure_plots.py",
-      "case_count": 29
+      "path": "benchmarks/prism/figure_plots.py"
+    },
+    {
+      "file": "figures.py",
+      "sha256": "6e5d2b2a844baabdc9eba519e86ff8bef1e7cd9eaeafc3d895223ae2e6ef54c9",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "figures.py"
+    },
+    {
+      "file": "gpu_preflight.py",
+      "sha256": "795955af0d20849e6b223e2bd4c6b008664825dc5d2ef5e5030fa5f329985c16",
+      "case_count": 38,
+      "git_blob": "c184e8dce68614bfebb5df88a6e590b7c62ca112",
+      "path": "benchmarks/prism/gpu_preflight.py"
+    },
+    {
+      "file": "instrumentation.py",
+      "sha256": "5c2fe2b2a19e25ace3c26d256fa0f75892048eec0f178aea10869899f9fedcd8",
+      "case_count": 38,
+      "git_blob": "590f76459361e5a38fe91c0d03fbf46bfa5f4c08",
+      "path": "benchmarks/prism/instrumentation.py"
+    },
+    {
+      "file": "launch_payload.py",
+      "sha256": "6fd2a4b79210075bc35dc2e5595b36b1aaabbe99fe8f4d65d6d8b50d776e9488",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "launch_payload.py"
+    },
+    {
+      "file": "mechanism_sensitivity.py",
+      "sha256": "a385f9aeed35a919d62b4b36af73bb23cf6b6e46f630d651f4293094df68d700",
+      "case_count": 20,
+      "git_blob": "907e94b3e697344303f31f195403871a993cb0d9",
+      "path": "benchmarks/prism/mechanism_sensitivity.py"
+    },
+    {
+      "file": "memory_budget.py",
+      "sha256": "153d94a383be1c123b5e23526ae13351a1c2ad677e55c8fbd0694b2fc22fcbc4",
+      "case_count": 38,
+      "git_blob": "46a89b13e3d2104bd1b588c1da35adbe186dc6e8",
+      "path": "benchmarks/prism/memory_budget.py"
+    },
+    {
+      "file": "metrics.py",
+      "sha256": "29c167f07c5ffffd7807c49399d1450457bdc3f1c229e076e4159d4b1d741c7e",
+      "case_count": 38,
+      "git_blob": "f585cc78ff5317f45466332091ff4d74b2c412d2",
+      "path": "benchmarks/prism/metrics.py"
+    },
+    {
+      "file": "mps_runtime.py",
+      "sha256": "1c065219f41e8acd1fe6146d8577d267da29ceaeb6ca62140eabff397baf0337",
+      "case_count": 38,
+      "git_blob": "6aeaebbdf16fc33e836ce678ab6df07774a64019",
+      "path": "benchmarks/prism/mps_runtime.py"
+    },
+    {
+      "file": "native_baselines.py",
+      "sha256": "366320a5f3b1f4b1577a145af88d393ca6ce5a09221ef362d2c343f0214ce7ee",
+      "case_count": 38,
+      "git_blob": "3aac673aea122a77cd0f50376713c1bff63a2253",
+      "path": "benchmarks/prism/native_baselines.py"
+    },
+    {
+      "file": "native_cancel.py",
+      "sha256": "8a7f27d54aeb565111b18b9baed64e4211b0f91840b8ef388f3c43313a50208d",
+      "case_count": 37,
+      "git_blob": "8cb3cb03d169aa85f4092804cf7a9fd2827fa2b1",
+      "path": "benchmarks/prism/native_cancel.py"
+    },
+    {
+      "file": "native_memory.py",
+      "sha256": "1289c83deea4a7593f5174773a7dd793b8627d04b68fe41ebd23795b6a7abca9",
+      "case_count": 17,
+      "git_blob": "05ac217df8d7263b0f6298068ea8cbe9c93fbef2",
+      "path": "benchmarks/prism/native_memory.py"
+    },
+    {
+      "file": "native_memory.py",
+      "sha256": "b3075e2c5e9051fbe83ae04cecbd8b177affb9f0a66cc3598be0e2cc0c2899f9",
+      "case_count": 21,
+      "git_blob": "4564722fb40225cbb628ac27102417c39988a58b",
+      "path": "benchmarks/prism/native_memory.py"
+    },
+    {
+      "file": "native_policy.py",
+      "sha256": "5273177641bbd117394ddeb62f0e950851be62d1b5c682edb0918f2f5ba421f9",
+      "case_count": 37,
+      "git_blob": "24b8756eb67aee8f53010b59f7b6ce8a0611a021",
+      "path": "benchmarks/prism/native_policy.py"
+    },
+    {
+      "file": "native_policy.py",
+      "sha256": "54966aab5a74ab8bf42d9e7b212bde76bac0e906ceaa7900607dd6b4b829bbe7",
+      "case_count": 1,
+      "git_blob": "01c710a3e6d425531e2af2adef4cc53d27a95e8a",
+      "path": "benchmarks/prism/native_policy.py"
+    },
+    {
+      "file": "native_preemption.py",
+      "sha256": "2785d0d338a121e3b5a50117a8244067a5a2d326d844050e508e1041cc4d4d5c",
+      "case_count": 38,
+      "git_blob": "f3d9fb3586fb1dfeb2b0e7bfc5752224a4381752",
+      "path": "benchmarks/prism/native_preemption.py"
+    },
+    {
+      "file": "paper_policy.py",
+      "sha256": "d0a42fcddaa6368a0425210e8f59121a6e4a7adf580252cbf1c0ff6fed3f9016",
+      "case_count": 38,
+      "git_blob": "669154a721a70de574da08bd07258d94ba54c3d6",
+      "path": "benchmarks/prism/paper_policy.py"
+    },
+    {
+      "file": "patch_runtime.py",
+      "sha256": "2d4cd9cd117940f34201cf2159bdb6a0864efb6758cc8a682df33698dbd8df88",
+      "case_count": 4,
+      "git_blob": "2fb640d1123cc3a50ac0c18b896c526438ba1f2d",
+      "path": "benchmarks/prism/patch_runtime.py"
+    },
+    {
+      "file": "patch_runtime.py",
+      "sha256": "709cf4b530f9542146dfa5ba66036679f41cbcd276c1130fe8f06e3e3c883793",
+      "case_count": 17,
+      "git_blob": "6d74902c4db2f04d6c3e90aa1f92b318acb50a92",
+      "path": "benchmarks/prism/patch_runtime.py"
+    },
+    {
+      "file": "patch_runtime.py",
+      "sha256": "cf7b57fb2950d9f630c67445bf8990189f7978cacb33363c9e8790531b4da552",
+      "case_count": 1,
+      "git_blob": "7fd80e841df2f528c66c615cd51d430d88f57e1a",
+      "path": "benchmarks/prism/patch_runtime.py"
+    },
+    {
+      "file": "patch_runtime.py",
+      "sha256": "f7cb45328c9d157b38c6c80b70c35396066714e532aee654fa7ca6566b27758b",
+      "case_count": 16,
+      "git_blob": "b265d9c4d801647876d56fe37827bb5e831b303b",
+      "path": "benchmarks/prism/patch_runtime.py"
+    },
+    {
+      "file": "preemption_probe.py",
+      "sha256": "303f1d9d7ca56ebcf8df6c880beae037e6c0bd62a145f8c19e37f70507c62462",
+      "case_count": 38,
+      "git_blob": "f2d49173ed851b9c012ac3c1edf18704fb22743f",
+      "path": "benchmarks/prism/preemption_probe.py"
+    },
+    {
+      "file": "pressure_audit.py",
+      "sha256": "38a3ca2f1947cc24be141c52be2a5b516251ef4e2089b471635a88005978f3ce",
+      "case_count": 38,
+      "git_blob": "bbe8308515fa0cfad4b0b1ee0fff752f007688b4",
+      "path": "benchmarks/prism/pressure_audit.py"
+    },
+    {
+      "file": "replay.py",
+      "sha256": "4009b5ddecb4535a812efd042ab306629dd47c42d84ddc2787a11285e6ff7df3",
+      "case_count": 38,
+      "git_blob": "784b10d49012171de6312501557439f6312b0086",
+      "path": "benchmarks/prism/replay.py"
+    },
+    {
+      "file": "report.py",
+      "sha256": "0d96c0bfe70d033cb6a33fcbe741ff73158f7ca7b9712fcd8cce7339c12b22f8",
+      "case_count": 38,
+      "git_blob": "0c60efaceaf815c8bda147ba201959bb4bbf9129",
+      "path": "benchmarks/prism/report.py"
+    },
+    {
+      "file": "retry_original_case.py",
+      "sha256": "96b29bccb799d8aeecce4b68d398b2ee95955221e22e95c35398bb12de9785e0",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "retry_original_case.py"
+    },
+    {
+      "file": "runtime.py",
+      "sha256": "ecfd1f6413b77e25e240c98eb9611cc2dfec3d83863fb2d5714d8033e0b9ea9b",
+      "case_count": 7,
+      "git_blob": "2a28c011308ba66aa6858771125f13fec43383f6",
+      "path": "benchmarks/prism/runtime.py"
+    },
+    {
+      "file": "runtime.py",
+      "sha256": "ef6f8a8d1615fd7fb1013572e902b36038ee785615228f856a95d2dceb3f70d5",
+      "case_count": 31,
+      "git_blob": "2094b5e72ed39e3605ba3b845812c4b75993ae25",
+      "path": "benchmarks/prism/runtime.py"
+    },
+    {
+      "file": "scaling_proposal.py",
+      "sha256": "18dea4bb214ad17def0ccc438d547128a9cc4ad4d2f4c3468ec8ccb7611f76a8",
+      "case_count": 38,
+      "git_blob": "6ad3adc315449ab3001244ccaf2a8fb2564a17f5",
+      "path": "benchmarks/prism/scaling_proposal.py"
+    },
+    {
+      "file": "schematics.py",
+      "sha256": "7c87e24e03e9eb52199863f093ccb0243c5ab2eb0f371e4c6e06647ecdd0056f",
+      "case_count": 38,
+      "git_blob": "2839f5413a81b119d24deb0fabc15a9f91c858d1",
+      "path": "benchmarks/prism/schematics.py"
+    },
+    {
+      "file": "serial_parity.py",
+      "sha256": "a1569cec0bd4aa9e53215db3836371429ead3592af9fabe4e5b8411bb7034efe",
+      "case_count": 38,
+      "archive": "ancillary-source.tar.gz",
+      "member": "serial_parity.py"
+    },
+    {
+      "file": "slos.py",
+      "sha256": "fae1871dcd70e53e13f5ffa30a4256cbf7261f1cd14dabee2d5a700240b6ac10",
+      "case_count": 38,
+      "git_blob": "277de491bc6ca0981bd13eb6ec24320ba40c7a32",
+      "path": "benchmarks/prism/slos.py"
     },
     {
       "file": "trace_figures.py",
       "sha256": "47733ea0b218fcc7f7d739fa311df8404a9b0c3c925dd9b9014e73f31a713f79",
+      "case_count": 38,
       "git_blob": "c9627f7c6a53af42bc10eec51e52ff2e38a89e06",
-      "path": "benchmarks/prism/trace_figures.py",
-      "case_count": 29
+      "path": "benchmarks/prism/trace_figures.py"
+    },
+    {
+      "file": "workload.py",
+      "sha256": "0a9e22b819a9509718eb8bc6e116ab372c96e81712055fd0d2b5e99c94fccba0",
+      "case_count": 38,
+      "git_blob": "a0ad488b27c93584b93d1b0bc416c91fa0162524",
+      "path": "benchmarks/prism/workload.py"
     }
   ],
-  "missing_from_git_history": [
-    {
-      "file": "acquire.py",
-      "sha256": "e493a56d0276904fc096d152fcbb148988333e7986a5278f60e9ba32c28b4023",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    },
-    {
-      "file": "build_bundle.py",
-      "sha256": "e392c9e9a4f38bf0c825080a5d54d70d3b92b6be7b21e3abe8b92db0c3f81dae",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    },
-    {
-      "file": "figures.py",
-      "sha256": "6e5d2b2a844baabdc9eba519e86ff8bef1e7cd9eaeafc3d895223ae2e6ef54c9",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    },
-    {
-      "file": "launch_payload.py",
-      "sha256": "6fd2a4b79210075bc35dc2e5595b36b1aaabbe99fe8f4d65d6d8b50d776e9488",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    },
-    {
-      "file": "retry_original_case.py",
-      "sha256": "96b29bccb799d8aeecce4b68d398b2ee95955221e22e95c35398bb12de9785e0",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    },
-    {
-      "file": "serial_parity.py",
-      "sha256": "a1569cec0bd4aa9e53215db3836371429ead3592af9fabe4e5b8411bb7034efe",
-      "cases": [
-        "l4-fig14-constant-static-080",
-        "l4-fig08-arbitration-local-105",
-        "l4-fig14-constant-elastic-089",
-        "l4-fig14-constant-elastic-092",
-        "l4-fig08-arbitration-elastic-098",
-        "l4-fig08-arbitration-local-104",
-        "l4-fig14-constant-elastic-096",
-        "l4-fig08-arbitration-local-102",
-        "l4-fig06-memory-static-079",
-        "l4-fig08-arbitration-local-106",
-        "l4-fig14-constant-elastic-090",
-        "l4-fig08-arbitration-elastic-097",
-        "l4-fig06-memory-elastic-088",
-        "l4-fig14-constant-static-083",
-        "l4-fig14-constant-elastic-093",
-        "l4-fig14-constant-elastic-091",
-        "l4-fig14-constant-elastic-095",
-        "l4-fig14-constant-static-086",
-        "l4-fig14-constant-static-087",
-        "l4-fig14-constant-static-085",
-        "l4-fig08-arbitration-local-103",
-        "l4-fig08-arbitration-elastic-099",
-        "l4-fig14-constant-elastic-094",
-        "l4-fig08-arbitration-elastic-100",
-        "l4-fig08-arbitration-elastic-101",
-        "l4-fig14-constant-static-084",
-        "l4-fig14-constant-static-082",
-        "l4-fig14-constant-static-081",
-        "serverless-port-s1-r0"
-      ]
-    }
+  "missing_source_versions": [],
+  "cases_without_harness_manifest": [
+    "original-elastic-s1-r0",
+    "original-local-s1-r0",
+    "original-prism-s1-r0",
+    "original-static-s1-r0",
+    "pressure-elastic-s1-r0",
+    "pressure-local-s1-r0",
+    "pressure-prism-s1-r0",
+    "pressure-static-s1-r0"
   ],
-  "recovery": "git cat-file blob GIT_BLOB > benchmarks/prism/FILE",
-  "scope": "All harness-file hashes recorded by completed cases; includes non-runtime report/launch helpers",
-  "supplemental_source_versions": [
-    {
-      "file": "acquire.py",
-      "sha256": "e493a56d0276904fc096d152fcbb148988333e7986a5278f60e9ba32c28b4023",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    },
-    {
-      "file": "build_bundle.py",
-      "sha256": "e392c9e9a4f38bf0c825080a5d54d70d3b92b6be7b21e3abe8b92db0c3f81dae",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    },
-    {
-      "file": "figures.py",
-      "sha256": "6e5d2b2a844baabdc9eba519e86ff8bef1e7cd9eaeafc3d895223ae2e6ef54c9",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    },
-    {
-      "file": "launch_payload.py",
-      "sha256": "6fd2a4b79210075bc35dc2e5595b36b1aaabbe99fe8f4d65d6d8b50d776e9488",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    },
-    {
-      "file": "retry_original_case.py",
-      "sha256": "96b29bccb799d8aeecce4b68d398b2ee95955221e22e95c35398bb12de9785e0",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    },
-    {
-      "file": "serial_parity.py",
-      "sha256": "a1569cec0bd4aa9e53215db3836371429ead3592af9fabe4e5b8411bb7034efe",
-      "archive": "ancillary-source.tar.gz",
-      "case_count": 29
-    }
-  ],
-  "all_recorded_source_hashes_recoverable": true,
-  "supplemental_archive_sha256": "ca46bdfb93f6b8cb1098c7897a6eb9501ee33ca0332b497696fd1101f9a41f06"
+  "ancillary_archive_sha256": "ca46bdfb93f6b8cb1098c7897a6eb9501ee33ca0332b497696fd1101f9a41f06",
+  "all_recorded_source_versions_recoverable": true,
+  "scope": "Recorded harness source versions only; pinned submodule commits and applied upstream runtime patches are recorded separately"
 }
