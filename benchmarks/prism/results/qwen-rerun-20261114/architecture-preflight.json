@@ -1,0 +1,44 @@
+{
+  "status": "measured_dedicated_prefill",
+  "tokens_per_s": {
+    "model_1": 13979.519159580313,
+    "model_4": 13979.519159580313,
+    "model_5": 13979.519159580313,
+    "model_2": 24220.10656111916,
+    "model_3": 21669.6680719995,
+    "model_6": 21669.6680719995,
+    "model_7": 21669.6680719995,
+    "model_8": 21669.6680719995
+  },
+  "estimate": "median prompt_tokens / serial dedicated HTTP TTFT; includes transport/framework overhead",
+  "slo_policy": "Unchanged authors' per-slot targets; no recalibration",
+  "parity": [
+    {
+      "model": "model_1",
+      "offered_ids_match": true,
+      "common_success": 12,
+      "common_success_coverage": 1,
+      "mismatches": [],
+      "missing_token_ids": [],
+      "passed": true
+    },
+    {
+      "model": "model_2",
+      "offered_ids_match": true,
+      "common_success": 12,
+      "common_success_coverage": 1,
+      "mismatches": [],
+      "missing_token_ids": [],
+      "passed": true
+    },
+    {
+      "model": "model_3",
+      "offered_ids_match": true,
+      "common_success": 12,
+      "common_success_coverage": 1,
+      "mismatches": [],
+      "missing_token_ids": [],
+      "passed": true
+    }
+  ]
+}
