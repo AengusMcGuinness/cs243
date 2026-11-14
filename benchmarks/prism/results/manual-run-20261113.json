@@ -148,6 +148,42 @@
     "reserve_usd": 9.3824,
     "no_more_instances": true,
     "on_completion": "Preserve results, commit/push and terminate",
-    "on_budget_expiry": "Stop and retain EBS; do not claim completion"
+    "on_budget_expiry": "Stop and retain EBS; do not claim completion",
+    "verified_utc": "2026-11-14T03:32:48.900998+00:00",
+    "hard_billing_cap": false,
+    "host_guard": {
+      "unit": "prism-budget-stop.timer",
+      "state": "active",
+      "shutdown_behavior": "stop"
+    },
+    "aws_guard": {
+      "schedule_arn": "arn:aws:scheduler:us-west-2:060795944533:schedule/cs243-prism-budget-20261114/prism-stop-existing-host",
+      "state": "ENABLED",
+      "expression": "at(2026-11-14T12:20:13)",
+      "timezone": "UTC",
+      "flexible_window": "OFF",
+      "target": "ec2:stopInstances",
+      "instance_ids": [
+        "i-02f10a79e2c03b002"
+      ],
+      "role_arn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-budget-stop-20261114",
+      "permission_simulation": {
+        "ec2:StopInstances": "allowed",
+        "ec2:RunInstances": "implicitDeny"
+      },
+      "maximum_retry_age_seconds": 3600,
+      "maximum_retries": 185
+    },
+    "limitations": [
+      "Scheduled compute estimate, not an account-wide AWS billing cap",
+      "Schedule delivery and EC2 stopping can add time; reserve is intentional",
+      "Retained EBS continues storage billing until deletion",
+      "No additional EC2 launches authorized"
+    ],
+    "cleanup_after_completion": [
+      "Delete any remaining one-time schedule",
+      "Delete cs243-prism-budget-20261114 schedule group",
+      "Delete StopOnlyPrismHost role policy and cs243-prism-budget-stop-20261114 role"
+    ]
   }
 }
