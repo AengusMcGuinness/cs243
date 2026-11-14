@@ -29,6 +29,10 @@ def patch_observability(prism_root):
     """Apply recorded queue/counter hooks and explicit paper parameter overrides."""
     root = Path(prism_root) / "python/sglang"
     changes = [
+        ("multi_model/scheduling/controller_global.py", "        SCHEDULE_INTERVAL = 5\n",
+         '        SCHEDULE_INTERVAL = float(os.environ.get("PRISM_CONTROLLER_INTERVAL_SECONDS", "5"))\n'),
+        ("multi_model/scheduling/controller_global.py", "                time.sleep(5)\n",
+         "                time.sleep(SCHEDULE_INTERVAL)\n"),
         ("multi_model/scheduling/gpu/gpu_scheduler.py",
          '# Assume default instance is 0\n                        self._model_states[model_name] = "activating"',
          '# Fixed engines have completed initialization before scheduler construction.\n'

@@ -18,15 +18,21 @@ from benchmarks.prism.workload import ROOT, EIGHT_RANKS, freeze, read_trace, wri
 BASELINES=('muxserve-port','qlm-port','serverless-port')
 
 
-def environment(out,plan,slos,mode,profile=None):
+def environment(out,plan,slos,mode,profile=None,controller_interval_s=None):
     path=out/'controlled-spec.json'
     value=write_runtime_spec(path,plan,slos,'prism' if mode!='muxserve-port' else 'elastic')
     value.update(baseline=mode,baseline_profile=str(Path(profile).resolve()) if profile else None)
     path.write_text(json.dumps(value,indent=2)+'\n')
-    return {'PRISM_CONTROLLED_SPEC':str(path.resolve()),'PRISM_BASELINE_SPEC':str(path.resolve()),
+    env={'PRISM_CONTROLLED_SPEC':str(path.resolve()),'PRISM_BASELINE_SPEC':str(path.resolve()),
             'PRISM_MEMORY_LEDGER':str((out/'memory-ledger').resolve()),
             'PRISM_BENCH_EVENT_FILE':str((out/'events.jsonl').resolve()),
             'PRISM_BASELINE_STATE':str((out/'baseline-state').resolve())}
+    if mode in ('qlm-port','serverless-port') and controller_interval_s is not None:
+        import math
+        if not math.isfinite(controller_interval_s) or controller_interval_s<=0:
+            raise ValueError('Controller interval must be positive and finite')
+        env['PRISM_CONTROLLER_INTERVAL_SECONDS']=str(controller_interval_s)
+    return env
 
 
 def profile(output,preflight):
@@ -76,7 +82,7 @@ def profile(output,preflight):
 
 def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, slo_scale=1,
              preempt=False, figure=None, panel=None,ttft_scale=None,tpot_scale=None,use_mps=False,
-             trace_start_s=0):
+             trace_start_s=0,controller_interval_s=1):
     if mode not in BASELINES: raise ValueError('Unknown baseline')
     output=Path(output); output.mkdir(parents=True,exist_ok=False)
     base_mode='local' if mode=='muxserve-port' else 'prism'
@@ -97,14 +103,16 @@ def run_case(mode,output,profile_path,duration=600, *, gpus=2, replication=1, sl
               ttft_scale=ttft_scale,tpot_scale=tpot_scale,trace_start_s=trace_start_s)
     (output/'case.json').write_text(json.dumps(dataclasses.asdict(case),indent=2)+'\n')
     (output/'effective-slos.json').write_text(json.dumps(slos,indent=2)+'\n')
-    env=environment(output,plan,slos,mode,profile_path)
+    env=environment(output,plan,slos,mode,profile_path,controller_interval_s)
     if preempt:
         if mode!='qlm-port': raise ValueError('Preemption is specific to QLM')
         env['PRISM_BASELINE_PREEMPT']='1'
         env['PRISM_BASELINE_KV_TRANSPORT']='cpu-kv'
     (output/'baseline-method.json').write_text(json.dumps({'mode':mode,'preemption':preempt,
         'kv_transport':'CPU KV via host tmpfs' if preempt else 'drain',
-        'profile':str(profile_path),'mps':use_mps},indent=2)+'\n')
+        'profile':str(profile_path),'mps':use_mps,
+        'controller_interval_s':controller_interval_s if mode in ('qlm-port','serverless-port') else None,
+        'controller_interval_basis':'ServerlessLLM source polls at 1 s; QLM 1 s is a declared solver-bounded adaptation, not a recovered paper parameter'},indent=2)+'\n')
     from benchmarks.prism.mps_runtime import mps
     if use_mps and mode!='muxserve-port':raise ValueError('MPS only for the MuxServe port')
     with mps(output) if use_mps else contextlib.nullcontext({}) as mps_env:
@@ -175,6 +183,7 @@ def main():
     parser.add_argument('--modes',nargs='+',choices=BASELINES,default=list(BASELINES))
     parser.add_argument('--preempt-qlm',action='store_true')
     parser.add_argument('--mps-mux',action='store_true')
+    parser.add_argument('--controller-interval-s',type=float,default=1)
     args=parser.parse_args()
     prepare_runtime(ROOT/'prism',controlled=True)
     if args.action=='profile': profile(args.out,args.preflight)
@@ -182,6 +191,7 @@ def main():
     else:
         for mode in args.modes: run_case(mode,args.out/f'{mode}-s1-r0',args.profile,args.duration,
                                        preempt=args.preempt_qlm and mode=='qlm-port',
-                                       use_mps=args.mps_mux and mode=='muxserve-port')
+                                       use_mps=args.mps_mux and mode=='muxserve-port',
+                                       controller_interval_s=args.controller_interval_s)
 
 if __name__=='__main__': main()

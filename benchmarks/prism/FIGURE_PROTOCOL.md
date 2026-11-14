@@ -161,7 +161,7 @@ the paper's performance advantage. The [raw diagnostic](../../report/prism_figur
 retains the single-trial and output-parity limitations; it is separate from
 validated paper-figure export. The strict report gate withheld those figures.
 
-The CPU suite passes 68 tests, including the controlled admission-budget repair. Serial static/elastic probes passed for both
+The CPU suite passes 71 tests, including controlled admission, process-group cleanup, and controller-cadence checks. Serial static/elastic probes passed for both
 Llama architectures; concurrent outputs vary even between two static runs.
 The separate controlled-pressure profile completed all four scale-1 comparisons; its raw accounting and parity audit are in `results/controlled-validation.json`.
 The latest instruction sets a $60 nightly budget. The existing host stops at
@@ -391,3 +391,15 @@ orphan cleanup and survival of an unrelated process group. The already running
 full QLM case retains its imported runtime; all subsequent Figure 5/7/15 cases
 use the new cleanup path. Scheduling, inference and SLOs are unchanged.
 `results/process-group-cleanup-repair.json` records the source hashes and deployment.
+
+## Baseline dispatch cadence correction before Figure 5
+
+The first full QLM/ServerlessLLM runs inherited Prism's five-second global
+control loop. Source review found a one-second ServerlessLLM loop and no fixed
+five-second sleep in QLM's public queue. Subsequent time-sharing ports use one
+second; QLM's value is a declared solver-bounded adaptation. The native Prism
+interval stays at five seconds. CPU execution of both actual controller branches
+checks the override and unchanged default. `baseline_cadence.py` repeats both
+600-second absolute-SLO comparisons in a separate directory before Figure 5.
+Earlier results remain intact and are labelled with their five-second driver.
+All of this runs under the existing deadline and on the existing host.

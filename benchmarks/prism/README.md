@@ -204,7 +204,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **68 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **71 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.

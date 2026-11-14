@@ -127,3 +127,27 @@ controller cancellation was recorded, and the final virtual-queue head set was
 empty. See `results/cancellation-gpu-validation.json`. Figure sweeps started
 after this gate. The first full ServerlessLLM port run completed 678/678 requests
 with no cancellations; its scale-1 TTFT and TPOT attainments were both zero.
+
+## Controller cadence correction before Figure 5
+
+The first full time-sharing runs inherited the public Prism controller's fixed
+five-second interval, including a separate idle-branch sleep. This introduced
+extra dispatch and swap delay that is not a baseline-paper mechanism. The pinned
+[ServerlessLLM control loop](https://github.com/ServerlessLLM/ServerlessLLM/blob/5fcbb441231d4c4cac6c62d0f2c5f6979a46ffff/serverless_llm/serve/schedulers/storage_aware_scheduler.py)
+explicitly sleeps one second. The pinned [QLM queue loop](https://github.com/QLM-project/QLM/blob/eea5b622e2c4c6abd705876880f50014c4d9d0d1/qlm/queue/queue.py)
+continuously reorders and dispatches, without that fixed five-second sleep.
+
+Before any Figure 5 case ran, both time-sharing ports changed to a one-second
+control interval. For ServerlessLLM this follows its source; for QLM it is an
+explicit bounded-MILP adaptation, not a recovered paper parameter or a value
+chosen from a performance sweep. Prism retains its public five-second global
+placement interval. Both action and idle branches use the selected interval.
+The actual environment and method records expose it.
+
+`baseline_cadence.run_full` repeats both full 600-second original-SLO runs in
+`results/baseline-cadence` before Figure 5, including CPU-KV QLM preemption. The
+previous five-second-driver measurements remain under `baseline-full` as distinct
+diagnostics: repaired QLM completed 597/678 with 81 recorded cancellations;
+ServerlessLLM completed 678/678. Neither met its scale-1 targets. MuxServe uses
+its GPU-local scheduler and is unaffected; its full MPS run completed 678/678,
+with 17.7% TTFT attainment and 0% TPOT attainment. No SLO has been recalibrated.

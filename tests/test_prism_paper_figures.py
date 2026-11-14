@@ -240,6 +240,28 @@ def test_all_native_instrumentation_patches_compile_and_are_idempotent(tmp_path)
     scheduler = tmp_path/"python/sglang/multi_model/scheduling/policy/simple_global.py"
     assert 'PRISM_IDLE_THRESHOLD_SECONDS' in scheduler.read_text()
     assert 'PRISM_HISTORY_WINDOW_SECONDS' in scheduler.read_text()
+    # Exercise both branches of the actual upstream controller loop. Baselines
+    # may override the poll; Prism retains its original five-second default.
+    controller=tmp_path/'python/sglang/multi_model/scheduling/controller_global.py'
+    import ast,copy,os,threading,types
+    method=next(n for n in ast.walk(ast.parse(controller.read_text()))
+                if isinstance(n,ast.FunctionDef) and n.name=='run_scheduling_loop')
+    for interval in (None,'1'):
+        clock=types.SimpleNamespace(now=0,sleeps=[])
+        def sleep(seconds):
+            clock.sleeps.append(seconds);clock.now+=seconds
+        namespace={'time':types.SimpleNamespace(time=lambda:clock.now,sleep=sleep),
+                   'os':types.SimpleNamespace(environ={} if interval is None else {'PRISM_CONTROLLER_INTERVAL_SECONDS':interval}),
+                   'copy':copy,'logger':types.SimpleNamespace(info=lambda *a:None)}
+        exec(compile(ast.Module(body=[method],type_ignores=[]),'<native-controller>', 'exec'),namespace)
+        decisions=iter([[object()],[]])
+        def execute(actions):clock.now+=.2
+        controller_stub=types.SimpleNamespace(_start_run_policy=types.SimpleNamespace(wait=lambda:None),
+            _shutdown_event=types.SimpleNamespace(is_set=lambda:len(clock.sleeps)>=2),
+            model_queues_lock=threading.Lock(),model_queues={},model_instance_state_dict={},
+            policy=types.SimpleNamespace(gen_actions=lambda *args:next(decisions)),execute_actions=execute)
+        namespace['run_scheduling_loop'](controller_stub)
+        assert clock.sleeps==pytest.approx([4.8,5] if interval is None else [.8,1])
     # Execute the pinned tokenization path without CUDA: its original version
     # loses the warmup marker before the measured-token accounting hook.
     import ast

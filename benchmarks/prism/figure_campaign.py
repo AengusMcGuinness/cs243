@@ -202,6 +202,11 @@ def main():
         cancellation_probe(probe,args.baseline_profile)
     if not json.loads((probe/'validation.json').read_text())['passed']:
         raise RuntimeError('Figure sweeps require successful cancellation GPU validation')
+    if any(c['figure']==5 for c in cases):
+        # Establish original-SLO outcomes with the corrected time-sharing driver
+        # before any end-to-end point uses it. Earlier five-second runs remain.
+        from benchmarks.prism.baseline_cadence import run_full
+        run_full(args.out.parent/'baseline-cadence',args.baseline_profile)
     args.out.mkdir(parents=True,exist_ok=True)
     manifests=args.out/'manifests';manifests.mkdir(exist_ok=True)
     phase='-'.join(str(n) for n in sorted({c['figure'] for c in cases}))

@@ -104,6 +104,8 @@ def read_case(path):
            'scope':'Live single-run L4 diagnostic; strict concurrent output parity not assumed',
            'adaptation':adaptation}
     if (path/'harness-sha256.json').exists():audit['harness_sha256']=json.loads((path/'harness-sha256.json').read_text())
+    runtime_env=json.loads((path/'runtime-env.json').read_text()) if (path/'runtime-env.json').exists() else {}
+    audit['controller_interval_s']=float(runtime_env.get('PRISM_CONTROLLER_INTERVAL_SECONDS',5)) if case['mode'] in ('prism','qlm-port','serverless-port') else None
     from benchmarks.prism.resource_audit import audit as resource_audit
     audit['resources']=resource_audit(path,case,requests,events,meta['duration_s'])
     if (path/'controlled-spec.json').exists() and any(e['kind']=='paper_tokens' for e in events):
@@ -346,7 +348,7 @@ def render(cases,out):
                 violation[metric.upper()]=[(b*5,sum(t<=b*5 for t in missed)) for b in range(bins+1)]
             draw(axes[2,col],violation,'Completion time (s)','Cumulative SLO misses')
             for ax in axes[:,col]:ax.axvline(600,color='gray',ls=':',lw=.7)
-            axes[0,col].set_title('QLM time-sharing port' if col==0 else 'Static space-sharing adaptation')
+            axes[0,col].set_title(f"QLM port ({c['audit']['controller_interval_s']:g}s control poll)" if col==0 else 'Static space-sharing adaptation')
         save(fig,2,'Figure 2 adaptation — ten-minute offered trace plus drain; original artifact SLOs')
     (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
     import csv
