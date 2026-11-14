@@ -412,6 +412,8 @@ def main():
     (args.out/'l4-global-ablation.json').write_text(json.dumps({
         'comparisons':global_comparisons(cases),
         'memory_at_arrival':{c['path'].name:case_memory(c) for c in cases if c['case'].get('figure')==7}},indent=2)+'\n')
+    from benchmarks.prism.repeat_audit import audit as repeat_audit
+    (args.out/'l4-repeat-audit.json').write_text(json.dumps(repeat_audit(cases),indent=2)+'\n')
     files=render(cases,args.out)
     activations=[]
     for root in args.roots:

@@ -202,10 +202,14 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
             figure.update(status="blocked_missing_measurements", unmet=figure["inputs"])
         preview = (f'<img src="{html.escape(figure["output"])}" alt="Figure {n}">'
                    if "output" in figure else '<p class="missing">No measured data available</p>')
-        if n==14 and (output/'l4-figure14-coverage-diagnostic.png').exists():
+        if n in (14,15) and (output/f'l4-figure{n:02d}-coverage-diagnostic.png').exists():
             preview += ('<p>Latency means include successful requests only; check completion coverage below.</p>'
-                        '<img src="l4-figure14-coverage-diagnostic.png" alt="Completion and achieved throughput">'
+                        f'<img src="l4-figure{n:02d}-coverage-diagnostic.png" alt="Completion coverage">'
                         '<p><a href="l4-completion-summary.csv">All-case completion and latency table</a></p>')
+        if n==7 and (output/'l4-global-ablation.json').exists():
+            preview+='<p><a href="l4-global-ablation.json">Matched placement audit and memory-per-request samples</a></p>'
+        if n==5 and (output/'l4-matched-comparisons.json').exists():
+            preview+='<p><a href="l4-matched-comparisons.json">Every matched baseline comparison, including losses and parity limits</a></p>'
         cards.append(f'<article id="figure-{n}"><h2>Figure {n}: {html.escape(figure["title"])}</h2>'
                      f'<p class="status">{html.escape(figure["status"])}</p>{preview}'+
                      (f'<p><a href="{figure["audit"]}">Measurement audit and limitations</a></p>' if figure.get('audit') else '')+

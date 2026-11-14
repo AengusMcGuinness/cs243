@@ -33,6 +33,11 @@ def review(path):
             counts['closed_stream_after_scheduler_cleanup']+=1
             known.append({'line':i+1,'category':'closed_stream_after_scheduler_cleanup'})
             continue
+        if (line=="AttributeError: 'NoneType' object has no attribute 'seek'" and cleanup_seen
+                and 'redis/_parsers/socket.py' in '\n'.join(lines[max(0,i-6):i])):
+            counts['closed_redis_buffer_after_scheduler_cleanup']+=1
+            known.append({'line':i+1,'category':'closed_redis_buffer_after_scheduler_cleanup'})
+            continue
         if 'Error during cleanup: asyncio.run() cannot be called from a running event loop' in line:
             counts['upstream_async_cleanup_error']+=1
             known.append({'line':i+1,'category':'upstream_async_cleanup_error'})

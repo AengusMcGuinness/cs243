@@ -73,6 +73,19 @@ This single-run component benefit does not establish an overall SLO advantage.
 of the result. The [raw case archives](results/evidence/README.md) include full
 outputs and clocks for independently rebuilding the measured diagnostics.
 
+The higher-load Figure 7 pair used identical initial residency, requests,
+thresholds and shared runtime code. Enabling global placement completed
+3,131/3,498 requests versus 2,778/3,498, with TPOT attainment 56.89% versus
+39.94% and TTFT attainment 10.66% versus 9.95%. These are single-run observations;
+exact concurrent output parity failed. The [matched audit](../../report/prism_figures/l4-global-ablation.json)
+retains that limitation and the reconstructed memory-per-request samples.
+
+Equivalent conditions already repeated across the figure panels are summarized
+in the [repeat audit](../../report/prism_figures/l4-repeat-audit.json). The first
+matched 45-second idle/60-second history pair completed 3,121 and 3,127 of 3,498
+requests, with mean successful-request TTFT 9.12 and 8.83 seconds. These ranges
+describe observed variability, not confidence intervals or statistical significance.
+
 ## Paper, code and model pins
 
 The paper was reread, including the appendix, before resuming this campaign:
@@ -208,7 +221,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **73 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **75 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.

@@ -237,11 +237,38 @@ def test_log_review_does_not_hide_allocator_or_cuda_failures(tmp_path):
                  "torch.cuda.OutOfMemoryError: CUDA out of memory\n"
                  "Exception ignored in: <function PageAllocator.__del__ at 0x123>\n"
                  "  File shared_memory.py, line 1, in unlink\n"
-                 "FileNotFoundError: [Errno 2] No such file or directory: '/ipc_0_model_1_user'\n")
+                 "FileNotFoundError: [Errno 2] No such file or directory: '/ipc_0_model_1_user'\n"
+                 "[GPU_Scheduler_0] GPUScheduler GPU 0 cleanup completed\n"
+                 "  File redis/_parsers/socket.py, line 149, in purge\n"
+                 "AttributeError: 'NoneType' object has no attribute 'seek'\n")
     result=review(p)
     assert result['counts']['native_decode_retracted_requests']==3
     assert result['counts']['ignored_shared_memory_double_unlink']==1
+    assert result['counts']['closed_redis_buffer_after_scheduler_cleanup']==1
     assert [r['line'] for r in result['unclassified_error_lines']]==[2,3]
+
+
+def test_repeat_audit_uses_actual_targets_and_rejects_different_memory(tmp_path):
+    from benchmarks.prism.repeat_audit import audit
+    from pathlib import Path
+    cases=[]
+    for i,panel in enumerate(('slo-ttft','gpu')):
+        path=tmp_path/panel;path.mkdir()
+        (path/'models.json').write_text('[{"model":"m"}]')
+        (path/'controlled-spec.json').write_text('{"capacity_bytes":1000}')
+        source={p.name:'same' for p in Path('benchmarks/prism').glob('*.py')}
+        cases.append({'path':path,'case':{'figure':5,'mode':'prism','gpus':2,'panel':panel,
+                      'ttft_scale':5 if i==0 else None},'slos':{'m':{'ttft_s':1,'tpot_s':.1}},
+                      'audit':{'harness_sha256':source,'materialized_plan_sha256':'same','controller_interval_s':5},
+                      'summary':{'ttft_attainment':.5+i/10,'tpot_attainment':.9,'successful':1,
+                                 'mean_ttft_s':.5,'mean_tpot_s':.05,'wall_tokens_per_s':10},
+                      'requests':[{'id':'r','ok':True,'output_ids':[1]}]})
+    groups=audit(cases)['equivalent_condition_groups']
+    assert len(groups)==1
+    assert groups[0]['metrics']['ttft_attainment']['values']==[.5,.6]
+    assert groups[0]['output_parity'][0]['passed']
+    (cases[1]['path']/'controlled-spec.json').write_text('{"capacity_bytes":2000}')
+    assert audit(cases)['equivalent_condition_groups']==[]
 
 
 def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
