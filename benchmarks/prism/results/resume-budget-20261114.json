@@ -1,0 +1,132 @@
+{
+  "authorized_budget_usd": "60.00",
+  "authorization": "User: Launch polling a fresh 60 dollar cap.",
+  "window_created_utc": "2026-11-14T14:53:51Z",
+  "verified_utc": "2026-11-14T14:54:33.860287+00:00",
+  "deadline_utc": "2026-11-15T01:53:51Z",
+  "max_compute_hours": 11,
+  "hourly_compute_usd": "4.6016",
+  "max_scheduled_compute_usd": "50.6176",
+  "reserve_usd": "9.3824",
+  "instance_id": "i-02f10a79e2c03b002",
+  "region": "us-west-2",
+  "schedule_group": "cs243-prism-resume-20261114",
+  "schedule_name": "stop-retained-host",
+  "schedule_role_arn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-resume-stop-20261114",
+  "schedule_arn": "arn:aws:scheduler:us-west-2:060795944533:schedule/cs243-prism-resume-20261114/stop-retained-host",
+  "schedule_readback": {
+    "ActionAfterCompletion": "DELETE",
+    "Arn": "arn:aws:scheduler:us-west-2:060795944533:schedule/cs243-prism-resume-20261114/stop-retained-host",
+    "CreationDate": "2026-11-14T14:54:33.325000+00:00",
+    "Description": "Fresh $60 authorization: <=11 hours at $4.6016/h, leaving $9.3824 margin; no new instances",
+    "FlexibleTimeWindow": {
+      "Mode": "OFF"
+    },
+    "GroupName": "cs243-prism-resume-20261114",
+    "LastModificationDate": "2026-11-14T14:54:33.325000+00:00",
+    "Name": "stop-retained-host",
+    "ScheduleExpression": "at(2026-11-15T01:53:51)",
+    "ScheduleExpressionTimezone": "UTC",
+    "State": "ENABLED",
+    "Target": {
+      "Arn": "arn:aws:scheduler:::aws-sdk:ec2:stopInstances",
+      "Input": "{\"InstanceIds\": [\"i-02f10a79e2c03b002\"]}",
+      "RetryPolicy": {
+        "MaximumEventAgeInSeconds": 3600,
+        "MaximumRetryAttempts": 185
+      },
+      "RoleArn": "arn:aws:iam::060795944533:role/cs243/cs243-prism-resume-stop-20261114"
+    }
+  },
+  "scope": "Fresh retained-host acquisition window, excluding prior run; no new instance or benchmark launches",
+  "hard_account_billing_cap": false,
+  "limit_caveat": "Stop schedule limits intended compute runtime; storage and other AWS charges continue, and AWS delivery/stopping can be delayed.",
+  "permission_check": {
+    "EvaluationResults": [
+      {
+        "EvalActionName": "ec2:StopInstances",
+        "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+        "EvalDecision": "allowed",
+        "MatchedStatements": [
+          {
+            "SourcePolicyId": "role_cs243-prism-resume-stop-20261114_StopOnlyRetainedPrismHost",
+            "SourcePolicyType": "IAM Policy",
+            "StartPosition": {
+              "Line": 1,
+              "Column": 41
+            },
+            "EndPosition": {
+              "Line": 1,
+              "Column": 170
+            }
+          }
+        ],
+        "MissingContextValues": [],
+        "EvalDecisionDetails": {},
+        "ResourceSpecificResults": [
+          {
+            "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+            "EvalResourceDecision": "allowed",
+            "MatchedStatements": [
+              {
+                "SourcePolicyId": "role_cs243-prism-resume-stop-20261114_StopOnlyRetainedPrismHost",
+                "SourcePolicyType": "IAM Policy",
+                "StartPosition": {
+                  "Line": 1,
+                  "Column": 41
+                },
+                "EndPosition": {
+                  "Line": 1,
+                  "Column": 170
+                }
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "EvalActionName": "ec2:StartInstances",
+        "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+        "EvalDecision": "implicitDeny",
+        "MatchedStatements": [],
+        "MissingContextValues": [],
+        "EvalDecisionDetails": {},
+        "ResourceSpecificResults": [
+          {
+            "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+            "EvalResourceDecision": "implicitDeny"
+          }
+        ]
+      },
+      {
+        "EvalActionName": "ec2:RunInstances",
+        "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+        "EvalDecision": "implicitDeny",
+        "MatchedStatements": [],
+        "MissingContextValues": [],
+        "EvalDecisionDetails": {},
+        "ResourceSpecificResults": [
+          {
+            "EvalResourceName": "arn:aws:ec2:us-west-2:060795944533:instance/i-02f10a79e2c03b002",
+            "EvalResourceDecision": "implicitDeny"
+          }
+        ]
+      }
+    ]
+  },
+  "subscription_check": {
+    "confirmed": true,
+    "email_matches": true,
+    "topic_matches": true
+  },
+  "price_check": [
+    {
+      "sku": "QWC3NSHPC8J5YRD3",
+      "hourly_usd": "4.6016000000",
+      "effective_date": "2026-11-01T00:00:00Z"
+    }
+  ],
+  "poll_interval_seconds": 60,
+  "email_failures": false,
+  "custom_startup_script": false
+}

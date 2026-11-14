@@ -28,8 +28,13 @@ the intended compute runtime, not the entire AWS bill.
 
 The [November 14 billing readback](results/aws-spend-20261114.json) separates
 posted gross charges, credits and a conservative estimate of unposted overnight
-compute. The resume driver is prepared and tested; activation awaits a budget
-decision for the next allocation window.
+compute. The user authorized a fresh $60 acquisition window on November 14. The
+[verified stop schedule](results/resume-budget-20261114.json) ends that window
+at **2026-11-15 01:53:51 UTC** (November 14, 8:53:51 p.m. Eastern), allowing at
+most $50.6176 of scheduled compute and leaving $9.3824 for other charges and
+timing margin. Polling was enabled at 14:55 UTC. Its first start attempt received
+`InsufficientInstanceCapacity`; the existing host remains the only target.
+The deadline is fixed even if capacity takes time to become available.
 
 ## Measured results
 
