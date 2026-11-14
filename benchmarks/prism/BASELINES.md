@@ -161,3 +161,10 @@ stream serialization; the first-token clock and eviction stall remain included.
 The one-second full QLM run and all initial Figure 5 cases are being repeated
 under this consistent runtime, with their previous attempts preserved. See
 `results/final-token-timing-repair.json` and the protocol for the exact scope.
+
+A subsequent full QLM attempt crashed during eviction and is explicitly
+invalidated. The port now filters already-completed native batch members before
+retraction and preserves restored requests evicted again while still waiting.
+The common runtime rejects serving-process death, so connection failures after
+a crash cannot become a valid SLO comparison. A new forced CPU-KV probe passed
+exact reference/resume parity; the full-trace validation is running.

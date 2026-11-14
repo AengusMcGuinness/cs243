@@ -133,6 +133,11 @@ def server(args, out, startup_timeout=600, *, env=None):
         (out / "startup.json").write_text(json.dumps({"startup_s": time.monotonic() - start,
                                                      "monitor_epoch_s": start}) + "\n")
         yield process
+        # Request conservation can still succeed after the HTTP server dies:
+        # later requests become connection failures. That is an invalid runtime
+        # trial, not evidence about the scheduler's SLO performance.
+        if process.poll() is not None:
+            raise RuntimeError(f'Prism server exited during measured replay: {process.returncode}')
     finally:
         cleanup = stop_server_group(process)
         (out / "process-cleanup.json").write_text(json.dumps(cleanup, indent=2) + "\n")

@@ -33,3 +33,14 @@ def run_full(output,profile):
             if timing_errors:
                 raise RuntimeError('QLM timing regression remains; stop before end-to-end comparisons')
 
+
+if __name__=='__main__':
+    import argparse
+    from benchmarks.prism.runtime import prepare_runtime
+    from benchmarks.prism.workload import ROOT
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--out',type=Path,required=True)
+    parser.add_argument('--profile',type=Path,required=True)
+    args=parser.parse_args();prepare_runtime(ROOT/'prism',controlled=True)
+    run_full(args.out,args.profile)
+

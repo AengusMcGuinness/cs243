@@ -42,7 +42,8 @@ limitation. The corrected ServerlessLLM run completed 677/678 requests with one
 timeout; both scale-1 attainments remained zero. QLM completed 676/678, with two rejected records exposing missing native finish clocks
 after penultimate-token eviction. Those attempts are preserved in
 [the pre-repair record](results/full-baseline-before-final-token-repair.json);
-a corrected QLM repeat is required before final comparisons.
+a later attempt exposed a fatal eviction error and was invalidated. The repaired
+full replay must pass before final comparisons.
 The [five-second diagnostics](results/full-baseline-five-second-diagnostics.json)
 retain the earlier results and cancellation audit. The [implementation audit](BASELINES.md) identifies
 which published mechanisms each port implements and which remain different.
@@ -181,8 +182,9 @@ failures. Full original-SLO comparisons use all 600 seconds of the bundled
 trace; the figure sweeps use explicitly shortened windows to fit the budget.
 No private trace is synthesized and labelled as production data.
 All 42 cases for Figures 6, 7, 8, 14 and 15 are complete. The 65-case Figure 5
-grid is being restarted after repairing the observed QLM final-token timing defect;
-the initial attempts remain archived. No idle eviction
+grid is restarting after timing and eviction-lifecycle repairs; the initial attempts
+remain archived. Its 65 plotted settings use 55 distinct trials, with ten exactly
+identical panel settings explicitly sharing a measurement. No idle eviction
 occurred in the primary Figure 15 idle sweep, so its descriptive points do not
 establish the paper's idle-threshold tradeoff. A separate constrained correctness
 probe is queued only after the main grid and within the existing deadline.
@@ -235,7 +237,7 @@ CUDA graphs remain disabled consistently with the public artifact scripts.
 
 ## Validation and provenance
 
-The latest local suite has **79 passed, zero skipped**; two aiohttp deprecation
+The latest local suite has **83 passed, zero skipped**; two aiohttp deprecation
 warnings remain. It includes exhaustive small-instance scheduling checks,
 atomic budget contention, request conservation, native patch compilation and
 idempotency, streamed token accounting, and failure-inclusive report checks.

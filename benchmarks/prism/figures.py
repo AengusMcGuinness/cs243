@@ -213,6 +213,7 @@ def build(output, data_root=None, trace_paths=(), measurement_paths=(), gallery_
                       '<img src="l4-figure15-migration-diagnostic.png" alt="Additional migration sensitivity">')
         if n==5 and (output/'l4-matched-comparisons.json').exists():
             preview+='<p><a href="l4-matched-comparisons.json">Every matched baseline comparison, including losses and parity limits</a></p>'
+            preview+='<p>Identical default settings across panels may share one trial; the audit records each reuse, and comparison counts do not count it again.</p>'
         cards.append(f'<article id="figure-{n}"><h2>Figure {n}: {html.escape(figure["title"])}</h2>'
                      f'<p class="status">{html.escape(figure["status"])}</p>{preview}'+
                      (f'<p><a href="{figure["audit"]}">Measurement audit and limitations</a></p>' if figure.get('audit') else '')+

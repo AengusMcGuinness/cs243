@@ -16,6 +16,37 @@ from benchmarks.prism.metrics import summarize
 from benchmarks.prism.slos import reference_slos, scaled_slos
 
 
+def test_shared_figure_settings_keep_every_axis_and_numeric_slo(tmp_path):
+    from benchmarks.prism.figure_campaign import matrix as l4_matrix
+    from benchmarks.prism.equivalent_conditions import plan,expand
+    original=[c for c in l4_matrix() if c['figure']==5]
+    execution,manifest=plan(original)
+    assert len(original)==65 and len(execution)==55 and len(manifest['aliases'])==10
+    assert {c['name'] for c in execution}|{a['plot_case']['name'] for a in manifest['aliases']}=={c['name'] for c in original}
+    for a in manifest['aliases']:
+        tables=[]
+        for c in (a['plot_case'],a['source_case']):
+            tables.append(scaled_slos(reference_slos(8),c.get('ttft_scale',5),c.get('tpot_scale',5)))
+        assert tables[0]==tables[1]
+        assert a['source_case']['panel']=='gpu' and a['source_case']['gpus']==2
+    (tmp_path/'shared-conditions.json').write_text(json.dumps(manifest))
+    source=next(c for c in execution if c['mode']=='prism' and c['panel']=='gpu' and c['gpus']==2)
+    description=dataclasses.asdict(Case(source['name'],'prism',8,2,figure=5,panel='gpu',
+        model_profile='controlled-pressure',migration_threshold=.01,duration_s=120,trace_start_s=150))
+    rows=[{'id':'real-measurement'}]
+    measured={'path':tmp_path/source['name'],'case':description,'requests':rows,
+              'meta':{'duration_s':120,'start_s':150},
+              'audit':{'request_sha256':'real-records','materialized_plan_sha256':'same-input'}}
+    expanded,records=expand([measured],[tmp_path])
+    assert len(expanded)==3 and sum(r['status']=='supported' for r in records)==2
+    assert all(c['requests'] is rows for c in expanded)
+    assert all(not c['measurement_reuse']['independent_trial'] for c in expanded[1:])
+    manifest['aliases'][0]['plot_case']['ttft_scale']=10
+    (tmp_path/'shared-conditions.json').write_text(json.dumps(manifest))
+    with pytest.raises(ValueError,match='changes the experimental condition'):
+        expand([measured],[tmp_path])
+
+
 def test_report_checks_numeric_slos_even_when_metadata_claims_reference():
     from benchmarks.prism.adapted_report import verify_reference_slos
     case={'models':8,'slo_scale':5,'ttft_scale':1,'tpot_scale':10}

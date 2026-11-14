@@ -23,13 +23,15 @@ def build(figures,output):
     audit=json.loads(audit_path.read_text()) if audit_path.exists() else {}
     sweeps=audit.get('sweep_coverage',{})
     completed=sum(v['measured'] for v in sweeps.values())
+    supported=sum(v.get('supported_plot_points',v['measured']) for v in sweeps.values())
     planned=sum(v['planned'] for v in sweeps.values())
     page=[r'\documentclass[10pt]{article}',r'\usepackage[a4paper,margin=0.65in]{geometry}',
           r'\usepackage[T1]{fontenc}',r'\usepackage{lmodern,graphicx,booktabs,hyperref,xcolor}',
           r'\hypersetup{colorlinks=true,urlcolor=blue,linkcolor=blue}',
           r'\setlength{\parindent}{0pt}',r'\setlength{\parskip}{5pt}',r'\begin{document}',
           r'\begin{center}\LARGE PRISM on four L4 GPUs\\[6pt]\large Measurement atlas\end{center}',
-          tex(f'Primary sweep coverage in this snapshot: {completed}/{planned} cases.'),
+          tex(f'Primary sweep coverage: {supported}/{planned} plotted settings from {completed} measured trials. '
+              f'{supported-completed} repeated panel points share a trial, explicitly recorded in the audit.'),
           r'\textbf{This is a scaled implementation study, not a full reproduction of the paper.}',
           'One EC2 host provides four NVIDIA L4 GPUs (23,034 MiB each). Individual experiments use one, two, or four GPUs.',
           'Original absolute SLOs from the pinned public artifact were measured first. They remain unchanged. '
@@ -59,7 +61,9 @@ def build(figures,output):
         page.extend([r'\clearpage',r'\section*{'+tex(f"Figure {number}: {item['title']}")+'}',
                      r'\textbf{Coverage:} '+tex(status)+'.'])
         if str(number) in sweeps:
-            v=sweeps[str(number)];page.append(tex(f"Measured {v['measured']} of {v['planned']} planned L4 cases."))
+            v=sweeps[str(number)];page.append(tex(f"{v['measured']} measured L4 trials support "
+                f"{v.get('supported_plot_points',v['measured'])}/{v['planned']} planned plotted settings. "
+                f"{v.get('shared_plot_points',0)} points reuse identical settings, not independent repetitions."))
         notes=item.get('notes',[])+item.get('unmet',[])
         if notes:page.append(tex(' '.join(notes)))
         image=figures/item['output'] if item.get('output') else None
@@ -97,6 +101,7 @@ def build(figures,output):
             if result.returncode:raise RuntimeError('PDF compilation failed:\n'+result.stdout[-6000:])
         shutil.copy2(root/'atlas.pdf',output)
     provenance={'pdf_sha256':hashlib.sha256(output.read_bytes()).hexdigest(),'sweep_cases':completed,
+                'supported_sweep_points':supported,'shared_plot_points':supported-completed,
                 'planned_sweep_cases':planned,'assets':assets,'full_paper_reproduced':False,
                 'audit_sha256':hashlib.sha256(audit_path.read_bytes()).hexdigest() if audit_path.exists() else None}
     output.with_suffix('.json').write_text(json.dumps(provenance,indent=2)+'\n')

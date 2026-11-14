@@ -69,6 +69,9 @@ def read_case(path):
     if (path/'invalidation.json').exists():
         raise ValueError(f'Explicitly invalidated experiment: {(path/"invalidation.json").read_text()}')
     if not (path/'summary.json').exists():return None
+    cleanup=path/'process-cleanup.json'
+    if cleanup.exists() and json.loads(cleanup.read_text()).get('parent_returncode_before') is not None:
+        raise ValueError('Serving process died before benchmark cleanup')
     plan=jsonl(path/'materialized-plan.jsonl');requests=jsonl(path/'requests.jsonl')
     meta=json.loads((path/'plan.meta.json').read_text())
     slos=json.loads((path/'effective-slos.json').read_text())
@@ -235,7 +238,7 @@ def render(cases,out):
     measured=collections.Counter(c['case'].get('figure') for c in cases)
     def save(fig,number,title,suffix=''):
         if number in expected and measured[number]<expected[number]:
-            title+=f' [partial: {measured[number]}/{expected[number]} cases]'
+            title+=f' [partial: {measured[number]}/{expected[number]} points]'
         fig.suptitle(title,fontsize=11)
         fig.text(.5,.005,'L4 adaptation • single runs • concurrent output parity audited separately • fixed reference SLOs with declared factors',
                  ha='center',fontsize=7,color='#555555')
@@ -261,9 +264,10 @@ def render(cases,out):
                     if c['case']['panel']!=('slo-'+metric if panel=='slo' else panel):continue
                     x=c['case'][{'rate':'replication','slo':metric+'_scale','gpu':'gpus'}[panel]]
                     y=c['summary'][metric+'_attainment'];groups[LABELS[c['case']['mode']]].append((x,y))
-                    points.append({'figure':5,'panel':panel,'metric':metric,'case':c['path'].name,'x':x,'y':y})
+                    points.append({'figure':5,'panel':panel,'metric':metric,'case':c.get('plot_case_id',c['path'].name),
+                                   'source_case':c['path'].name,'independent_trial':not bool(c.get('measurement_reuse')),'x':x,'y':y})
                 draw(axes[i,j],groups,{'rate':'Offered rate multiplier','slo':'Reference SLO factor','gpu':'L4 GPUs'}[panel],metric.upper()+' attainment',True)
-        save(fig,5,'Figure 5 adaptation — bundled source window 150–270 s; eight configured instances')
+        save(fig,5,'Figure 5 adaptation — source 150–270 s; eight instances; identical settings share one trial')
     for number in (8,14,15):
         if not get(number):continue
         panels=('attainment','queues') if number==8 else ('ttft','tpot') if number==14 else ('idle','window')
@@ -414,14 +418,16 @@ def render(cases,out):
     (out/'l4-plot-points.json').write_text(json.dumps(points,indent=2)+'\n')
     import csv
     with (out/'l4-completion-summary.csv').open('w',newline='') as sink:
-        writer=csv.DictWriter(sink,lineterminator='\n',fieldnames=['case','figure','panel','method','offered','successful','failed',
+        writer=csv.DictWriter(sink,lineterminator='\n',fieldnames=['case','source_case','independent_trial','figure','panel','method','offered','successful','failed',
             'client_overload','completion_fraction','wall_tokens_per_s','ttft_attainment','tpot_attainment',
             'mean_ttft_s_successes','mean_tpot_s_successes','p95_ttft_s_successes','p95_tpot_s_successes',
             'p99_tpot_s_successes','mean_e2e_s_successes','p95_e2e_s_successes',
             'active_output_tokens_per_s','active_requests_per_s'])
         writer.writeheader()
         for c in cases:
-            s=c['summary'];writer.writerow({'case':c['path'].name,'figure':c['case'].get('figure'),
+            s=c['summary'];writer.writerow({'case':c.get('plot_case_id',c['path'].name),
+                'source_case':c['path'].name,'independent_trial':not bool(c.get('measurement_reuse')),
+                'figure':c['case'].get('figure'),
                 'panel':c['case'].get('panel'),'method':c['case']['mode'],
                 **{k:s[k] for k in ('offered','successful','failed','wall_tokens_per_s','ttft_attainment','tpot_attainment')},
                 'client_overload':c['audit']['failures'].get('client_overload',0),
@@ -440,9 +446,15 @@ def main():
     from benchmarks.prism.figure_campaign import matrix
     expected=collections.Counter(c['figure'] for c in matrix())
     measured=collections.Counter(c['case'].get('figure') for c in cases)
+    from benchmarks.prism.equivalent_conditions import expand
+    plot_cases,reuse=expand(cases,args.roots)
+    supported=collections.Counter(c['case'].get('figure') for c in plot_cases)
     report={'status':'raw measured diagnostics; not a claim of faithful full-paper reproduction',
             'sweep_coverage':{str(n):{'measured':measured[n],'planned':count,
-                                    'complete':measured[n]==count} for n,count in expected.items()},
+                                    'supported_plot_points':supported[n],
+                                    'shared_plot_points':supported[n]-measured[n],
+                                    'complete':supported[n]==count} for n,count in expected.items()},
+            'measurement_reuse':reuse,
             'cases':[c['audit'] for c in cases],'invalid':invalid,'output_parity':checks,
             'native_allocator_pairs':native_allocator_pairs(cases),
             'limitations':['Single repetitions, no confidence intervals','Private paper traces and modified baseline implementations unavailable',
@@ -457,14 +469,14 @@ def main():
                                       if not path.with_name('summary.json').exists()]
     (args.out/'l4-diagnostic-audit.json').write_text(json.dumps(report,indent=2)+'\n')
     from benchmarks.prism.comparison_report import comparisons
-    (args.out/'l4-matched-comparisons.json').write_text(json.dumps(comparisons(cases),indent=2)+'\n')
+    (args.out/'l4-matched-comparisons.json').write_text(json.dumps(comparisons(plot_cases),indent=2)+'\n')
     from benchmarks.prism.global_audit import comparisons as global_comparisons,case_memory
     (args.out/'l4-global-ablation.json').write_text(json.dumps({
         'comparisons':global_comparisons(cases),
         'memory_at_arrival':{c['path'].name:case_memory(c) for c in cases if c['case'].get('figure')==7}},indent=2)+'\n')
     from benchmarks.prism.repeat_audit import audit as repeat_audit
     (args.out/'l4-repeat-audit.json').write_text(json.dumps(repeat_audit(cases),indent=2)+'\n')
-    files=render(cases,args.out)
+    files=render(plot_cases,args.out)
     # A newer checkpoint can explicitly supersede a trial. Do not let a stale
     # PNG/PDF make the gallery claim that the replacement has already run.
     current_stems={Path(name).stem for name in files}

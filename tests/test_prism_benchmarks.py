@@ -209,3 +209,18 @@ def test_checkpoint_excludes_atomic_ledger_staging_but_keeps_measurements(tmp_pa
         assert archive.extractfile('results/run/baseline-state/decision.json').read()==b'{"heads":{}}'
         assert archive.extractfile('results/run/requests.jsonl').read()==b'{"ok":true}\n'
         assert archive.extractfile('results/run/memory-ledger/gpu-0.json').read()==b'{"resident":1}'
+
+
+def test_server_death_during_replay_invalidates_the_trial(tmp_path,monkeypatch):
+    import contextlib,sys,time,types
+    from benchmarks.prism import runtime
+    config=tmp_path/'models.json';config.write_text('[{"init_placements":[{"on":false}]}]')
+    monkeypatch.setattr(runtime,'monitor',lambda path,stop:None)
+    monkeypatch.setattr(runtime.urllib.request,'urlopen',
+                        lambda *a,**k:contextlib.nullcontext(types.SimpleNamespace(status=200)))
+    args=[sys.executable,'-c','import time; time.sleep(.15); raise SystemExit(7)',
+          '--port','12345','--model-config-file',str(config)]
+    with pytest.raises(RuntimeError,match='exited during measured replay: 7'):
+        with runtime.server(args,tmp_path/'run',startup_timeout=2):time.sleep(.3)
+    cleanup=json.loads((tmp_path/'run/process-cleanup.json').read_text())
+    assert cleanup['parent_returncode_before']==7

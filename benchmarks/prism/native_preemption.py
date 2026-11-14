@@ -36,7 +36,20 @@ def restore(req,state):
     for key,value in state['state'].items():
         if key not in FIELDS: raise ValueError('Unexpected preemption state')
         setattr(req,key,value)
-    req._paper_admitted=True
+    req._paper_admitted=bool(req.output_ids)
+
+
+def filter_finished_batches(engine):
+    """Native normal-loop eviction otherwise frees completed requests twice."""
+    seen=set()
+    for batch in (engine.running_batch,engine.last_batch):
+        if batch is None or id(batch) in seen:continue
+        seen.add(id(batch))
+        before=len(batch.reqs)
+        batch.filter_batch()
+        if len(batch.reqs)!=before:
+            emit('baseline_finished_filtered_before_eviction',model=engine.model_name,
+                 removed=before-len(batch.reqs))
 
 
 def install(engine_class):
@@ -72,6 +85,7 @@ def install(engine_class):
         return stream(self,requests,*args,**kwargs)
 
     def retract_running(self):
+        filter_finished_batches(self)
         if transport=='cpu-kv':
             import torch
             from sglang.srt.mem_cache.chunk_cache import ChunkCache
@@ -104,6 +118,31 @@ def install(engine_class):
             self.redis_client.send_pyobj(
                 key=f'{self.server_args.frontend_generate_request_key_prefix}:{self.model_name}',obj=forwarded)
             emit('baseline_request_evicted',model=self.model_name,rid=req.rid,
+                 generated_tokens=len(req.output_ids),method=transport)
+        self.waiting_queue=[]
+
+    def evict_waiting(self):
+        # A restored request can be evicted again before its next GPU step.
+        # Preserve its generated prefix and release the restored chunk-cache KV.
+        for req in self.waiting_queue:
+            if req.finished():continue
+            entry=self.tree_cache.entries.get(req.rid) if hasattr(self.tree_cache,'entries') else None
+            if transport=='cpu-kv' and entry is not None and len(entry.value):
+                import torch
+                indices=entry.value.long();pool=self.token_to_kv_pool
+                keys=[pool.get_key_buffer(layer)[indices].cpu() for layer in range(pool.layer_num)]
+                values=[pool.get_value_buffer(layer)[indices].cpu() for layer in range(pool.layer_num)]
+                kv_root.mkdir(parents=True,exist_ok=True)
+                torch.save({'rid':req.rid,'count':len(indices),'keys':keys,'values':values},kv_path(req.rid))
+                emit('baseline_kv_offload',model=self.model_name,rid=req.rid,tokens=len(indices),
+                     bytes=sum(t.numel()*t.element_size() for t in keys+values),storage='host tmpfs')
+                pool.free(entry.value);del self.tree_cache.entries[req.rid]
+            state=snapshot(req);state['model']=self.model_name;atomic(path(req.rid),state)
+            forwarded=self._convert_req_to_frontend_reqs(req)
+            forwarded.output_len=req.sampling_params.max_new_tokens
+            self.redis_client.send_pyobj(
+                key=f'{self.server_args.frontend_generate_request_key_prefix}:{self.model_name}',obj=forwarded)
+            emit('baseline_waiting_request_evicted',model=self.model_name,rid=req.rid,
                  generated_tokens=len(req.output_ids),method=transport)
         self.waiting_queue=[]
 
@@ -144,6 +183,7 @@ def install(engine_class):
         return deactivate(self,recv_req,*args,**kwargs)
 
     engine_class._retract_running_batch_normal=retract_running
+    engine_class._evict_all_waiting_requests=evict_waiting
     engine_class.handle_generate_request=generate_request
     engine_class.handle_deactivate_request=deactivate_request
     engine_class.stream_output=stream_output

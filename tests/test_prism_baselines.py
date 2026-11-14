@@ -154,6 +154,54 @@ def test_resumed_final_token_timing_is_recorded_before_stream_serialization(tmp_
         Engine().stream_output([req])
 
 
+def test_eviction_filters_completed_requests_before_native_retract():
+    from types import SimpleNamespace
+    from benchmarks.prism.native_preemption import filter_finished_batches
+    class Batch:
+        def __init__(self,requests):self.reqs=requests;self.calls=0
+        def filter_batch(self):
+            self.calls+=1;self.reqs=[r for r in self.reqs if not r.finished()]
+    done=SimpleNamespace(finished=lambda:True)
+    active=SimpleNamespace(finished=lambda:False)
+    batch=Batch([done,active])
+    engine=SimpleNamespace(model_name='m',running_batch=batch,last_batch=batch)
+    filter_finished_batches(engine)
+    assert batch.reqs==[active] and batch.calls==1
+
+
+def test_repeated_eviction_before_next_gpu_step_preserves_generated_prefix(tmp_path,monkeypatch):
+    import hashlib,json,types
+    from benchmarks.prism.native_preemption import install,restore
+    monkeypatch.setenv('PRISM_BASELINE_PREEMPT','1')
+    monkeypatch.setenv('PRISM_BASELINE_STATE',str(tmp_path))
+    monkeypatch.setenv('PRISM_BASELINE_KV_TRANSPORT','recompute')
+    forwarded=[]
+    class Engine:
+        model_name='model_1'
+        tree_cache=types.SimpleNamespace(entries={})
+        server_args=types.SimpleNamespace(frontend_generate_request_key_prefix='queue')
+        redis_client=types.SimpleNamespace(send_pyobj=lambda **value:forwarded.append(value['obj']))
+        def _retract_running_batch_normal(self):pass
+        def handle_generate_request(self,req):pass
+        def handle_deactivate_request(self,req):pass
+        def stream_output(self,requests):pass
+        def _convert_req_to_frontend_reqs(self,req):return types.SimpleNamespace(output_len=512)
+    install(Engine)
+    params=types.SimpleNamespace(max_new_tokens=10,regex=None,json_schema=None)
+    req=types.SimpleNamespace(rid='again',origin_input_ids=[1,2],sampling_params=params,return_logprob=False,
+        output_ids=[3,4],decode_timestamps=[10.1],prefill_finish_timestamp=10,out_queue_timestamp=9,
+        completion_tokens_wo_jump_forward=2,vid=0,decoded_text='ab',surr_offset=0,read_offset=2,
+        finished=lambda:False)
+    engine=Engine();engine.waiting_queue=[req];engine._evict_all_waiting_requests()
+    saved=tmp_path/'resume'/(hashlib.sha256(b'again').hexdigest()+'.json')
+    state=json.loads(saved.read_text())
+    assert state['state']['output_ids']==[3,4] and forwarded[0].output_len==10
+    restored=types.SimpleNamespace(rid='again',origin_input_ids=[1,2],sampling_params=params)
+    restore(restored,state)
+    assert restored.decode_timestamps==[10.1] and restored.prefill_finish_timestamp==10
+    assert engine.waiting_queue==[]
+
+
 def test_l4_figure_matrix_preserves_targets_and_public_vs_synthetic_provenance():
     from benchmarks.prism.figure_campaign import matrix,two_workload,two_config
     from benchmarks.prism.controlled import configuration
@@ -319,6 +367,11 @@ def test_matched_comparisons_keep_tradeoffs_and_reject_changed_memory(tmp_path):
     assert pair['metrics']['tpot_attainment']['outcome']=='lower'
     assert not pair['output_parity']['passed']
     assert result['counts_by_baseline']['static'].get('complete_exact_output_pairs',0)==0
+    aliases=[{**c,'case':{**c['case'],'panel':'gpu'},'plot_case_id':c['path'].name+'-alias'} for c in cases]
+    shared=comparisons(cases+aliases)
+    assert len(shared['comparisons'])==2
+    assert shared['counts_by_baseline']['static']['matched_conditions']==1
+    assert sum(r['reused_trial_pair'] for r in shared['comparisons'])==1
     path=cases[0]['path']/'controlled-spec.json';spec=json.loads(path.read_text())
     spec['capacity_bytes']=2000;path.write_text(json.dumps(spec))
     with pytest.raises(ValueError,match='memory/model geometry'):

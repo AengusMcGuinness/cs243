@@ -445,3 +445,37 @@ as well. This is a correctness-driven replacement, not selection of the better
 performance trial. `final-token-timing-repair.json` records the exact hashes and
 SSM deployment. The replacement full QLM run must pass native token-timeline
 auditing before the grid proceeds. No SLO, request plan, or budget deadline changed.
+
+## Eviction lifecycle repair and identical-condition reuse (09:12–09:17 UTC)
+
+The timing-repaired full QLM attempt lost its serving process during model
+eviction at about replay second 408. The controlled allocator correctly refused
+to release residency while mapped KV remained. That run's 425 successes and
+253 transport failures are invalid comparative evidence and are preserved with
+an explicit invalidation record. The native normal-loop retract path did not
+filter requests that had just finished, allowing already-freed request/KV slots
+to be processed again. The port now filters completed batch members before
+native retraction. It also preserves the generated prefix and CPU KV of a
+restored waiting request if it is evicted again before its next GPU step.
+
+The common runtime now rejects any serving-parent exit during replay, even
+when the client has recorded every offered request as success or failure. The
+offline auditor independently checks the saved pre-cleanup parent exit code.
+These are correctness gates, not SLO improvements. The fresh forced CPU-KV
+probe passed 3/3 requests with exact 1,024-token parity before another full QLM
+repeat. Deployment hashes are in `results/eviction-lifecycle-repair.json`.
+
+The restarted Figure 5 grid has 65 plotted settings but 55 unique conditions:
+for each of five methods, TTFT factor 5/TPOT factor 5/two GPUs appears in three
+panels. Those identical settings now share one measured trial, chosen by the
+lexicographically first case name independently of outcomes. Every load, SLO
+factor and GPU-count value remains. No requests, model settings, or SLOs change.
+`results/shared-figure5-protocol.json` records all ten aliases before the new
+grid starts. The 55 unique cases use deterministic seed-243 order. The atlas
+reports distinct trial count and supported plot points separately; comparison
+counts deduplicate reused pairs. Reuse supplies no independent repetitions or
+uncertainty estimate. This reduces redundant GPU time within the unchanged cap.
+
+The active queue is `prism-verified-grid-v7.service`, running
+`run_verified_grid.sh`; v5 and v6 are stopped. It validates forced preemption
+and the full original-SLO QLM replay before restarting Figure 5.

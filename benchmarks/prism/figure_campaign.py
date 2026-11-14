@@ -186,6 +186,7 @@ def main():
     p.add_argument('--preempt-qlm',action='store_true')
     p.add_argument('--mps-mux',action='store_true')
     p.add_argument('--continue-on-error',action='store_true')
+    p.add_argument('--reuse-equivalent-conditions',action='store_true')
     args=p.parse_args();cases=matrix()
     if args.figures:cases=[c for c in cases if c['figure'] in args.figures]
     if args.action=='matrix':
@@ -208,6 +209,10 @@ def main():
         from benchmarks.prism.baseline_cadence import run_full
         run_full(args.out.parent/'baseline-cadence',args.baseline_profile)
     args.out.mkdir(parents=True,exist_ok=True)
+    if args.reuse_equivalent_conditions:
+        from benchmarks.prism.equivalent_conditions import plan as shared_plan
+        cases,sharing=shared_plan(cases)
+        (args.out/'shared-conditions.json').write_text(json.dumps(sharing,indent=2)+'\n')
     manifests=args.out/'manifests';manifests.mkdir(exist_ok=True)
     phase='-'.join(str(n) for n in sorted({c['figure'] for c in cases}))
     (manifests/f'phase-{phase}.json').write_text(json.dumps(cases,indent=2)+'\n')
