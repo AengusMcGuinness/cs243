@@ -2,6 +2,8 @@
 
 This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 99/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
+Execution status: 102/102 trials attempted; 99 valid, 3 invalid, 0 not yet attempted. Invalid conditions remain gaps and do not count as PRISM wins. Finishing this sweep does not establish a full paper reproduction.
+
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
 Models: 3× Qwen2.5-1.5B, 1× Qwen2.5-0.5B, 4× SmolLM2-135M, all BF16. The common logical budget is 16 GiB per GPU, including real weight ballast. Per-slot arrival scaling targets a conditional analytic KVPR identity; it does not prove matching observed KVPR, concurrency, or compute/memory bottlenecks. Two-model mechanism probes use Qwen0.5B.

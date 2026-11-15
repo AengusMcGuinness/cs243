@@ -1,0 +1,56 @@
+{
+  "recorded_utc": "2026-11-15T01:18:46.789649+00:00",
+  "execution_finished": true,
+  "planned_trials": 102,
+  "attempted_trials": 102,
+  "valid_trials": 99,
+  "invalid_trials": 3,
+  "unattempted_trials": 0,
+  "activation_measurements": 45,
+  "full_paper_reproduced": false,
+  "headline_prism_advantage_reproduced": false,
+  "execution_finished_utc": "2026-11-15T01:12:25.166819+00:00",
+  "failed_conditions": [
+    {
+      "case": "l4-fig05-rate-static-003",
+      "reason": "CUDA OOM during decode at 32x offered load, 2 GPUs"
+    },
+    {
+      "case": "l4-fig05-gpu-static-010",
+      "reason": "Eight-engine warmup timed out on 1 GPU"
+    },
+    {
+      "case": "l4-fig05-gpu-muxserve-port-036",
+      "reason": "Prefill KV allocation exhausted during initialization on 1 GPU"
+    }
+  ],
+  "all_trial_archives_locally_hash_verified": true,
+  "verified_archive_count": 117,
+  "final_metadata_sha256": "79e1d1da20db827108c95e94e20900b927515f22b76dba633db8bb02782a6ff6",
+  "host": "i-02f10a79e2c03b002",
+  "region": "us-west-2",
+  "host_stop_requested_utc": "2026-11-15T01:17:05Z",
+  "host_state": "stopping",
+  "stop_reason": "All declared trials attempted, no queued work; preserve failed conditions without further paid retries or resource changes",
+  "storage_retained": true,
+  "budget_deadline_unchanged": "2026-11-15T01:53:51Z",
+  "new_instance_launched": false,
+  "allocator": "inactive and disabled",
+  "local_publisher": "stopped after verified final checkpoint",
+  "cpu_tests_passed": 93,
+  "figure_adaptations_with_measurements": [
+    2,
+    5,
+    6,
+    7,
+    8,
+    10,
+    14,
+    15
+  ],
+  "unavailable_reference_evaluations": [
+    "Private production traces",
+    "Production revenue",
+    "Multi-node H100 scaling"
+  ]
+}

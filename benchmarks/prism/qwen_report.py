@@ -61,12 +61,17 @@ def build(root, output, pdf=False):
     declared = protocol()
     expected = {c['name'] for c in declared['cases']}
     completed = {c['case'] for c in audit['cases']}
+    invalid = {Path(c['path']).parent.name for c in audit['invalid']} & expected
+    unattempted = expected - completed - invalid
     unexpected = completed - expected
     if unexpected:
         raise ValueError(f'Evidence root contains undeclared trials: {sorted(unexpected)}')
     original = originals(audit, output)
     campaign = {'campaign': declared['campaign'], 'branch': declared['branch'],
                 'completed_inference_trials': len(completed), 'planned_inference_trials': len(expected),
+                'attempted_inference_trials': len(completed | invalid),
+                'invalid_trial_names': sorted(invalid), 'unattempted': sorted(unattempted),
+                'execution_finished': not unattempted,
                 'unfinished': sorted(expected - completed), 'invalid': audit['invalid'],
                 'full_paper_reproduced': False,
                 'profile_note': f'This fresh Qwen/SmolLM campaign has {len(original)}/5 original-SLO comparisons '
@@ -78,6 +83,10 @@ def build(root, output, pdf=False):
     coverage = gallery(output)
     comparison = json.loads((output / 'l4-matched-comparisons.json').read_text())
     lines = ['# Fresh Qwen PRISM measurements', '', campaign['profile_note'], '',
+             f'Execution status: {len(completed | invalid)}/{len(expected)} trials attempted; '
+             f'{len(completed)} valid, {len(invalid)} invalid, {len(unattempted)} not yet attempted. '
+             'Invalid conditions remain gaps and do not count as PRISM wins. '
+             'Finishing this sweep does not establish a full paper reproduction.', '',
              '[All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)', '',
              'Models: 3× Qwen2.5-1.5B, 1× Qwen2.5-0.5B, 4× SmolLM2-135M, all BF16. '
              'The common logical budget is 16 GiB per GPU, including real weight ballast. '
