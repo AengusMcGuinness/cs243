@@ -15,6 +15,10 @@ TTFT attainment at SLO = 5× solo P95 (`results/attainment.txt`):
 | **Prism** | 0.98 | 0.95 | **0.88** | **0.79** | **0.71** |
 
 - **Ordering:** the paper's qualitative result holds. At 8× load Prism reaches 3.4× the attainment of S-Partition and 1.6× that of kvcached-only.
+- **Repeatability (8× load, three runs each, `results/repeat_r8.txt`):**
+  - Prism 0.874–0.879, kvcached-only 0.469–0.563, S-Partition 0.254–0.258.
+  - The ranges don't overlap, and Prism stays at least 1.6× above kvcached-only.
+  - The seed does not change the requests on this benchmark path, so the repeats measure run-to-run noise on one workload. kvcached-only is the noisiest.
 - **SLO-scale sweep (8× load):** Prism leads at every scale from 1 to 10.
 - **TPOT:** Prism also has the best TPOT attainment, because it activates models on demand, so fewer models decode concurrently on each GPU.
 - **Controller actions:** each Prism run logs 9–11 controller actions (idle evictions, on-demand activations, cross-GPU migrations); see `results/actions-*.txt`.
@@ -43,6 +47,7 @@ TTFT attainment at SLO = 5× solo P95 (`results/attainment.txt`):
 ```
 bash setup_box.sh .     # on the GPU box: authors' SGLang fork + kvcached, patches, configs, weights
 bash queue_ref.sh .     # all 29 runs, about 3 h on 4× L4; results in ~/ref_results
+bash queue_repeat.sh . ~/ref_results/base.json   # 8x-load repeats, about 40 min
 python3 attain.py table --base ~/ref_results/base.json ~/ref_results/prism-r8
 python3 plot_fig5.py ~/ref_results fig5.png
 ```

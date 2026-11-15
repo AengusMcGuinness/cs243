@@ -10,7 +10,7 @@
 # Env: PORT (default 31000+first GPU), REDIS_PORT (default 6379+first GPU),
 #      TIME_SCALE (1 = the trace's 600 s), MAX_MEM (Prism per-GPU budget, GiB),
 #      PRISM_SLO_BASE (L4 baselines; Prism's scheduler orders by these deadlines),
-#      OUT (results root, default ~/ref_results).
+#      OUT (results root, default ~/ref_results), SEED (benchmark seed, default 42).
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
 set -u
 MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
@@ -68,7 +68,7 @@ nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after
 timeout 3600 python3 benchmark.py --base-url "http://127.0.0.1:$PORT" \
   --num-models "$NMODELS" --model-paths $MODELS --e2e-benchmark --real-trace ./real_trace.pkl \
   --time-scale "$TS" --replication "$REP" --num-gpus "$NGPU" \
-  --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed 42 \
+  --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed "${SEED:-42}" \
   --exp-name "$NAME" --results-path "$OUT" --request-path "$OUT" > "$OUT/bench.log" 2>&1
 rc=$?
 grep -h "ACTION" "$OUT"/server_internal.log* 2>/dev/null > "$OUT/actions.txt"
