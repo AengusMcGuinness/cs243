@@ -1,0 +1,80 @@
+#!/usr/bin/env bash
+# Run the authors' Prism server + benchmark client for one experiment.
+#
+#   run_ref.sh MODE NAME GPUS CFG REPLICATION [TTFT_SCALE] [TPOT_SCALE]
+#
+#   MODE   static | elastic | prism   (S-Partition / kvcached-only / full Prism)
+#   GPUS   CUDA_VISIBLE_DEVICES, e.g. "0,1" (8-model runs) or "2" (solo baselines)
+#   CFG    model config json (make_configs.py); its model names select the trace slots
+#
+# Env: PORT (default 31000+first GPU), REDIS_PORT (default 6379+first GPU),
+#      TIME_SCALE (1 = the trace's 600 s), MAX_MEM (Prism per-GPU budget, GiB),
+#      PRISM_SLO_BASE (L4 baselines; Prism's scheduler orders by these deadlines),
+#      OUT (results root, default ~/ref_results).
+# Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
+set -u
+MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
+G0=${GPUS%%,*}
+NGPU=$(echo "$GPUS" | tr ',' '\n' | wc -l)
+PORT=${PORT:-$((31000 + 100 * G0))}   # servers also open internal ports just above PORT
+REDIS_PORT=${REDIS_PORT:-$((6379 + G0))}
+TS=${TIME_SCALE:-1}
+MAX_MEM=${MAX_MEM:-18.5}
+OUT=${OUT:-$HOME/ref_results}/$NAME
+source "$HOME/prism-exp/exp/scripts/env.sh"
+export PRISM_IPC_SUFFIX=_g$G0   # unique kvcached shm names per server (patch_prism.py #3)
+REPO=$PRISM_REPO
+mkdir -p "$OUT"
+if [ -f "$OUT/status.txt" ] && grep -q '^OK' "$OUT/status.txt"; then echo "$NAME already done"; exit 0; fi
+
+redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || redis-server --port "$REDIS_PORT" --daemonize yes --save "" >/dev/null
+MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
+NMODELS=$(echo $MODELS | wc -w)
+# workers per GPU must cover the busiest GPU's on:true models (+1 for an activation)
+WORKERS=$(python3 -c "
+import json,collections
+c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in m['init_placements'] if p['on'])
+print(max(c.values())+1)")
+
+args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$PORT" --redis-port "$REDIS_PORT"
+      --disable-cuda-graph --disable-radix-cache --log-file "$OUT/server_internal.log")
+case $MODE in
+  static) ;;
+  elastic) args+=(--enable-elastic-memory --use-kvcached-v0) ;;
+  prism) args+=(--enable-elastic-memory --use-kvcached-v0 --enable-cpu-share-memory
+                --max-mem-usage "$MAX_MEM" --enable-gpu-scheduler --enable-controller
+                --policy simple-global --enable-model-service --enable-worker-pool
+                --workers-per-gpu "$WORKERS" --num-model-service-workers 2 --num-gpus "$NGPU") ;;
+  *) echo "bad mode $MODE"; exit 1 ;;
+esac
+{ echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
+  echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
+  cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
+
+cd "$REPO/benchmark/multi-model"
+CUDA_VISIBLE_DEVICES=$GPUS setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
+  > "$OUT/server.log" 2>&1 &
+SPID=$!
+stop() { kill -TERM -- -"$SPID" 2>/dev/null; sleep 5; kill -KILL -- -"$SPID" 2>/dev/null; wait "$SPID" 2>/dev/null; }
+trap stop EXIT
+for i in $(seq 1 240); do
+  curl -sf "http://127.0.0.1:$PORT/get_model_names" >/dev/null 2>&1 && break
+  kill -0 "$SPID" 2>/dev/null || { echo "STARTUP_FAILED" > "$OUT/status.txt"; echo "$NAME STARTUP_FAILED"; exit 1; }
+  sleep 2
+done
+curl -sf "http://127.0.0.1:$PORT/get_model_names" >/dev/null || { echo "STARTUP_TIMEOUT" > "$OUT/status.txt"; exit 1; }
+nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_start.txt"
+
+timeout 3600 python3 benchmark.py --base-url "http://127.0.0.1:$PORT" \
+  --num-models "$NMODELS" --model-paths $MODELS --e2e-benchmark --real-trace ./real_trace.pkl \
+  --time-scale "$TS" --replication "$REP" --num-gpus "$NGPU" \
+  --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed 42 \
+  --exp-name "$NAME" --results-path "$OUT" --request-path "$OUT" > "$OUT/bench.log" 2>&1
+rc=$?
+grep -h "ACTION" "$OUT"/server_internal.log* 2>/dev/null > "$OUT/actions.txt"
+if [ $rc -eq 0 ] && compgen -G "$OUT/*output_requests*.json" >/dev/null; then
+  echo "OK" > "$OUT/status.txt"
+else
+  echo "BENCH_FAILED rc=$rc" > "$OUT/status.txt"
+fi
+echo "$NAME $(cat "$OUT/status.txt") | $(grep -c . "$OUT/actions.txt") controller actions"
