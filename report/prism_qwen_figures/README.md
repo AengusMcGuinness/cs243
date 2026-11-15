@@ -1,6 +1,6 @@
 # Fresh Qwen PRISM measurements
 
-This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 89/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
+This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 92/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.
 
 [All 15 paper figures and explicit gaps](index.html) · [Completion and latency table](l4-completion-summary.csv)
 
@@ -30,8 +30,8 @@ Counts include every measured condition and retain losses. Identical settings re
 |---|---:|---:|---:|---:|
 | MuxServe port | 8 | 0 / 0 / 8 | 1 / 6 / 1 | 0 |
 | QLM port | 9 | 9 / 0 / 0 | 6 / 2 / 1 | 0 |
-| ServerlessLLM port | 7 | 7 / 0 / 0 | 0 / 6 / 1 | 0 |
-| S-Partition adaptation | 7 | 0 / 0 / 7 | 0 / 6 / 1 | 0 |
+| ServerlessLLM port | 8 | 8 / 0 / 0 | 0 / 6 / 2 | 0 |
+| S-Partition adaptation | 8 | 1 / 0 / 7 | 1 / 6 / 1 | 0 |
 
 ## Figure coverage
 
