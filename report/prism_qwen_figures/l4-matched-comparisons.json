@@ -598,6 +598,99 @@
     },
     {
       "prism_case": "l4-fig05-gpu-prism-023",
+      "baseline_case": "l4-fig05-gpu-qlm-port-049",
+      "source_cases": {
+        "prism": "l4-fig05-gpu-prism-023",
+        "baseline": "l4-fig05-gpu-qlm-port-049"
+      },
+      "reused_trial_pair": false,
+      "baseline": "qlm-port",
+      "panel": "gpu",
+      "materialized_plan_sha256": "dfc1f426be46196c4704323aa1b6a1b0575c2129c0f7b21ce2120de2f71cb0a6",
+      "gpus": 1,
+      "capacity_bytes_per_gpu": 17179869184,
+      "shared_core_hashes_match": true,
+      "changed_core_modules": {},
+      "included_in_matched_counts": true,
+      "request_sha256": {
+        "prism": "a79fca3da6c2358c49e06c6e72fe2b175c2f1ba5aff03efb8a90a077da7f0cdc",
+        "baseline": "43fb90944a5d63a3bd911d2735a12f32931305c53d48e9fbf6b2a8c8cbf0efbf"
+      },
+      "complete_both": false,
+      "output_parity": {
+        "offered_ids_match": true,
+        "common_success": 132,
+        "common_success_coverage": 0.9924812030075187,
+        "mismatches": [
+          "r368-m1-c0-pressure0",
+          "r369-m1-c0-pressure0",
+          "r374-m1-c0-pressure0",
+          "r377-m1-c0-pressure0",
+          "r378-m1-c0-pressure0",
+          "r384-m1-c0-pressure0",
+          "r400-m5-c0-pressure0",
+          "r401-m1-c0-pressure0",
+          "r414-m5-c0-pressure0",
+          "r420-m1-c0-pressure0",
+          "r424-m2-c0-pressure0",
+          "r424-m2-c0-pressure1",
+          "r427-m1-c0-pressure0",
+          "r433-m5-c0-pressure0",
+          "r442-m5-c0-pressure0",
+          "r457-m1-c0-pressure0",
+          "r458-m1-c0-pressure0",
+          "r471-m1-c0-pressure0",
+          "r485-m1-c0-pressure0",
+          "r486-m2-c0-pressure0",
+          "r486-m2-c0-pressure1",
+          "r493-m1-c0-pressure0",
+          "r498-m5-c0-pressure0",
+          "r500-m1-c0-pressure0",
+          "r501-m4-c0-pressure0",
+          "r503-m4-c0-pressure0",
+          "r505-m4-c0-pressure0",
+          "r522-m1-c0-pressure0",
+          "r523-m1-c0-pressure0",
+          "r529-m1-c0-pressure0",
+          "r545-m4-c0-pressure0",
+          "r549-m4-c0-pressure0",
+          "r555-m4-c0-pressure0",
+          "r560-m4-c0-pressure0",
+          "r564-m4-c0-pressure0",
+          "r569-m4-c0-pressure0",
+          "r577-m4-c0-pressure0",
+          "r582-m4-c0-pressure0",
+          "r585-m4-c0-pressure0",
+          "r593-m4-c0-pressure0",
+          "r594-m4-c0-pressure0",
+          "r595-m4-c0-pressure0",
+          "r596-m4-c0-pressure0"
+        ],
+        "missing_token_ids": [],
+        "passed": false
+      },
+      "metrics": {
+        "ttft_attainment": {
+          "baseline": 0.015037593984962405,
+          "prism": 0.9398496240601504,
+          "difference_percentage_points": 92.4812030075188,
+          "outcome": "higher"
+        },
+        "tpot_attainment": {
+          "baseline": 0.8721804511278195,
+          "prism": 0.9924812030075187,
+          "difference_percentage_points": 12.030075187969924,
+          "outcome": "higher"
+        }
+      },
+      "wall_tokens_per_s": {
+        "baseline": 192.36247824480256,
+        "prism": 271.2581366516599
+      },
+      "interpretation": "Single-trial observation; no significance claim. All offered requests remain in SLO denominators."
+    },
+    {
+      "prism_case": "l4-fig05-gpu-prism-023",
       "baseline_case": "l4-fig05-gpu-serverless-port-062",
       "source_cases": {
         "prism": "l4-fig05-gpu-prism-023",
@@ -15250,9 +15343,9 @@
       "tpot_attainment_higher": 1
     },
     "qlm-port": {
-      "ttft_attainment_higher": 10,
-      "tpot_attainment_higher": 7,
-      "matched_conditions": 10,
+      "ttft_attainment_higher": 11,
+      "tpot_attainment_higher": 8,
+      "matched_conditions": 11,
       "tpot_attainment_equal": 2,
       "tpot_attainment_lower": 1
     },

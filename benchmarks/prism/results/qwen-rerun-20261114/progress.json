@@ -1,19 +1,47 @@
 {
-  "completed_inference_trials": 98,
+  "completed_inference_trials": 99,
   "planned_inference_trials": 102,
   "unfinished": [
     "l4-fig05-gpu-muxserve-port-036",
-    "l4-fig05-gpu-qlm-port-049",
     "l4-fig05-gpu-static-010",
     "l4-fig05-rate-static-003"
   ],
   "invalid": [
     {
+      "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-036/case.json",
+      "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-gpu-muxserve-port-036\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 42.738523960113525,\n  \"error\": \"Prism initialization exited -9; see results/qwen-rerun-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-036/server.log\",\n  \"error_type\": \"RuntimeError\"\n}\n"
+    },
+    {
+      "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-static-010/case.json",
+      "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-gpu-static-010\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 601.8062026500702,\n  \"error\": \"Prism server did not finish engine warmup\",\n  \"error_type\": \"TimeoutError\"\n}\n"
+    },
+    {
       "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-rate-static-003/case.json",
       "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-rate-static-003\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 153.01607370376587,\n  \"error\": \"Prism server exited during measured replay: -9\",\n  \"error_type\": \"RuntimeError\"\n}\n"
     }
   ],
-  "updated_utc": "2026-11-15T00:58:44.956442+00:00",
+  "updated_utc": "2026-11-15T01:13:32.651115+00:00",
   "deadline_utc": "2026-11-15T01:53:51Z",
-  "automatic_code_repair": false
+  "automatic_code_repair": false,
+  "finalization": {
+    "complete": false,
+    "expected_trials": 102,
+    "completed_trials": 99,
+    "generated_utc": "2026-11-15T01:12:25.166819+00:00",
+    "runner_exit_status": 0,
+    "state": "incomplete",
+    "missing_trials": [
+      "l4-fig05-gpu-muxserve-port-036",
+      "l4-fig05-gpu-static-010",
+      "l4-fig05-rate-static-003"
+    ],
+    "missing_checkpoints": [],
+    "activation": {
+      "measurements": 45,
+      "repeats": 5,
+      "models": 3
+    },
+    "stop_authorized_by_completion": false,
+    "budget_deadline_unchanged": "2026-11-15T01:53:51Z"
+  }
 }

@@ -1,22 +1,29 @@
 {
   "campaign": "qwen-rerun-20261114",
   "branch": "prism-qwen-benchmarks",
-  "completed_inference_trials": 98,
+  "completed_inference_trials": 99,
   "planned_inference_trials": 102,
   "unfinished": [
     "l4-fig05-gpu-muxserve-port-036",
-    "l4-fig05-gpu-qlm-port-049",
     "l4-fig05-gpu-static-010",
     "l4-fig05-rate-static-003"
   ],
   "invalid": [
+    {
+      "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-036/case.json",
+      "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-gpu-muxserve-port-036\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 42.738523960113525,\n  \"error\": \"Prism initialization exited -9; see results/qwen-rerun-20261114-reserve86/cases/l4-fig05-gpu-muxserve-port-036/server.log\",\n  \"error_type\": \"RuntimeError\"\n}\n"
+    },
+    {
+      "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-gpu-static-010/case.json",
+      "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-gpu-static-010\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 601.8062026500702,\n  \"error\": \"Prism server did not finish engine warmup\",\n  \"error_type\": \"TimeoutError\"\n}\n"
+    },
     {
       "path": "/home/aengus/243/cs243/benchmarks/prism/results/aws-qwen-20261114-reserve86/cases/l4-fig05-rate-static-003/case.json",
       "error": "Explicitly invalidated experiment: {\n  \"case\": \"l4-fig05-rate-static-003\",\n  \"status\": \"invalid\",\n  \"elapsed_s\": 153.01607370376587,\n  \"error\": \"Prism server exited during measured replay: -9\",\n  \"error_type\": \"RuntimeError\"\n}\n"
     }
   ],
   "full_paper_reproduced": false,
-  "profile_note": "This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 98/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.",
+  "profile_note": "This fresh Qwen/SmolLM campaign has 5/5 original-SLO comparisons and 99/102 declared inference trials. Earlier Llama measurements are not included. Observed pressure equivalence to the H100 experiment remains unverified.",
   "models": {
     "status": "implemented_controlled_mapping_observed_H100_KVPR_equivalence_unverified",
     "reference_scope": "Historical eight-slot artifact; not verified full paper-v3 mapping",
