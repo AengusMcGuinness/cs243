@@ -10,7 +10,9 @@
 # Env: PORT (default 31000+first GPU), REDIS_PORT (default 6379+first GPU),
 #      TIME_SCALE (1 = the trace's 600 s), MAX_MEM (Prism per-GPU budget, GiB),
 #      PRISM_SLO_BASE (L4 baselines; Prism's scheduler orders by these deadlines),
-#      OUT (results root, default ~/ref_results), SEED (benchmark seed, default 42).
+#      OUT (results root, default ~/ref_results), SEED (benchmark seed, default 42),
+#      RADIX (1 = prefix caching on; the paper's runs and the default keep it off),
+#      PRISM_PROMPTS (make_workload.py output; default: the trace's "Hello ..." prompts).
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
 set -u
 MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
@@ -19,7 +21,8 @@ NGPU=$(echo "$GPUS" | tr ',' '\n' | wc -l)
 PORT=${PORT:-$((31000 + 100 * G0))}   # servers also open internal ports just above PORT
 REDIS_PORT=${REDIS_PORT:-$((6379 + G0))}
 TS=${TIME_SCALE:-1}
-MAX_MEM=${MAX_MEM:-18.5}
+MAX_MEM=${MAX_MEM:-16}  # 18.5 OOMed on model activation with prefix caching on (L4, 2026-11-15)
+RADIX=${RADIX:-0}
 OUT=${OUT:-$HOME/ref_results}/$NAME
 source "$HOME/prism-exp/exp/scripts/env.sh"
 export PRISM_IPC_SUFFIX=_g$G0   # unique kvcached shm names per server (patch_prism.py #3)
@@ -37,7 +40,8 @@ c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in 
 print(max(c.values())+1)")
 
 args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$PORT" --redis-port "$REDIS_PORT"
-      --disable-cuda-graph --disable-radix-cache --log-file "$OUT/server_internal.log")
+      --disable-cuda-graph --log-file "$OUT/server_internal.log")
+[ "$RADIX" = 1 ] || args+=(--disable-radix-cache)
 case $MODE in
   static) ;;
   elastic) args+=(--enable-elastic-memory --use-kvcached-v0) ;;
@@ -49,6 +53,7 @@ case $MODE in
 esac
 { echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
+  echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42}"
   cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
 
 cd "$REPO/benchmark/multi-model"
@@ -65,7 +70,7 @@ done
 curl -sf "http://127.0.0.1:$PORT/get_model_names" >/dev/null || { echo "STARTUP_TIMEOUT" > "$OUT/status.txt"; exit 1; }
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_start.txt"
 
-timeout 3600 python3 benchmark.py --base-url "http://127.0.0.1:$PORT" \
+timeout "${BENCH_TIMEOUT:-10800}" python3 benchmark.py --base-url "http://127.0.0.1:$PORT" \
   --num-models "$NMODELS" --model-paths $MODELS --e2e-benchmark --real-trace ./real_trace.pkl \
   --time-scale "$TS" --replication "$REP" --num-gpus "$NGPU" \
   --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed "${SEED:-42}" \
@@ -73,7 +78,13 @@ timeout 3600 python3 benchmark.py --base-url "http://127.0.0.1:$PORT" \
 rc=$?
 grep -h "ACTION" "$OUT"/server_internal.log* 2>/dev/null > "$OUT/actions.txt"
 if [ $rc -eq 0 ] && compgen -G "$OUT/*output_requests*.json" >/dev/null; then
-  echo "OK" > "$OUT/status.txt"
+  # benchmark.py exits 0 even if the server died mid-run; require >= 99% successes
+  python3 - "$OUT" > "$OUT/status.txt" <<'PY'
+import glob, json, os, sys
+f = sorted(glob.glob(os.path.join(sys.argv[1], "*output_requests*.json")), key=os.path.getmtime)[-1]
+rs = json.load(open(f)); ok = sum(r["success"] for r in rs)
+print("OK" if ok >= 0.99 * len(rs) else f"DEGRADED {ok}/{len(rs)} succeeded")
+PY
 else
   echo "BENCH_FAILED rc=$rc" > "$OUT/status.txt"
 fi

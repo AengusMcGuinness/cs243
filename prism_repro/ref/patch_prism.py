@@ -60,3 +60,64 @@ if "PRISM_SLO_BASE" not in s:
             s = f"import {mod}\n" + s
     f.write_text(s)
     print("patched", f.name)
+
+# 4. trace.py: replace the e2e path's "Hello Hello ..." prompts with PRISM_PROMPTS
+#    (make_workload.py: "{trace index}:{replica}" -> {prompt, prompt_len}) when set.
+f = root / "benchmark/multi-model/trace.py"
+s = f.read_text()
+if "PRISM_PROMPTS" not in s:
+    start = s.index("def generate_e2e_benchmark_reqs(self, config, num_models=8")
+    end = s.index("\n    def ", start + 10) if "\n    def " in s[start + 10:] else len(s)
+    body = s[start:end]
+    body = body.replace(
+        "        selected_requests = []\n        for req in self.requests:\n",
+        '        _wl = json.load(open(os.environ["PRISM_PROMPTS"])) if os.environ.get("PRISM_PROMPTS") else None\n'
+        "        selected_requests = []\n        for _j, req in enumerate(self.requests):\n", 1)
+    body = body.replace(
+        "prompt=req.prompt,\n                            prompt_len=req.prompt_len,",
+        'prompt=(_wl[f"{_j}:{i}"]["prompt"] if _wl else req.prompt),\n'
+        '                            prompt_len=(_wl[f"{_j}:{i}"]["prompt_len"] if _wl else req.prompt_len),', 1)
+    assert body.count("PRISM_PROMPTS") == 2 and body.count("_wl[") == 2, "trace.py patch did not apply"
+    s = s[:start] + body + s[end:]
+    f.write_text(s)
+    print("patched", f.name, "(prompts)")
+
+# 5. benchmark.py: also save each request's id, the server's prompt token count and how
+#    many prompt tokens were served from the prefix cache.
+f = root / "benchmark/multi-model/benchmark.py"
+s = f.read_text()
+if "cached_tokens" not in s:
+    s = s.replace('    prompt_len: int = 0\n    error: str = ""\n',
+                  '    prompt_len: int = 0\n    error: str = ""\n    req_id: str = ""\n'
+                  '    cached_tokens: int = -1\n    prompt_tokens: int = -1\n', 1)
+    s = s.replace("        output = RequestFuncOutput()\n        output.prompt_len = req.prompt_len\n",
+                  "        output = RequestFuncOutput()\n        output.prompt_len = req.prompt_len\n"
+                  "        output.req_id = req.req_id\n", 1)
+    s = s.replace("                            output.decode_timestamps = decode_timestamps\n",
+                  "                            output.decode_timestamps = decode_timestamps\n"
+                  '                            output.cached_tokens = data["meta_info"].get("cached_tokens", -1)\n'
+                  '                            output.prompt_tokens = data["meta_info"].get("prompt_tokens", -1)\n', 1)
+    s = s.replace('            "model": req_output.model,\n        }\n',
+                  '            "model": req_output.model,\n            "req_id": req_output.req_id,\n'
+                  '            "cached_tokens": req_output.cached_tokens,\n'
+                  '            "prompt_tokens": req_output.prompt_tokens,\n        }\n', 1)
+    for piece in ("cached_tokens: int = -1", "output.req_id = req.req_id",
+                  "output.cached_tokens = data", '"cached_tokens": req_output.cached_tokens'):
+        assert s.count(piece) == 1, f"benchmark.py patch did not apply: {piece}"
+    f.write_text(s)
+    print("patched", f.name, "(cache stats)")
+
+# 6. benchmark.py: the e2e path writes its per-request file with its own short field
+#    list; add the same fields there.
+f = root / "benchmark/multi-model/benchmark.py"
+s = f.read_text()
+if '"cached_tokens": output.cached_tokens' not in s:
+    old = ('                "model": output.model,\n'
+           '                "error": output.error,\n')
+    assert s.count(old) == 1, "benchmark.py e2e saver not found"
+    s = s.replace(old, old + '                "req_id": output.req_id,\n'
+                             '                "prompt_len": output.prompt_len,\n'
+                             '                "prompt_tokens": output.prompt_tokens,\n'
+                             '                "cached_tokens": output.cached_tokens,\n')
+    f.write_text(s)
+    print("patched", f.name, "(e2e saver)")

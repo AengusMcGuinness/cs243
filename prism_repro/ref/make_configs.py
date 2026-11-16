@@ -15,7 +15,7 @@ Modes:
   prism    full Prism.
   solo     one model alone on a GPU, for the SLO baselines.
 
-Usage: make_configs.py TRACE_JSON OUT_DIR [--static-kv-gb 8,9]
+Usage: make_configs.py TRACE_JSON OUT_DIR [--static-kv-gb 4,5]
 """
 import argparse
 import json
@@ -44,7 +44,7 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("trace_json", help="prism_trace.json from read_trace.py")
     p.add_argument("out_dir")
-    p.add_argument("--static-kv-gb", default="8,9", help="total static KV per GPU (GiB)")
+    p.add_argument("--static-kv-gb", default="4,5", help="total static KV per GPU (GiB); 8,9 and 6,7 ran GPU 0 out of memory on L4 (prefill activations)")
     p.add_argument("--elastic-cap-gb", type=float, default=10)
     p.add_argument("--min-static-gb", type=float, default=0.3)
     a = p.parse_args()

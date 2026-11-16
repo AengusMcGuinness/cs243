@@ -8,6 +8,7 @@ REF=$(readlink -f "$1")
 C=$REF/configs
 R=$REF/run_ref.sh
 export OUT=${OUT:-$HOME/ref_results}
+export MAX_MEM=${MAX_MEM:-18.5}  # Prism budget used for the reported (no prefix cache) runs
 export PRISM_SLO_BASE=$(readlink -f "$2")
 mkdir -p "$OUT"; cp "$PRISM_SLO_BASE" "$OUT/base.json"
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/queue.log"; }

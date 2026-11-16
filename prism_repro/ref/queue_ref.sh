@@ -11,6 +11,7 @@ REF=$(readlink -f "$1")
 C=$REF/configs
 R=$REF/run_ref.sh
 export OUT=${OUT:-$HOME/ref_results}
+export MAX_MEM=${MAX_MEM:-18.5}  # Prism budget used for the reported (no prefix cache) runs
 REPS=${REPS:-"1 4 8 12 16"}
 SLO_REP=${SLO_REP:-8}
 mkdir -p "$OUT"
