@@ -12,7 +12,9 @@
 #      PRISM_SLO_BASE (L4 baselines; Prism's scheduler orders by these deadlines),
 #      OUT (results root, default ~/ref_results), SEED (benchmark seed, default 42),
 #      RADIX (1 = prefix caching on; the paper's runs and the default keep it off),
-#      PRISM_PROMPTS (make_workload.py output; default: the trace's "Hello ..." prompts).
+#      PRISM_PROMPTS (make_workload.py output; default: the trace's "Hello ..." prompts),
+#      KVSTORE (none | local | mooncake: KV retention, ../kvstore/kv_store.py; needs RADIX=1),
+#      PRISM_KV_* (kv_store.py knobs, passed through).
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
 set -u
 MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
@@ -23,6 +25,7 @@ REDIS_PORT=${REDIS_PORT:-$((6379 + G0))}
 TS=${TIME_SCALE:-1}
 MAX_MEM=${MAX_MEM:-16}  # 18.5 OOMed on model activation with prefix caching on (L4, 2026-11-15)
 RADIX=${RADIX:-0}
+KVSTORE=${KVSTORE:-none}
 OUT=${OUT:-$HOME/ref_results}/$NAME
 source "$HOME/prism-exp/exp/scripts/env.sh"
 export PRISM_IPC_SUFFIX=_g$G0   # unique kvcached shm names per server (patch_prism.py #3)
@@ -53,14 +56,37 @@ case $MODE in
 esac
 { echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
-  echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42}"
+  echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} kvstore=$KVSTORE"
+  env | grep -E "^PRISM_(KV_|IDLE_S)" | sort
   cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
 
-cd "$REPO/benchmark/multi-model"
+MC_PID=
+if [ "$KVSTORE" != none ]; then
+  export PRISM_KV_STORE=$KVSTORE PRISM_KV_NS=$NAME PRISM_KV_STATS_DIR=$OUT
+  rm -f "$OUT"/kvstats_*.jsonl
+  if [ "$KVSTORE" = mooncake ]; then
+    MCP=$((50063 + G0))
+    export PRISM_KV_MC_MASTER=127.0.0.1:$MCP
+    # loopback TCP: allow deep per-peer queues and long batched reads (see benchmarks/run_store_contention.sh)
+    export MC_TCP_MAX_QUEUED_TRANSFERS_PER_PEER=65535 MC_TCP_MAX_PENDING_ADMISSIONS_PER_PEER=65535 MC_TCP_ADMISSION_TIMEOUT_MS=30000
+    setsid "$(dirname "$(command -v python3)")/mooncake_master" --rpc_port "$MCP" --metrics_port $((9003 + G0)) \
+      --default_kv_lease_ttl=60000 > "$OUT/master.log" 2>&1 < /dev/null &
+    MC_PID=$!
+    sleep 3
+    kill -0 "$MC_PID" 2>/dev/null || { echo "MOONCAKE_FAILED" > "$OUT/status.txt"; echo "$NAME MOONCAKE_FAILED"; exit 1; }
+  fi
+fi
+
+# Prism's ZMQ IPC sockets are relative paths named by logical GPU id (e.g.
+# gpu_scheduler_0_to_worker_0), so servers started from one directory take over each
+# other's sockets. Start each server in its own run directory.
+cd "$OUT"
 CUDA_VISIBLE_DEVICES=$GPUS setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
   > "$OUT/server.log" 2>&1 &
 SPID=$!
-stop() { kill -TERM -- -"$SPID" 2>/dev/null; sleep 5; kill -KILL -- -"$SPID" 2>/dev/null; wait "$SPID" 2>/dev/null; }
+cd "$REPO/benchmark/multi-model"
+stop() { kill -TERM -- -"$SPID" 2>/dev/null; sleep 5; kill -KILL -- -"$SPID" 2>/dev/null; wait "$SPID" 2>/dev/null
+        [ -n "$MC_PID" ] && { kill -TERM -- -"$MC_PID" 2>/dev/null; sleep 1; kill -KILL -- -"$MC_PID" 2>/dev/null; }; }
 trap stop EXIT
 for i in $(seq 1 240); do
   curl -sf "http://127.0.0.1:$PORT/get_model_names" >/dev/null 2>&1 && break
