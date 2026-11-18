@@ -25,7 +25,9 @@ LABEL = {"none": "no store", "local": "local CPU store (sync)", "mooncake": "Moo
          "mcasync": "Mooncake (async save)", "mcdeact": "Mooncake, deactivation only",
          "fixonly": "activation fix only", "drop": "fix + valve, no store (prefixes dropped)",
          "offload": "fix + valve + Mooncake async (prefixes offloaded)",
-         "offpf": "fix + valve + Mooncake async + prefetch"}
+         "offpf": "fix + valve + Mooncake async + prefetch",
+         "offpf4": "fix + valve + Mooncake async + prefetch (waits for first 4 only)",
+         "fixd": "activation fix"}
 
 
 def main():
@@ -37,10 +39,16 @@ def main():
     groups, bad = {}, []
     for run in sorted(glob.glob(os.path.join(a.dir, "prism-*"))):
         name = os.path.basename(run)
-        m = re.match(r"prism-([a-z]+)-(idle20-)?r(\d+)(-[bc])?$", name)
+        m = re.match(r"prism-([a-z]+)-(idle20-)?r(\d+)(-(?:b|c|d|d2|L|L2))?$", name)
         if not m:
             continue
-        variant, idle, load = m.group(1), m.group(2), int(m.group(3))
+        variant, idle, load, sfx = m.group(1), m.group(2), int(m.group(3)), m.group(4) or ""
+        if sfx.startswith("-L"):
+            variant += "+direct+lock"  # round 6: + per-GPU activation lock
+        elif sfx.startswith("-d") or variant == "fixd":
+            variant += "+direct"  # round 5: PRISM_DIRECT_LOAD=1
+        elif variant == "offpf":
+            variant += "4"        # round 4's prefetch run waited only for the first 4 requests
         st_path = os.path.join(run, "status.txt")
         st = open(st_path).read().strip() if os.path.exists(st_path) else "NO_STATUS"
         key = (load, ("idle20 " if idle else "") + variant)
@@ -62,7 +70,12 @@ def main():
     for (load, var), rows in sorted(groups.items()):
         f = lambda k: np.mean([r[k] for r in rows])
         atts = [r["att"] for r in rows]
-        label = LABEL.get(var.split()[-1], var) + (" (idle 20 s)" if "idle20" in var else "")
+        base = var.split()[-1]
+        lock = base.endswith("+direct+lock")
+        direct = base.endswith("+direct") or lock
+        base = base.replace("+direct", "").replace("+lock", "")
+        label = (LABEL.get(base, base) + (", direct load" if direct else "") + (", activation lock" if lock else "")
+                 + (" (idle 20 s)" if "idle20" in var else ""))
         print(f"{load}x | {label} | {len(rows)} | {np.mean(atts):.3f} ({min(atts):.3f}-{max(atts):.3f}) | "
               f"{f('p50'):.3f} | {f('mean'):.3f} | {f('p95'):.3f} | {f('stalled'):.0f} | {f('cached'):.1%} | "
               f"{f('restored'):.0f} | {f('sched_save'):.1f} | {f('restore_s'):.1f}")

@@ -44,6 +44,7 @@ Env:
                           background when it is first seen; the scheduler then only
                           copies them to the GPU (0)
   PRISM_KV_PF_MB          pinned prefetch buffer per process (512)
+  PRISM_KV_PF_BLOCK       wait for unfinished prefetches of the first N waiting requests (64)
   PRISM_KV_NS             key namespace, e.g. the run name ("prismkv")
   PRISM_KV_STATS_DIR      if set, append JSON stats lines to kvstats_<pid>.jsonl
 """
@@ -514,7 +515,12 @@ class KVRetention:
         self._maybe_log()
 
     # -- prefetch ------------------------------------------------------------------
-    PF_BLOCK_FIRST = 4  # wait for an unfinished prefetch only for the first few requests
+    # Wait for an unfinished prefetch only for the first PF_BLOCK requests. Requests reach
+    # the engine right before they are scheduled (they queue in Prism's GPU scheduler), so
+    # with a small value most requests are scheduled before their read finishes and lose the
+    # restore (first runs used 4: 1,384 of 4,136 prefetches discarded). Waiting for all
+    # admitted requests still overlaps their reads with each other.
+    PF_BLOCK_FIRST = _env("PRISM_KV_PF_BLOCK", 64, int)
 
     def _restore_waiting_prefetch(self, waiting_queue):
         t0 = time.perf_counter()
@@ -694,7 +700,8 @@ class KVRetention:
     def _log(self, event):
         self.last_log = time.time()
         s = dict(self.stats, event=event, t=self.last_log, pid=os.getpid(),
-                 model=self.model, backend=self.backend.name)
+                 model=self.model, backend=self.backend.name,
+                 pf_block=self.PF_BLOCK_FIRST if self.prefetch else None)
         logger.info("kv_store stats: " + json.dumps(s))
         if self.stats_dir:
             try:

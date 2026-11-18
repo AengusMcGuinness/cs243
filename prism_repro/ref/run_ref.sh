@@ -17,6 +17,7 @@
 #      PRISM_KV_* (kv_store.py knobs, passed through).
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
 set -u
+[ -f "$HOME/STOP_QUEUE" ] && { echo "$2 SKIPPED (queue stopped)"; exit 0; }  # stop a queue cleanly between runs
 MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
 G0=${GPUS%%,*}
 NGPU=$(echo "$GPUS" | tr ',' '\n' | wc -l)
@@ -57,7 +58,7 @@ esac
 { echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
   echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} kvstore=$KVSTORE"
-  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE)" | sort
+  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD)" | sort
   cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
 
 MC_PID=

@@ -113,3 +113,46 @@ if "PRISM_VALVE" not in s:
         "            recv_other_requests = self.recv_other_requests()\n")
     f.write_text(s)
     print("patched scheduler.py (valve poll in event_loop_normal)")
+
+# 9. model_sevice.py: Prism loads weights in parallel through "broker" GPUs (each slice is
+#    staged on another GPU, then copied to the target), which the paper pairs with NVLink.
+#    L4s have no NVLink, and the staging needs free memory on GPUs the activation never
+#    checks (an OOM on GPU 1 while loading onto GPU 0). PRISM_DIRECT_LOAD=1 copies every
+#    slice straight to the target GPU.
+f = root.parent / "multi_model/model_sevice.py"
+s = f.read_text()
+if "PRISM_DIRECT_LOAD" not in s:
+    old = "    with torch.cuda.stream(stream):\n        if broker_gpu_id == target_gpu_id:\n"
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old, "    if __import__('os').environ.get('PRISM_DIRECT_LOAD') == '1':  # PRISM_DIRECT_LOAD\n"
+                       "        broker_gpu_id = target_gpu_id\n" + old)
+    f.write_text(s)
+    print("patched model_sevice.py (PRISM_DIRECT_LOAD)")
+
+# 10. worker_pool_model_runner.py (with PRISM_ACT_MEM_FIX=1): serialize activations per GPU
+#     (mem_valve.activation_lock) and count kvcached's preallocated pages in the requirement.
+f = root / "model_executor/worker_pool_model_runner.py"
+s = f.read_text()
+if "PRISM_ACT_LOCK" not in s:
+    old = ("        tic = time.time()\n        self._set_model_params(model_name)\n\n"
+           "        if self.server_args.async_loading:\n            self.activate_async()\n"
+           "        else:\n            self.load_gpu_model(use_model_service=self.use_model_service)\n"
+           "            self.init_token_to_kv_pool()\n            self.init_attention_backend()\n\n"
+           "        self.is_active = True\n")
+    assert s.count(old) == 1, s.count(old)
+    new = ("        tic = time.time()\n"
+           "        from sglang.srt.mem_cache import mem_valve as _mem_valve  # PRISM_ACT_LOCK\n"
+           "        with _mem_valve.activation_lock(self.gpu_id):\n"
+           "            self._set_model_params(model_name)\n"
+           "            if self.server_args.async_loading:\n                self.activate_async()\n"
+           "            else:\n                self.load_gpu_model(use_model_service=self.use_model_service)\n"
+           "                self.init_token_to_kv_pool()\n                self.init_attention_backend()\n\n"
+           "        self.is_active = True\n")
+    s = s.replace(old, new)
+    old = "                                           for t in self.cpu_model_ref.state_dict().values()) / (1 << 30)\n"
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old, old +
+        "            from sglang.srt.mem_cache import mem_valve as _mem_valve  # PRISM_ACT_PREALLOC\n"
+        "            self.model_gpu_mem_usage += _mem_valve.prealloc_gb(self.model_config.num_hidden_layers)\n")
+    f.write_text(s)
+    print("patched worker_pool_model_runner.py (activation lock, preallocated pages)")

@@ -107,3 +107,42 @@ class Relief:
         _stats["freed_gb"] += max(0.0, after - before)
         logger.info(f"mem_valve: relief for {need_gb:.2f} GB: evicted {n} cached tokens, "
                     f"free {before:.2f} -> {after:.2f} GB; totals {json.dumps(_stats)}")
+
+
+# -- activation lock (with PRISM_ACT_MEM_FIX=1) -------------------------------------------
+# Several activations on one GPU can pass the memory check at the same moment and then
+# together load more than fits (seen: three activations on GPU 1 within one second, then
+# kvcached page preallocation failed in cuMemCreate). Serialize them per GPU, from the
+# check through weight load and KV-pool init, and give kvcached's preallocation thread a
+# moment to map its pages before the next activation measures free memory.
+import contextlib
+import fcntl
+
+ACT_FIX = os.environ.get("PRISM_ACT_MEM_FIX", "0") == "1"
+SETTLE_S = float(os.environ.get("PRISM_ACT_SETTLE_S", "0.5"))
+KVCACHED_PREALLOC_PAGES = 5  # PageAllocator.min_reserved_pages
+KVCACHED_PAGE_BYTES = 2 << 20
+
+
+def prealloc_gb(num_layers):
+    """GPU memory kvcached maps right after a model's KV pool is created."""
+    return KVCACHED_PREALLOC_PAGES * KVCACHED_PAGE_BYTES * 2 * num_layers / (1 << 30)
+
+
+@contextlib.contextmanager
+def activation_lock(gpu_id):
+    if not ACT_FIX:
+        yield
+        return
+    path = f"/dev/shm/prism_actlock{os.environ.get('PRISM_IPC_SUFFIX', '')}_g{gpu_id}"
+    with open(path, "a") as f:
+        t0 = time.time()
+        fcntl.flock(f, fcntl.LOCK_EX)
+        waited = time.time() - t0
+        if waited > 0.05:
+            logger.info(f"mem_valve: waited {waited:.2f}s for the GPU {gpu_id} activation lock")
+        try:
+            yield
+            time.sleep(SETTLE_S)  # let kvcached's page preallocation map before the next check
+        finally:
+            fcntl.flock(f, fcntl.LOCK_UN)
