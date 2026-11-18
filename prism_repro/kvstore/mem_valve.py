@@ -1,0 +1,109 @@
+"""Memory valve: let a model activation that waits for GPU memory make other resident
+models give up cached prefixes (offloading them to the KV store when one is enabled).
+
+Why: in Prism's worker pool, an activating worker waits until free GPU memory exceeds
+its reserve (+ its weights, with PRISM_ACT_MEM_FIX=1). The memory it waits for is mostly
+held by other resident models' radix caches, which only shrink when those models run
+out of space themselves, so the activation can wait for minutes (requests queued for that
+model stall) or, without the fix, start loading weights into memory that isn't there.
+
+Protocol (one GPU = one file, per server via PRISM_IPC_SUFFIX):
+  waiting worker:  request(gpu, need_gb) every loop iteration while it waits, clear() after
+  resident models: poll() from the scheduler loop; when a fresh request from another
+                   process is pending, evict up to need_gb (x PRISM_VALVE_FACTOR) of
+                   unlocked radix-cache leaves (LRU first; the kv_store wrapper saves them
+                   first), trim kvcached's free pages and empty torch's cache.
+
+Env: PRISM_VALVE=1 enables both sides. PRISM_VALVE_FACTOR (2.0): evict this many times
+the shortfall (freed tokens are scattered over pages, so not all of it frees pages).
+"""
+import json
+import logging
+import os
+import time
+
+logger = logging.getLogger(__name__)
+
+ENABLED = os.environ.get("PRISM_VALVE", "0") == "1"
+FACTOR = float(os.environ.get("PRISM_VALVE_FACTOR", "2.0"))
+FRESH_S = 2.0
+POLL_S = 0.1
+_stats = {"requests": 0, "relief_events": 0, "evicted_tokens": 0, "freed_gb": 0.0}
+
+
+def _path(gpu_id):
+    return f"/dev/shm/prism_valve{os.environ.get('PRISM_IPC_SUFFIX', '')}_g{gpu_id}.json"
+
+
+def request(gpu_id, need_gb):
+    if not ENABLED:
+        return
+    p = _path(gpu_id)
+    tmp = f"{p}.{os.getpid()}"
+    with open(tmp, "w") as f:
+        json.dump({"pid": os.getpid(), "t": time.time(), "need_gb": float(need_gb)}, f)
+    os.replace(tmp, p)
+    _stats["requests"] += 1
+
+
+def clear(gpu_id):
+    if not ENABLED:
+        return
+    try:
+        p = _path(gpu_id)
+        with open(p) as f:
+            if json.load(f).get("pid") == os.getpid():
+                os.remove(p)
+    except (OSError, ValueError):
+        pass
+
+
+class Relief:
+    """Scheduler-side poller (one per scheduler process)."""
+
+    def __init__(self):
+        self.next_poll = 0.0
+        self.last_handled = 0.0
+
+    def poll(self, scheduler):
+        if not ENABLED:
+            return
+        now = time.time()
+        if now < self.next_poll:
+            return
+        self.next_poll = now + POLL_S
+        try:
+            with open(_path(scheduler.gpu_id)) as f:
+                req = json.load(f)
+        except (OSError, ValueError):
+            return
+        if req.get("pid") == os.getpid() or now - req.get("t", 0) > FRESH_S:
+            return
+        if now - self.last_handled < 1.0:  # at most one relief per second per process
+            return
+        self.last_handled = now
+        self.relieve(scheduler, req["need_gb"])
+
+    def relieve(self, scheduler, need_gb):
+        import torch
+        from sglang.srt.utils import get_available_gpu_memory
+
+        tree, pool = scheduler.tree_cache, scheduler.token_to_kv_pool
+        if getattr(tree, "disable", True) or not hasattr(tree, "evict"):
+            return
+        tok_bytes = pool.cell_size * 2 * pool.layer_num  # K and V, every layer
+        want = int(need_gb * FACTOR * (1 << 30) / tok_bytes)
+        n = min(tree.evictable_size(), want)
+        before = get_available_gpu_memory("cuda", scheduler.gpu_id)
+        if n > 0:
+            tree.evict(n, pool.free)  # kv_store's wrapper saves the leaves first
+            alloc = getattr(pool, "kv_allocator", None)
+            if alloc is not None and hasattr(alloc, "trim"):
+                alloc.trim()  # unmap kvcached's free pages
+        torch.cuda.empty_cache()  # release torch's cached activation blocks too
+        after = get_available_gpu_memory("cuda", scheduler.gpu_id)
+        _stats["relief_events"] += 1
+        _stats["evicted_tokens"] += n
+        _stats["freed_gb"] += max(0.0, after - before)
+        logger.info(f"mem_valve: relief for {need_gb:.2f} GB: evicted {n} cached tokens, "
+                    f"free {before:.2f} -> {after:.2f} GB; totals {json.dumps(_stats)}")

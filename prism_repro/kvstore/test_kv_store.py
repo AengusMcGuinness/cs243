@@ -3,6 +3,7 @@
 
   PRISM_KV_STORE=local    python test_kv_store.py
   PRISM_KV_STORE=mooncake python test_kv_store.py   (needs a mooncake_master on :50063)
+  add PRISM_KV_ASYNC=1 and/or PRISM_KV_PREFETCH=1 to test those paths
 
 A fake KV pool stands in for MHATokenToKVPool (same k_buffer/v_buffer layout, alloc/free).
 Each token's KV is filled with a value derived from its prefix, so a restored slot is
@@ -11,6 +12,7 @@ correct only if it holds exactly the KV computed for that prefix.
 import os
 import random
 import sys
+import time
 
 import torch
 
@@ -116,6 +118,11 @@ def main():
     ret2 = kv_store.attach("model_x", pool2, tree2)
     reqs = [Req(t) for turns in convs for t in turns]
     ret2.restore_waiting(reqs)
+    for _ in range(200):  # prefetch path: later requests are applied on later steps
+        if all(getattr(r, "_kv_tried", False) for r in reqs):
+            break
+        time.sleep(0.01)
+        ret2.restore_waiting(reqs)
     print("after restore:", {k: v for k, v in ret2.stats.items() if v})
     bad = total = expect = 0
     for r in reqs:
@@ -134,7 +141,10 @@ def main():
     tree3 = RadixCache(None, pool3, disable=False)
     ret3 = kv_store.attach("model_y", pool3, tree3)
     before = ret3.stats["restored_tokens"]
-    ret3.restore_waiting([Req(t) for turns in convs for t in turns])
+    r3 = [Req(t) for turns in convs for t in turns]
+    for _ in range(50):
+        ret3.restore_waiting(r3)
+        time.sleep(0.01)
     assert ret3.stats["restored_tokens"] == before, "cross-model hit"
     print("PASS", os.environ.get("PRISM_KV_STORE"))
 

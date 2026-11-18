@@ -57,7 +57,7 @@ esac
 { echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
   echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} kvstore=$KVSTORE"
-  env | grep -E "^PRISM_(KV_|IDLE_S)" | sort
+  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE)" | sort
   cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
 
 MC_PID=

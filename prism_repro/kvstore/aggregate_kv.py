@@ -22,7 +22,10 @@ from attain import attainment, requests  # noqa: E402
 from summarize_kv import STALL_S, kvstats  # noqa: E402
 
 LABEL = {"none": "no store", "local": "local CPU store (sync)", "mooncake": "Mooncake (sync save)",
-         "mcasync": "Mooncake (async save)", "mcdeact": "Mooncake, deactivation only"}
+         "mcasync": "Mooncake (async save)", "mcdeact": "Mooncake, deactivation only",
+         "fixonly": "activation fix only", "drop": "fix + valve, no store (prefixes dropped)",
+         "offload": "fix + valve + Mooncake async (prefixes offloaded)",
+         "offpf": "fix + valve + Mooncake async + prefetch"}
 
 
 def main():

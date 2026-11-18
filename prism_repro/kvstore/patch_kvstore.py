@@ -67,3 +67,49 @@ if "PRISM_IDLE_S" not in s:
     s = s.replace(old, 'self.MODEL_IDLE_THRESHOLD = float(__import__("os").environ.get("PRISM_IDLE_S", "50"))  # seconds')
     f.write_text(s)
     print("patched simple_global.py (PRISM_IDLE_S)")
+
+# 6-8. Activation memory: fix + valve (both off unless PRISM_ACT_MEM_FIX=1 / PRISM_VALVE=1).
+#   6. installs mem_valve.py
+#   7. worker_pool_model_runner.py: in worker-pool mode model_gpu_mem_usage is left at 0,
+#      so an activation only waits for the reserve (other models' activation headroom) and
+#      then loads its weights into memory nobody checked for (OOM in weight load or in
+#      kvcached's page preallocation). With PRISM_ACT_MEM_FIX=1 it is set to the model's
+#      weight bytes. While an activation waits, it posts its shortfall to the valve.
+#   8. scheduler.py: resident models poll the valve and give up cached prefixes.
+import re as _re
+shutil.copy(here / "mem_valve.py", root / "mem_cache/mem_valve.py")
+print("installed mem_cache/mem_valve.py")
+
+f = root / "model_executor/worker_pool_model_runner.py"
+s = f.read_text()
+if "PRISM_ACT_MEM_FIX" not in s:
+    old = "        self.cpu_model_ref = self._get_cpu_model_ref(model_name)\n"
+    assert s.count(old) == 1
+    s = s.replace(old, old +
+        '        if os.environ.get("PRISM_ACT_MEM_FIX") == "1":  # PRISM_ACT_MEM_FIX: count the weights\n'
+        '            self.model_gpu_mem_usage = sum(t.numel() * t.element_size()\n'
+        '                                           for t in self.cpu_model_ref.state_dict().values()) / (1 << 30)\n')
+    pat = _re.compile(r'(                    f"Waiting for enough memory to load the model[^\n]*\n                \)\n)(                time\.sleep\(0\.1\)\n)')
+    s, n = pat.subn(r'\1                from sglang.srt.mem_cache import mem_valve as _mem_valve  # PRISM_VALVE\n'
+                    r'                _mem_valve.request(self.gpu_id, self.model_gpu_mem_usage + self.min_reserve_mem\n'
+                    r'                                   - get_available_gpu_memory(self.device, self.gpu_id))\n\2', s)
+    assert n == 2, f"expected 2 activation wait loops, found {n}"
+    f.write_text(s)
+    print("patched worker_pool_model_runner.py (PRISM_ACT_MEM_FIX, valve request in 2 wait loops)")
+
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_VALVE" not in s:
+    old = ('        """A normal blocking scheduler loop."""\n        self.last_batch = None\n\n'
+           "        while True:\n            recv_other_requests = self.recv_other_requests()\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        '        """A normal blocking scheduler loop."""\n        self.last_batch = None\n\n'
+        "        from sglang.srt.mem_cache import mem_valve as _mem_valve  # PRISM_VALVE\n"
+        "        _mem_relief = _mem_valve.Relief()\n"
+        "        while True:\n"
+        "            if self._activated:  # PRISM_VALVE: give up cached prefixes to a waiting activation\n"
+        "                _mem_relief.poll(self)\n"
+        "            recv_other_requests = self.recv_other_requests()\n")
+    f.write_text(s)
+    print("patched scheduler.py (valve poll in event_loop_normal)")

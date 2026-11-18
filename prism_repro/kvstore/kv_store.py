@@ -40,6 +40,10 @@ Env:
                           the scheduler thread only copies them GPU -> pinned CPU (0)
   PRISM_KV_SAVE_SLOTS     64 MiB pinned save buffers per process (3); a save waits
                           for a free one
+  PRISM_KV_PREFETCH       1: read a waiting request's chunks from the store in the
+                          background when it is first seen; the scheduler then only
+                          copies them to the GPU (0)
+  PRISM_KV_PF_MB          pinned prefetch buffer per process (512)
   PRISM_KV_NS             key namespace, e.g. the run name ("prismkv")
   PRISM_KV_STATS_DIR      if set, append JSON stats lines to kvstats_<pid>.jsonl
 """
@@ -53,6 +57,8 @@ import os
 import queue
 import threading
 import time
+from concurrent.futures import ThreadPoolExecutor
+from types import SimpleNamespace
 from collections import OrderedDict
 from typing import List, Optional
 
@@ -120,6 +126,15 @@ class LocalBackend:
             ok.append(True)
         return ok
 
+    def get_at(self, keys: List[str], buf: torch.Tensor, offsets: List[int], nbytes: int) -> int:
+        for i, (k, o) in enumerate(zip(keys, offsets)):
+            t = self.d.get(k)
+            if t is None or t.numel() != nbytes:
+                return i
+            self.d.move_to_end(k)
+            buf[o:o + nbytes].copy_(t)
+        return len(keys)
+
     def get(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> int:
         """Copy consecutive hits into buf; return how many leading keys were found."""
         for i, k in enumerate(keys):
@@ -166,6 +181,14 @@ class MooncakeBackend:
         rs = self.store.batch_put_from(keys, ptrs, [nbytes] * len(keys))
         return [r == 0 for r in rs]
 
+    def get_at(self, keys: List[str], buf: torch.Tensor, offsets: List[int], nbytes: int) -> int:
+        base = buf.data_ptr()
+        rs = self.store.batch_get_into(keys, [base + o for o in offsets], [nbytes] * len(keys))
+        for i, r in enumerate(rs):
+            if r != nbytes:
+                return i
+        return len(keys)
+
     def get(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> int:
         base = buf.data_ptr()
         ptrs = [base + i * nbytes for i in range(len(keys))]
@@ -204,7 +227,18 @@ class KVRetention:
             self.backend = LocalBackend(int(_env("PRISM_KV_LOCAL_GB", 8.0, float) * (1 << 30)))
         else:
             raise ValueError(f"unknown PRISM_KV_STORE={backend_name}")
-        for b in self.slots + [self.restore_buf]:
+        # Prefetch (PRISM_KV_PREFETCH=1): a waiting request's stored chunks are read into
+        # pinned slots by a background thread when the request is first seen; at
+        # scheduling time only the copy to the GPU remains.
+        self.prefetch = _env("PRISM_KV_PREFETCH", 0, int) == 1
+        bufs = self.slots + [self.restore_buf]
+        if self.prefetch:
+            self.pf_buf = torch.empty(_env("PRISM_KV_PF_MB", 512, int) << 20, dtype=torch.uint8, pin_memory=True)
+            bufs.append(self.pf_buf)
+            self.pf_exec = ThreadPoolExecutor(max_workers=2, thread_name_prefix="kv_store_pf")
+            self.pf_jobs = {}  # id(req) -> (req, job)
+            self.pf_free: List[int] = []
+        for b in bufs:
             self.backend.register(b)
         self.known: "OrderedDict[str, None]" = OrderedDict()  # keys this process saved
         self.pool = self.tree = None
@@ -214,7 +248,8 @@ class KVRetention:
             "gather_s", "slot_wait_s", "put_s", "exists_s", "put_jobs",
             "deact_saves", "deact_chunks", "deact_s", "deact_truncated",
             "restore_lookups", "restore_hits", "restored_chunks", "restored_tokens",
-            "restore_s", "restore_get_s", "restore_nomem", "restore_short")}
+            "restore_s", "restore_get_s", "restore_nomem", "restore_short",
+            "pf_started", "pf_ready", "pf_waited", "pf_wait_s", "pf_noslot", "pf_discarded")}
         self.last_log = time.time()
         if self.async_save:
             self.jobs: "queue.Queue" = queue.Queue()
@@ -232,6 +267,11 @@ class KVRetention:
         self.tok_bytes = int(np.prod(self.tok_shape)) * k0.element_size()
         self.chunk_bytes = 2 * self.layers * self.chunk * self.tok_bytes
         self.batch = max(1, GPU_TMP_BYTES // self.chunk_bytes)
+        if self.prefetch:
+            for _, job in self.pf_jobs.values():
+                job.future.result()
+            self.pf_jobs = {}
+            self.pf_free = list(range(self.pf_buf.numel() // self.chunk_bytes))
         orig_evict = tree.evict
         tree.evict = lambda num_tokens, cb: self._evict(num_tokens, cb, orig_evict)
         logger.info(f"kv_store: bound {model_name} backend={self.backend.name} chunk={self.chunk} "
@@ -432,6 +472,8 @@ class KVRetention:
         """For each waiting request not tried yet, extend its GPU prefix from the store."""
         if self.tree is None or self.tree.disable or not waiting_queue:
             return
+        if self.prefetch:
+            return self._restore_waiting_prefetch(waiting_queue)
         t0 = time.perf_counter()
         budget = self.restore_max
         C = self.chunk
@@ -470,6 +512,139 @@ class KVRetention:
                 self.stats["restore_short"] += 1
         self.stats["restore_s"] += time.perf_counter() - t0
         self._maybe_log()
+
+    # -- prefetch ------------------------------------------------------------------
+    PF_BLOCK_FIRST = 4  # wait for an unfinished prefetch only for the first few requests
+
+    def _restore_waiting_prefetch(self, waiting_queue):
+        t0 = time.perf_counter()
+        C, budget, live = self.chunk, self.restore_max, set()
+        for i, r in enumerate(waiting_queue[:64]):
+            live.add(id(r))
+            if getattr(r, "_kv_tried", False) or budget < C:
+                continue
+            ent = self.pf_jobs.get(id(r))
+            if ent is None:
+                job = self._start_prefetch(r)
+                if job is None:
+                    r._kv_tried = True
+                    continue
+                self.pf_jobs[id(r)] = (r, job)
+            else:
+                job = ent[1]
+            if not job.future.done():
+                if i >= self.PF_BLOCK_FIRST:
+                    continue
+                tw = time.perf_counter()
+                job.future.result()  # never longer than the synchronous read it replaces
+                self.stats["pf_wait_s"] += time.perf_counter() - tw
+                self.stats["pf_waited"] += 1
+            else:
+                self.stats["pf_ready"] += 1
+            r._kv_tried = True
+            del self.pf_jobs[id(r)]
+            try:
+                got = self._apply_prefetch(r, job)
+            except Exception as e:
+                logger.warning(f"kv_store: prefetch apply failed: {e!r}")
+                self._release(job)
+                got = 0
+            if got:
+                self.stats["restore_hits"] += 1
+                self.stats["restored_chunks"] += got
+                self.stats["restored_tokens"] += got * C
+                budget -= got * C
+        for rid in [k for k in self.pf_jobs if k not in live]:  # left the queue unrestored
+            if self.pf_jobs[rid][1].future.done():
+                self._release(self.pf_jobs.pop(rid)[1])
+                self.stats["pf_discarded"] += 1
+        self.stats["restore_s"] += time.perf_counter() - t0
+        self._maybe_log()
+
+    def _start_prefetch(self, r):
+        C = self.chunk
+        key = r.adjust_max_prefix_ids()
+        n_full = len(key) // C
+        if n_full == 0:
+            return None
+        value, _ = self.tree.match_prefix(rid=r.rid, key=key)
+        k0 = len(value) // C
+        if k0 >= n_full:
+            return None
+        self.stats["restore_lookups"] += 1
+        keys = chunk_keys(self.ns, key, C, n_full)[k0:][: max(1, self.restore_max // C)]
+        n = min(len(keys), len(self.pf_free))
+        if n == 0:
+            self.stats["pf_noslot"] += 1
+            return None
+        job = SimpleNamespace(k0=k0, keys=keys[:n], slots=[self.pf_free.pop() for _ in range(n)],
+                              nbytes=self.chunk_bytes, got=0)
+        job.future = self.pf_exec.submit(self._pf_fetch, job)
+        self.stats["pf_started"] += 1
+        return job
+
+    def _pf_fetch(self, job):
+        try:
+            ex = self.backend.exists(job.keys)
+            j = next((i for i, e in enumerate(ex) if not e), len(ex))
+            if j:
+                tg = time.perf_counter()
+                job.got = self.backend.get_at(job.keys[:j], self.pf_buf,
+                                              [s * job.nbytes for s in job.slots[:j]], job.nbytes)
+                self.stats["restore_get_s"] += time.perf_counter() - tg
+        except Exception as e:
+            logger.warning(f"kv_store: prefetch read failed: {e!r}")
+            job.got = 0
+        return job.got
+
+    def _release(self, job):
+        self.pf_free.extend(job.slots)
+        job.slots = []
+
+    def _apply_prefetch(self, r, job) -> int:
+        """Copy the prefetched chunks that extend the request's current GPU prefix."""
+        C, pool, tree, cb = self.chunk, self.pool, self.tree, self.chunk_bytes
+        if job.got == 0:
+            self._release(job)
+            return 0
+        key = r.adjust_max_prefix_ids()
+        value, last_node = tree.match_prefix(rid=r.rid, key=key)
+        k1 = len(value) // C
+        lo = k1 - job.k0  # the GPU prefix may have grown (or shrunk) since the prefetch began
+        if lo < 0 or lo >= job.got:
+            self._release(job)
+            return 0
+        use = job.got - lo
+        tree.inc_lock_ref(last_node)
+        try:
+            idx = pool.alloc(use * C)
+            if idx is None:
+                tree.evict(use * C, pool.free)
+                idx = pool.alloc(use * C)
+            if idx is None:
+                self.stats["restore_nomem"] += 1
+                return 0
+            shape = (self.layers, 2, C) + self.tok_shape
+            flat_n = lambda n: (n * C,) + self.tok_shape
+            for b in range(0, use, self.batch):
+                n = min(self.batch, use - b)
+                tmp = torch.empty((n,) + shape, dtype=self.dtype, device=self.device)
+                for i in range(n):
+                    s = job.slots[lo + b + i]
+                    tmp[i].copy_(self.pf_buf[s * cb:(s + 1) * cb].view(self.dtype).view(shape), non_blocking=True)
+                part = idx[b * C:(b + n) * C].long()
+                for l in range(self.layers):
+                    pool.k_buffer[l][part] = tmp[:, l, 0].reshape(flat_n(n))
+                    pool.v_buffer[l][part] = tmp[:, l, 1].reshape(flat_n(n))
+            torch.cuda.current_stream(self.device).synchronize()  # slots are reused after this
+            full = torch.cat([value[: k1 * C].to(idx.device), idx]) if k1 > 0 else idx
+            p = tree.insert(key[: (k1 + use) * C], full)
+            if p > k1 * C:
+                pool.free(full[k1 * C:p])
+            return use
+        finally:
+            tree.dec_lock_ref(last_node)
+            self._release(job)
 
     def _restore(self, key, value, last_node, k0, keys) -> int:
         C, pool, tree = self.chunk, self.pool, self.tree
