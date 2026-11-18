@@ -1,11 +1,17 @@
 cmake_minimum_required(VERSION 3.16)
 
+# cs243: this directory is a git subtree of Mooncake's mooncake-conductor. Upstream it
+# sits next to mooncake-common/ and cmake/; here those come from the mooncake submodule.
+if(NOT DEFINED MOONCAKE_ROOT)
+  set(MOONCAKE_ROOT ${CMAKE_CURRENT_SOURCE_DIR}/../mooncake)
+endif()
+
 if(NOT GLOBAL_CONFIG)
   project(mooncake-conductor CXX)
   set(CMAKE_CXX_STANDARD 20)
   set(CMAKE_CXX_STANDARD_REQUIRED ON)
-  include(../mooncake-common/FindJsonCpp.cmake)
-  include(../mooncake-common/FindGLOG.cmake)
+  include(${MOONCAKE_ROOT}/mooncake-common/FindJsonCpp.cmake)
+  include(${MOONCAKE_ROOT}/mooncake-common/FindGLOG.cmake)
   # Match the top-level common.cmake policy: keep debuginfo by default.
   if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "RelWithDebInfo")
@@ -18,7 +24,7 @@ find_package(OpenSSL REQUIRED COMPONENTS Crypto)
 # Standalone builds own their dependencies; the top-level build provides this
 # target before adding Conductor and Store.
 if(NOT TARGET Mooncake::libzmq)
-  include(${CMAKE_CURRENT_SOURCE_DIR}/../cmake/Dependencies.cmake)
+  include(${MOONCAKE_ROOT}/cmake/Dependencies.cmake)
   mooncake_provide_libzmq()
 endif()
 
@@ -75,7 +81,7 @@ add_library(
 target_include_directories(
   conductor_cpp_core
   PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/include
-         ${CMAKE_CURRENT_SOURCE_DIR}/../mooncake-common/include
+         ${MOONCAKE_ROOT}/mooncake-common/include
          ${CONDUCTOR_MSGPACK_INCLUDES})
 
 target_link_libraries(
