@@ -106,6 +106,7 @@ def main():
     tree.evict(SIZE // 2, pool.free)  # force evictions through the wrapper
     print("after evict:", {k: v for k, v in ret.stats.items() if v})
     ret.on_deactivate()
+    ret.flush()
     print("after deactivate:", {k: v for k, v in ret.stats.items() if v})
     assert ret.stats["saved_chunks"] > 0
 

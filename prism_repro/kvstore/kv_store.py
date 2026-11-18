@@ -36,7 +36,10 @@ Env:
   PRISM_KV_LOCAL_GB       local store capacity per process (8)
   PRISM_KV_MC_MASTER      mooncake master address (127.0.0.1:50063)
   PRISM_KV_MC_SEGMENT_GB  CPU memory each process contributes to the pool (4)
-  PRISM_KV_MC_STAGING_MB  pinned staging buffer per process (256)
+  PRISM_KV_ASYNC          1: put saved chunks to the store from a background thread;
+                          the scheduler thread only copies them GPU -> pinned CPU (0)
+  PRISM_KV_SAVE_SLOTS     64 MiB pinned save buffers per process (3); a save waits
+                          for a free one
   PRISM_KV_NS             key namespace, e.g. the run name ("prismkv")
   PRISM_KV_STATS_DIR      if set, append JSON stats lines to kvstats_<pid>.jsonl
 """
@@ -47,6 +50,8 @@ import heapq
 import json
 import logging
 import os
+import queue
+import threading
 import time
 from collections import OrderedDict
 from typing import List, Optional
@@ -93,41 +98,45 @@ class LocalBackend:
     def exists(self, keys: List[str]) -> List[bool]:
         return [k in self.d for k in keys]
 
-    def put(self, keys: List[str], staging: torch.Tensor, nbytes: int) -> int:
-        ok = 0
+    def register(self, buf: torch.Tensor):
+        pass
+
+    def put(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> List[bool]:
+        ok = []
         for i, k in enumerate(keys):
             if k in self.d:
                 self.d.move_to_end(k)
-                ok += 1
+                ok.append(True)
                 continue
             while self.used + nbytes > self.capacity and self.d:
                 _, old = self.d.popitem(last=False)
                 self.used -= old.numel()
                 self.evicted += 1
             if nbytes > self.capacity:
-                break
-            self.d[k] = staging[i * nbytes:(i + 1) * nbytes].clone()
+                ok.append(False)
+                continue
+            self.d[k] = buf[i * nbytes:(i + 1) * nbytes].clone()
             self.used += nbytes
-            ok += 1
+            ok.append(True)
         return ok
 
-    def get(self, keys: List[str], staging: torch.Tensor, nbytes: int) -> int:
-        """Copy consecutive hits into staging; return how many leading keys were found."""
+    def get(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> int:
+        """Copy consecutive hits into buf; return how many leading keys were found."""
         for i, k in enumerate(keys):
             t = self.d.get(k)
             if t is None or t.numel() != nbytes:
                 return i
             self.d.move_to_end(k)
-            staging[i * nbytes:(i + 1) * nbytes].copy_(t)
+            buf[i * nbytes:(i + 1) * nbytes].copy_(t)
         return len(keys)
 
 
 class MooncakeBackend:
-    """Mooncake Store client; staging is registered once for zero-copy put/get."""
+    """Mooncake Store client; the pinned buffers are registered once for zero-copy put/get."""
 
     name = "mooncake"
 
-    def __init__(self, staging: torch.Tensor):
+    def __init__(self):
         from mooncake.store import MooncakeDistributedStore
 
         self.store = MooncakeDistributedStore()
@@ -138,25 +147,28 @@ class MooncakeBackend:
         rc = self.store.setup(host, "P2PHANDSHAKE", seg, 64 << 20, "tcp", "", master)
         if rc != 0:
             raise RuntimeError(f"Mooncake setup returned {rc} (master {master})")
-        self.base = staging.data_ptr()
-        rc = self.store.register_buffer(self.base, staging.numel())
-        if rc != 0:
-            raise RuntimeError(f"Mooncake register_buffer returned {rc}")
         logger.info(f"kv_store: Mooncake client up in {time.perf_counter() - t0:.2f}s, "
                     f"segment {seg >> 30} GiB, master {master}")
+
+    def register(self, buf: torch.Tensor):
+        rc = self.store.register_buffer(buf.data_ptr(), buf.numel())
+        if rc != 0:
+            raise RuntimeError(f"Mooncake register_buffer returned {rc}")
 
     def exists(self, keys: List[str]) -> List[bool]:
         if not keys:
             return []
         return [r == 1 for r in self.store.batch_is_exist(keys)]
 
-    def put(self, keys: List[str], staging: torch.Tensor, nbytes: int) -> int:
-        ptrs = [self.base + i * nbytes for i in range(len(keys))]
+    def put(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> List[bool]:
+        base = buf.data_ptr()
+        ptrs = [base + i * nbytes for i in range(len(keys))]
         rs = self.store.batch_put_from(keys, ptrs, [nbytes] * len(keys))
-        return sum(1 for r in rs if r == 0)
+        return [r == 0 for r in rs]
 
-    def get(self, keys: List[str], staging: torch.Tensor, nbytes: int) -> int:
-        ptrs = [self.base + i * nbytes for i in range(len(keys))]
+    def get(self, keys: List[str], buf: torch.Tensor, nbytes: int) -> int:
+        base = buf.data_ptr()
+        ptrs = [base + i * nbytes for i in range(len(keys))]
         rs = self.store.batch_get_into(keys, ptrs, [nbytes] * len(keys))
         for i, r in enumerate(rs):
             if r != nbytes:
@@ -175,23 +187,38 @@ class KVRetention:
         self.restore_max = _env("PRISM_KV_RESTORE_MAX", 16384, int)
         self.ns_root = _env("PRISM_KV_NS", "prismkv")
         self.stats_dir = os.environ.get("PRISM_KV_STATS_DIR")
-        staging_bytes = _env("PRISM_KV_MC_STAGING_MB", 256, int) << 20
-        self.staging = torch.empty(staging_bytes, dtype=torch.uint8, pin_memory=True)
+        # Save path: the scheduler thread gathers a batch into a free slot (GPU -> pinned
+        # CPU, before the slots are freed) and, with PRISM_KV_ASYNC=1, a background thread
+        # checks which chunks the store already has and puts the rest. Restores use their
+        # own buffer, so they never touch a slot that is still being put.
+        self.async_save = _env("PRISM_KV_ASYNC", 0, int) == 1
+        nslots = _env("PRISM_KV_SAVE_SLOTS", 3, int)
+        self.slots = [torch.empty(GPU_TMP_BYTES, dtype=torch.uint8, pin_memory=True) for _ in range(nslots)]
+        self.free_slots: "queue.Queue[int]" = queue.Queue()
+        for i in range(nslots):
+            self.free_slots.put(i)
+        self.restore_buf = torch.empty(GPU_TMP_BYTES, dtype=torch.uint8, pin_memory=True)
         if backend_name == "mooncake":
-            self.backend = MooncakeBackend(self.staging)
+            self.backend = MooncakeBackend()
         elif backend_name == "local":
             self.backend = LocalBackend(int(_env("PRISM_KV_LOCAL_GB", 8.0, float) * (1 << 30)))
         else:
             raise ValueError(f"unknown PRISM_KV_STORE={backend_name}")
+        for b in self.slots + [self.restore_buf]:
+            self.backend.register(b)
         self.known: "OrderedDict[str, None]" = OrderedDict()  # keys this process saved
         self.pool = self.tree = None
         self.model = None
         self.stats = {k: 0 for k in (
             "save_calls", "saved_chunks", "save_skipped", "save_failed", "save_s",
+            "gather_s", "slot_wait_s", "put_s", "exists_s", "put_jobs",
             "deact_saves", "deact_chunks", "deact_s", "deact_truncated",
             "restore_lookups", "restore_hits", "restored_chunks", "restored_tokens",
-            "restore_s", "restore_nomem", "restore_short")}
+            "restore_s", "restore_get_s", "restore_nomem", "restore_short")}
         self.last_log = time.time()
+        if self.async_save:
+            self.jobs: "queue.Queue" = queue.Queue()
+            threading.Thread(target=self._put_worker, daemon=True, name="kv_store_put").start()
 
     # -- binding ---------------------------------------------------------------
     def bind(self, model_name: str, pool, tree):
@@ -204,27 +231,27 @@ class KVRetention:
         self.tok_shape = tuple(k0.shape[1:])  # (heads, head_dim)
         self.tok_bytes = int(np.prod(self.tok_shape)) * k0.element_size()
         self.chunk_bytes = 2 * self.layers * self.chunk * self.tok_bytes
-        self.batch = max(1, min(self.staging.numel(), GPU_TMP_BYTES) // self.chunk_bytes)
+        self.batch = max(1, GPU_TMP_BYTES // self.chunk_bytes)
         orig_evict = tree.evict
         tree.evict = lambda num_tokens, cb: self._evict(num_tokens, cb, orig_evict)
         logger.info(f"kv_store: bound {model_name} backend={self.backend.name} chunk={self.chunk} "
                     f"chunk_bytes={self.chunk_bytes} batch={self.batch}")
 
     # -- GPU <-> staging ---------------------------------------------------------
-    def _view(self, n):
-        return self.staging[: n * self.chunk_bytes].view(self.dtype).view(
+    def _view(self, buf, n):
+        return buf[: n * self.chunk_bytes].view(self.dtype).view(
             n, self.layers, 2, self.chunk, *self.tok_shape)
 
-    def _gather(self, idx: torch.Tensor, n: int):
+    def _gather(self, idx: torch.Tensor, n: int, buf):
         tmp = torch.empty((n, self.layers, 2, self.chunk) + self.tok_shape,
                           dtype=self.dtype, device=self.device)
         for l in range(self.layers):
             tmp[:, l, 0] = self.pool.k_buffer[l][idx].view(n, self.chunk, *self.tok_shape)
             tmp[:, l, 1] = self.pool.v_buffer[l][idx].view(n, self.chunk, *self.tok_shape)
-        self._view(n).copy_(tmp)  # synchronous D2H into pinned staging
+        self._view(buf, n).copy_(tmp)  # synchronous D2H into pinned memory
 
     def _scatter(self, idx: torch.Tensor, n: int):
-        tmp = self._view(n).to(self.device, non_blocking=False)
+        tmp = self._view(self.restore_buf, n).to(self.device, non_blocking=False)
         flat = (n * self.chunk,) + self.tok_shape
         for l in range(self.layers):
             self.pool.k_buffer[l][idx] = tmp[:, l, 0].reshape(flat)
@@ -254,15 +281,8 @@ class KVRetention:
                     continue
                 todo_keys.append(keys[k])
                 todo_idx.append(indices[k * C:(k + 1) * C])
-        # Another worker may already hold these chunks in the shared pool.
-        if todo_keys and self.backend.name == "mooncake":
-            ex = self.backend.exists(todo_keys)
-            self._remember([k for k, e in zip(todo_keys, ex) if e])
-            self.stats["save_skipped"] += sum(ex)
-            todo = [(k, i) for k, i, e in zip(todo_keys, todo_idx, ex) if not e]
-        else:
-            todo = list(zip(todo_keys, todo_idx))
-        saved = 0
+        todo = list(zip(todo_keys, todo_idx))
+        queued = 0
         for b in range(0, len(todo), self.batch):
             if deadline is not None and time.perf_counter() > deadline:
                 self.stats["deact_truncated"] += 1
@@ -270,16 +290,63 @@ class KVRetention:
             part = todo[b:b + self.batch]
             keys = [k for k, _ in part]
             idx = torch.cat([i for _, i in part]).to(self.device).long()
-            self._gather(idx, len(part))
-            ok = self.backend.put(keys, self.staging, self.chunk_bytes)
-            if ok < len(part):
-                self.stats["save_failed"] += len(part) - ok
-            self._remember(keys[:ok] if self.backend.name == "local" else keys)
-            saved += ok
+            tw = time.perf_counter()
+            slot = self.free_slots.get()  # blocks only if every slot is still being put
+            tg = time.perf_counter()
+            self.stats["slot_wait_s"] += tg - tw
+            self._gather(idx, len(part), self.slots[slot])
+            self.stats["gather_s"] += time.perf_counter() - tg
+            job = (slot, keys, self.chunk_bytes)
+            if self.async_save:
+                self.jobs.put(job)
+            else:
+                self._put_job(job)
+            queued += len(part)
         self.stats["save_calls"] += 1
-        self.stats["saved_chunks"] += saved
         self.stats["save_s"] += time.perf_counter() - t0
-        return saved
+        return queued
+
+    def _put_job(self, job):
+        """Skip chunks the store already holds (another worker may have saved them), put
+        the rest from the slot, then release the slot."""
+        slot, keys, nbytes = job
+        buf = self.slots[slot]
+        try:
+            t0 = time.perf_counter()
+            if self.backend.name == "mooncake":
+                ex = self.backend.exists(keys)
+            else:
+                ex = [False] * len(keys)
+            t1 = time.perf_counter()
+            self.stats["exists_s"] += t1 - t0
+            # put needs each key's bytes at i * nbytes, so compact the new ones to the front
+            new = [i for i, e in enumerate(ex) if not e]
+            if len(new) < len(keys):
+                for j, i in enumerate(new):
+                    if j != i:
+                        buf[j * nbytes:(j + 1) * nbytes].copy_(buf[i * nbytes:(i + 1) * nbytes])
+            new_keys = [keys[i] for i in new]
+            ok = self.backend.put(new_keys, buf, nbytes) if new_keys else []
+            self.stats["put_s"] += time.perf_counter() - t1
+            self.stats["put_jobs"] += 1
+            self.stats["save_skipped"] += len(keys) - len(new)
+            self.stats["saved_chunks"] += sum(ok)
+            self.stats["save_failed"] += len(ok) - sum(ok)
+            self._remember([k for k, e in zip(keys, ex) if e] + [k for k, o in zip(new_keys, ok) if o])
+        except Exception as e:
+            logger.warning(f"kv_store: put failed: {e!r}")
+        finally:
+            self.free_slots.put(slot)
+
+    def _put_worker(self):
+        while True:
+            self._put_job(self.jobs.get())
+
+    def flush(self, timeout=60.0):
+        """Wait until every queued put has finished (tests)."""
+        end = time.time() + timeout
+        while self.free_slots.qsize() < len(self.slots) and time.time() < end:
+            time.sleep(0.001)
 
     def _path(self, node):
         nodes = []
@@ -355,7 +422,7 @@ class KVRetention:
         self.stats["deact_saves"] += 1
         self.stats["deact_chunks"] += n
         self.stats["deact_s"] += dt
-        logger.info(f"kv_store: deactivate {self.model}: saved {n} chunks "
+        logger.info(f"kv_store: deactivate {self.model}: copied out {n} chunks "
                     f"({n * self.chunk_bytes / (1 << 20):.0f} MiB) in {dt:.2f}s")
         self._log("deactivate")
         self.pool = self.tree = None
@@ -419,7 +486,9 @@ class KVRetention:
             got = 0
             for b in range(0, len(keys), self.batch):
                 part = keys[b:b + self.batch]
-                ok = self.backend.get(part, self.staging, self.chunk_bytes)
+                tg = time.perf_counter()
+                ok = self.backend.get(part, self.restore_buf, self.chunk_bytes)
+                self.stats["restore_get_s"] += time.perf_counter() - tg
                 if ok:
                     self._scatter(idx[(b) * C:(b + ok) * C].long(), ok)
                 got += ok
