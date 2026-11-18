@@ -19,7 +19,7 @@ log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/queue.log"; }
 run() {  # run KV NAME GPUS REP [IDLE]
   local kv=$1 name=$2 gpus=$3 rep=$4 idle=${5:-}
   local out
-  out=$(KVSTORE=$kv ${idle:+PRISM_IDLE_S=$idle} bash "$R" prism "$name" "$gpus" "$C/prism.json" "$rep")
+  out=$(env KVSTORE=$kv ${idle:+PRISM_IDLE_S=$idle} bash "$R" prism "$name" "$gpus" "$C/prism.json" "$rep")
   log "$out"
 }
 A=(  "none prism-none-r8 8"        "mooncake prism-mooncake-r8 8"  "local prism-local-r4 4"
