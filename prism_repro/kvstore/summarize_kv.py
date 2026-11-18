@@ -3,7 +3,9 @@
 
   summarize_kv.py --base base.json RUN_DIR...
 
-Per run: TTFT/TPOT attainment (5x / 2x solo P95), mean and P95 TTFT, share of prompt
+Per run: TTFT/TPOT attainment (5x / 2x solo P95), median/mean/P95 TTFT, "stalled"
+requests (TTFT > 20 s or failed: almost all are queued behind a model whose activation
+waits minutes for memory, a Prism behaviour seen with and without a store), share of prompt
 tokens served from cache, Prism deactivations, and the store's counters summed over
 worker processes (last kvstats line per process): chunks saved, tokens restored,
 restore hits, and time spent saving (on deactivation and on eviction) and restoring.
@@ -15,6 +17,8 @@ import os
 import sys
 
 import numpy as np
+
+STALL_S = 20  # TTFT above this (or a failed request) = stuck behind a Prism activation wait
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ref"))
 from attain import attainment, requests  # noqa: E402
@@ -39,7 +43,7 @@ def main():
     p.add_argument("--base", required=True)
     a = p.parse_args()
     b = json.load(open(a.base))
-    hdr = ["run", "status", "n", "ttft_att", "tpot_att", "ttft_mean", "ttft_p95", "cached",
+    hdr = ["run", "status", "n", "ttft_att", "tpot_att", "ttft_p50", "ttft_mean", "ttft_p95", "stalled", "cached",
            "deact", "saved_chunks", "restored_tok", "hits", "deact_save_s", "save_s", "restore_s"]
     print("\t".join(hdr))
     for run in a.runs:
@@ -58,7 +62,8 @@ def main():
         deact = sum("deactivate" in l for l in open(act)) if os.path.exists(act) else -1
         k = kvstats(run)
         print("\t".join(str(x) for x in [
-            name, st.split()[0], n, f"{t:.3f}", f"{pt:.3f}", f"{tt.mean():.3f}", f"{np.percentile(tt, 95):.3f}",
+            name, st.split()[0], n, f"{t:.3f}", f"{pt:.3f}", f"{np.median(tt):.3f}", f"{tt.mean():.3f}",
+            f"{np.percentile(tt, 95):.3f}", int((tt > STALL_S).sum()) + (n - len(ok)),
             f"{ct / pt_tok:.3f}" if pt_tok else "-", deact,
             k.get("saved_chunks", 0), k.get("restored_tokens", 0), k.get("restore_hits", 0),
             f"{k.get('deact_s', 0):.1f}", f"{k.get('save_s', 0):.1f}", f"{k.get('restore_s', 0):.1f}"]))

@@ -1,0 +1,21 @@
+load | variant | valid runs | TTFT attainment mean (range) | P50 TTFT | mean TTFT | P95 TTFT | stalled req | cached | restored tok/run | sched-thread save s | restore s
+4x | local CPU store (sync) | 1 | 0.941 (0.941-0.941) | 0.092 | 4.123 | 0.315 | 96 | 42.1% | 24512 | 24.2 | 0.9
+4x | Mooncake (async save) | 2 | 0.971 (0.969-0.973) | 0.091 | 0.149 | 0.219 | 0 | 45.3% | 23680 | 5.2 | 1.7
+4x | Mooncake (sync save) | 1 | 0.965 (0.965-0.965) | 0.097 | 0.136 | 0.239 | 0 | 45.3% | 22656 | 15.3 | 1.6
+4x | no store | 2 | 0.963 (0.957-0.969) | 0.088 | 0.147 | 0.225 | 0 | 43.3% | 0 | 0.0 | 0.0
+8x | local CPU store (sync) | 1 | 0.691 (0.691-0.691) | 0.198 | 0.434 | 1.374 | 0 | 43.0% | 265472 | 24.8 | 6.4
+8x | Mooncake (async save) | 2 | 0.703 (0.691-0.714) | 0.194 | 0.491 | 1.436 | 8 | 46.0% | 355296 | 13.8 | 12.6
+8x | Mooncake, deactivation only | 2 | 0.664 (0.653-0.675) | 0.201 | 0.672 | 2.382 | 16 | 33.4% | 0 | 2.7 | 1.4
+8x | Mooncake (sync save) | 2 | 0.650 (0.631-0.669) | 0.211 | 0.511 | 2.025 | 0 | 46.0% | 353664 | 43.5 | 13.5
+8x | no store | 3 | 0.684 (0.658-0.725) | 0.195 | 2.007 | 3.087 | 88 | 34.1% | 0 | 0.0 | 0.0
+
+not valid (excluded):
+  prism-local-idle20-r8: DEGRADED 5432/6032 succeeded
+  prism-local-r4-b: BENCH_FAILED rc=143
+  prism-local-r8-b: DEGRADED 5416/6032 succeeded
+  prism-local-r8-c: BENCH_FAILED rc=143
+  prism-mcasync-idle20-r8: BENCH_FAILED rc=143
+  prism-mcasync-r8-c: DEGRADED 5848/6032 succeeded
+  prism-mooncake-idle20-r8: BENCH_FAILED rc=143
+  prism-none-idle20-r8: DEGRADED 5432/6032 succeeded
+  prism-none-r4: DEGRADED 2928/3016 succeeded

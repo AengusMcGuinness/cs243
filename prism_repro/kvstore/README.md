@@ -1,0 +1,123 @@
+# Mooncake-backed KV retention in Prism
+
+This adds our CPU offloading of KV cache to the authors' Prism code, with Mooncake Store as the CPU tier. It's evaluated on the multi-turn workload from `../ref` (8 models, 2× L4, prefix caching on).
+
+Runs were on a g6.12xlarge (4× L4), 2026-11-18. Raw results are in `~/cs243-runs/2026-11-18-prism-kvstore`. The tables are in `results/`.
+
+## What it does
+
+Prism discards a model's radix-cached prefixes in two places:
+
+- **On deactivation.** Idle eviction and migration release the model's whole KV pool.
+- **On radix eviction.** When an allocation fails, the model's least-recently-used cached leaves are freed.
+
+`kv_store.py` saves those prefixes to a CPU store at that moment. It restores them when a later request misses on the GPU, just before the scheduler matches prefixes. The restored blocks become ordinary radix-cache entries.
+
+| Piece | Where |
+|---|---|
+| Unit of storage | 64-token chunks at absolute positions. A chunk's key hashes the run, the model and every token up to the chunk's end, so a chunk can only match the exact prefix it was computed for. The value is the chunk's K and V for every layer. |
+| Save on eviction | `RadixCache.evict` is wrapped. Evicted leaves' full chunks are copied out before their slots are freed. |
+| Save on deactivation | `Scheduler.handle_deactivate_request`, before the KV pool is released. The whole tree is saved, most recently used first, within a 5 s budget. |
+| Restore | `Scheduler.get_new_batch_prefill`, before `calc_priority`. A waiting request's longest run of stored chunks beyond its GPU match is allocated, copied in and inserted into the tree. |
+| Stores | `mooncake`: Mooncake Store over TCP. Every worker process is a client of one `mooncake_master` and contributes 4 GiB of CPU memory to a pool shared by all workers on all GPUs. `local`: an LRU dict inside the worker process, as in our earlier CPU-offloading prototype. |
+| Async save (`PRISM_KV_ASYNC=1`) | The scheduler thread only copies GPU to pinned CPU memory. A background thread checks which chunks the store already has and puts the rest. |
+
+`patch_kvstore.py` installs this into the Prism fork (SGLang 0.3.4.post2). It adds three hooks to `scheduler.py` and an optional idle-threshold knob (`PRISM_IDLE_S`).
+
+Mooncake's own SGLang integration only exists in newer SGLang versions (v0.4.5+), so this calls Mooncake's Python API directly.
+
+## Correctness
+
+- **Unit test** (`test_kv_store.py`). It runs against the fork's real `RadixCache`, with both stores and both save modes. Every restored token's K and V equals what was computed for that prefix (0 mismatches), and nothing matches across models.
+- **End-to-end smoke test** (`smoke_kv.sh`, `results/smoke_*.txt`). Three prompts are served, then the model is deactivated through Prism and reactivated.
+  - Prism brought the model back in a different worker process (worker 0, then worker 2).
+  - With Mooncake, the repeated prompts hit 384, 1,344 and 3,072 cached tokens. Greedy output was identical.
+  - With the local store, they hit 0, because the new process's store is empty. Without a store they also hit 0.
+
+## Results
+
+### Restore vs. recompute
+
+Prism's activate and deactivate path, Qwen2.5-1.5B, one L4. Each prompt is deactivated, reactivated in another worker and then repeated (`results/restore_sweep.txt`, 3 repeats each):
+
+| Prompt tokens | Recompute | GPU hit | Restore from Mooncake | Restore speed-up |
+|---|---|---|---|---|
+| 607 | 67 ms | 31 ms | 37 ms | 1.8× |
+| 1,219 | 81 ms | 29 ms | 38 ms | 2.2× |
+| 2,448 | 165 ms | 32 ms | 51 ms | 3.2× |
+| 4,892 | 343 ms | 33 ms | 87 ms | 4.0× |
+| 9,784 | 743 ms | 42 ms | 146 ms | 5.1× |
+| 19,560 | 1,777 ms | 66 ms | 555 ms | 3.2× (16,384 restored, capped per step) |
+
+When the whole prompt is restored (up to about 10,000 tokens), latency is about 30 ms plus 0.012 ms per token. In the longest case, the time also includes prefilling the 3,000 unrestored tokens. Restoring beats recomputing at every length we measured, even across processes over loopback TCP.
+
+### End-to-end (multi-turn trace, 10 min)
+
+TTFT attainment is at 5× solo P95; mean (range) over valid runs (`results/aggregate.txt`):
+
+| Load | Variant | Valid runs | TTFT attainment | P95 TTFT | Prompt tokens cached |
+|---|---|---|---|---|---|
+| 4× | no store | 2 | 0.963 (0.957–0.969) | 0.23 s | 43% |
+| 4× | Mooncake, async save | 2 | 0.971 (0.969–0.973) | 0.22 s | 45% |
+| 4× | Mooncake, sync save | 1 | 0.965 | 0.24 s | 45% |
+| 4× | local store | 1 | 0.941 | 0.32 s | 42% |
+| 8× | no store | 3 | 0.684 (0.658–0.725) | 3.09 s | 34% |
+| 8× | Mooncake, async save | 2 | 0.703 (0.691–0.714) | 1.44 s | 46% |
+| 8× | Mooncake, sync save | 2 | 0.650 (0.631–0.669) | 2.03 s | 46% |
+| 8× | Mooncake, save on deactivation only | 2 | 0.664 (0.653–0.675) | 2.38 s | 33% |
+| 8× | local store | 1 | 0.691 | 1.37 s | 43% |
+
+**What the results show:**
+
+- **The cache gain is large and consistent.** At 8×, Mooncake raises the share of prompt tokens served from cache from 34% to 46%. That's about 355,000 restored tokens per run, almost all for the two busy 1.5B models (`model_1`, `model_4`).
+- **SLO attainment barely moves.** Async Mooncake is about 0.02 ahead of no store at 8× and 0.01 ahead at 4×, but no-store runs alone spread by 0.07. It does cut tail latency at 8×: P95 TTFT is 1.4 s against 3.1 s.
+- **A synchronous save costs more than it gains.** Each eviction blocked the busy model's scheduler thread for about 11 ms while chunks went to Mooncake, about 20 s per busy model per run. That put 8× attainment below no store. Moving the put to a background thread cut scheduler-thread save time from 43 s to 14 s per run, and turned the loss into a small gain.
+- **All of the gain comes from evictions, none from deactivations, on this trace.** With saving restricted to deactivations, nothing was ever restored, and caching stayed at no store's 33%. The trace gives deactivation retention nothing to do:
+  - Models that Prism deactivates early have been idle since the start, so there's nothing to save.
+  - Models deactivated later (after 50 s idle) don't come back within the 10-minute trace.
+
+  The mechanism works (see the smoke test). It needs a workload where evicted models return.
+- **A process-local store mostly misses.** Prism reactivates a model on whichever worker is free, usually another process. It still helps a busy model's own evictions while that model stays in one worker, and caching rose to 43%. A shared store is what makes deactivation retention possible at all.
+
+### Invalid runs
+
+9 of 25 runs are excluded. All of them failed in Prism's activation path, with no store code in the traceback:
+
+- Either the activating worker waits indefinitely for GPU memory (1.12 GB free against a 1.54 GB reserve),
+- or kvcached's page allocation (`cuMemCreate`) or the weight load runs out of GPU memory.
+
+Either way, the model's queued requests never finish. The runs end either `DEGRADED` (under 99% of requests succeeded) or hung, and the hung ones were stopped as `BENCH_FAILED`.
+
+| Variant | Failed runs |
+|---|---|
+| no store | 1 of 6 |
+| Mooncake, async save | 1 of 5 |
+| local store | 3 of 5 |
+| Mooncake, sync save | 0 of 3 |
+| deactivation only | 0 of 2 |
+| idle threshold 20 s (any store) | 4 of 4 |
+
+With the idle threshold at 20 s, Prism activates models two to three times as often (26–31 controller actions per run instead of 9–16). On L4s that broke every run, so we have no results at that setting.
+
+This is the memory-accounting gap documented in `../ref/README.md`: Prism's budget doesn't include per-process prefill activations. Many more requests also stall behind such an activation without failing. `stalled` in `results/runs.tsv` counts requests with TTFT > 20 s; it ranges from 0 to 232 per run, and stalls appear with every variant.
+
+## Deviations and caveats
+
+- **TCP transport.** Mooncake uses the non-CUDA wheel (`mooncake-transfer-engine-non-cuda` 0.3.14), so transfers go over loopback TCP, not RDMA.
+- **No reclaim on worker death.** Each worker's share of the Mooncake pool lives in that worker's process. If a worker crashes, its chunks are lost and reads of them fail. A failed read means the prefix is recomputed.
+- **Saves are not prioritized.** Every evicted chunk is saved. There's no decision about which chunks are worth keeping, and no cost model for restore vs. recompute. The sweep above supplies the measurements such a cost model would need.
+- **Restores are synchronous.** They run on the scheduler thread: 12.6 s per run at 8×, spread over about 700 restores.
+- **Same scripts change, two fixes.** `../ref/run_ref.sh` now starts each server in its own run directory. Prism's ZMQ IPC socket names are relative paths named by logical GPU id (e.g. `gpu_scheduler_0_to_worker_0`), so two servers started from one directory take over each other's sockets. The reproduction's paired runs got through because they started 90 s apart; the smoke test's servers, 20 s apart, did not.
+
+## Running it
+
+```
+bash ../ref/setup_box.sh ../ref && bash ../ref/workload_box.sh ../ref
+bash setup_kvstore.sh .          # Mooncake wheel + patch_kvstore.py
+PRISM_KV_STORE=local python test_kv_store.py
+bash smoke_kv.sh mooncake 0
+bash queue_kv.sh . ; bash queue_kv2.sh . ; bash queue_kv3.sh .   # results in ~/kv_results
+python3 aggregate_kv.py ~/kv_results --base ../ref/results/multiturn/base.json
+```
+
+`run_ref.sh` takes `KVSTORE=none|local|mooncake` and passes `PRISM_KV_*` settings through. The settings are listed at the top of `kv_store.py`.
