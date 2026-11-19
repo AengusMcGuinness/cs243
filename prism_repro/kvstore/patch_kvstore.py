@@ -157,7 +157,7 @@ if "PRISM_ACT_LOCK" not in s:
     f.write_text(s)
     print("patched worker_pool_model_runner.py (activation lock, preallocated pages)")
 
-# 11. schedule_batch.py (with PRISM_VALVE=1): when a batch can't get KV slots, SGLang
+# 11. schedule_batch.py (with PRISM_VALVE=1 or PRISM_REQUEUE=1): when a batch can't get KV slots, SGLang
 #     retries for ~0.2 s and then exit(1)s the worker, which Prism never restarts (its
 #     queued requests wait forever). Ask the valve for room and retry for up to
 #     PRISM_VALVE_ALLOC_WAIT_S (30 s) first.
@@ -171,7 +171,7 @@ if "PRISM_VALVE" not in s:
     assert s.count(old) == 1, s.count(old)
     new = ("        if out_cache_loc is None:  # PRISM_VALVE: ask other models on this GPU for room\n"
            "            from sglang.srt.mem_cache import mem_valve as _mem_valve\n"
-           "            if _mem_valve.ENABLED:\n"
+           "            if _mem_valve.ALLOC_RETRY:\n"
            "                out_cache_loc = _mem_valve.wait_for_alloc(self.token_to_kv_pool, self.tree_cache, num_tokens)\n\n"
            + old)
     s = s.replace(old, new)

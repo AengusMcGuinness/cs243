@@ -32,6 +32,10 @@ FRESH_S = 2.0
 # finish and free memory. Prefill waits briefly before requeueing; decode, which has no
 # requeue path, keeps the longer wait.
 REQUEUE = os.environ.get("PRISM_VALVE_REQUEUE", "1") == "1"
+# The allocation retry + requeue is a bug fix (SGLang exits the worker), not offloading:
+# PRISM_REQUEUE=1 turns it on without the valve, for a fixed-Prism baseline. Without the
+# valve, the retry only re-runs the model's own radix eviction; no other model is asked.
+ALLOC_RETRY = ENABLED or os.environ.get("PRISM_REQUEUE", "0") == "1"
 ALLOC_WAIT_S = float(os.environ.get("PRISM_VALVE_ALLOC_WAIT_S", "30"))
 PREFILL_WAIT_S = float(os.environ.get("PRISM_VALVE_PREFILL_WAIT_S", "2" if REQUEUE else str(ALLOC_WAIT_S)))
 COOLDOWN_S = float(os.environ.get("PRISM_VALVE_COOLDOWN_S", "0.5"))
