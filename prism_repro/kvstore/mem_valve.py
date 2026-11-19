@@ -27,7 +27,18 @@ logger = logging.getLogger(__name__)
 ENABLED = os.environ.get("PRISM_VALVE", "0") == "1"
 FACTOR = float(os.environ.get("PRISM_VALVE_FACTOR", "2.0"))
 FRESH_S = 2.0
+# When a prefill batch still can't get KV slots, hand it back to the waiting queue
+# (PRISM_VALVE_REQUEUE=1, default) instead of exiting the worker: running decodes then
+# finish and free memory. Prefill waits briefly before requeueing; decode, which has no
+# requeue path, keeps the longer wait.
+REQUEUE = os.environ.get("PRISM_VALVE_REQUEUE", "1") == "1"
 ALLOC_WAIT_S = float(os.environ.get("PRISM_VALVE_ALLOC_WAIT_S", "30"))
+PREFILL_WAIT_S = float(os.environ.get("PRISM_VALVE_PREFILL_WAIT_S", "2" if REQUEUE else str(ALLOC_WAIT_S)))
+COOLDOWN_S = float(os.environ.get("PRISM_VALVE_COOLDOWN_S", "0.5"))
+
+
+class KVAllocFailed(RuntimeError):
+    """A prefill batch could not get KV slots; the scheduler requeues it."""
 POLL_S = 0.1
 _stats = {"requests": 0, "relief_events": 0, "evicted_tokens": 0, "freed_gb": 0.0}
 
@@ -149,14 +160,15 @@ def activation_lock(gpu_id):
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
-def wait_for_alloc(pool, tree_cache, num_tokens):
+def wait_for_alloc(pool, tree_cache, num_tokens, wait_s=None):
     """A batch could not get KV slots (SGLang would exit the worker): ask the other models
-    on this GPU for room and retry for up to ALLOC_WAIT_S. Returns the slots or None."""
+    on this GPU for room and retry for up to wait_s (ALLOC_WAIT_S). Returns the slots or None."""
+    wait_s = ALLOC_WAIT_S if wait_s is None else wait_s
     tok_bytes = pool.cell_size * 2 * pool.layer_num
     need_gb = num_tokens * tok_bytes / (1 << 30)
     t0 = time.time()
     out = None
-    while out is None and time.time() - t0 < ALLOC_WAIT_S:
+    while out is None and time.time() - t0 < wait_s:
         request(pool.gpu_id, need_gb)
         time.sleep(0.1)
         if tree_cache is not None:
@@ -166,3 +178,9 @@ def wait_for_alloc(pool, tree_cache, num_tokens):
     logger.info(f"mem_valve: KV alloc of {num_tokens} tokens ({need_gb:.2f} GB) "
                 f"{'succeeded' if out is not None else 'still failed'} after {time.time() - t0:.1f}s of relief")
     return out
+
+
+def note_requeue(n_reqs):
+    _stats["requeues"] = _stats.get("requeues", 0) + 1
+    logger.info(f"mem_valve: requeued a prefill batch of {n_reqs} requests (no KV slots); "
+                f"totals {json.dumps(_stats)}")

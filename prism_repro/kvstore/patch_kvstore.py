@@ -201,3 +201,65 @@ if "PRISM_CONDUCTOR" not in s:
                              "        if _kc.ENABLED:\n            return _kc.priority(req)\n")
     f.write_text(s)
     print("patched request_queue.py (conductor priority)")
+
+# 13. Requeue instead of exit (PRISM_VALVE=1, PRISM_VALVE_REQUEUE=1 by default): when a
+#     prefill batch still can't get KV slots after a short valve wait, prepare_for_extend
+#     frees its request slots and raises KVAllocFailed; get_new_batch_prefill releases
+#     the prefix locks the adder took, restores the in-flight chunked request, puts the
+#     requests back at the head of the waiting queue and skips prefill for COOLDOWN_S so
+#     running decodes can finish and free memory.
+f = root / "managers/schedule_batch.py"
+s = f.read_text()
+if "PRISM_VALVE_REQUEUE" not in s:
+    old = ("                out_cache_loc = _mem_valve.wait_for_alloc(self.token_to_kv_pool, self.tree_cache, num_tokens)\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "                _extend = self.forward_mode is not None and self.forward_mode.is_extend()\n"
+        "                out_cache_loc = _mem_valve.wait_for_alloc(self.token_to_kv_pool, self.tree_cache, num_tokens,\n"
+        "                                                          _mem_valve.PREFILL_WAIT_S if _extend else None)\n"
+        "                if out_cache_loc is None and _extend and _mem_valve.REQUEUE:  # PRISM_VALVE_REQUEUE\n"
+        "                    raise _mem_valve.KVAllocFailed(num_tokens)\n")
+    old = ("        req_pool_indices = self.alloc_req_slots(bs)\n"
+           "        out_cache_loc = self.alloc_token_slots(extend_num_tokens)\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "        req_pool_indices = self.alloc_req_slots(bs)\n"
+        "        try:  # PRISM_VALVE_REQUEUE: give the request slots back if the batch is handed back\n"
+        "            out_cache_loc = self.alloc_token_slots(extend_num_tokens)\n"
+        "        except Exception:\n"
+        "            self.req_to_token_pool.free(req_pool_indices)\n"
+        "            raise\n")
+    f.write_text(s)
+    print("patched schedule_batch.py (requeue on prefill KV alloc failure)")
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_VALVE_REQUEUE" not in s:
+    old = ("    def get_new_batch_prefill(self) -> Optional[ScheduleBatch]:\n"
+           "        # Handle the cases where prefill is not allowed\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "    def get_new_batch_prefill(self) -> Optional[ScheduleBatch]:\n"
+        "        if getattr(self, '_prism_prefill_cooldown', 0.0) > time.time():  # PRISM_VALVE_REQUEUE\n"
+        "            return None\n"
+        "        _orig_inflight = self.current_inflight_req\n"
+        "        # Handle the cases where prefill is not allowed\n")
+    old = "        new_batch.prepare_for_extend()\n\n        # Mixed-style chunked prefill\n"
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "        from sglang.srt.mem_cache import mem_valve as _mem_valve\n"
+        "        try:\n"
+        "            new_batch.prepare_for_extend()\n"
+        "        except _mem_valve.KVAllocFailed:  # PRISM_VALVE_REQUEUE: hand the batch back\n"
+        "            if self.current_inflight_req is not None:\n"
+        "                self.current_inflight_req.is_inflight_req -= 1\n"
+        "            for req in can_run_list:\n"
+        "                if req is not _orig_inflight:\n"
+        "                    self.tree_cache.dec_lock_ref(req.last_node)\n"
+        "            self.current_inflight_req = _orig_inflight\n"
+        "            self.waiting_queue = [r for r in can_run_list if r is not _orig_inflight] + self.waiting_queue\n"
+        "            self._prism_prefill_cooldown = time.time() + _mem_valve.COOLDOWN_S\n"
+        "            _mem_valve.note_requeue(len(can_run_list))\n"
+        "            return None\n"
+        "\n        # Mixed-style chunked prefill\n")
+    f.write_text(s)
+    print("patched scheduler.py (requeue a prefill batch that can't get KV slots)")

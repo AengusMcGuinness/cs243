@@ -28,8 +28,9 @@ from scipy import stats
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ref"))
 from attain import attainment  # noqa: E402
 
-SYSTEMS = ["prism", "ours", "nocond", "nostore"]
+SYSTEMS = ["prism", "ours", "oursq", "nocond", "nostore"]
 LABEL = {"prism": "Prism (authors' code)", "ours": "Prism + KV stack + conductor",
+         "oursq": "ours + requeue on prefill OOM",
          "nocond": "ours without conductor", "nostore": "ours without store (fixes + valve)"}
 
 
@@ -77,19 +78,20 @@ def main():
             bad = [f"s{k[2]}:{v}" for k, v in status.items() if k[0] == s and k[1] == L and v != "OK"]
             print(f"| {L}x | {LABEL[s]} | {len(rows)} | {tm:.3f} +- {tc:.3f} | {pm:.3f} +- {pc:.3f} | {' '.join(bad) or '-'} |")
 
-    print("\n## Paired difference, ours - Prism, over seeds\n")
-    print("| load | metric | pairs | mean diff | 95% CI | paired t p | ours wins |")
-    print("|---|---|---|---|---|---|---|")
-    for L in loads:
-        seeds = sorted({k[2] for k in res if k[1] == L and k[0] == "prism"} & {k[2] for k in res if k[1] == L and k[0] == "ours"})
-        for metric in ("ttft", "tpot"):
-            d = [res[("ours", L, s)][metric] - res[("prism", L, s)][metric] for s in seeds]
-            if not d:
-                continue
-            mm, cc = ci(d)
-            pv = stats.ttest_rel([res[("ours", L, s)][metric] for s in seeds],
-                                 [res[("prism", L, s)][metric] for s in seeds]).pvalue if len(d) > 1 else float("nan")
-            print(f"| {L}x | {metric.upper()} | {len(d)} | {mm:+.3f} | [{mm - cc:+.3f}, {mm + cc:+.3f}] | {pv:.3g} | {sum(x > 0 for x in d)}/{len(d)} |")
+    print("\n## Paired difference vs. Prism, over seeds (same workload seed and load)\n")
+    print("| system | load | metric | pairs | mean diff | 95% CI | paired t p | wins |")
+    print("|---|---|---|---|---|---|---|---|")
+    for sysn in ("ours", "oursq"):
+        for L in loads:
+            seeds = sorted({k[2] for k in res if k[1] == L and k[0] == "prism"} & {k[2] for k in res if k[1] == L and k[0] == sysn})
+            for metric in ("ttft", "tpot"):
+                d = [res[(sysn, L, s)][metric] - res[("prism", L, s)][metric] for s in seeds]
+                if not d:
+                    continue
+                mm, cc = ci(d)
+                pv = stats.ttest_rel([res[(sysn, L, s)][metric] for s in seeds],
+                                     [res[("prism", L, s)][metric] for s in seeds]).pvalue if len(d) > 1 else float("nan")
+                print(f"| {sysn} | {L}x | {metric.upper()} | {len(d)} | {mm:+.3f} | [{mm - cc:+.3f}, {mm + cc:+.3f}] | {pv:.3g} | {sum(x > 0 for x in d)}/{len(d)} |")
 
     # Prism's controller migrates a model when GPUs differ >15x in free memory per smoothed
     # request count; whether a busy model gets moved off a shared GPU flips run to run and
@@ -106,7 +108,7 @@ def main():
         matplotlib.use("Agg")
         import matplotlib.pyplot as plt
         fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
-        for s, mk in (("prism", "o"), ("ours", "s"), ("nocond", "^"), ("nostore", "v")):
+        for s, mk in (("prism", "o"), ("ours", "s"), ("oursq", "D"), ("nocond", "^"), ("nostore", "v")):
             for i, metric in enumerate(("ttft", "tpot")):
                 xs, ys, es = [], [], []
                 for L in loads:
