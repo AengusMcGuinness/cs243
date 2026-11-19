@@ -188,7 +188,50 @@ These results point to two things that would move SLOs more than a faster restor
 
 `stats_longctx.py` reports each run's migrations so that results can be compared within the same placement.
 
+## Fair long-context comparison: ours vs. Prism with the same bug fixes
+
+The section after this one compares ours with the released Prism code. That code hung or lost requests in every run at 2× and 3×, from two bugs in the authors' code:
+
+- **Worker exits on a near-miss allocation.** SGLang exits a worker whose prefill falls a few KV slots short (in one run, 4,076 slots free against 4,096 needed), and Prism never restarts it.
+- **Weights load into unchecked memory.** In worker-pool mode Prism counts a model's weights as 0 GB when checking for room, so a load can start without enough memory.
+
+So that comparison mixes our bug fixes with our offloading. This one doesn't. "prismfix" is Prism with the same fixes we use: the activation memory check and lock, direct load, and requeue instead of exit (`PRISM_REQUEUE=1`). It keeps Prism's own cache eviction, with no valve, store or conductor.
+
+The setup is otherwise identical to the next section's: the same 60-document workload regenerated from the same seeds, the same solo SLO baselines, and the paired, concurrent design. All 24 runs completed (`results/longctx_fair/`). Means are over 4 seeds, and every difference is paired by seed:
+
+| Load | Metric | prismfix | Ours | Ours − prismfix [95% CI] | p (paired t) | Ours better |
+|---|---|---|---|---|---|---|
+| 1× | TTFT attainment | 0.986 | 0.990 | +0.004 [+0.000, +0.008] | 0.046 | 4/4 |
+| 1× | TPOT attainment | 0.856 | 0.935 | **+0.079** [+0.045, +0.113] | 0.005 | 4/4 |
+| 1× | both SLOs met | 0.845 | 0.928 | **+0.083** [+0.051, +0.115] | 0.004 | 4/4 |
+| 2× | TTFT attainment | 0.729 | 0.775 | +0.045 [−0.017, +0.107] | 0.11 | 3/4 |
+| 2× | TPOT attainment | 0.665 | 0.580 | **−0.084** [−0.158, −0.010] | 0.036 | 0/4 |
+| 2× | both SLOs met | 0.580 | 0.503 | **−0.077** [−0.105, −0.049] | 0.003 | 0/4 |
+| 3× | TTFT attainment | 0.480 | 0.573 | +0.092 [−0.041, +0.225] | 0.11 | 4/4 |
+| 3× | TPOT attainment | 0.550 | 0.379 | −0.172 [−0.393, +0.050] | 0.09 | 0/4 |
+| 3× | both SLOs met | 0.301 | 0.339 | +0.039 [−0.148, +0.225] | 0.56 | 3/4 |
+
+The share of prompt tokens served from cache rises at every load:
+
+| Load | prismfix | Ours |
+|---|---|---|
+| 1× | 72.8% | 81.6% |
+| 2× | 71.9% | 82.2% |
+| 3× | 66.6% | 83.7% |
+
+All three differences are significant (p ≤ 0.004, 4/4 pairs).
+
+What it means:
+
+- **At 1×, the offloading stack is a clear, significant improvement on the Prism paper's metrics.** TPOT attainment and the share of requests meeting both SLOs each rise by about 0.08 in every pair. TTFT is at its ceiling.
+- **At 2× and 3×, the store trades TPOT for TTFT.** TTFT rises in 7 of 8 pairs, but neither load's gain is significant. TPOT falls in every pair, and at 2× the share meeting both SLOs falls significantly.
+- **The cause is decoding, not store overhead.** Saving and restoring took about 4% of the busy models' scheduler time. But with prefixes restored, prefills are cheap, so the busy models admit more requests into decoding. At 3×, seed 0, `model_4` averaged 37 concurrent decodes against 19, each over about 7k tokens of context. Per-request TPOT rose from about 45 ms to about 75 ms, past the 50–54 ms SLO.
+- **Prism's paper has admission control for exactly this case, and the public code doesn't.** The paper admits "a proper number of requests to each engine and preempt[s] long decoding requests". The public code has admission control disabled (`../ref/README.md`). In prismfix, slower prefills throttle admissions as a side effect.
+- **A TPOT-aware admission cap is the next step.** A per-model cap from a linear fit of decode time against batch tokens can't be calibrated from these logs (R² ≈ 0). The logged throughput is averaged over intervals, and models sharing a GPU dominate each other's step time. The cap needs coordination per GPU.
+
 ## Long-context comparison with the Prism paper's metrics
+
+> Superseded for comparison purposes by the section above. The released Prism code fails at 2× and 3× from bugs that ours fixes, so this section measures our fixes and our offloading together. Its reliability result stands.
 
 This experiment compares the authors' Prism with our stack on a workload where prefix reuse matters. The metrics are the Prism paper's: TTFT and TPOT SLO attainment, with the SLO at 5× / 2× each model's solo P95 on the same workload, and failed requests counted as misses. The runs were 2026-11-19 on one g6.12xlarge. Results are in `results/longctx/` (`stats.md`, `fig_longctx.png`), and the raw runs are in `~/cs243-runs/2026-11-19-longctx*`.
 
