@@ -39,11 +39,13 @@ def main():
     groups, bad = {}, []
     for run in sorted(glob.glob(os.path.join(a.dir, "prism-*"))):
         name = os.path.basename(run)
-        m = re.match(r"prism-([a-z]+)-(idle20-)?r(\d+)(-(?:b|c|d|d2|L|L2))?$", name)
+        m = re.match(r"prism-([a-z]+)-(idle20-)?r(\d+)(-(?:b|c|d|d2|L|L2|V|V2))?$", name)
         if not m:
             continue
         variant, idle, load, sfx = m.group(1), m.group(2), int(m.group(3)), m.group(4) or ""
-        if sfx.startswith("-L"):
+        if sfx.startswith("-V"):
+            variant += "+direct+lock+retry"  # round 7: + valve retry on KV alloc failure
+        elif sfx.startswith("-L"):
             variant += "+direct+lock"  # round 6: + per-GPU activation lock
         elif sfx.startswith("-d") or variant == "fixd":
             variant += "+direct"  # round 5: PRISM_DIRECT_LOAD=1
@@ -71,10 +73,12 @@ def main():
         f = lambda k: np.mean([r[k] for r in rows])
         atts = [r["att"] for r in rows]
         base = var.split()[-1]
-        lock = base.endswith("+direct+lock")
+        retry = base.endswith("+retry")
+        lock = base.endswith("+lock") or retry
         direct = base.endswith("+direct") or lock
-        base = base.replace("+direct", "").replace("+lock", "")
+        base = base.replace("+direct", "").replace("+lock", "").replace("+retry", "")
         label = (LABEL.get(base, base) + (", direct load" if direct else "") + (", activation lock" if lock else "")
+                 + (", alloc retry" if retry else "")
                  + (" (idle 20 s)" if "idle20" in var else ""))
         print(f"{load}x | {label} | {len(rows)} | {np.mean(atts):.3f} ({min(atts):.3f}-{max(atts):.3f}) | "
               f"{f('p50'):.3f} | {f('mean'):.3f} | {f('p95'):.3f} | {f('stalled'):.0f} | {f('cached'):.1%} | "

@@ -101,12 +101,66 @@ With the idle threshold at 20 s, Prism activates models two to three times as of
 
 This is the memory-accounting gap documented in `../ref/README.md`: Prism's budget doesn't include per-process prefill activations. Many more requests also stall behind such an activation without failing. `stalled` in `results/runs.tsv` counts requests with TTFT > 20 s; it ranges from 0 to 232 per run, and stalls appear with every variant.
 
+## Round 2: making room for activations, and parallel restores
+
+The runs above lost requests in two ways: Prism activations that crashed or stalled for lack of GPU memory, and restores sitting on the scheduler thread. Round 2 addresses both, following the Mooncake paper's idea of using the KV store to free GPU memory and moving reads off the critical path. All changes are opt-in. They were evaluated on 2026-11-18, in 21 more runs on a second g6.12xlarge (rounds 4–7 in `results/queue_round2.log`).
+
+### What changed
+
+Four of the changes are fixes to the authors' memory handling; the last two are new.
+
+| Change | Problem it fixes | Setting |
+|---|---|---|
+| Count the weights in the activation check | In worker-pool mode Prism leaves `model_gpu_mem_usage` at 0, so an activation waits only for the 1.54 GB reserve and then loads 1–3 GB of weights into unchecked memory. | `PRISM_ACT_MEM_FIX=1` |
+| Load weights directly | Prism stages each weight slice on another "broker" GPU, a design meant for NVLink. L4s have no NVLink, and the staging ran GPU 1 out of memory while a model was loading onto GPU 0. Direct copies take the same time: 0.13 s for 0.5B, 0.30–0.40 s for 1.5B. | `PRISM_DIRECT_LOAD=1` |
+| Per-GPU activation lock | Three activations passed the memory check in the same second, then together ran the GPU out of memory. The requirement now also counts the pages kvcached maps right after an activation. | part of `PRISM_ACT_MEM_FIX=1` |
+| Retry instead of exiting on KV allocation failure | When a batch can't get KV slots, SGLang retries for about 0.2 s and then `exit(1)`s the worker. Prism never restarts it, so its queued requests wait forever. | part of `PRISM_VALVE=1` |
+| Memory valve | A waiting activation or allocation posts its shortfall in `/dev/shm`. The other models on that GPU evict cached prefixes (saved to Mooncake first when the store is on), unmap free kvcached pages and empty torch's cache. | `PRISM_VALVE=1` (`mem_valve.py`) |
+| Parallel restores | A waiting request's chunks are read from Mooncake by background threads. Before admitting it, the scheduler waits for the reads of every waiting request. | `PRISM_KV_PREFETCH=1` |
+
+Prefetching gets no head start: requests reach the engine immediately before they're scheduled, because they queue in Prism's GPU scheduler. Only 1 of about 4,200 reads finished early. What helps is reading many requests' chunks at once instead of one after another, which cut restore time from 12.5 s to 10 s per run.
+
+An earlier version waited only for the first 4 requests' reads. Requests scheduled before their read finished lost their restore: 1,384 of 4,136 reads were discarded.
+
+### Results
+
+With every change on, none of the 10 runs failed, including 6 of 6 at a 20 s idle threshold. With the authors' code, 9 of 25 runs failed, and 4 of 4 at 20 s. The final runs had no CUDA out-of-memory errors. The retry rescued one run (`drop-idle20-r8-V2`). The lock made 6–8 activations wait per run, and the valve fired up to 35 times per run.
+
+The intermediate rounds show what each fix was for:
+
+- **Round 4** (weight fix and valve, broker loading): the drop run at 8× failed on the broker GPU.
+- **Round 5** (+ direct load): the drop run at 20 s failed when three activations passed the check together.
+- **Round 6** (+ lock): the drop run at 20 s failed with "Prefill out of memory". The offload runs at 20 s survived every round from round 5 on.
+
+TTFT attainment at 8×, mean (range) over valid runs (`results/aggregate_all.txt`):
+
+| Variant | Valid runs | TTFT attainment | P95 TTFT | Cached |
+|---|---|---|---|---|
+| Authors' Prism, no store | 3 | 0.684 (0.658–0.725) | 3.09 s | 34% |
+| Fixes + valve, no store (valve drops prefixes; rounds 5 and 7) | 3 | 0.651 (0.646–0.659) | 3.6 s | 33% |
+| Fixes + valve + Mooncake async (rounds 5 and 7) | 3 | 0.695 (0.690–0.698) | 2.5–5.7 s | 46% |
+| **Fixes + valve + Mooncake async + parallel restores (rounds 5 and 7)** | 4 | **0.728 (0.700–0.754)** | **0.65–1.23 s** | 46% |
+
+**What these numbers show:**
+
+- **The full stack is the best configuration measured.** With Mooncake and parallel restores on top of the fixes, every run scored at least 0.700 and the mean was 0.728. That's 0.044 above the authors' code, and P95 TTFT drops from 3.1 s to under 1.3 s. The ranges still overlap (the authors' best run was 0.725), so this is suggestive, not conclusive.
+- **The fixes alone don't raise attainment.** Without a store, they score slightly lower than the authors' code. Activations now wait for real room instead of loading early, and the valve throws cached prefixes away. Their value is that runs no longer fail. The SLO gain comes from keeping the prefixes in Mooncake and restoring them in parallel.
+- **At a 20 s idle threshold all variants score about the same:** 0.64 (no store), 0.64 (Mooncake) and 0.64 (parallel restores). Mooncake still raises caching from 31% to 43%. But hundreds of requests per run wait behind activations (P95 TTFT 50–70 s), and that swamps everything else.
+- **At 4×, every variant scores between 0.94 and 0.97.**
+
+The per-run tables are `results/runs.tsv` (round 1) and `results/runs_round2.tsv` (rounds 4–7).
+
+### Still open
+
+- **Every no-store run has the same 16 stalled requests.** They're `model_8`'s last two trace requests, each replicated 8 times. They reach the controller about 50 s after the benchmark sends them, then are served within 2 s of activation. The delay is upstream of Prism's scheduling, between the HTTP client and the request handler, and it costs every variant the same 0.3% of requests. It isn't traced yet.
+- **The valve can't free memory held by running requests.** It also can't free per-process prefill activations, which Prism's budget doesn't count. At a 20 s idle threshold, activations still wait seconds for room.
+
 ## Deviations and caveats
 
 - **TCP transport.** Mooncake uses the non-CUDA wheel (`mooncake-transfer-engine-non-cuda` 0.3.14), so transfers go over loopback TCP, not RDMA.
 - **No reclaim on worker death.** Each worker's share of the Mooncake pool lives in that worker's process. If a worker crashes, its chunks are lost and reads of them fail. A failed read means the prefix is recomputed.
 - **Saves are not prioritized.** Every evicted chunk is saved. There's no decision about which chunks are worth keeping, and no cost model for restore vs. recompute. The sweep above supplies the measurements such a cost model would need.
-- **Restores are synchronous.** They run on the scheduler thread: 12.6 s per run at 8×, spread over about 700 restores.
+- **Restores are synchronous by default.** They run on the scheduler thread: 12.6 s per run at 8×, spread over about 700 restores. `PRISM_KV_PREFETCH=1` reads them in parallel (round 2).
 - **Same scripts change, two fixes.** `../ref/run_ref.sh` now starts each server in its own run directory. Prism's ZMQ IPC socket names are relative paths named by logical GPU id (e.g. `gpu_scheduler_0_to_worker_0`), so two servers started from one directory take over each other's sockets. The reproduction's paired runs got through because they started 90 s apart; the smoke test's servers, 20 s apart, did not.
 
 ## Running it
@@ -116,7 +170,8 @@ bash ../ref/setup_box.sh ../ref && bash ../ref/workload_box.sh ../ref
 bash setup_kvstore.sh .          # Mooncake wheel + patch_kvstore.py
 PRISM_KV_STORE=local python test_kv_store.py
 bash smoke_kv.sh mooncake 0
-bash queue_kv.sh . ; bash queue_kv2.sh . ; bash queue_kv3.sh .   # results in ~/kv_results
+bash queue_kv.sh . ; bash queue_kv2.sh . ; bash queue_kv3.sh .   # round 1; results in ~/kv_results
+bash queue_kv7.sh .              # round 2, all changes on (queue_kv4-6 are the intermediate rounds)
 python3 aggregate_kv.py ~/kv_results --base ../ref/results/multiturn/base.json
 ```
 

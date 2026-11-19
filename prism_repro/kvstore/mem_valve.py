@@ -27,6 +27,7 @@ logger = logging.getLogger(__name__)
 ENABLED = os.environ.get("PRISM_VALVE", "0") == "1"
 FACTOR = float(os.environ.get("PRISM_VALVE_FACTOR", "2.0"))
 FRESH_S = 2.0
+ALLOC_WAIT_S = float(os.environ.get("PRISM_VALVE_ALLOC_WAIT_S", "30"))
 POLL_S = 0.1
 _stats = {"requests": 0, "relief_events": 0, "evicted_tokens": 0, "freed_gb": 0.0}
 
@@ -146,3 +147,22 @@ def activation_lock(gpu_id):
             time.sleep(SETTLE_S)  # let kvcached's page preallocation map before the next check
         finally:
             fcntl.flock(f, fcntl.LOCK_UN)
+
+
+def wait_for_alloc(pool, tree_cache, num_tokens):
+    """A batch could not get KV slots (SGLang would exit the worker): ask the other models
+    on this GPU for room and retry for up to ALLOC_WAIT_S. Returns the slots or None."""
+    tok_bytes = pool.cell_size * 2 * pool.layer_num
+    need_gb = num_tokens * tok_bytes / (1 << 30)
+    t0 = time.time()
+    out = None
+    while out is None and time.time() - t0 < ALLOC_WAIT_S:
+        request(pool.gpu_id, need_gb)
+        time.sleep(0.1)
+        if tree_cache is not None:
+            tree_cache.evict(num_tokens, pool.free)
+        out = pool.alloc(num_tokens)
+    _stats["alloc_waits"] = _stats.get("alloc_waits", 0) + 1
+    logger.info(f"mem_valve: KV alloc of {num_tokens} tokens ({need_gb:.2f} GB) "
+                f"{'succeeded' if out is not None else 'still failed'} after {time.time() - t0:.1f}s of relief")
+    return out
