@@ -65,7 +65,22 @@ def main():
         migs = sorted(set(re.findall(r"deactivate (model_\d+) on GPU \d+ and activate", acts)))
         res[(sysn, load, seed)] = {"ttft": t, "tpot": pt, "n": n, "sweep": sweep, "migrated": ",".join(migs) or "-"}
 
-    loads = sorted({k[1] for k in res})
+    # Runs that hung (ended by timeout or by hand) have no per-request records. Requests
+    # that never completed are misses, so completed/total from the benchmark's progress
+    # bar is an upper bound on that run's TTFT and TPOT attainment.
+    bound = {}
+    for run in sorted(glob.glob(os.path.join(a.dir, "lc-*"))):
+        m = re.match(r"lc-([a-z]+)-r(\d+)-s(\d+)$", os.path.basename(run))
+        if not m or (m.group(1), int(m.group(2)), int(m.group(3))) in res:
+            continue
+        try:
+            prog = re.findall(r"(\d+)/(\d+) \[", open(os.path.join(run, "bench.log")).read())
+        except OSError:
+            prog = []
+        if prog:
+            done, tot = map(int, prog[-1])
+            bound[(m.group(1), int(m.group(2)), int(m.group(3)))] = done / tot
+    loads = sorted({k[1] for k in res} | {k[1] for k in bound})
     print("## Attainment by system and load (mean +- 95% CI over seeds; n = seeds with output)\n")
     print("| load | system | n | TTFT attainment | TPOT attainment | runs not OK |")
     print("|---|---|---|---|---|---|")
@@ -102,6 +117,22 @@ def main():
     for k in sorted(res):
         v = res[k]
         print(f"| lc-{k[0]}-r{k[1]}-s{k[2]} | {v['ttft']:.3f} | {v['tpot']:.3f} | {v['migrated']} |")
+
+    if bound:
+        print("\n## Hung runs: attainment upper bound (completed / total requests)\n")
+        print("| run | attainment <= |")
+        print("|---|---|")
+        for k in sorted(bound):
+            print(f"| lc-{k[0]}-r{k[1]}-s{k[2]} | {bound[k]:.3f} |")
+        print("\n## Per system and load, counting hung runs at their upper bound (TTFT)\n")
+        print("| load | system | runs (hung) | mean TTFT attainment, hung at bound |")
+        print("|---|---|---|---|")
+        for L in loads:
+            for s in SYSTEMS:
+                vals = [v["ttft"] for k, v in res.items() if k[0] == s and k[1] == L]
+                hb = [v for k, v in bound.items() if k[0] == s and k[1] == L]
+                if vals or hb:
+                    print(f"| {L}x | {LABEL[s]} | {len(vals) + len(hb)} ({len(hb)}) | <= {np.mean(vals + hb):.3f} |")
 
     if a.plot:
         import matplotlib
