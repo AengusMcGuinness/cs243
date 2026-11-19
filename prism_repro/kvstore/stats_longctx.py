@@ -1,0 +1,122 @@
+#!/usr/bin/env python3
+"""Prism-paper metrics for queue_longctx.sh, with paired statistics over workload seeds.
+
+  stats_longctx.py RESULTS_DIR [--base RESULTS_DIR/base.json] [--plot fig.png]
+
+Metrics (Prism paper Sec. 7.1): TTFT and TPOT SLO attainment, the share of requests whose
+TTFT (TPOT) is under 5x (2x) that model's solo P95 on the same workload. Failed requests
+count as misses. A run that hung and was ended has no per-request output and is
+reported as missing.
+
+For each load: per-system mean and 95% CI over seeds (t distribution), and the paired
+difference ours - prism over the seeds where both ran (mean, 95% CI, paired t-test p,
+wins). The SLO-scale sweep recomputes TTFT attainment at scales 1-10 from the same runs
+(the paper re-runs Prism per scale, since its scheduler uses the SLO; this is the
+fixed-run approximation).
+"""
+import argparse
+import glob
+import json
+import os
+import re
+import sys
+from collections import defaultdict
+
+import numpy as np
+from scipy import stats
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "ref"))
+from attain import attainment  # noqa: E402
+
+SYSTEMS = ["prism", "ours", "nocond", "nostore"]
+LABEL = {"prism": "Prism (authors' code)", "ours": "Prism + KV stack + conductor",
+         "nocond": "ours without conductor", "nostore": "ours without store (fixes + valve)"}
+
+
+def ci(x):
+    x = np.asarray(x, float)
+    if len(x) < 2:
+        return float(x.mean()) if len(x) else float("nan"), float("nan")
+    return float(x.mean()), float(stats.t.ppf(0.975, len(x) - 1) * x.std(ddof=1) / np.sqrt(len(x)))
+
+
+def main():
+    p = argparse.ArgumentParser()
+    p.add_argument("dir")
+    p.add_argument("--base")
+    p.add_argument("--plot")
+    a = p.parse_args()
+    b = json.load(open(a.base or os.path.join(a.dir, "base.json")))
+    res, status = {}, {}
+    for run in sorted(glob.glob(os.path.join(a.dir, "lc-*"))):
+        m = re.match(r"lc-([a-z]+)-r(\d+)-s(\d+)$", os.path.basename(run))
+        if not m:
+            continue
+        sysn, load, seed = m.group(1), int(m.group(2)), int(m.group(3))
+        st = open(os.path.join(run, "status.txt")).read().split()[0] if os.path.exists(os.path.join(run, "status.txt")) else "NONE"
+        status[(sysn, load, seed)] = st
+        try:
+            _, n, t, pt = attainment(run, b, 5, 2)
+            sweep = [attainment(run, b, s, 2)[2] for s in range(1, 11)]
+        except SystemExit:
+            continue
+        res[(sysn, load, seed)] = {"ttft": t, "tpot": pt, "n": n, "sweep": sweep}
+
+    loads = sorted({k[1] for k in res})
+    print("## Attainment by system and load (mean +- 95% CI over seeds; n = seeds with output)\n")
+    print("| load | system | n | TTFT attainment | TPOT attainment | runs not OK |")
+    print("|---|---|---|---|---|---|")
+    for L in loads:
+        for s in SYSTEMS:
+            rows = [v for k, v in res.items() if k[0] == s and k[1] == L]
+            if not rows:
+                continue
+            tm, tc = ci([r["ttft"] for r in rows]); pm, pc = ci([r["tpot"] for r in rows])
+            bad = [f"s{k[2]}:{v}" for k, v in status.items() if k[0] == s and k[1] == L and v != "OK"]
+            print(f"| {L}x | {LABEL[s]} | {len(rows)} | {tm:.3f} +- {tc:.3f} | {pm:.3f} +- {pc:.3f} | {' '.join(bad) or '-'} |")
+
+    print("\n## Paired difference, ours - Prism, over seeds\n")
+    print("| load | metric | pairs | mean diff | 95% CI | paired t p | ours wins |")
+    print("|---|---|---|---|---|---|---|")
+    for L in loads:
+        seeds = sorted({k[2] for k in res if k[1] == L and k[0] == "prism"} & {k[2] for k in res if k[1] == L and k[0] == "ours"})
+        for metric in ("ttft", "tpot"):
+            d = [res[("ours", L, s)][metric] - res[("prism", L, s)][metric] for s in seeds]
+            if not d:
+                continue
+            mm, cc = ci(d)
+            pv = stats.ttest_rel([res[("ours", L, s)][metric] for s in seeds],
+                                 [res[("prism", L, s)][metric] for s in seeds]).pvalue if len(d) > 1 else float("nan")
+            print(f"| {L}x | {metric.upper()} | {len(d)} | {mm:+.3f} | [{mm - cc:+.3f}, {mm + cc:+.3f}] | {pv:.3g} | {sum(x > 0 for x in d)}/{len(d)} |")
+
+    if a.plot:
+        import matplotlib
+        matplotlib.use("Agg")
+        import matplotlib.pyplot as plt
+        fig, ax = plt.subplots(1, 3, figsize=(13, 3.6))
+        for s, mk in (("prism", "o"), ("ours", "s"), ("nocond", "^"), ("nostore", "v")):
+            for i, metric in enumerate(("ttft", "tpot")):
+                xs, ys, es = [], [], []
+                for L in loads:
+                    rows = [v[metric] for k, v in res.items() if k[0] == s and k[1] == L]
+                    if rows:
+                        m, c = ci(rows); xs.append(L); ys.append(m); es.append(0 if np.isnan(c) else c)
+                if xs:
+                    ax[i].errorbar(xs, ys, yerr=es, marker=mk, capsize=3, label=LABEL[s])
+            mid = sorted(loads)[len(loads) // 2] if loads else None
+            rows = [v["sweep"] for k, v in res.items() if k[0] == s and k[1] == mid]
+            if rows:
+                arr = np.array(rows); m = arr.mean(0)
+                ax[2].plot(range(1, 11), m, marker=mk, label=LABEL[s])
+        ax[0].set_title("TTFT SLO attainment (5x solo P95)"); ax[1].set_title("TPOT SLO attainment (2x solo P95)")
+        ax[2].set_title(f"TTFT attainment vs SLO scale ({mid}x load)")
+        for i in (0, 1):
+            ax[i].set_xlabel("load (trace replication)"); ax[i].set_ylim(0, 1.02)
+        ax[2].set_xlabel("TTFT SLO scale"); ax[2].set_ylim(0, 1.02)
+        ax[0].set_ylabel("attainment"); ax[0].legend(fontsize=7)
+        fig.tight_layout(); fig.savefig(a.plot, dpi=150)
+        print(f"\nwrote {a.plot}")
+
+
+if __name__ == "__main__":
+    main()

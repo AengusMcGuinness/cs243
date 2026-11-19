@@ -45,6 +45,8 @@ Env:
                           copies them to the GPU (0)
   PRISM_KV_PF_MB          pinned prefetch buffer per process (512)
   PRISM_KV_PF_BLOCK       wait for unfinished prefetches of the first N waiting requests (64)
+  PRISM_KV_WRITE_THROUGH  1: also save each finished request's prompt chunks (needs
+                          PRISM_KV_ASYNC=1 to keep the put off the scheduler thread)
   PRISM_KV_NS             key namespace, e.g. the run name ("prismkv")
   PRISM_KV_STATS_DIR      if set, append JSON stats lines to kvstats_<pid>.jsonl
 """
@@ -216,6 +218,10 @@ class KVRetention:
         # checks which chunks the store already has and puts the rest. Restores use their
         # own buffer, so they never touch a slot that is still being put.
         self.async_save = _env("PRISM_KV_ASYNC", 0, int) == 1
+        # Write-through: save a finished request's prompt chunks right away (async put), so
+        # the store holds every cached prefix, GPU-resident or not, and works as a global
+        # index of prefixes (kv_conductor.py reads it to estimate each request's prefill).
+        self.write_through = _env("PRISM_KV_WRITE_THROUGH", 0, int) == 1
         nslots = _env("PRISM_KV_SAVE_SLOTS", 3, int)
         self.slots = [torch.empty(GPU_TMP_BYTES, dtype=torch.uint8, pin_memory=True) for _ in range(nslots)]
         self.free_slots: "queue.Queue[int]" = queue.Queue()
@@ -250,7 +256,8 @@ class KVRetention:
             "deact_saves", "deact_chunks", "deact_s", "deact_truncated",
             "restore_lookups", "restore_hits", "restored_chunks", "restored_tokens",
             "restore_s", "restore_get_s", "restore_nomem", "restore_short",
-            "pf_started", "pf_ready", "pf_waited", "pf_wait_s", "pf_noslot", "pf_discarded")}
+            "pf_started", "pf_ready", "pf_waited", "pf_wait_s", "pf_noslot", "pf_discarded",
+            "wt_requests")}
         self.last_log = time.time()
         if self.async_save:
             self.jobs: "queue.Queue" = queue.Queue()
@@ -275,6 +282,16 @@ class KVRetention:
             self.pf_free = list(range(self.pf_buf.numel() // self.chunk_bytes))
         orig_evict = tree.evict
         tree.evict = lambda num_tokens, cb: self._evict(num_tokens, cb, orig_evict)
+        if self.write_through:
+            orig_finished = tree.cache_finished_req
+
+            def cache_finished_req(req, token_ids=None):
+                orig_finished(req, token_ids)
+                try:
+                    self._write_through(req)
+                except Exception as e:
+                    logger.warning(f"kv_store: write-through failed: {e!r}")
+            tree.cache_finished_req = cache_finished_req
         logger.info(f"kv_store: bound {model_name} backend={self.backend.name} chunk={self.chunk} "
                     f"chunk_bytes={self.chunk_bytes} batch={self.batch}")
 
@@ -388,6 +405,18 @@ class KVRetention:
         end = time.time() + timeout
         while self.free_slots.qsize() < len(self.slots) and time.time() < end:
             time.sleep(0.001)
+
+    def _write_through(self, req):
+        """Save the full chunks of a finished request's prompt that the store lacks."""
+        tokens = list(req.origin_input_ids)
+        n = len(tokens) // self.chunk
+        if n == 0:
+            return
+        value, _ = self.tree.match_prefix(key=tokens)
+        n = min(n, len(value) // self.chunk)
+        if n:
+            self.save_spans([(tokens, value, 0, n)])
+            self.stats["wt_requests"] += 1
 
     def _path(self, node):
         nodes = []

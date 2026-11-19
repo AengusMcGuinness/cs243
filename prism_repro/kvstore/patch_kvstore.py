@@ -177,3 +177,27 @@ if "PRISM_VALVE" not in s:
     s = s.replace(old, new)
     f.write_text(s)
     print("patched schedule_batch.py (valve before exiting on KV alloc failure)")
+
+# 12. Conductor (PRISM_CONDUCTOR=1): cache-aware latest-start ordering in the GPU
+#     scheduler's request queue (kv_conductor.py). Installs kv_conductor.py, gives it the
+#     model paths, and routes RequestWrapper._calculate_priority through it.
+shutil.copy(here / "kv_conductor.py", root / "mem_cache/kv_conductor.py")
+print("installed mem_cache/kv_conductor.py")
+f = root.parent / "multi_model/scheduling/gpu/gpu_scheduler.py"
+s = f.read_text()
+if "PRISM_CONDUCTOR" not in s:
+    old = "        self.queue = RequestQueue(model_name_to_cell_size)\n"
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old, old + "        from sglang.srt.mem_cache import kv_conductor as _kc  # PRISM_CONDUCTOR\n"
+                             "        _kc.set_model_paths(self._model_name_to_paths)\n")
+    f.write_text(s)
+    print("patched gpu_scheduler.py (conductor model paths)")
+f = root.parent / "multi_model/scheduling/gpu/request_queue.py"
+s = f.read_text()
+if "PRISM_CONDUCTOR" not in s:
+    old = '        """Calculate request priority."""\n'
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old, old + "        from sglang.srt.mem_cache import kv_conductor as _kc  # PRISM_CONDUCTOR\n"
+                             "        if _kc.ENABLED:\n            return _kc.priority(req)\n")
+    f.write_text(s)
+    print("patched request_queue.py (conductor priority)")

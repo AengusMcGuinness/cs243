@@ -46,6 +46,7 @@ print(max(c.values())+1)")
 args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$PORT" --redis-port "$REDIS_PORT"
       --disable-cuda-graph --log-file "$OUT/server_internal.log")
 [ "$RADIX" = 1 ] || args+=(--disable-radix-cache)
+[ -n "${CHUNKED_PREFILL:-}" ] && args+=(--chunked-prefill-size "$CHUNKED_PREFILL")  # same for every system in a comparison
 case $MODE in
   static) ;;
   elastic) args+=(--enable-elastic-memory --use-kvcached-v0) ;;
@@ -57,8 +58,8 @@ case $MODE in
 esac
 { echo "mode=$MODE gpus=$GPUS cfg=$CFG rep=$REP ts=$TS ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM slo_base=${PRISM_SLO_BASE:-authors-H100} vmem=$PRISM_VMEM_GB"
-  echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} kvstore=$KVSTORE"
-  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD)" | sort
+  echo "radix=$RADIX prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} kvstore=$KVSTORE chunked_prefill=${CHUNKED_PREFILL:-default}"
+  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD|CONDUCTOR|COND_)" | sort
   cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
 
 MC_PID=
