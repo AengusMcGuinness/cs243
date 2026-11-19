@@ -188,6 +188,54 @@ These results point to two things that would move SLOs more than a faster restor
 
 `stats_longctx.py` reports each run's migrations so that results can be compared within the same placement.
 
+## Long-context comparison with the Prism paper's metrics
+
+This experiment compares the authors' Prism with our stack on a workload where prefix reuse matters. The metrics are the Prism paper's: TTFT and TPOT SLO attainment, with the SLO at 5× / 2× each model's solo P95 on the same workload, and failed requests counted as misses. The runs were 2026-11-19 on one g6.12xlarge. Results are in `results/longctx/` (`stats.md`, `fig_longctx.png`), and the raw runs are in `~/cs243-runs/2026-11-19-longctx*`.
+
+**Workload** (`make_longctx_workload.py`):
+
+- It keeps the Prism trace's arrival times, model assignments and output lengths, with the same 8 models on 2 L4s.
+- Each request becomes a turn in a session about a long document. Each model has a pool of 60 documents of 3k–10k tokens, picked by Zipf(0.6) popularity, and 60% of requests continue an open session. Prompts have a median of about 7k tokens.
+- There are four workload seeds. Each is an independent assignment of prompts to the same arrivals.
+
+**Systems compared:**
+
+| Name | What it is |
+|---|---|
+| Prism | The authors' code, with prefix caching on. |
+| Ours | Activation fix, direct weight load, activation lock, valve, async Mooncake with write-through and parallel restores, and the cache-aware conductor (`kv_conductor.py`). |
+| Ours + requeue | Ours, plus: a prefill batch that can't get KV slots is put back in the queue instead of exiting the worker. |
+
+Every run uses the same settings: prefix caching on, `MAX_MEM=16`, a 4,096-token prefill-chunk cap, and a 25-minute benchmark timeout. The two systems in each (seed, load) cell ran at the same time on the two GPU pairs, alternating which pair each system got.
+
+**Results.** The table compares ours with Prism over 4 paired seeds. When a Prism run hung, it gets its upper bound (completed ÷ total requests), which is conservative for us.
+
+| Load | Metric | Prism | Ours | Ours − Prism (95% CI) | p (paired t, one-sided) | Ours wins |
+|---|---|---|---|---|---|---|
+| 1× | TTFT | 0.989 | 0.990 | +0.001 [−0.002, +0.005] | — | 3/4 |
+| 1× | **TPOT** | 0.855 | **0.940** | **+0.085 [+0.043, +0.128]** | **0.008** | **4/4** |
+| 2× | TTFT | ≤ 0.640 | 0.771 (+ requeue) | ≥ +0.131 [−0.087, +0.348] | 0.076 | 3/4 |
+| 2× | TPOT | ≤ 0.61 | 0.612 | ≥ −0.004 | 0.56 | 2/4 |
+| 3× | **TTFT** | ≤ 0.407 | **0.652** (+ requeue) | **≥ +0.245 [+0.116, +0.374]** | **0.005** | **4/4** |
+| 3× | TPOT | ≤ 0.38 | 0.396 | ≥ +0.021 | 0.43 | 1/4 |
+
+**Reliability at 2× and 3×.** All 8 of the authors' Prism runs at these loads failed: 6 hung after activation out-of-memory errors, and 2 lost requests. All 8 runs of ours + requeue completed. Before the requeue fix, ours hung in 4 of 8 runs at these loads. In those runs a prefill could not get KV slots after the valve's 30 s wait, and the worker exited.
+
+What this shows:
+
+- **At 1× the improvement is significant, and it shows in TPOT, not TTFT.** Both systems meet about 99% of TTFT SLOs. The store keeps 8 more points of prompt tokens cached (81% vs 73%), so fewer and shorter prefills compete with decodes. TPOT attainment rises in every pair.
+- **At 3× ours roughly halves TTFT misses.** Mean TTFT attainment is 0.65 against Prism's 0.41, which is itself an upper bound. Ours wins all 4 pairs.
+- **At 2× the gain is large but not significant.** On the three seeds where Prism hung, ours led by 0.13–0.23. On the one seed where Prism completed, Prism led by 0.06.
+- **The conductor does not help, and probably hurts TTFT.** Without it, TTFT attainment at 2× was 0.852 (3 runs), against 0.771 with it. TPOT was lower without it, 0.565 against 0.612. The likely cause is that it orders by a latest-start time that pushes requests with cache hits later in the queue. Every request then waits behind the others, and the TTFT SLO is a fixed multiple of solo P95. What the ablations do support is the store: without it, TPOT at 2× drops to 0.489.
+- **When the working set fits in GPU memory, the systems tie.** The first long-context workload had 12 documents per model with Zipf 1.0 (`~/cs243-runs/2026-11-19-longctx`). Prism's own radix cache served 92–95% of prompt tokens there, the store restored under 1%, and the paired differences were within ±0.015.
+
+**Caveats:**
+
+- Each cell has only four seeds.
+- A hung Prism run counts at its upper bound. That understates our advantage, and the bound is especially loose for TPOT.
+- The solo baselines on this workload are 0.59–0.64 s P95 TTFT for the 1.5B models, so the TTFT SLOs are about 3 s.
+- The requeue variant ran after the main grid, one run at a time, without a concurrent Prism run. Two "ours" servers at once exhausted the box's 181 GB of RAM.
+
 ## Deviations and caveats
 
 - **TCP transport.** Mooncake uses the non-CUDA wheel (`mooncake-transfer-engine-non-cuda` 0.3.14), so transfers go over loopback TCP, not RDMA.

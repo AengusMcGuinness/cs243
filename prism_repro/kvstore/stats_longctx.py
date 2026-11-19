@@ -143,7 +143,10 @@ def main():
             for i, metric in enumerate(("ttft", "tpot")):
                 xs, ys, es = [], [], []
                 for L in loads:
-                    rows = [v[metric] for k, v in res.items() if k[0] == s and k[1] == L]
+                    # hung runs enter at their upper bound (completed / total), so a system
+                    # isn't represented only by the runs that survived
+                    rows = ([v[metric] for k, v in res.items() if k[0] == s and k[1] == L]
+                            + [v for k, v in bound.items() if k[0] == s and k[1] == L])
                     if rows:
                         m, c = ci(rows); xs.append(L); ys.append(m); es.append(0 if np.isnan(c) else c)
                 if xs:
@@ -154,6 +157,8 @@ def main():
                 arr = np.array(rows); m = arr.mean(0)
                 ax[2].plot(range(1, 11), m, marker=mk, label=LABEL[s])
         ax[0].set_title("TTFT SLO attainment (5x solo P95)"); ax[1].set_title("TPOT SLO attainment (2x solo P95)")
+        fig.text(0.01, 0.005, "Mean and 95% CI over workload seeds; runs that hung enter at their upper bound "
+                 "(completed / total requests). Right: from the same runs, runs with output only.", fontsize=7)
         ax[2].set_title(f"TTFT attainment vs SLO scale ({mid}x load)")
         for i in (0, 1):
             ax[i].set_xlabel("load (trace replication)"); ax[i].set_ylim(0, 1.02)
