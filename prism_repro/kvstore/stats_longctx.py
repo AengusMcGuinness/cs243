@@ -60,7 +60,9 @@ def main():
             sweep = [attainment(run, b, s, 2)[2] for s in range(1, 11)]
         except SystemExit:
             continue
-        res[(sysn, load, seed)] = {"ttft": t, "tpot": pt, "n": n, "sweep": sweep}
+        acts = open(os.path.join(run, "actions.txt")).read() if os.path.exists(os.path.join(run, "actions.txt")) else ""
+        migs = sorted(set(re.findall(r"deactivate (model_\d+) on GPU \d+ and activate", acts)))
+        res[(sysn, load, seed)] = {"ttft": t, "tpot": pt, "n": n, "sweep": sweep, "migrated": ",".join(migs) or "-"}
 
     loads = sorted({k[1] for k in res})
     print("## Attainment by system and load (mean +- 95% CI over seeds; n = seeds with output)\n")
@@ -88,6 +90,16 @@ def main():
             pv = stats.ttest_rel([res[("ours", L, s)][metric] for s in seeds],
                                  [res[("prism", L, s)][metric] for s in seeds]).pvalue if len(d) > 1 else float("nan")
             print(f"| {L}x | {metric.upper()} | {len(d)} | {mm:+.3f} | [{mm - cc:+.3f}, {mm + cc:+.3f}] | {pv:.3g} | {sum(x > 0 for x in d)}/{len(d)} |")
+
+    # Prism's controller migrates a model when GPUs differ >15x in free memory per smoothed
+    # request count; whether a busy model gets moved off a shared GPU flips run to run and
+    # moved attainment by ~0.07 in the multi-turn runs, so show it per run.
+    print("\n## Per run (migrations Prism's controller made)\n")
+    print("| run | TTFT | TPOT | migrated |")
+    print("|---|---|---|---|")
+    for k in sorted(res):
+        v = res[k]
+        print(f"| lc-{k[0]}-r{k[1]}-s{k[2]} | {v['ttft']:.3f} | {v['tpot']:.3f} | {v['migrated']} |")
 
     if a.plot:
         import matplotlib

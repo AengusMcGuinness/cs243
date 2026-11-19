@@ -155,6 +155,39 @@ The per-run tables are `results/runs.tsv` (round 1) and `results/runs_round2.tsv
 - **Every no-store run has the same 16 stalled requests.** They're `model_8`'s last two trace requests, each replicated 8 times. They reach the controller about 50 s after the benchmark sends them, then are served within 2 s of activation. The delay is upstream of Prism's scheduling, between the HTTP client and the request handler, and it costs every variant the same 0.3% of requests. It isn't traced yet.
 - **The valve can't free memory held by running requests.** It also can't free per-process prefill activations, which Prism's budget doesn't count. At a 20 s idle threshold, activations still wait seconds for room.
 
+## Why SLO attainment moved so little
+
+This analyzes the multi-turn runs at 8× load, with request records matched by request id across runs.
+
+1. **The store changes about 10% of requests, and helps those clearly.**
+   - Against a no-store run on the same trace, about 610–630 of 6,032 requests get more cached tokens with Mooncake: a median of 424 extra tokens each. The GPU radix cache already serves 33% of prompt tokens, and Mooncake adds about 12 points.
+   - For those requests, median TTFT falls from 0.35 s to 0.21 s (0.36 to 0.26 s in a second pair of runs). Miss→hit flips outnumber hit→miss: 275 to 42, and 133 to 21. That's a net +2 to +4 attainment points.
+2. **Run-to-run churn outweighs the store's effect.** Among requests whose cache is identical in both runs, 777 flipped miss→hit and 488 flipped hit→miss (447 and 232 in the second pair).
+3. **The churn is a single placement decision, made inconsistently.**
+   - At the start, Prism unloads `model_4` as idle, then reactivates it on GPU 1, next to `model_5`. They're the two busiest 1.5B models.
+   - Prism's controller migrates a model when two GPUs' free memory per smoothed request count differs by more than 15×. That measure counts requests, not tokens or compute.
+   - In only 4 of 24 runs at 8× did it move `model_5` to GPU 0. Otherwise `model_4` misses 50–96% of its requests through most of the run, and in some runs a similar share of `model_1`'s.
+
+   | Placement | Store | Runs | TTFT attainment |
+   |---|---|---|---|
+   | `model_5` migrated | no store | 1 | 0.725 |
+   | `model_5` migrated | Mooncake or local | 3 | 0.690–0.754 (mean 0.730) |
+   | not migrated | no store | 8 | 0.646–0.675 (mean 0.657) |
+   | not migrated | Mooncake or local | 12 | 0.631–0.714 (mean 0.692) |
+
+   Within one placement, the store's effect is consistent. Without the migration, the async Mooncake runs (0.691–0.714) don't overlap the no-store runs (0.646–0.675). Only the synchronous-save runs fall in the no-store range.
+4. **Most misses are near misses on tight absolute SLOs.**
+   - 60–88% of missed requests finish within 2× their SLO.
+   - The SLOs are 5× solo P95: 0.13–0.31 s per model. On an overloaded GPU, a few hundred milliseconds of queueing decides most requests.
+   - The 0.35M uncached prompt tokens the store saves cost about 26 s of prefill per run, on 2 GPUs over 600 s. That's about 2% of GPU time.
+
+These results point to two things that would move SLOs more than a faster restore:
+
+- **A workload where restores save seconds, not milliseconds.** That's the long-context experiment.
+- **Placement that accounts for load.** Prism's paper places models by KV pressure ratio (token rate × token size over free KV memory, Algorithm 1). The public code uses smoothed request counts instead.
+
+`stats_longctx.py` reports each run's migrations so that results can be compared within the same placement.
+
 ## Deviations and caveats
 
 - **TCP transport.** Mooncake uses the non-CUDA wheel (`mooncake-transfer-engine-non-cuda` 0.3.14), so transfers go over loopback TCP, not RDMA.
