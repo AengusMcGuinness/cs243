@@ -278,3 +278,28 @@ if "PRISM_OUTPUT_LEN" not in s:
         "                            output_len=(_wl[f\"{_j}:{i}\"].get(\"output_len\", req.output_len) if _wl else req.output_len),  # PRISM_OUTPUT_LEN\n")
     f.write_text(s)
     print("patched trace.py (output_len from the workload)")
+
+# 15. Prefill/decode disaggregation (PRISM_PD_ROLE=decode, see kv_store.py and pd_proxy.py):
+#     a decode server holds requests whose KV is still arriving outside its waiting queue.
+#     Put the ready ones back before get_new_batch_prefill's empty-queue check, and all of
+#     them before a deactivation hands the waiting queue back to Prism.
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_PD_ROLE" not in s:
+    old = ("    def get_new_batch_prefill(self) -> Optional[ScheduleBatch]:\n"
+           "        if getattr(self, '_prism_prefill_cooldown', 0.0) > time.time():  # PRISM_VALVE_REQUEUE\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "    def get_new_batch_prefill(self) -> Optional[ScheduleBatch]:\n"
+        "        if getattr(self, \"kv_retention\", None) is not None:  # PRISM_PD_ROLE\n"
+        "            self.kv_retention.pd_release(self.waiting_queue)\n"
+        "        if getattr(self, '_prism_prefill_cooldown', 0.0) > time.time():  # PRISM_VALVE_REQUEUE\n")
+    old = ("        start_time = time.perf_counter()\n"
+           "        logger.info(\n"
+           "            f\"In handle deactivate request, waiting queue size:")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "        if getattr(self, \"kv_retention\", None) is not None:  # PRISM_PD_ROLE: held requests first\n"
+        "            self.kv_retention.pd_release(self.waiting_queue, all_held=True)\n" + old)
+    f.write_text(s)
+    print("patched scheduler.py (decode role: release held requests)")

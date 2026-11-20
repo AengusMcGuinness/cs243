@@ -242,9 +242,21 @@ class KVRetention:
         if self.prefetch:
             self.pf_buf = torch.empty(_env("PRISM_KV_PF_MB", 512, int) << 20, dtype=torch.uint8, pin_memory=True)
             bufs.append(self.pf_buf)
-            self.pf_exec = ThreadPoolExecutor(max_workers=2, thread_name_prefix="kv_store_pf")
+            # decode role: fetches may poll for in-flight puts, so allow more at once
+            self.pf_exec = ThreadPoolExecutor(max_workers=8 if os.environ.get("PRISM_PD_ROLE") == "decode" else 2,
+                                              thread_name_prefix="kv_store_pf")
             self.pf_jobs = {}  # id(req) -> (req, job)
             self.pf_free: List[int] = []
+        # Prefill/decode disaggregation (pd_proxy.py). A prefill-pool server writes every
+        # finished prompt through to the store. A decode-pool server reads it back as a
+        # prefix hit: a request whose chunks are still being fetched is held out of the
+        # waiting queue (pd_hold) until the fetch ends, so the decode batch never waits on
+        # it; the fetch polls the store for up to PRISM_PD_WAIT_S for chunks still being put.
+        self.pd_role = os.environ.get("PRISM_PD_ROLE", "")
+        self.pd_wait = _env("PRISM_PD_WAIT_S", 2.0, float)
+        self.pd_hold: list = []
+        if self.pd_role == "decode" and not self.prefetch:
+            raise ValueError("PRISM_PD_ROLE=decode needs PRISM_KV_PREFETCH=1")
         for b in bufs:
             self.backend.register(b)
         self.known: "OrderedDict[str, None]" = OrderedDict()  # keys this process saved
@@ -257,7 +269,7 @@ class KVRetention:
             "restore_lookups", "restore_hits", "restored_chunks", "restored_tokens",
             "restore_s", "restore_get_s", "restore_nomem", "restore_short",
             "pf_started", "pf_ready", "pf_waited", "pf_wait_s", "pf_noslot", "pf_discarded",
-            "wt_requests")}
+            "wt_requests", "pd_held", "pd_hold_s", "pd_short", "pd_poll_s")}
         self.last_log = time.time()
         if self.async_save:
             self.jobs: "queue.Queue" = queue.Queue()
@@ -551,10 +563,25 @@ class KVRetention:
     # admitted requests still overlaps their reads with each other.
     PF_BLOCK_FIRST = _env("PRISM_KV_PF_BLOCK", 64, int)
 
+    def pd_release(self, waiting_queue, all_held=False):
+        """Decode role: put held requests whose fetch has ended (or all, before a
+        deactivation) back at the head of the waiting queue. Called at the top of
+        get_new_batch_prefill, which returns early on an empty queue."""
+        if not self.pd_hold:
+            return
+        back = [r for r in self.pd_hold
+                if all_held or id(r) not in self.pf_jobs or self.pf_jobs[id(r)][1].future.done()]
+        if back:
+            now = time.time()
+            for r in back:
+                self.pd_hold.remove(r)
+                self.stats["pd_hold_s"] += now - r._pd_t0
+            waiting_queue[:0] = back
+
     def _restore_waiting_prefetch(self, waiting_queue):
         t0 = time.perf_counter()
-        C, budget, live = self.chunk, self.restore_max, set()
-        for i, r in enumerate(waiting_queue[:64]):
+        C, budget, live = self.chunk, self.restore_max, {id(r) for r in self.pd_hold}
+        for i, r in enumerate(list(waiting_queue[:64])):
             live.add(id(r))
             if getattr(r, "_kv_tried", False) or budget < C:
                 continue
@@ -568,6 +595,12 @@ class KVRetention:
             else:
                 job = ent[1]
             if not job.future.done():
+                if self.pd_role == "decode":  # KV still arriving from the prefill pool
+                    waiting_queue.remove(r)
+                    r._pd_t0 = time.time()
+                    self.pd_hold.append(r)
+                    self.stats["pd_held"] += 1
+                    continue
                 if i >= self.PF_BLOCK_FIRST:
                     continue
                 tw = time.perf_counter()
@@ -613,7 +646,7 @@ class KVRetention:
             self.stats["pf_noslot"] += 1
             return None
         job = SimpleNamespace(k0=k0, keys=keys[:n], slots=[self.pf_free.pop() for _ in range(n)],
-                              nbytes=self.chunk_bytes, got=0)
+                              nbytes=self.chunk_bytes, got=0, to_end=(k0 + n == n_full))
         job.future = self.pf_exec.submit(self._pf_fetch, job)
         self.stats["pf_started"] += 1
         return job
@@ -622,6 +655,19 @@ class KVRetention:
         try:
             ex = self.backend.exists(job.keys)
             j = next((i for i, e in enumerate(ex) if not e), len(ex))
+            if self.pd_role == "decode":
+                # The prefill server's put may still be in flight. Its last chunk can be
+                # one the prefill side never had: the decode prompt ends with the first
+                # output token, which may complete a chunk.
+                need = len(job.keys) - (1 if job.to_end and len(job.keys) > 1 else 0)
+                tp, end = time.perf_counter(), time.time() + self.pd_wait
+                while j < need and time.time() < end:
+                    time.sleep(0.01)
+                    ex = self.backend.exists(job.keys)
+                    j = next((i for i, e in enumerate(ex) if not e), len(ex))
+                self.stats["pd_poll_s"] += time.perf_counter() - tp
+                if j < need:
+                    self.stats["pd_short"] += 1
             if j:
                 tg = time.perf_counter()
                 job.got = self.backend.get_at(job.keys[:j], self.pf_buf,

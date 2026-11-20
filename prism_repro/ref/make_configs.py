@@ -67,6 +67,13 @@ def main():
     shared = [entry(m, path, g, a.elastic_cap_gb) for m, (path, g) in MODELS.items()]
     json.dump(shared, open(out / "elastic.json", "w"), indent=1)
     json.dump(shared, open(out / "prism.json", "w"), indent=1)
+    # 4-GPU colocated layout, the baseline for prefill/decode disaggregation on 4 L4s
+    # (kvstore/run_pd.sh, whose pools each use prism.json on 2 GPUs): the paper's
+    # 2-GPU pairs split so each GPU has one big model at most.
+    four = {"model_1": 0, "model_2": 0, "model_4": 1, "model_3": 1,
+            "model_5": 2, "model_6": 2, "model_7": 3, "model_8": 3}
+    json.dump([entry(m, MODELS[m][0], four[m], a.elastic_cap_gb) for m in MODELS],
+              open(out / "prism4.json", "w"), indent=1)
     for m, (path, _) in MODELS.items():
         json.dump([entry(m, path, 0, a.elastic_cap_gb)], open(out / f"solo_{m}.json", "w"), indent=1)
     for e in static:
