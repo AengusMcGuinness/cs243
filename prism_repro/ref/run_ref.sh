@@ -18,6 +18,11 @@
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
 set -u
 [ -f "$HOME/STOP_QUEUE" ] && { echo "$2 SKIPPED (queue stopped)"; exit 0; }  # stop a queue cleanly between runs
+# One Mooncake-backed server at a time: two at once exhausted the box RAM (Mooncake
+# segments + pinned buffers), and paired queue tracks drift so they can overlap.
+if [ "${KVSTORE:-none}" = mooncake ] && [ -z "${MC_LOCKED:-}" ]; then
+  exec env MC_LOCKED=1 flock "$HOME/mooncake.lock" bash "$0" "$@"
+fi
 MODE=$1 NAME=$2 GPUS=$3 CFG=$(readlink -f "$4") REP=$5 TTFT=${6:-5} TPOT=${7:-2}
 G0=${GPUS%%,*}
 NGPU=$(echo "$GPUS" | tr ',' '\n' | wc -l)
