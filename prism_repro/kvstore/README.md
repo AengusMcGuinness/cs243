@@ -188,6 +188,42 @@ These results point to two things that would move SLOs more than a faster restor
 
 `stats_longctx.py` reports each run's migrations so that results can be compared within the same placement.
 
+## Short-answer workload: ours vs. Prism with the same bug fixes
+
+The fair long-context comparison below found that the store helps at 1× but trades TPOT for TTFT at 2× and above. Cheap prefills let the busy models admit more ~7k-token decodes, and each decode step slows. That diagnosis predicts the store should win clearly where prefill, not decode, dominates GPU time. Retrieval QA, classification and tool-call routing over long documents are like that: long shared context, short answers.
+
+**Workload.** The same long-document prompts, the same seeds and the same arrival trace as the fair comparison, but each output length is drawn uniformly from 16–64 tokens (`make_longctx_workload.py --out-min 16 --out-max 64`). The solo SLO baselines were re-measured on this workload, since output length changes TPOT. Loads are 2×, 3× and 4×, with 4 seeds each. The systems, settings and paired concurrent design are the same as in the fair comparison: prismfix vs. ours, the latter with the full stack including the conductor (`queue_shortans.sh`). The runs were 2026-11-20 on one g6.12xlarge. Results are in `results/shortans/` (`stats.md`, `paired_both_cache.md`, `fig_shortans.png`), and the raw runs are in `~/cs243-runs/2026-11-20-shortans`.
+
+23 of 24 runs completed. One prismfix run (2×, seed 2) hung inside Prism's GPU scheduler with 1505 of 1508 requests done. Three model_3 requests sat in scheduler 0's queue for over 10 minutes while model_3 was loaded and idle, and the 25-minute timeout ended the run. Its upper bound is 0.998, which is no use for pairing, so 2× is paired over 3 seeds. Ours on that seed scored 0.969 TTFT, 0.879 TPOT and 0.867 both-SLO.
+
+| Load | Metric | prismfix | Ours | Ours − prismfix [95% CI] | p (paired t) | Ours better |
+|---|---|---|---|---|---|---|
+| 2× | TTFT attainment | 0.805 | 0.967 | +0.161 [−0.096, +0.418] | 0.11 | 3/3 |
+| 2× | TPOT attainment | 0.730 | 0.900 | +0.170 [−0.053, +0.393] | 0.082 | 3/3 |
+| 2× | both SLOs met | 0.713 | 0.892 | +0.179 [−0.017, +0.375] | 0.059 | 3/3 |
+| 3× | TTFT attainment | 0.669 | 0.886 | +0.217 [−0.023, +0.456] | 0.064 | 3/4 |
+| 3× | TPOT attainment | 0.516 | 0.748 | **+0.232** [+0.052, +0.412] | 0.026 | 4/4 |
+| 3× | both SLOs met | 0.509 | 0.739 | **+0.230** [+0.051, +0.408] | 0.026 | 4/4 |
+| 4× | TTFT attainment | 0.584 | 0.812 | **+0.228** [+0.154, +0.303] | 0.002 | 4/4 |
+| 4× | TPOT attainment | 0.384 | 0.606 | **+0.222** [+0.183, +0.261] | 0.0004 | 4/4 |
+| 4× | both SLOs met | 0.371 | 0.590 | **+0.219** [+0.183, +0.255] | 0.0003 | 4/4 |
+
+Share of prompt tokens served from cache (all differences p ≤ 0.004, every pair):
+
+| Load | prismfix | Ours |
+|---|---|---|
+| 2× | 74.8% | 85.8% |
+| 3× | 71.4% | 87.0% |
+| 4× | 69.4% | 87.3% |
+
+What it means:
+
+- **On this workload, ours beats fixed Prism on all three Prism-paper metrics at every load.** It wins 32 of 33 seed-metric pairs. The gain is about +0.22 attainment at 3× and 4×, and it is significant at 4× on every metric and at 3× on TPOT and both-SLO. At 2× all 3 pairs improve by +0.16 to +0.18, but with 3 pairs the CIs cross zero.
+- **The one non-win is 3×, seed 0.** Both systems scored about 0.645 TTFT, and in both runs Prism's controller migrated model_7. The migration, not the store, decides that run. This is the run-to-run controller effect noted in "Why SLO attainment moved so little".
+- **The cause is the one the long-context diagnosis predicted.** As prismfix's cache hit rate falls with load (75% → 69%), ours holds it at about 87% by restoring evicted prefixes from Mooncake. With short outputs, the prefill time saved isn't spent on longer decode batches. So TPOT rises along with TTFT instead of falling.
+- **The TPOT gains most likely come from less prefill interference.** Every uncached prefill chunk stalls the decodes batched with it, and ours runs far fewer of them. These runs didn't measure that directly.
+- **Scope.** Together with the fair comparison, this places the store's benefit: it helps when long shared prefixes meet prefill-dominated work (short answers, or low load). With long outputs at high load it needs TPOT-aware admission control to avoid over-admitting decodes.
+
 ## Fair long-context comparison: ours vs. Prism with the same bug fixes
 
 The section after this one compares ours with the released Prism code. That code hung or lost requests in every run at 2× and 3×, from two bugs in the authors' code:
