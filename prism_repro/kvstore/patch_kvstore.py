@@ -263,3 +263,18 @@ if "PRISM_VALVE_REQUEUE" not in s:
         "\n        # Mixed-style chunked prefill\n")
     f.write_text(s)
     print("patched scheduler.py (requeue a prefill batch that can't get KV slots)")
+
+# 14. trace.py: take output_len from the PRISM_PROMPTS workload when it sets one
+#     (make_longctx_workload.py --out-min/--out-max, for short-answer workloads);
+#     otherwise keep the trace's output length.
+f = root.parent.parent.parent / "benchmark/multi-model/trace.py"
+s = f.read_text()
+if "PRISM_OUTPUT_LEN" not in s:
+    old = ("                            prompt_len=(_wl[f\"{_j}:{i}\"][\"prompt_len\"] if _wl else req.prompt_len),\n"
+           "                            output_len=req.output_len,\n")
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        "                            prompt_len=(_wl[f\"{_j}:{i}\"][\"prompt_len\"] if _wl else req.prompt_len),\n"
+        "                            output_len=(_wl[f\"{_j}:{i}\"].get(\"output_len\", req.output_len) if _wl else req.output_len),  # PRISM_OUTPUT_LEN\n")
+    f.write_text(s)
+    print("patched trace.py (output_len from the workload)")

@@ -15,6 +15,9 @@ over a long document, the setting where prefix reuse is expensive to lose:
     otherwise it starts a new session. Sessions close at MAX_TOKENS.
   - Replicas get their own sessions but share the model's document pool.
 
+With --out-min/--out-max the trace's output lengths are replaced by uniform draws
+(short answers: retrieval QA, classification, tool calls), stored as output_len.
+
 Output: "{trace index}:{replica}" -> {prompt, prompt_len, doc, session, turn}, the format
 patch_prism.py #4 reads through PRISM_PROMPTS. Different --seed values give independent
 prompt assignments over the same arrivals.
@@ -44,9 +47,13 @@ def main():
     p.add_argument("--ans", type=int, default=150, help="max tokens kept of each earlier answer")
     p.add_argument("--max-tokens", type=int, default=12000)
     p.add_argument("--seed", type=int, default=0)
+    p.add_argument("--out-min", type=int, default=0,
+                   help="if > 0, replace the trace's output lengths with uniform [out-min, out-max] (short answers)")
+    p.add_argument("--out-max", type=int, default=0)
     a = p.parse_args()
 
     rng = random.Random(a.seed)
+    orng = random.Random(a.seed + 1000)  # output lengths: separate stream, so prompts match the same seed without it
     tok = AutoTokenizer.from_pretrained(a.tokenizer)
     data = json.load(open(a.sharegpt))
     rng.shuffle(data)
@@ -135,6 +142,8 @@ def main():
                 turn = len(sess["turns"]) - 1
                 out[f"{j}:{rep}"] = {"prompt": text, "prompt_len": n, "doc": f"{mi}/{sess['doc']}",
                                      "session": sess["id"], "turn": turn}
+                if a.out_min > 0:
+                    out[f"{j}:{rep}"]["output_len"] = orng.randint(a.out_min, a.out_max)
                 turn_hist[min(turn, 5)] += 1
                 doc_hist[sess["doc"]] += 1
     json.dump(out, open(a.out, "w"))
