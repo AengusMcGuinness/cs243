@@ -232,6 +232,10 @@ def main():
                 return web.Response(status=st, text=txt, content_type="application/json")
             dr = json.loads(txt)
             dm = dr.get("meta_info") or {}
+            # Prism leaves finish_timestamp unset when the decode leg's only token comes out
+            # of its prefill (out_len 2): the request finished at that first token.
+            if dm.get("finish_timestamp") is None:
+                dm["finish_timestamp"] = dm.get("prefill_finish_timestamp")
             pf, fin = pm.get("prefill_finish_timestamp"), dm.get("finish_timestamp")
             tpot = (fin - pf) / out_len if pf and fin else None
             if cond:
