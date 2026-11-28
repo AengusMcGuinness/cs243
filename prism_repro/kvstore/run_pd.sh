@@ -32,6 +32,8 @@ REPO=$PRISM_REPO
 mkdir -p "$OUT"
 if [ -f "$OUT/status.txt" ] && grep -q '^OK' "$OUT/status.txt"; then echo "$NAME already done"; exit 0; fi
 exec 9>"$HOME/mooncake.lock"; flock 9  # one run at a time (GPUs, CPU memory)
+# Every process started below closes fd 9 (9>&-): one that inherits it holds the lock
+# after this run ends (a redis-server started here once blocked the next run for 45 min).
 
 MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
 NMODELS=$(echo $MODELS | wc -w)
@@ -66,7 +68,7 @@ if [ "$KVSTORE" = mooncake ]; then
   export PRISM_KV_MC_SEGMENT_GB=${PD_SEG_GB:-2}
   export MC_TCP_MAX_QUEUED_TRANSFERS_PER_PEER=65535 MC_TCP_MAX_PENDING_ADMISSIONS_PER_PEER=65535 MC_TCP_ADMISSION_TIMEOUT_MS=30000
   setsid "$(dirname "$(command -v python3)")/mooncake_master" --rpc_port "$MCP" --metrics_port 9003 \
-    --default_kv_lease_ttl=60000 > "$OUT/master.log" 2>&1 < /dev/null &
+    --default_kv_lease_ttl=60000 > "$OUT/master.log" 2>&1 < /dev/null 9>&- &
   PIDS+=($!)
   sleep 3
   kill -0 "${PIDS[0]}" 2>/dev/null || { echo "MOONCAKE_FAILED" > "$OUT/status.txt"; echo "$NAME MOONCAKE_FAILED"; exit 1; }
@@ -81,7 +83,7 @@ start_server() {
   local port=$((31000 + 100 * g0)) redis=$((6379 + g0)) ngpu
   ngpu=$(echo "$gpus" | tr ',' '\n' | wc -l)
   mkdir -p "$d"; rm -f "$d"/kvstats_*.jsonl
-  redis-cli -p "$redis" ping >/dev/null 2>&1 || redis-server --port "$redis" --daemonize yes --save "" >/dev/null
+  redis-cli -p "$redis" ping >/dev/null 2>&1 || redis-server --port "$redis" --daemonize yes --save "" >/dev/null 9>&-
   local args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$port" --redis-port "$redis"
       --disable-cuda-graph --log-file "$d/server_internal.log"
       --enable-elastic-memory --use-kvcached-v0 --enable-cpu-share-memory
@@ -101,7 +103,7 @@ start_server() {
   # pipe open.)
   cd "$d"
   CUDA_VISIBLE_DEVICES=$gpus env "${renv[@]}" setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
-      > "$d/server.log" 2>&1 < /dev/null &
+      > "$d/server.log" 2>&1 < /dev/null 9>&- &
   PIDS+=($!)
   echo $! > "$d/pid"
   cd "$OUT"
@@ -127,7 +129,7 @@ PARGS=(--port $XPORT --prefill "http://127.0.0.1:$PPORT" --slo-base "$PRISM_SLO_
 [ -n "$DPORT" ] && PARGS+=(--decode "http://127.0.0.1:$DPORT")
 [ "${CONDUCTOR:-0}" = 1 ] && PARGS+=(--conductor)
 [ -n "${PD_PROXY_ARGS:-}" ] && PARGS+=($PD_PROXY_ARGS)  # e.g. conductor v2: --cap-window 20
-setsid python3 "$HERE/pd_proxy.py" "${PARGS[@]}" > "$OUT/proxy.log" 2>&1 < /dev/null &
+setsid python3 "$HERE/pd_proxy.py" "${PARGS[@]}" > "$OUT/proxy.log" 2>&1 < /dev/null 9>&- &
 XPID=$!
 PIDS+=($XPID)
 for i in $(seq 1 30); do curl -sf "http://127.0.0.1:$XPORT/get_model_names" >/dev/null 2>&1 && break; sleep 1; done
