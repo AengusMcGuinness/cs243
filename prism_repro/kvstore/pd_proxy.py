@@ -46,6 +46,7 @@ routes go to the prefill server (flush_cache goes to both).
               [--conductor --slo-base base.json] [--log pd_requests.jsonl]
 """
 import argparse
+import collections
 import json
 import math
 import time
@@ -63,6 +64,10 @@ class Conductor:
         self.cap = math.inf  # no cap until a request actually misses its TPOT SLO
         self.floor, self.md, self.ai_frac, self.cooldown = a.cap_floor, a.cap_md, a.cap_ai, a.cap_cooldown
         self.ai = 0.0
+        # v2 (--cap-window N): shrink only when >= --cap-miss-frac of the last N finished
+        # requests missed TPOT; grow by --cap-ai-mult of the current cap per comfortable one
+        self.window, self.miss_frac, self.ai_mult = a.cap_window, a.cap_miss_frac, a.cap_ai_mult
+        self.recent = collections.deque(maxlen=a.cap_window or 1)
         self.last_md = 0.0
         self.colocated = not a.decode
         self.ttft_ewma = {}  # colocated: model -> moving average of TTFT / SLO of finished requests
@@ -112,6 +117,16 @@ class Conductor:
         if tpot_s is None or model not in self.tpot:
             return
         r = tpot_s / self.tpot[model]
+        if self.window:  # v2: react to the recent miss rate, grow in proportion to the cap
+            self.recent.append(r > 1.0)
+            miss = sum(self.recent) / len(self.recent)
+            if len(self.recent) >= self.window // 2 and miss >= self.miss_frac:
+                if now - self.last_md >= self.cooldown:
+                    self.cap = max(self.floor, min(self.cap, d_before) * self.md)
+                    self.last_md = now
+            elif r < 0.8 and miss < self.miss_frac / 2 and self.cap < math.inf and d_before > 0.7 * self.cap:
+                self.cap *= 1 + self.ai_mult
+            return
         if r > 1.0:
             if now - self.last_md >= self.cooldown:
                 self.cap = max(self.floor, min(self.cap, d_before) * self.md)
@@ -135,6 +150,9 @@ def main():
     p.add_argument("--cap-md", type=float, default=0.9)
     p.add_argument("--cap-ai", type=float, default=0.02, help="additive increase, as a share of the first cap")
     p.add_argument("--cap-cooldown", type=float, default=1.0)
+    p.add_argument("--cap-window", type=int, default=0, help="v2 cap control: window of finished requests (0 = v1)")
+    p.add_argument("--cap-miss-frac", type=float, default=0.25)
+    p.add_argument("--cap-ai-mult", type=float, default=0.02)
     a = p.parse_args()
     if a.conductor and not a.slo_base:
         p.error("--conductor needs --slo-base")

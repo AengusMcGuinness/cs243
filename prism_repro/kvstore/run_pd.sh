@@ -39,7 +39,7 @@ WORKERS=$(python3 -c "
 import json,collections
 c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in m['init_placements'] if p['on'])
 print(max(c.values())+1)")
-{ echo "mode=$MODE conductor=${CONDUCTOR:-0} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg=$CFG rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
+{ echo "mode=$MODE conductor=${CONDUCTOR:-0} proxy_args=${PD_PROXY_ARGS:-} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg=$CFG rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM vmem=$PRISM_VMEM_GB prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} chunked_prefill=${CHUNKED_PREFILL:-default}"
   echo "pd_seg_gb=${PD_SEG_GB:-2} pd_pf_mb=${PD_PF_MB:-2048} pd_wait_s=${PRISM_PD_WAIT_S:-2.0}"
   env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD|CONDUCTOR|COND_|REQUEUE)" | sort
@@ -126,6 +126,7 @@ PARGS=(--port $XPORT --prefill "http://127.0.0.1:$PPORT" --slo-base "$PRISM_SLO_
        --ttft-scale "$TTFT" --tpot-scale "$TPOT" --log "$OUT/pd_requests.jsonl")
 [ -n "$DPORT" ] && PARGS+=(--decode "http://127.0.0.1:$DPORT")
 [ "${CONDUCTOR:-0}" = 1 ] && PARGS+=(--conductor)
+[ -n "${PD_PROXY_ARGS:-}" ] && PARGS+=($PD_PROXY_ARGS)  # e.g. conductor v2: --cap-window 20
 setsid python3 "$HERE/pd_proxy.py" "${PARGS[@]}" > "$OUT/proxy.log" 2>&1 < /dev/null &
 XPID=$!
 PIDS+=($XPID)
