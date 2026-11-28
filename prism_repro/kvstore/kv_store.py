@@ -392,9 +392,13 @@ class KVRetention:
             # put needs each key's bytes at i * nbytes, so compact the new ones to the front
             new = [i for i, e in enumerate(ex) if not e]
             if len(new) < len(keys):
-                for j, i in enumerate(new):
-                    if j != i:
-                        buf[j * nbytes:(j + 1) * nbytes].copy_(buf[i * nbytes:(i + 1) * nbytes])
+                # The slots were made in the scheduler's inference mode; an in-place copy
+                # on this thread must run in inference mode too, or it raises (which lost
+                # every partly-stored batch's put).
+                with torch.inference_mode():
+                    for j, i in enumerate(new):
+                        if j != i:
+                            buf[j * nbytes:(j + 1) * nbytes].copy_(buf[i * nbytes:(i + 1) * nbytes])
             new_keys = [keys[i] for i in new]
             ok = self.backend.put(new_keys, buf, nbytes) if new_keys else []
             self.stats["put_s"] += time.perf_counter() - t1
