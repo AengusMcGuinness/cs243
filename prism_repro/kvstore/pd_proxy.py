@@ -153,6 +153,8 @@ def main():
     p.add_argument("--cap-window", type=int, default=0, help="v2 cap control: window of finished requests (0 = v1)")
     p.add_argument("--cap-miss-frac", type=float, default=0.25)
     p.add_argument("--cap-ai-mult", type=float, default=0.02)
+    p.add_argument("--cap-signal", choices=["tpot", "decode"], default="tpot",
+                   help="v3 (disaggregated): adapt the cap to the decode server's per-token time")
     a = p.parse_args()
     if a.conductor and not a.slo_base:
         p.error("--conductor needs --slo-base")
@@ -238,8 +240,16 @@ def main():
                 dm["finish_timestamp"] = dm.get("prefill_finish_timestamp")
             pf, fin = pm.get("prefill_finish_timestamp"), dm.get("finish_timestamp")
             tpot = (fin - pf) / out_len if pf and fin else None
+            sig = tpot
+            if a.cap_signal == "decode":
+                # v3: the decode server's own per-token time, without the handoff and any
+                # wait for the decode server to reactivate the model; those are not
+                # caused by load, and counting them made the cap collapse (rejections idle
+                # models, idle models get deactivated, reactivation delays read as overload).
+                dpf = dm.get("prefill_finish_timestamp")
+                sig = (fin - dpf) / (out_len - 2) if dpf and fin and out_len > 2 else None
             if cond:
-                cond.finish(rid, model, tpot, time.time())
+                cond.finish(rid, model, sig, time.time())
             meta = dict(dm)
             meta.update(
                 arrival_timestamp=t_arr,
