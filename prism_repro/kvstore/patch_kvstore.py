@@ -303,3 +303,21 @@ if "PRISM_PD_ROLE" not in s:
         "            self.kv_retention.pd_release(self.waiting_queue, all_held=True)\n" + old)
     f.write_text(s)
     print("patched scheduler.py (decode role: release held requests)")
+
+# 16. trace.py: replay a synthetic request list instead of the trace when PRISM_ARRIVALS
+#     is set (make_burst_workload.py: models that share a GPU take turns bursting).
+f = root.parent.parent.parent / "benchmark/multi-model/trace.py"
+s = f.read_text()
+if "PRISM_ARRIVALS" not in s:
+    old = ('        _wl = json.load(open(os.environ["PRISM_PROMPTS"])) if os.environ.get("PRISM_PROMPTS") else None\n')
+    assert s.count(old) == 1, s.count(old)
+    s = s.replace(old,
+        '        if os.environ.get("PRISM_ARRIVALS"):  # PRISM_ARRIVALS: a synthetic request list replaces the trace\n'
+        '            _arr = sorted(json.load(open(os.environ["PRISM_ARRIVALS"])), key=lambda r: r["arrival"])\n'
+        '            return [Request(req_id=str(req_count + _k), prompt=_r["prompt"], prompt_len=_r["prompt_len"],\n'
+        '                            output_len=_r["output_len"], arrival_time=_r["arrival"], model=_r["model"],\n'
+        '                            slo=model_ttft_slo[_r["model"]], slo_ttft=model_ttft_slo[_r["model"]],\n'
+        '                            slo_tpot=model_tpot_slo[_r["model"]]) for _k, _r in enumerate(_arr)]\n'
+        + old)
+    f.write_text(s)
+    print("patched trace.py (PRISM_ARRIVALS replays a synthetic request list)")
