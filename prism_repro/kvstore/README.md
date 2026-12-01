@@ -315,6 +315,42 @@ What this shows:
 - The solo baselines on this workload are 0.59–0.64 s P95 TTFT for the 1.5B models, so the TTFT SLOs are about 3 s.
 - The requeue variant ran after the main grid, one run at a time, without a concurrent Prism run. Two "ours" servers at once exhausted the box's 181 GB of RAM.
 
+## Mooncake's structure in Prism: disaggregation and early rejection
+
+These runs test Mooncake's two mechanisms for decode pressure on all four L4s, one run at a time (`run_pd.sh`, 2026-11-27/28). Raw runs are in `../runs/2026-11-27-pdcond.tar.gz`. The table is `results/pd/stats_table.md`, made with `pd_stats.py RUNS_DIR base_long.json`.
+
+**Setup.**
+
+- **Colocated** (`PD_MODE=colo`): one Prism on GPUs 0–3, two models per GPU (`../ref/configs/prism4.json`), no KV store.
+- **Disaggregated** (`PD_MODE=pd`): a prefill Prism on GPUs 0–1 and a decode Prism on GPUs 2–3, each running all 8 models (`prism.json`). `pd_proxy.py` sends each request to prefill for one token, then to decode with the prompt plus that token. Decode reads the prompt's KV from Mooncake Store.
+- **Conductor** (`CONDUCTOR=1`): the proxy rejects a request when its model's oldest waiting prefill is past the TTFT SLO, or when the admitted tokens in flight exceed an adaptive cap. The cap starts unlimited and shrinks by 10% on TPOT misses. v1 shrinks on any miss, v2 (`--cap-window 20`) on a windowed miss rate, and v3 (`--cap-signal decode`) on decode step time.
+- **Workload:** the long-context prompts with the trace's output lengths, and the same SLO baselines as the fair comparison (`base_long.json`). A rejected request counts as a miss.
+
+**Disaggregation vs colocated** (both-SLO attainment; median TPOT of successful requests):
+
+| Load | Colocated | Disaggregated | Median TPOT, colocated | Median TPOT, disaggregated |
+|---|---|---|---|---|
+| 2× | 0.929 | 0.651 | 27 ms | 39 ms |
+| 4×, seed 0 / 1 | 0.353 / 0.337 | 0.441 / 0.381 | 62 / 64 ms | 45 / 53 ms |
+| 6× | 0.209 | 0.076–0.203 (did not finish) | 79 ms | — |
+
+- **Disaggregation trades capacity for isolation.** On a colocated GPU, decode steps share the GPU with ~7k-token prefills, and median TPOT more than doubles from 2× to 4×. Disaggregated decode GPUs never prefill, so median TPOT stays at 39–53 ms.
+- **It wins only at 4×.** At 2×, two decode GPUs for all 8 models make each token slower than four GPUs do. At 4×, the slowest 10% of disaggregated requests wait minutes for the decode pool (P90 TPOT 0.6–1.7 s).
+- **The 6× disaggregated run hung** in Prism's scheduler. Its bounds come from the proxy log: unfinished requests counted as misses, or as if all had met their SLOs.
+
+**The conductor at 4×** (both-SLO attainment; rejected share):
+
+| | No conductor | With conductor | Rejected |
+|---|---|---|---|
+| Colocated | 0.353 / 0.337 | 0.417 / 0.385 (v1), 0.388 (v2) | 53–57% |
+| Disaggregated | 0.441 / 0.381 | 0.242 / 0.236 (v1), 0.249 (v2), 0.274 (v3) | 64–73% |
+
+- **The same policy helps colocated and hurts disaggregated.** Colocated gains about 0.05 in both seeds. Disaggregated loses 0.14–0.20.
+- **Almost every rejection comes from the load cap** (`results/pd/conductor_stats.txt`). In disaggregated mode the cap ended at its floor in 2 of 4 runs, and 86% of admitted requests met both SLOs (v2). It admitted too few requests, and a rejection counts as a miss.
+- **pd-r4-s0** lost 40 requests to a proxy bug when the decode leg returned a single token (fixed in `42805ee`). They count as misses. **pdcond3** stalled at 3,010 of 3,016 requests; its bounds come from the proxy log.
+
+**Caveats.** Each point has one or two seeds. The colocated runs had no KV store, while disaggregation needs it for the handoff.
+
 ## Deviations and caveats
 
 - **TCP transport.** Mooncake uses the non-CUDA wheel (`mooncake-transfer-engine-non-cuda` 0.3.14), so transfers go over loopback TCP, not RDMA.
