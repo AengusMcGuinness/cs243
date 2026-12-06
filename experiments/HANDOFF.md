@@ -85,3 +85,4 @@ Nothing running. Terminated via teardown.sh; audit clean across all regions.
 - Boxes launched from the AMI load data lazily from the snapshot: the first read of model weights is slow. Before any timed run, warm the disk (e.g. `cat` the model files under ~/.cache/huggingface/hub to /dev/null) and do one untimed server start.
 - Kill stale mooncake_master / sglang processes before every run (the first smoke test failed on a leftover metrics port 9003). Queue scripts should do this automatically between runs.
 - The repo on the box uses an SSH remote: `git pull` there needs `ssh -A` agent forwarding from the laptop.
+- 2026-12-06 evening: On-Demand G/VT quota approved at 48 (g6.12xlarge On-Demand OK). Spot still 8, request open.
