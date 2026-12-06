@@ -1,0 +1,23 @@
+WARNING: Logging before InitGoogleLogging() is written to STDERR
+I1206 22:01:28.787256  4407 client_metric.cpp:83] Client metrics enabled (default enabled)
+I1206 22:01:28.787279  4407 client_metric.cpp:84] Client bandwidth summary enabled via MC_STORE_CLIENT_METRIC_BANDWIDTH
+I1206 22:01:28.788769  4407 client_service.cpp:471] client_id=6721029866635815928-11780331508887931787
+I1206 22:01:28.788779  4407 client_service.cpp:485] Client metrics enabled but reporting disabled (interval=0)
+I1206 22:01:28.789748  4407 client_service.cpp:1254] Storage root directory is not set. persisting data is disabled.
+I1206 22:01:28.789794  4407 transfer_engine_impl.cpp:1184] Metrics reporting is disabled (set MC_TE_METRIC=1 to enable)
+I1206 22:01:28.791250  4407 transfer_engine_impl.cpp:147] Transfer Engine parseHostNameWithPort. server_name: 127.0.0.1 port: 13402
+I1206 22:01:28.791286  4407 transfer_engine_impl.cpp:214] Transfer Engine RPC using P2P handshake, listening on 127.0.0.1:15315
+I1206 22:01:28.791352  4407 client_service.cpp:1023] Transfer engine auto discovery is disabled for protocol: tcp
+E1206 22:01:28.791381  4407 transfer_metadata.cpp:1367] Local segment descriptor not found
+I1206 22:01:28.791402  4407 tcp_transport.cpp:432] TcpTransport: listen on port 16771
+I1206 22:01:28.800616  4407 tcp_transport.cpp:448] TcpTransport: I/O pool started with 1 thread(s)
+I1206 22:01:28.801060  4407 transfer_task.cpp:1096] MC_STORE_MEMCPY not set, auto-detected: TCP-only environment, memcpy enabled
+I1206 22:01:28.801072  4407 real_client.cpp:1179] Successfully created client on port 13402 after 1 attempt(s)
+I1206 22:01:28.803046  4407 real_client.cpp:1234] Registering local memory: 67108864 bytes
+I1206 22:01:28.803085  4407 real_client.cpp:1472] Mounting segment: 4294967296 bytes, 4294967296 of 4294967296
+after evict: {'save_calls': 1, 'saved_chunks': 26, 'save_s': 0.029695523999862417, 'gather_s': 0.017461869000044317, 'slot_wait_s': 2.106100009768852e-05, 'put_s': 0.0010946330000933813, 'exists_s': 0.00035736399991037615, 'put_jobs': 1}
+after deactivate: {'save_calls': 2, 'saved_chunks': 26, 'save_s': 0.0296988039997359, 'gather_s': 0.017461869000044317, 'slot_wait_s': 2.106100009768852e-05, 'put_s': 0.0010946330000933813, 'exists_s': 0.00035736399991037615, 'put_jobs': 1, 'deact_saves': 1, 'deact_s': 1.8800999896484427e-05}
+after restore: {'save_calls': 2, 'saved_chunks': 26, 'save_s': 0.0296988039997359, 'gather_s': 0.017461869000044317, 'slot_wait_s': 2.106100009768852e-05, 'put_s': 0.0010946330000933813, 'exists_s': 0.00035736399991037615, 'put_jobs': 1, 'deact_saves': 1, 'deact_s': 1.8800999896484427e-05, 'restore_lookups': 24, 'restore_hits': 24, 'restored_chunks': 26, 'restored_tokens': 1664, 'restore_s': 0.01801516000000447, 'restore_get_s': 0.004321127000139313}
+restored prefix tokens 3581 of 3200 chunk-aligned; mismatched values 0
+PASS mooncake
+I1206 22:01:31.807890  4407 transfer_metadata.cpp:829] removeSegmentDesc 127.0.0.1:15315 finish

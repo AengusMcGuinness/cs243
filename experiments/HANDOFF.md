@@ -36,3 +36,47 @@
 
 ### Instance state
 Nothing running.
+
+## 2026-12-06 — Session 2: environment build and AMI
+
+### Done
+- Launched g6.2xlarge Spot (1× L4, 32 GB RAM) in us-east-1a: `i-02e86a0dd5d2c54e9`
+- On the box: cloned repo at `dylan/prism-pd`, init submodules
+- Ran `setup_box.sh`: Prism fork (46e1de5), SGLang, kvcached, patches, configs
+- Ran `workload_box.sh`: ShareGPT download, multi-turn prompts generated
+- Ran `setup_kvstore.sh`: Mooncake wheel 0.3.14 (TCP), KV store patches
+- Downloaded 2 model weights: Qwen2.5-1.5B-Instruct, Qwen2.5-0.5B-Instruct
+  (8 model instances in configs, but only 2 unique architectures)
+- Unit tests passed:
+  - `PRISM_KV_STORE=local python3 test_kv_store.py`: 0 mismatches, 26 chunks, PASS
+  - `PRISM_KV_STORE=mooncake python3 test_kv_store.py`: 0 mismatches, 26 chunks, PASS
+- Smoke test passed: `bash smoke_kv.sh mooncake 0`
+  - Cached tokens on repeat after deactivation/reactivation: 384, 1344, 3072
+  - Matches `results/smoke_mooncake.txt` exactly
+  - Greedy output identical on all repeated prompts
+- Outputs saved in `experiments/env_check/`
+
+### What failed and how it was fixed
+- First smoke test: `mooncake_master` crashed on startup because metrics port 9003
+  was held by the mooncake_master from the unit test. No code change needed —
+  killed stale process, retried, passed. Not a reproducible issue on a fresh boot.
+
+### AMI
+- `ami-073e6330364324673` — `cs243-dylan-env-20261206`
+- Cleaned before baking: HF token, git credentials, shell history, temp logs removed
+- Use with `launch.sh --ami ami-073e6330364324673` to skip all setup
+
+### Setup time
+- setup_box.sh: ~6 min (clone, bootstrap, build kvcached C++ ext, download models)
+- workload_box.sh: ~1.5 min (ShareGPT download + workload generation)
+- setup_kvstore.sh: ~30 s (Mooncake wheel + patches)
+- Tests: ~4 min (unit tests ~1 min, smoke test ~3 min)
+- Total wall time: ~12 min
+
+### EC2 spend
+- g6.2xlarge Spot at ~$0.88/hr, ran ~1.5 hr
+- Month-to-date from Cost Explorer: $0 (Spot billing lags ~24h)
+- Estimated session cost: ~$1.32
+
+### Instance state
+Nothing running. Terminated via teardown.sh; audit clean across all regions.
