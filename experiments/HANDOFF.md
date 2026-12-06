@@ -30,7 +30,7 @@
 - Month-to-date: $0
 
 ### Open
-- Budget not yet created (need email address for alerts)
+- Budget cs243-dylan created: $400, alerts at 50/80/100% to dylangbruckner@gmail.com
 - Quota requests pending — cannot launch g6.12xlarge until approved
 - No experiments run yet
 
