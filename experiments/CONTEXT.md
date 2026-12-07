@@ -13,9 +13,12 @@
   passing $250.
 - Deadline: experiments done and summarized by the morning of Dec 11
   (Eastern). Report due Dec 15.
-- Hardware: one g6.12xlarge (4x L4) in us-east-1, ONE server stack per box
-  at a time. Every instance has a shutdown timer and terminates on
-  shutdown. Results are synced off the box after every run.
+- Hardware: one g6.12xlarge (4x L4) in us-east-1. At most two server stacks
+  per box at once, and at most one of them may use the Mooncake store
+  (two store-backed stacks exhausted RAM before). prismfix + ours(+cap)
+  pairs on GPU pairs 0,1 / 2,3 are allowed; ours and ours+cap never
+  run concurrently. PD runs use all 4 GPUs alone. Every instance has
+  a shutdown timer and terminates on shutdown. Results are synced off the box after every run.
 - Reporting style: claims graded by evidence, paired seeds with 95% CIs,
   failed or hung runs counted as misses or bounded, never dropped.
 - Every session ends by appending to experiments/HANDOFF.md: what was done,

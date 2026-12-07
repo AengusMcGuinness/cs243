@@ -1,6 +1,6 @@
 # Experiment Plan — Dec 8–10
 
-Hardware: one g6.12xlarge (4× L4), us-east-1, one server stack at a time.
+Hardware: one g6.12xlarge (4× L4), us-east-1, at most two stacks at once (see CONTEXT.md).
 Pricing: On-Demand $4.60/hr (confirmed quota), Spot $0.91/hr (quota pending).
 Budget cap: $400 total, ~$1.32 spent so far.
 
@@ -12,14 +12,14 @@ Defined once; every queue script sources these.
 |---|---|---|
 | **prismfix** | Authors' Prism + our bug fixes, no store | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 KVSTORE=none` |
 | **ours** | Fixes + valve + async Mooncake + parallel restores, conductor OFF | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1 KVSTORE=mooncake PRISM_KV_ASYNC=1 PRISM_KV_PREFETCH=1 PRISM_KV_WRITE_THROUGH=1 PRISM_KV_MC_SEGMENT_GB=4` |
-| **ours+cap** | Same as ours + TPOT-aware admission cap (Phase 1 deliverable) | Same as ours + `PRISM_ADMIT_CAP=1` (TBD: cap env vars set after Phase 1 calibration) |
+| **ours+cap** | Same as ours + TPOT-aware admission cap (Phase 1 deliverable) | Same as ours + `PRISM_TPOT_CAP=1` (TBD: TPOT cap env vars set after Phase 1 calibration) |
 | **PD+S-Partition** | Disaggregated (Mooncake handoff), static partitions in each pool | `PD_MODE=pd` + static server mode in each pool |
 | **PD+kvcached-only** | Disaggregated, elastic (kvcached) memory in each pool | `PD_MODE=pd` + elastic server mode in each pool |
 | **PD+ours+cap** | Disaggregated, Prism + our store + cap in each pool | `PD_MODE=pd` + ours+cap settings in each pool |
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
 
-## 2. Phase 1 A/B — calibrate the cap (Session 5, Dec 8 evening)
+## 2. Phase 1 A/B — calibrate the cap (Session 5, Dec 7 evening, attended)
 
 Goal: show ours+cap fixes the TPOT regression that ours has at 2×+ on long-context.
 
@@ -45,19 +45,31 @@ Three-arm comparison: memory sharing strategy inside disaggregated pools, all wi
 | *(optional)* all three | 6× | 0, 1, 2 | 9 |
 
 Workload: long-context prompts. Sequential (PD uses all 4 GPUs).
-Baselines: re-measure per-arm solo baselines on PD workload (~22 min × 3 = 66 min if each arm needs its own; likely shared).
-Time per run: ~13 min at 2×, ~25 min at 4×, ~26 min at 6×.
+Baselines: all three PD arms share the same SLO baselines (`base_long.json`).
+The PD arms differ only in memory-sharing strategy; the model, workload, and
+SLO targets are identical, so a single baseline keeps comparisons fair and
+avoids per-arm baseline noise.
+Time per run: ~13 min at 2×, ~33 min at 4× (25-min BENCH_TIMEOUT + startup), ~26 min at 6×.
 
 | | Runs | Minutes |
 |---|---|---|
-| Core (2× + 4×) | 18 | 9×13 + 9×25 = **342 min (5.7 hr)** |
-| Baselines | — | **~30 min** |
+| Core (2× + 4×) | 18 | 9×13 + 9×33 = **414 min (6.9 hr)** |
+| Baselines | — | **~22 min** (shared `base_long.json`) |
 | Optional 6× | 9 | 9×26 = **234 min (3.9 hr)** |
-| **Total** | **27** | **~10 hr** (6 hr without 6×) |
+| **Total** | **27** | **~10.8 hr** (7.3 hr without 6×) |
 
 ## 4. Phase 2 — comprehensive grid
 
 prismfix vs ours+cap, paired by seed on GPU pairs 0,1 / 2,3.
+
+SLO baseline files per workload:
+
+| Workload | Baseline file |
+|---|---|
+| Long-context | `base_long.json` |
+| Short-answer | `base_short.json` |
+| Multi-turn | ref's `base.json` |
+| Burst/return | **TBD** — no baseline exists yet; measure ~22 min before first burst/return run |
 
 | Workload | Loads | Seeds | Paired slots | Est. min/slot | Minutes |
 |---|---|---|---|---|---|
@@ -82,17 +94,17 @@ Phase 2 total: **~16.6 hr**.
 
 ## 5. Budget
 
-Measured from archives: Prism server startup ~4–8 min, 600 s trace, cleanup ~1 min. Average run wall-clock ~13 min (low load) to ~25 min (PD 4×). Solo baselines ~22 min per workload (8 models, parallel on 4 GPUs).
+Measured from archives: Prism server startup ~4–8 min, 600 s trace, cleanup ~1 min. Average run wall-clock ~13 min (low load) to ~33 min (PD 4×, 25-min BENCH_TIMEOUT + startup). Solo baselines ~22 min per workload (8 models, parallel on 4 GPUs).
 
 | Phase | Box-hours | On-Demand ($4.60/hr) | Spot ($0.91/hr) |
 |---|---|---|---|
 | Phase 1 (A/B) | 2.0 | $9 | $2 |
-| Phase 3 (PD core) | 6.2 | $29 | $6 |
+| Phase 3 (PD core) | 6.9 | $32 | $6 |
 | Phase 3 (PD 6×) | 3.9 | $18 | $4 |
 | Phase 2 (grid) | 14.9 | $69 | $14 |
 | Phase 2 (ablations) | 1.7 | $8 | $2 |
 | Overhead (warmup, checks) | 1.5 | $7 | $1 |
-| **Total** | **30.2** | **$139** | **$28** |
+| **Total** | **30.9** | **$142** | **$28** |
 
 Spot prices from `describe-spot-price-history` (us-east-1b $0.91/hr, 2026-12-06). On-Demand from AWS Pricing API ($4.6016/hr). Even all On-Demand is well within $400.
 
@@ -101,47 +113,61 @@ Spot prices from `describe-spot-price-history` (us-east-1b $0.91/hr, 2026-12-06)
 1. Burst/return workload (saves 4 hr)
 2. Multi-turn workload (saves 4 hr)
 3. 1× cells across all workloads (saves ~3 hr, near-ceiling results)
-4. 6× PD cells (saves 4 hr)
-5. Seeds beyond 2 in Phase 2 (saves ~7 hr)
-6. Phase 2 ablations (saves 1.7 hr)
+4. Optional PD 6× (saves 4 hr)
+5. Phase 2 ablations (saves 1.7 hr)
+6. Seeds beyond 3 in Phase 2 (saves ~3.5 hr)
 
-## 6. Night-by-night schedule
+## 6. Session-by-session schedule
 
-Each night: launch box ~8 PM ET, queue runs, finish by ~8 AM ET (12 hr window).
-
-### Night 1 — Dec 8 (Mon)
+### Session 5 — Dec 7 (Sun) evening, attended
 
 | Block | What | Hours |
 |---|---|---|
-| 1 | Warm disk, kill stale processes, generate burst workload | 0.3 |
+| 1 | Warm disk, kill stale processes | 0.3 |
 | 2 | **Phase 1 A/B**: long-context baselines + 12 runs | 2.0 |
-| 3 | Calibrate cap from Phase 1 results (manual or scripted) | 0.5 |
-| 4 | **Phase 3 core**: PD baselines + 18 PD runs (2× and 4×) | 6.2 |
-| 5 | Sync results, terminate | — |
-| | **Total** | **~9 hr** |
+| 3 | Calibrate cap from Phase 1 results, sync, terminate | 0.3 |
+| | **Total** | **~2.6 hr** |
 
-If Phase 1 cap calibration stalls, run Phase 3 with the cap from prior analysis and re-tune on Night 2.
+Quota is approved. Cap is set before Night 1.
+
+### Session 6 — Dec 8 (Mon) daytime
+
+PD arm setup and smoke tests: verify S-Partition, kvcached-only, and
+ours+cap all start correctly in PD mode. No timed runs.
+
+### Night 1 — Dec 8 (Mon)
+
+Launch ~8 PM ET, 12 hr window.
+
+| Block | What | Hours |
+|---|---|---|
+| 1 | Warm disk, kill stale processes | 0.3 |
+| 2 | **Phase 3 core**: PD baselines (shared `base_long.json`) + 18 runs (2× and 4×) | 7.3 |
+| 3 | **Phase 2 long-context**: 16 paired slots | 3.7 |
+| 4 | Sync results, terminate | — |
+| | **Total** | **~11.3 hr** |
 
 ### Night 2 — Dec 9 (Tue)
 
 | Block | What | Hours |
 |---|---|---|
 | 1 | Warm disk | 0.3 |
-| 2 | **Phase 3 optional 6×**: 9 PD runs | 3.9 |
-| 3 | **Phase 2 grid (1/2)**: long-context + short-answer, all loads, 4 seeds | 7.5 |
-| 4 | Sync results, terminate | — |
-| | **Total** | **~11.7 hr** |
+| 2 | **Phase 2 short-answer**: 16 paired slots | 3.7 |
+| 3 | **Phase 2 multi-turn**: 16 paired slots | 3.7 |
+| 4 | Burst/return baseline measurement (~22 min) + **Phase 2 burst/return**: 16 paired slots | 4.1 |
+| 5 | Sync results, terminate | — |
+| | **Total** | **~11.8 hr** |
 
 ### Night 3 — Dec 10 (Wed)
 
 | Block | What | Hours |
 |---|---|---|
 | 1 | Warm disk | 0.3 |
-| 2 | **Phase 2 grid (2/2)**: multi-turn + burst/return, all loads, 4 seeds | 7.5 |
-| 3 | **Phase 2 ablations**: 8 runs | 1.7 |
+| 2 | **Phase 2 ablations**: 8 runs | 1.7 |
+| 3 | **Optional PD 6×**: 9 runs | 3.9 |
 | 4 | Any re-runs for failed/hung cells | 1.0 |
 | 5 | Sync results, terminate | — |
-| | **Total** | **~10.5 hr** |
+| | **Total** | **~6.9 hr** |
 
 All results off the box by morning of Dec 11.
 

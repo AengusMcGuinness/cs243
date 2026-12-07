@@ -104,3 +104,24 @@ Nothing running. Terminated via teardown.sh; audit clean across all regions.
 
 ### Instance state
 Nothing running.
+
+## 2026-12-06 — Session 4: plan refinements
+
+### Done
+Updated CONTEXT.md to allow two server stacks per box (at most one using
+Mooncake store) and updated PLAN.md with several refinements: moved Phase 1
+A/B to Dec 7 evening (Session 5, attended; on-demand quota now approved),
+added Session 6 (Dec 8 daytime) for PD arm smoke tests, restructured the
+night schedule so Night 1 runs Phase 3 core then starts Phase 2 long-context,
+Nights 2–3 cover remaining Phase 2, ablations, optional PD 6×, and reruns.
+Removed the mid-night "calibrate cap" block since cap is set during Session 5.
+All three PD arms now share one SLO baseline (`base_long.json`) for fair
+comparison. Re-estimated PD 4× at ~33 min/run (25-min BENCH_TIMEOUT + startup),
+raising Phase 3 core to 6.9 box-hours and total budget to ~$142 On-Demand.
+Cut order updated: seeds beyond 3 (not 2), optional PD 6× before ablations.
+Added SLO baseline file assignments per Phase 2 workload (burst/return needs
+a ~22 min measurement before its first run). Renamed cap env var placeholder
+to `PRISM_TPOT_CAP` to match Session 4 prompt convention.
+
+### Instance state
+Nothing running.
