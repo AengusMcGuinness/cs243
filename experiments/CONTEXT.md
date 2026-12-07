@@ -23,3 +23,4 @@
   failed or hung runs counted as misses or bounded, never dropped.
 - Every session ends by appending to experiments/HANDOFF.md: what was done,
   results, open problems, instance state (should be: nothing running).
+- Session 8 must incorporate experiments/REPORT_NOTES.md into the report.

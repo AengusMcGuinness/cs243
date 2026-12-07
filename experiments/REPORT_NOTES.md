@@ -1,0 +1,254 @@
+# Report Notes for Session 8
+
+Structured claims for the final report, graded by evidence strength.
+Every claim cites a file:line, result path, or TODO for pending data.
+
+---
+
+## 1. Why the store's faster prefill hurts TPOT at 2x+ with long outputs
+
+### Data
+
+**Night 0 lc60 2x seed 0 (g6.12xlarge, 4× L4, 60-doc Zipf 0.6):**
+
+| System | TTFT att | TPOT att | Both att | Cache% |
+|---|---|---|---|---|
+| prismfix | 0.675 | 0.660 | 0.569 | 71.2% |
+| ours | 0.725 | 0.548 | 0.450 | 81.8% |
+
+Source: `~/cs243-runs/20261207-dylan-night0/lc60-{prismfix,ours}-r2-s0/`
+
+**Partners' fair comparison (12-doc, 4 seeds):**
+
+| Load | System | TTFT att | TPOT att |
+|---|---|---|---|
+| 1x | prismfix | 0.986 ± 0.003 | 0.856 ± 0.046 |
+| 1x | ours | 0.990 ± 0.001 | 0.935 ± 0.013 |
+| 2x | prismfix | 0.729 ± 0.033 | 0.665 ± 0.042 |
+| 2x | ours | 0.775 ± 0.095 | 0.580 ± 0.076 |
+| 3x | prismfix | 0.480 ± 0.122 | 0.550 ± 0.169 |
+| 3x | ours | 0.573 ± 0.087 | 0.379 ± 0.143 |
+
+Source: `prism_repro/kvstore/results/longctx_fair/stats.md`
+
+**Partners' 3x s0 model_4:** averaged 37 concurrent decodes (ours) vs 19 (prismfix),
+each over ~7k tokens of context; per-request TPOT rose ~45 ms → ~75 ms vs a 50–54 ms
+SLO. **[Verified]** — `prism_repro/kvstore/README.md:264`
+
+### Mechanism (causal chain)
+
+**(a) Long-context decode is memory-bandwidth-bound.** [Supported]
+Step time grows with total KV tokens in the batch. L4 has 300 GB/s bandwidth
+(vs A100's 2 TB/s), making decode the GPU bottleneck with long contexts.
+Evidence: model_4's TPOT doubled when concurrent decodes doubled
+(`README.md:264`).
+
+**(b) Restored prefixes make prefills cheap.** [Verified]
+Cache hit rate: ours 81.8% vs prismfix 71.2% at 2x (Night 0 lc60 results).
+Restored prefills skip the prompt-token computation, so requests reach
+decode faster.
+
+**(c) The authors' GPU scheduler has no TPOT awareness.** [Verified]
+
+- Priority = `arrival_time + slo - profiled_prefill_time` (TTFT only).
+  `~/prism-exp/prism-research/python/sglang/multi_model/scheduling/gpu/request_queue.py:26-33`
+
+- Memory-based admission disabled: `net_available = float("inf")`.
+  `~/prism-exp/prism-research/python/sglang/multi_model/scheduling/gpu/request_queue.py:131`
+
+- Only backpressure: skip a model with >10 requests in its backend queue.
+  `~/prism-exp/prism-research/python/sglang/multi_model/scheduling/gpu/request_queue.py:50`
+  The count is **waiting-to-prefill** requests in the Redis backend queue
+  (between the GPU scheduler and the engine), not running decodes.
+  `~/prism-exp/prism-research/python/sglang/multi_model/scheduling/gpu/gpu_scheduler.py:147-151`
+
+**(d) In prismfix, slow prefills keep the backend queue full (>10), throttling
+dispatch as a side effect.** [Supported]
+In ours, restored prefills drain the queue faster, so the threshold is
+rarely hit and decode concurrency grows unchecked.
+Evidence: "In prismfix, slower prefills throttle admissions as a side
+effect" (`README.md:265`).
+
+**(e) Co-located models time-share the GPU.** [Verified]
+A small model's inter-token time includes its neighbors' decode steps.
+On L4 with 4 models per GPU, each model runs every ~4th step.
+Evidence: model_2 TPOT p90 = 21.5 ms in AIMD run (Phase 1 step logs)
+vs solo baseline 10.2 ms — roughly 2× from time-sharing with 3 neighbors.
+
+### Capacity argument
+
+[Supported — single seed, consistent with partners' 4-seed data]
+
+The store saves ~11 percentage points of cache hits (81.8% vs 71.2%),
+eliminating ~11% of prompt-token prefill work. But at 2x, decode dominates
+GPU time (600-second traces with ~270 output tokens/request mean ~400k
+decode steps). The GPU cannot meet both SLOs for all requests. Without
+admission control, ours spreads TPOT misses across many requests (682
+misses, 254 from model_1 alone), while prismfix's accidental throttle
+concentrates them into fewer requests (512 misses), scoring better on
+both-SLO (0.569 vs 0.450).
+
+### Where the store wins
+
+[Verified — partners' data with 4 seeds and CIs]
+
+- **1x long-context**: ours +0.079 TPOT attainment (p=0.005), because
+  fewer cache misses mean fewer prefill-decode interference stalls.
+  `prism_repro/kvstore/results/longctx_fair/stats.md:5-6`
+
+- **Short-answer workload**: ours wins TTFT and TPOT at all loads because
+  short outputs (< 50 tokens) mean decode never dominates GPU time.
+  `prism_repro/kvstore/README.md:191-225`
+
+---
+
+## 2. The admission caps and why they didn't pay off
+
+### Results table (all 2x seed 0, long-context 60-doc)
+
+| System | TTFT att | TPOT att | Both att | Source |
+|---|---|---|---|---|
+| prismfix (Night 0) | 0.675 | 0.660 | 0.569 | Night 0 lc60 |
+| ours (Night 0) | 0.725 | 0.548 | 0.450 | Night 0 lc60 |
+| ours+AIMD v1 | 0.385 | 0.804 | 0.317 | Phase 1 B pair 1 |
+| ours+static 4307 | 0.247 | 0.764 | 0.169 | Phase 1 C pair 1 |
+| ours+AIMD v2 | TODO | TODO | TODO | Phase 1 E pair 1 |
+
+3x results: TODO (complete when all blocks finish).
+
+Source: `~/cs243-runs/phase1/lc60-{aimd,static,prismfix-aimd,prismfix-static}-r2-s0/`
+
+### Why the caps hurt TTFT more than they help TPOT
+
+[Verified — Phase 1 step logs and SLO analysis]
+
+The caps gate inside SGLang's engine (`get_new_batch_prefill` in
+`scheduler.py`), which is **below** the deadline-ordered GPU-scheduler
+queue. When the cap blocks a prefill, the request waits in SGLang's
+internal FIFO order, not by TTFT deadline. The GPU scheduler already
+admitted it (counted against the >10 threshold), so it can't be reordered
+or given to another model.
+
+- **AIMD v1 oscillation**: model_1's KV limit swung 1,000–38,344 tokens
+  (Phase 1 step log). Each multiplicative decrease (MD=0.8) dropped the
+  limit sharply, blocking prefills for 1+ seconds. TTFT collapsed
+  0.973 → 0.280 for model_1.
+  Source: `~/cs243-runs/phase1/lc60-aimd-r2-s0/*steplog*`
+
+- **Static cap at 3x p50 (4307)**: blocks whenever decode KV > 4307,
+  which is ~50% of the time at 2x load. TTFT collapsed to 0.247.
+  Source: `~/cs243-runs/phase1/lc60-static-r2-s0/*output_requests*`
+
+- **Floor-pinned models**: model_2 (11.2% at floor), model_5 (5.9% at
+  floor) still exceeded their TPOT targets because co-located models'
+  decode steps dominated their inter-token time. Throttling these models
+  can't help; the slowness comes from their GPU neighbors.
+
+### Methodology notes
+
+- Static cap value (4307) calibrated from 3x ours step logs only
+  (block A1). One static value used at all loads.
+- **Scheduler re-patch record**: runs using old scheduler (no
+  `oldest_wait_s`): all A1, all B (AIMD v1), C pairs 1-2 (static
+  2x/3x s0). Runs using new scheduler: C pairs 3-4 (seed 1), A2, D,
+  E (AIMD v2). Static cap runs unaffected (PRISM_TPOT_CAP off, so the
+  `oldest_wait_s` code path is never reached).
+
+---
+
+## 3. Overload behavior of the deadline scheduler
+
+[Verified — code read]
+
+The authors' GPU scheduler uses pure EDF (earliest-deadline-first) with
+no special handling for requests past their TTFT deadline. Late requests
+keep the highest priority (lowest `arrival + slo - prefill_time` score),
+so they are served next. No skipping, no deprioritization, no deferral.
+
+This causes the classic EDF overload cascade: once the system falls behind,
+it spends time on requests that have already missed their SLO, displacing
+requests that could still meet theirs. This affects both prismfix and ours
+equally, but ours reaches the overload point sooner because faster prefills
+admit more decodes.
+
+Source: `~/prism-exp/prism-research/python/sglang/multi_model/scheduling/gpu/request_queue.py:26-33` (priority),
+`request_queue.py:82-90` (pick logic — no late-request branch).
+
+Note: our `prism_repro/prism_router.py` implements Moore-Hodgson with
+late-request deferral, but it is **not used in these runs**. The runs
+use the authors' fork's `gpu_scheduler.py` via
+`sglang.launch_multi_model_server --enable-gpu-scheduler`.
+
+---
+
+## 4. Future work
+
+### Decode-aware backpressure in the GPU scheduler
+
+[Hypothesis — not implemented or tested]
+
+Extend the >10-queue skip rule to also count running decode KV tokens per
+model (or per GPU). When decode pressure is high, hold new requests in the
+GPU scheduler's deadline-ordered priority queue rather than dispatching
+them to the engine's FIFO. This keeps the TTFT-optimal ordering while
+bounding decode batch size.
+
+### SLO-aware triage
+
+[Hypothesis — not implemented or tested]
+
+Deprioritize or reject requests that can no longer meet their TTFT SLO,
+with:
+- **Aging**: bounded extra wait (e.g. 2× TTFT SLO) before serving, so
+  late requests don't block on-time ones but aren't dropped.
+- **Early rejection**: as Mooncake does, reject requests whose estimated
+  wait exceeds the SLO, returning an error immediately so the client can
+  retry or fall back.
+
+### Metric caveat
+
+[Methodology note]
+
+SLO attainment rewards sacrificing hopeless requests (a system that rejects
+half its requests and meets SLO on the rest scores 0.5, same as one that
+serves all but misses half). Any triage policy must also report:
+- Late requests' tail latency (p99 completion time)
+- Rejection rate
+- Total requests served
+
+---
+
+## 5. Methodology notes for the report
+
+- **Long-context workload**: must use `--docs 60 --zipf 0.6`. The 12-doc
+  default (`--docs 12 --zipf 1.0`) fits in GPU radix cache (92–95% hit
+  rate), making the systems tie at ~0.989 TTFT. This was the Night 0
+  workload bug. `experiments/HANDOFF.md:151-158`
+
+- **SLO baselines**: all systems (prismfix, ours, ours+cap, PD arms)
+  share `base_long.json` measured on the same hardware (g6.12xlarge, 4× L4).
+  SLO scale: TTFT × 5, TPOT × 2 (run_ref.sh defaults).
+
+- **PD arm baselines**: all three PD arms share `base_long.json`.
+  Decode-pool memory budgets per role: TODO (final values from Phase 3
+  smoke test in Session 6).
+
+- **Watchdog**: hung runs (status.txt starts with HUNG) are counted as
+  misses or bounded by the number of completed requests at watchdog time,
+  never dropped from the analysis. `prism_repro/common/guard.sh`
+
+- **prism_repro/prism_router.py**: the team's earlier vLLM-era
+  reimplementation with Moore-Hodgson ordering. NOT the scheduler used in
+  any experimental run. The runs use the authors' Prism fork's
+  `gpu_scheduler.py` + `request_queue.py`.
+
+- **Single- or two-seed cells**: Night 0 2x (1 seed), Night 0 3x (prismfix
+  only, 1 seed). Phase 1 cap comparisons at 2x/3x (seeds 0 and 1 for
+  AIMD v1 and static; seed 0 only for AIMD v2). Label all single-seed
+  cells in report tables.
+
+- **Co-tenancy**: all paired runs share the box (prismfix on GPUs 0,1;
+  ours on GPUs 2,3, alternating by seed for fairness). Co-tenancy adds
+  CPU and memory-bus contention; solo runs would likely score higher for
+  both systems. The comparison is fair because both systems see the same
+  contention.
