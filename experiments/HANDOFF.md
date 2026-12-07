@@ -518,3 +518,51 @@ PD+ours (uncapped); PD cap ablation added (4 runs, ~2 hr).
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. 6-hr timer from ~13:50 UTC.
 `i-097dc54995ca4dd1a` stopped in us-east-1c (Night 0 disk preserved).
+
+## 2026-12-07 — Session 6: PD arm smoke tests
+
+### Done
+- Merged `origin/dylan/prism-pd` (Phase 1 decision, preflight.sh, AIMD v2) into
+  `dylan/pd-arms`. Rsynced code to box, re-patched scheduler (15 patch markers).
+- Generated decode-pool configs: `static_decode.json` (8/9 GiB), `elastic_decode.json`
+  (14 GiB cap). Both ran without OOM on 22 GiB L4s.
+- Smoked all 4 PD arms at 2× with TIME_SCALE=0.5 (~5 min trace):
+
+| Arm | Status | Both-SLO | Handoff rate | Requests |
+|---|---|---|---|---|
+| PD+S-Partition | partial (timeout) | 0.143–0.371 | 60.3% | 1165/1508 |
+| PD+kvcached-only | partial (timeout) | 0.130–0.505 | 58.8% | 942/1508 |
+| **PD+ours (uncapped)** | **OK** | **0.384** | **93.8%** | 1508/1508 |
+| PD+ours+cap (AIMD v2) | OK | 0.273 | 94.3% | 1508/1508 |
+
+- spart/kvcached timed out at BENCH_TIMEOUT=600s (trace 300s + startup; without
+  Prism's scheduler, throughput is lower). Functional: requests completing, store
+  handoff working (decode_cached tokens confirmed in proxy log).
+- ours/cap completed all 1508 requests. 93-94% handoff rate from prefill to decode.
+- **Decode-pool budgets confirmed**: 8/9 GiB (spart), 14 GiB (kvcached), no OOM.
+  PLAN.md per-role budgets table updated.
+
+### Watchdog test on real box
+- PD+ours with RUN_WATCHDOG=120: fired at 128s wall time.
+- Status: `HUNG watchdog=120s both_slo=0.038-0.999 (59/1508 finished)`
+- All sglang/mooncake processes killed, ports 30000/31000/31200 free.
+- nvidia-smi: GPUs clean (213 MiB each) after a few seconds.
+- Follow-up run started without PORT_BUSY.
+
+### Guard.sh fixes (from prior commit)
+- Watchdog subshell stdout detached (`exec >/dev/null`) — orphan sleep no longer
+  holds `| tee` / `$()` pipe open.
+- Sleep inside watchdog is backgrounded + trapped, killable by guard_stop.
+- 25/25 test_watchdog.sh pass including pipe-drain tests (fast benchmark via
+  `| tee` and `$()` both return in 7-9s).
+
+### queue_dylan_phase3.sh updated
+- Arms: spart, kvcached, ours (uncapped) at 2×/4×, seeds 0-2 (18 core runs).
+- Cap ablation: ours vs ours+cap (AIMD v2) at 4×, seeds 0-1 (4 runs).
+- Optional 6× (9 runs).
+- Sources preflight.sh. Writes output to per-run files (not `| tee`). No shutdown.
+- Uses final decode budgets (8/9 GiB, 14 GiB).
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Box left running for Terminal 1.
+Smoke results in `~/pd_smoke/`. Phase 3 queue ready but not started.

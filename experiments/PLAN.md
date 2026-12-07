@@ -90,14 +90,13 @@ operator would choose for each role.
 
 | Arm | Prefill pool config | Decode pool config | Rationale |
 |---|---|---|---|
-| S-Partition | static.json (4/5 GiB) | static_decode.json (8/9 GiB, TBD) | Prefill needs activation headroom; ref OOMed at 8/9 GiB. Decode has no long prefills. |
-| kvcached-only | elastic.json (10 GiB cap) | elastic_decode.json (14 GiB cap, TBD) | Same reasoning. Elastic cap is per-model max, not a reservation. |
-| Prism+cap | prism.json (MAX_MEM=16) | prism.json (same) | Controller manages memory dynamically across both roles. |
+| S-Partition | static.json (4/5 GiB) | static_decode.json (**8/9 GiB**) | Prefill needs activation headroom; ref OOMed at 8/9 GiB. Decode has no long prefills — 8/9 ran without OOM in smoke. |
+| kvcached-only | elastic.json (10 GiB cap) | elastic_decode.json (**14 GiB** cap) | Same reasoning. 14 GiB cap ran without OOM in smoke. |
+| Prism (ours) | prism.json (MAX_MEM=16) | prism.json (same) | Controller manages memory dynamically across both roles. |
 
-**TBD values**: the decode-pool budgets start at 8/9 GiB (spart) and 14 GiB
-(kvcached). The smoke test will start each at these values and back off on OOM.
-`queue_dylan_phase3.sh` takes `PD_DECODE_STATIC_KV` and `PD_DECODE_ELASTIC_CAP`
-env vars, defaulting to 8,9 and 14. Record the final values here after smoke.
+**Confirmed in Session 6 smoke** (2026-12-07): 8/9 GiB decode static and 14 GiB
+decode elastic both ran on 22 GiB L4s without OOM. GPU 2 (decode pool, heaviest)
+peaked at 22.1 GiB used. No back-off needed.
 
 | | Runs | Minutes |
 |---|---|---|
