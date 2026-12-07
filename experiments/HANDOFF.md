@@ -147,25 +147,35 @@ Nothing running.
 - **(d)** Optional: prismfix || ours at 1x and 4x, seeds 0,1 (8 runs)
 - **(e)** `sudo shutdown -h now` (box stops)
 
-### First slot verified (INVALIDATED — wrong workload, see below)
-- lc-prismfix-r2-s0: OK — TTFT 0.989, TPOT 0.905
-- lc-ours-r2-s0: OK — TTFT 0.989, TPOT 0.920
-- stats_longctx.py parses them correctly.
-- **Problem**: workloads generated with defaults (`--docs 12 --zipf 1.0`), not
-  the fair comparison's `--docs 60 --zipf 0.6`. With 12 docs at Zipf 1.0,
-  radix cache serves 92-95% of tokens, store adds nothing, systems tie.
-  README documents this as known failure mode (line 309).
+### 12-doc runs (INVALID for comparison — wrong workload)
+All `lc-*` results used default `make_longctx_workload.py` arguments
+(`--docs 12 --zipf 1.0`), not the fair comparison's `--docs 60 --zipf 0.6`.
+With 12 docs at Zipf 1.0, radix cache serves 92-95% of tokens, store adds
+nothing, systems tie at ~0.989 TTFT. README line 309 documents this as a
+known failure mode. **Note for future sessions**: `make_longctx_workload.py`
+defaults (`--docs 12 --zipf 1.0`) are NOT the fair-comparison settings.
+Always pass `--docs 60 --zipf 0.6` explicitly.
 
-### Workload fix applied mid-run
-- Generated correct workloads: `longctx_box.sh . workloads_60 --docs 60 --zipf 0.6`
-- Stopped original queue (STOP_QUEUE flag) after Block A.
-- `queue_night0_fix.sh` starts automatically in tmux session `fix` once
-  original queue exits. Uses `workloads_60/` and writes results to `lc60-*`
-  prefix. Same blocks: (a) 2x/3x seeds 0,1 paired, (c) PD smoke, (d) 1x/4x.
-- Original `lc-*` runs (12-doc) kept for comparison but not usable for the paper.
+Invalid runs: lc-prismfix-r2-s0, lc-ours-r2-s0, lc-prismfix-r3-s0
+(others were SKIPPED after STOP_QUEUE).
+
+PD smoke (12-doc, `pd-smoke-2x-s0`): OK with 18 controller actions.
+Valid as a PD functionality test (workload doesn't affect PD plumbing).
+
+### Workload fix
+- Generated correct workloads in `workloads_60/`:
+  `longctx_box.sh . workloads_60 --docs 60 --zipf 0.6`
+- Killed original queue before it reached `shutdown -h now`.
+- `queue_night0_fix.sh` running in tmux session `fix` with correct workloads.
+  Order: (a) lc60 prismfix||ours 2x/3x seeds 0,1; (b) burst/return baselines
+  (if burst_prompts_s0.json exists); (c) PD smoke with 60-doc workload;
+  (d) lc60 1x/4x if time; (e) `sudo shutdown -h now`.
+- Results go to `lc60-*` and `pd60-*` prefixes.
 
 ### Results location on box
-- `~/n0_results/` — lc-* (12-doc, invalid) and lc60-* (60-doc, correct)
+- `~/n0_results/` — lc-* (12-doc, invalid), lc60-* (60-doc, correct),
+  pd-smoke-2x-s0 (12-doc PD smoke, valid as functionality test),
+  pd60-smoke-2x-s0 (60-doc PD smoke)
 - Sync with: `bash terraform/dylan/sync.sh ubuntu@52.201.60.50 /home/ubuntu/n0_results night0`
 
 ### PLAN.md changes
@@ -174,5 +184,5 @@ Nothing running.
   variant || prismfix as concurrent pairs, same co-tenant conditions.
 
 ### Instance state
-Running (tmux sessions `night0` + `fix`). Will stop on completion (~7 hr timer).
+Running (tmux session `fix`). Will stop on fix queue completion (~5.9 hr on timer).
 Instance ID: `i-097dc54995ca4dd1a`, IP: `52.201.60.50`.

@@ -78,6 +78,28 @@ PB=$!
 wait $PA $PB
 log "BLOCK_A_FIX_DONE"
 
+# ---- (b) Burst/return SLO baselines if missing ----
+log "BLOCK_B: burst/return baselines"
+BURST_WL=${BURST_WL_DIR:-$KVD/workloads}
+if [ ! -s "$OUT/base_burst.json" ]; then
+  if [ -f "$BURST_WL/burst_prompts_s0.json" ]; then
+    cleanup_all
+    log "measuring burst/return baselines"
+    for g in 0 1 2 3; do
+      ( for k in $((g + 1)) $((g + 5)); do
+          env PRISM_PROMPTS="$BURST_WL/burst_prompts_s0.json" bash "$R" static "solo-burst-model_$k" "$g" "$C/solo_model_$k.json" 1
+        done ) &
+      sleep 20
+    done
+    wait
+    source "$HOME/prism-exp/prism-venv/bin/activate"
+    python3 "$REF/attain.py" base "$OUT"/solo-burst-model_[0-9] --out "$OUT/base_burst.json" | tee -a "$OUT/queue.log"
+    log "burst baselines done"
+  else
+    log "SKIP burst baselines: no burst_prompts_s0.json (generate with workload_box.sh)"
+  fi
+fi
+
 # ---- (c) PD smoke with correct workload ----
 log "BLOCK_C: PD smoke test (60-doc workload)"
 cleanup_all
@@ -85,8 +107,8 @@ env PD_MODE=pd PF_GPUS=0,1 DEC_GPUS=2,3 \
     PRISM_PROMPTS="$W/prompts_s0.json" \
     PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 \
     OUT="$OUT" \
-    bash "$KVD/run_pd.sh" "pd-smoke-2x-s0" 2 "$C/prism.json" 2>&1 | tee -a "$OUT/queue.log"
-log "BLOCK_C_DONE status=$(cat "$OUT/pd-smoke-2x-s0/status.txt" 2>/dev/null || echo UNKNOWN)"
+    bash "$KVD/run_pd.sh" "pd60-smoke-2x-s0" 2 "$C/prism.json" 2>&1 | tee -a "$OUT/queue.log"
+log "BLOCK_C_DONE status=$(cat "$OUT/pd60-smoke-2x-s0/status.txt" 2>/dev/null || echo UNKNOWN)"
 
 # ---- (d) Optional: 1x and 4x with correct workload ----
 log "BLOCK_D: optional 1x and 4x pairs (60-doc workload)"
