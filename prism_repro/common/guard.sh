@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Shared watchdog and process-cleanup functions for run_pd.sh and run_ref.sh.
+#
+# Usage:
+#   source guard.sh
+#   guard_init "$OUT"                   # creates pid/bpid files
+#   record_pid $!                       # after setsid'd child
+#   record_bpid $!                      # after background benchmark
+#   guard_start_watchdog SECONDS        # starts watchdog timer
+#   guard_stop                          # normal exit: cancel watchdog, kill all
+#
+# The caller sets GUARD_PORTS (space-separated ports to verify after cleanup),
+# GUARD_OUT (output dir), and optionally GUARD_WATCHDOG_HOOK (a function called
+# by the watchdog to write status before killing — e.g. to compute bounds).
+#
+# Design notes:
+# - PIDs are stored in $GUARD_OUT/pids.txt so the watchdog subshell (which
+#   can't see the parent's bash arrays) can read them.
+# - Every setsid'd child is a process-group leader; kill -SIG -- -$p works.
+# - The benchmark PID (bpid.txt) is a direct PID, not a process group leader.
+# - The watchdog kills each child explicitly, then kill -TERM $$ to unblock
+#   the parent's `wait`. This works even when invoked as `bash script | tee`.
+
+GUARD_OUT=
+GUARD_WDPID=
+
+guard_init() {
+  GUARD_OUT=$1
+  : > "$GUARD_OUT/pids.txt"
+  : > "$GUARD_OUT/bpid.txt"
+}
+
+record_pid() {
+  echo "$1" >> "$GUARD_OUT/pids.txt"
+}
+
+record_bpid() {
+  echo "$1" > "$GUARD_OUT/bpid.txt"
+}
+
+# kill_tracked SIG: send SIG to every process group in pids.txt plus BPID.
+kill_tracked() {
+  local sig=$1
+  while read -r p; do
+    [ -n "$p" ] && kill "$sig" -- -"$p" 2>/dev/null
+  done < "$GUARD_OUT/pids.txt"
+  local bp; bp=$(cat "$GUARD_OUT/bpid.txt" 2>/dev/null)
+  [ -n "${bp:-}" ] && kill "$sig" "$bp" 2>/dev/null
+}
+
+# verify_ports_clean PORT...: kill anything still listening on these ports.
+verify_ports_clean() {
+  for port in "$@"; do
+    local pid
+    pid=$(lsof -ti "tcp:$port" 2>/dev/null) || true
+    if [ -n "$pid" ]; then
+      echo "guard: straggler on port $port pid=$pid, killing" >> "$GUARD_OUT/cleanup.log"
+      kill -KILL $pid 2>/dev/null || true
+    fi
+  done
+}
+
+# guard_start_watchdog SECONDS: start the background watchdog timer.
+# Before killing, it calls GUARD_WATCHDOG_HOOK (if set) to let the caller
+# write a status file.  Then it kills every tracked PID and unblocks the
+# parent shell.
+guard_start_watchdog() {
+  local seconds=$1
+  (
+    sleep "$seconds"
+    # Let caller write HUNG status (e.g. with attainment bounds).
+    if type guard_watchdog_hook >/dev/null 2>&1; then
+      guard_watchdog_hook "$seconds"
+    else
+      echo "HUNG watchdog=${seconds}s" > "$GUARD_OUT/status.txt"
+    fi
+    nvidia-smi --query-gpu=index,memory.used --format=csv,noheader \
+      > "$GUARD_OUT/gpu_hung.txt" 2>/dev/null
+    # TERM → wait → KILL → verify ports.
+    kill_tracked -TERM
+    sleep 10
+    kill_tracked -KILL
+    verify_ports_clean ${GUARD_PORTS:-}
+    # Unblock the parent's `wait $BPID`.
+    kill -TERM "$$" 2>/dev/null
+  ) &
+  GUARD_WDPID=$!
+}
+
+# guard_stop: normal-exit cleanup.  Cancel watchdog, kill children, verify.
+guard_stop() {
+  [ -n "${GUARD_WDPID:-}" ] && kill "$GUARD_WDPID" 2>/dev/null
+  kill_tracked -TERM; sleep 5; kill_tracked -KILL
+  verify_ports_clean ${GUARD_PORTS:-}
+  nvidia-smi --query-gpu=index,memory.used --format=csv,noheader \
+    > "$GUARD_OUT/gpu_after_stop.txt" 2>/dev/null
+}
