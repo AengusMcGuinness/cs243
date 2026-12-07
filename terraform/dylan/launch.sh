@@ -2,9 +2,9 @@
 set -euo pipefail
 
 # Launch a GPU instance with shutdown timer and terminate-on-shutdown.
-# Usage: launch.sh --type TYPE --market spot|ondemand --hours H [options]
+# Usage: launch.sh --type TYPE --market spot|ondemand --hours H [--region R] [options]
 
-REGION="us-east-1"
+REGION="${REGION:-us-east-1}"
 TAG="cs243-dylan"
 
 # Defaults
@@ -17,7 +17,7 @@ DISK=300
 DRY_RUN=""
 
 usage() {
-  echo "Usage: $0 --type T --market spot|ondemand --hours H [--ami ID] [--max-attempts N] [--disk GB] [--dry-run]"
+  echo "Usage: $0 --type T --market spot|ondemand --hours H [--region R] [--ami ID] [--max-attempts N] [--disk GB] [--dry-run]"
   exit 1
 }
 
@@ -28,6 +28,7 @@ while [[ $# -gt 0 ]]; do
     --hours)       HOURS="$2"; shift 2 ;;
     --ami)         AMI="$2"; shift 2 ;;
     --max-attempts) MAX_ATTEMPTS="$2"; shift 2 ;;
+    --region)      REGION="$2"; shift 2 ;;
     --disk)        DISK="$2"; shift 2 ;;
     --dry-run)     DRY_RUN="--dry-run"; shift ;;
     *) usage ;;
