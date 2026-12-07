@@ -86,12 +86,56 @@ for port in 30000 31000 31200; do
   fi
 done
 
-# ---- Watchdog ----
-# Kill the entire run after RUN_WATCHDOG seconds (default 3000 s = 50 min, covering a
-# 33-min 4x PD run with startup margin). Writes HUNG status with attainment bounds
-# from the proxy log before killing.
+# ---- PID tracking ----
+# PIDs are recorded in $OUT/pids.txt so the watchdog subshell (which can't see
+# the main shell's PIDS array) can read them. BPID (benchmark) is in bpid.txt.
+# Every setsid'd child is a process-group leader, so kill -TERM -- -$p works.
 WATCHDOG=${RUN_WATCHDOG:-3000}
 PER_REP=754  # requests per replication in the trace
+: > "$OUT/pids.txt"
+: > "$OUT/bpid.txt"
+
+# kill_all: kill every tracked PID by process group, then the benchmark.
+# Used by both the normal EXIT trap and the watchdog.
+kill_all() {
+  local sig=$1
+  while read -r p; do
+    [ -n "$p" ] && kill "$sig" -- -"$p" 2>/dev/null
+  done < "$OUT/pids.txt"
+  local bp; bp=$(cat "$OUT/bpid.txt" 2>/dev/null)
+  [ -n "$bp" ] && kill "$sig" "$bp" 2>/dev/null
+}
+
+# verify_clean: after killing, check ports are free and no compute processes
+# remain. Kill stragglers by port if found.
+verify_clean() {
+  for port in 30000 31000 31200; do
+    local pid
+    pid=$(lsof -ti "tcp:$port" 2>/dev/null) || true
+    if [ -n "$pid" ]; then
+      echo "watchdog: straggler on port $port pid=$pid, killing" >> "$OUT/cleanup.log"
+      kill -KILL $pid 2>/dev/null || true
+    fi
+  done
+  # nvidia-smi compute processes (only on GPU box; ignore if nvidia-smi absent)
+  local gpu_pids
+  gpu_pids=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | tr -d ' ' | sort -u) || true
+  if [ -n "$gpu_pids" ]; then
+    echo "watchdog: GPU compute processes after cleanup: $gpu_pids" >> "$OUT/cleanup.log"
+    for gp in $gpu_pids; do
+      # Only kill if it's one of ours (listed in pids.txt or bpid.txt)
+      if grep -qw "$gp" "$OUT/pids.txt" "$OUT/bpid.txt" 2>/dev/null; then
+        kill -KILL "$gp" 2>/dev/null || true
+      fi
+    done
+  fi
+}
+
+# ---- Watchdog ----
+# Fires after RUN_WATCHDOG seconds. Writes HUNG status with attainment bounds,
+# then explicitly kills every tracked process by process group.
+# Because run_pd.sh is invoked as `bash run_pd.sh | tee` (not a process-group
+# leader), kill -- -$$ would be a no-op. Instead we kill each child explicitly.
 (
   sleep "$WATCHDOG"
   # Compute attainment bounds from whatever the proxy logged so far.
@@ -119,13 +163,15 @@ print(f'{lo:.3f}-{hi:.3f} ({finished}/{expected} finished)')
 " 2>/dev/null || echo "bounds unavailable")
   echo "HUNG watchdog=${WATCHDOG}s both_slo=$bounds" > "$OUT/status.txt"
   nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_hung.txt" 2>/dev/null
-  kill -TERM -- -"$$" 2>/dev/null
+  # TERM every tracked process group, wait, KILL survivors.
+  kill_all -TERM
   sleep 10
-  kill -KILL -- -"$$" 2>/dev/null
+  kill_all -KILL
+  verify_clean
+  # Finally kill the main shell so the queue moves on.
+  kill -TERM "$$" 2>/dev/null
 ) &
 WDPID=$!
-# Disown so the watchdog's exit doesn't trigger wait errors; it will be killed on
-# normal exit by the trap.
 
 MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
 NMODELS=$(echo $MODELS | wc -w)
@@ -141,10 +187,13 @@ print(max(c.values())+1)")
   cp "$CFG_DEC" "$OUT/config_decode.json"; } > "$OUT/run.txt"
 
 PIDS=()
+# record_pid: append to both the shell array and the PID file.
+record_pid() { PIDS+=("$1"); echo "$1" >> "$OUT/pids.txt"; }
+
 stop() {
   kill "$WDPID" 2>/dev/null  # cancel watchdog on normal exit
-  for p in "${PIDS[@]}"; do kill -TERM -- -"$p" 2>/dev/null; done; sleep 5
-  for p in "${PIDS[@]}"; do kill -KILL -- -"$p" 2>/dev/null; done
+  kill_all -TERM; sleep 5; kill_all -KILL
+  verify_clean
   nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_stop.txt" 2>/dev/null
 }
 trap stop EXIT
@@ -156,7 +205,7 @@ if [ "$KVSTORE" = mooncake ]; then
   export MC_TCP_MAX_QUEUED_TRANSFERS_PER_PEER=65535 MC_TCP_MAX_PENDING_ADMISSIONS_PER_PEER=65535 MC_TCP_ADMISSION_TIMEOUT_MS=30000
   setsid "$(dirname "$(command -v python3)")/mooncake_master" --rpc_port "$MCP" --metrics_port 9003 \
     --default_kv_lease_ttl=60000 > "$OUT/master.log" 2>&1 < /dev/null 9>&- &
-  PIDS+=($!)
+  record_pid $!
   sleep 3
   kill -0 "${PIDS[0]}" 2>/dev/null || { echo "MOONCAKE_FAILED" > "$OUT/status.txt"; echo "$NAME MOONCAKE_FAILED"; exit 1; }
 else
@@ -205,7 +254,7 @@ start_server() {
   cd "$d"
   CUDA_VISIBLE_DEVICES=$gpus env "${renv[@]}" setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
       > "$d/server.log" 2>&1 < /dev/null 9>&- &
-  PIDS+=($!)
+  record_pid $!
   echo $! > "$d/pid"
   cd "$OUT"
   SPORT=$port
@@ -232,7 +281,7 @@ PARGS=(--port $XPORT --prefill "http://127.0.0.1:$PPORT" --slo-base "$PRISM_SLO_
 [ -n "${PD_PROXY_ARGS:-}" ] && PARGS+=($PD_PROXY_ARGS)  # e.g. conductor v2: --cap-window 20
 setsid python3 "$HERE/pd_proxy.py" "${PARGS[@]}" > "$OUT/proxy.log" 2>&1 < /dev/null 9>&- &
 XPID=$!
-PIDS+=($XPID)
+record_pid $XPID
 for i in $(seq 1 30); do curl -sf "http://127.0.0.1:$XPORT/get_model_names" >/dev/null 2>&1 && break; sleep 1; done
 kill -0 "$XPID" 2>/dev/null || { echo "PROXY_FAILED" > "$OUT/status.txt"; echo "$NAME PROXY_FAILED"; exit 1; }
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_start.txt"
@@ -243,11 +292,18 @@ cd "$REPO/benchmark/multi-model"
 # startup margin so the benchmark exits cleanly before the watchdog kills everything.
 BENCH_TIMEOUT=${BENCH_TIMEOUT:-$((WATCHDOG - 600))}
 [ "$BENCH_TIMEOUT" -lt 60 ] && BENCH_TIMEOUT=60
+# Run benchmark in the BACKGROUND and wait for it. This lets bash deliver signals
+# (SIGTERM from the watchdog) immediately instead of deferring them until a foreground
+# child finishes. Without this, `timeout benchmark.py` in the foreground blocks signal
+# delivery for its entire duration, and the watchdog can't kill a hung run.
 timeout "$BENCH_TIMEOUT" python3 benchmark.py --base-url "http://127.0.0.1:$XPORT" \
   --num-models "$NMODELS" --model-paths $MODELS --e2e-benchmark --real-trace ./real_trace.pkl \
   --time-scale "${TIME_SCALE:-1}" --replication "$REP" --num-gpus 4 \
   --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed "${SEED:-42}" \
-  --exp-name "$NAME" --results-path "$OUT" --request-path "$OUT" > "$OUT/bench.log" 2>&1
+  --exp-name "$NAME" --results-path "$OUT" --request-path "$OUT" > "$OUT/bench.log" 2>&1 &
+BPID=$!
+echo "$BPID" > "$OUT/bpid.txt"
+wait "$BPID" 2>/dev/null
 rc=$?
 curl -sf "http://127.0.0.1:$XPORT/conductor_stats" > "$OUT/conductor_stats.json" 2>/dev/null
 grep -h "ACTION" "$OUT"/*/server_internal.log* 2>/dev/null > "$OUT/actions.txt"
