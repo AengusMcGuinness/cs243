@@ -147,13 +147,25 @@ Nothing running.
 - **(d)** Optional: prismfix || ours at 1x and 4x, seeds 0,1 (8 runs)
 - **(e)** `sudo shutdown -h now` (box stops)
 
-### First slot verified
+### First slot verified (INVALIDATED — wrong workload, see below)
 - lc-prismfix-r2-s0: OK — TTFT 0.989, TPOT 0.905
 - lc-ours-r2-s0: OK — TTFT 0.989, TPOT 0.920
 - stats_longctx.py parses them correctly.
+- **Problem**: workloads generated with defaults (`--docs 12 --zipf 1.0`), not
+  the fair comparison's `--docs 60 --zipf 0.6`. With 12 docs at Zipf 1.0,
+  radix cache serves 92-95% of tokens, store adds nothing, systems tie.
+  README documents this as known failure mode (line 309).
+
+### Workload fix applied mid-run
+- Generated correct workloads: `longctx_box.sh . workloads_60 --docs 60 --zipf 0.6`
+- Stopped original queue (STOP_QUEUE flag) after Block A.
+- `queue_night0_fix.sh` starts automatically in tmux session `fix` once
+  original queue exits. Uses `workloads_60/` and writes results to `lc60-*`
+  prefix. Same blocks: (a) 2x/3x seeds 0,1 paired, (c) PD smoke, (d) 1x/4x.
+- Original `lc-*` runs (12-doc) kept for comparison but not usable for the paper.
 
 ### Results location on box
-- `~/n0_results/` — queue.log, base_long.json, lc-*/status.txt + output_requests + bench.log
+- `~/n0_results/` — lc-* (12-doc, invalid) and lc60-* (60-doc, correct)
 - Sync with: `bash terraform/dylan/sync.sh ubuntu@52.201.60.50 /home/ubuntu/n0_results night0`
 
 ### PLAN.md changes
@@ -162,5 +174,5 @@ Nothing running.
   variant || prismfix as concurrent pairs, same co-tenant conditions.
 
 ### Instance state
-Running (tmux session `night0`). Will stop on completion (~7 hr timer).
+Running (tmux sessions `night0` + `fix`). Will stop on completion (~7 hr timer).
 Instance ID: `i-097dc54995ca4dd1a`, IP: `52.201.60.50`.

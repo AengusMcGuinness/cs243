@@ -16,7 +16,7 @@ KVD=$(readlink -f "$1")
 REF=$KVD/../ref
 C=$REF/configs
 R=$REF/run_ref.sh
-W=${WL_DIR:-$KVD/workloads}
+W=${WL_DIR:-$KVD/workloads_60}  # 60 docs, Zipf 0.6 — matches fair comparison
 
 rm -f "$HOME/STOP_QUEUE"
 python3 "$KVD/patch_kvstore.py" "$HOME/prism-exp/prism-research"
