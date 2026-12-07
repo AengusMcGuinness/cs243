@@ -10,7 +10,7 @@
 #   guard_stop                          # normal exit: cancel watchdog, kill all
 #
 # The caller sets GUARD_PORTS (space-separated ports to verify after cleanup),
-# GUARD_OUT (output dir), and optionally GUARD_WATCHDOG_HOOK (a function called
+# GUARD_OUT (output dir), and optionally defines guard_watchdog_hook() (called
 # by the watchdog to write status before killing — e.g. to compute bounds).
 #
 # Design notes:
@@ -18,8 +18,10 @@
 #   can't see the parent's bash arrays) can read them.
 # - Every setsid'd child is a process-group leader; kill -SIG -- -$p works.
 # - The benchmark PID (bpid.txt) is a direct PID, not a process group leader.
-# - The watchdog kills each child explicitly, then kill -TERM $$ to unblock
-#   the parent's `wait`. This works even when invoked as `bash script | tee`.
+# - The watchdog subshell's stdout/stderr are detached (>/dev/null) so its
+#   sleep never holds a pipe open.  Any output goes to watchdog.log.
+# - The sleep inside the subshell is backgrounded and waited with a TERM trap,
+#   so guard_stop can kill it cleanly without leaving an orphan sleep process.
 
 GUARD_OUT=
 GUARD_WDPID=
@@ -61,13 +63,24 @@ verify_ports_clean() {
 }
 
 # guard_start_watchdog SECONDS: start the background watchdog timer.
-# Before killing, it calls GUARD_WATCHDOG_HOOK (if set) to let the caller
-# write a status file.  Then it kills every tracked PID and unblocks the
-# parent shell.
+# The subshell's stdout/stderr are detached so its sleep never holds a caller's
+# pipe open.  The sleep is backgrounded inside the subshell with a TERM trap
+# so guard_stop can kill both the subshell and its sleep cleanly.
 guard_start_watchdog() {
   local seconds=$1
   (
-    sleep "$seconds"
+    # Detach from caller's stdout/stderr/stdin.  Any watchdog output goes to
+    # watchdog.log so it doesn't hold a | tee or $() pipe open.
+    exec </dev/null
+    exec >"$GUARD_OUT/watchdog.log" 2>&1
+
+    # Sleep in background so TERM on this subshell can interrupt it.
+    sleep "$seconds" &
+    _SLEEP=$!
+    trap 'kill $_SLEEP 2>/dev/null; exit 0' TERM
+    wait $_SLEEP 2>/dev/null || exit 0  # killed = normal exit
+
+    # Timer expired: the run is hung.
     # Let caller write HUNG status (e.g. with attainment bounds).
     if type guard_watchdog_hook >/dev/null 2>&1; then
       guard_watchdog_hook "$seconds"
@@ -89,7 +102,12 @@ guard_start_watchdog() {
 
 # guard_stop: normal-exit cleanup.  Cancel watchdog, kill children, verify.
 guard_stop() {
-  [ -n "${GUARD_WDPID:-}" ] && kill "$GUARD_WDPID" 2>/dev/null
+  if [ -n "${GUARD_WDPID:-}" ]; then
+    # Kill the watchdog subshell's children (the sleep) first, then itself.
+    pkill -P "$GUARD_WDPID" 2>/dev/null || true
+    kill "$GUARD_WDPID" 2>/dev/null
+    wait "$GUARD_WDPID" 2>/dev/null
+  fi
   kill_tracked -TERM; sleep 5; kill_tracked -KILL
   verify_ports_clean ${GUARD_PORTS:-}
   nvidia-smi --query-gpu=index,memory.used --format=csv,noheader \
