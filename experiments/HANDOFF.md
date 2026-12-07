@@ -105,7 +105,7 @@ Nothing running. Terminated via teardown.sh; audit clean across all regions.
 ### Instance state
 Nothing running.
 
-## 2026-12-06 — Session 4: plan refinements
+## 2026-12-06 — Session 3b: plan refinements
 
 ### Done
 Updated CONTEXT.md to allow two server stacks per box (at most one using
@@ -125,3 +125,42 @@ to `PRISM_TPOT_CAP` to match Session 4 prompt convention.
 
 ### Instance state
 Nothing running.
+
+## 2026-12-07 — Session 4 (Night 0): cap-independent overnight runs
+
+### Done
+- Launched g6.12xlarge On-Demand `i-097dc54995ca4dd1a` in us-east-1c, 7 hr timer.
+  Shutdown behavior set to **stop** (not terminate) so disk survives for sync.
+- Rsynced code from local checkout (no git on box, no GitHub auth needed).
+- Warmed disk (model weights lazy-loaded from AMI EBS snapshot), killed stale processes.
+- Generated workloads on box (workload_box.sh + longctx_box.sh).
+- Wrote `queue_dylan_night0.sh` and started in tmux session `night0`.
+- Fixed MASTER_PORT collision: concurrent forks set MASTER_PORT=29500 / 29502
+  so torch.distributed TCPStores don't fight. Also killed stale lock holders
+  from aborted first attempt (timeout/pt_main_t held mooncake.lock).
+
+### Queue contents (queue_dylan_night0.sh)
+- **(a)** Phase 1 pairs: prismfix || ours on GPUs 0,1 / 2,3, long-context,
+  2x and 3x, seeds 0,1 (8 runs, ~1.5 hr)
+- **(b)** Burst/return SLO baselines if burst_prompts_s0.json exists
+- **(c)** PD smoke test: run_pd.sh with prism path, long-context 2x seed 0
+- **(d)** Optional: prismfix || ours at 1x and 4x, seeds 0,1 (8 runs)
+- **(e)** `sudo shutdown -h now` (box stops)
+
+### First slot verified
+- lc-prismfix-r2-s0: OK — TTFT 0.989, TPOT 0.905
+- lc-ours-r2-s0: OK — TTFT 0.989, TPOT 0.920
+- stats_longctx.py parses them correctly.
+
+### Results location on box
+- `~/n0_results/` — queue.log, base_long.json, lc-*/status.txt + output_requests + bench.log
+- Sync with: `bash terraform/dylan/sync.sh ubuntu@52.201.60.50 /home/ubuntu/n0_results night0`
+
+### PLAN.md changes
+- Phase 1: prismfix || ours runs tonight (Night 0, unattended). Session 5
+  (Dec 7 evening, attended) runs ours+cap || prismfix and KV-token-cap
+  variant || prismfix as concurrent pairs, same co-tenant conditions.
+
+### Instance state
+Running (tmux session `night0`). Will stop on completion (~7 hr timer).
+Instance ID: `i-097dc54995ca4dd1a`, IP: `52.201.60.50`.

@@ -19,19 +19,25 @@ Defined once; every queue script sources these.
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
 
-## 2. Phase 1 A/B — calibrate the cap (Session 5, Dec 7 evening, attended)
+## 2. Phase 1 A/B — calibrate the cap
 
 Goal: show ours+cap fixes the TPOT regression that ours has at 2×+ on long-context.
 
-| System | Load | Seeds | Runs |
-|---|---|---|---|
-| prismfix | 2×, 3× | 0, 1 | 4 |
-| ours | 2×, 3× | 0, 1 | 4 |
-| ours+cap | 2×, 3× | 0, 1 | 4 |
+| System | Load | Seeds | Runs | When |
+|---|---|---|---|---|
+| prismfix | 2×, 3× | 0, 1 | 4 | Night 0 (Dec 6–7, unattended) |
+| ours | 2×, 3× | 0, 1 | 4 | Night 0 |
+| ours+cap | 2×, 3× | 0, 1 | 4 | Session 5 (Dec 7 evening, attended) |
 
-Pairing: prismfix vs ours on GPU pairs 0,1 / 2,3 (4 paired slots). Then ours+cap solo (4 slots, Mooncake flock).
+Night 0: prismfix ∥ ours concurrently on GPU pairs 0,1 / 2,3 (alternating
+pair assignment by seed for fairness). These runs need no cap.
+
+Session 5: ours+cap ∥ prismfix and KV-token-cap variant ∥ prismfix as
+concurrent pairs (same co-tenant conditions as Night 0), so every system
+runs paired with prismfix under identical contention.
+
 Baselines: reuse existing `base_long.json` or re-measure (~22 min).
-Time: 4 pairs × 13 min + 4 solo × 13 min + 22 min baselines = **~2 hr**.
+Time: Night 0 ~1.5 hr (4 paired slots); Session 5 ~1.5 hr (4+ paired slots).
 
 ## 3. Phase 3 — professor's PD experiment (highest priority)
 
