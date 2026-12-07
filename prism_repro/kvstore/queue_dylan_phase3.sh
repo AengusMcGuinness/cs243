@@ -37,6 +37,8 @@ cleanup_all() {
   pkill -f mooncake_master 2>/dev/null || true
   pkill -f sglang 2>/dev/null || true
   pkill -f 'redis-server' 2>/dev/null || true
+  # Free torch.distributed MASTER_PORT (survives sglang kills)
+  for mp in 29500 29502; do fuser -k "$mp/tcp" 2>/dev/null || true; done
   sleep 5
 }
 
@@ -81,6 +83,11 @@ if [ ! -s "$C/static_decode.json" ] || [ ! -s "$C/elastic_decode.json" ]; then
   python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" >> "$OUT/queue.log" 2>&1
 fi
 
+# ---- Store/handoff settings (identical for every PD arm) ----
+# Every arm uses the same Mooncake store settings for the prefill-to-decode handoff.
+# PD_SEG_GB sets PRISM_KV_MC_SEGMENT_GB inside run_pd.sh. Only memory sharing differs.
+export PD_SEG_GB=4
+
 # ---- Per-arm env var sets (from PLAN.md §1) ----
 # S-Partition: prefill static.json (4/5 GiB), decode static_decode.json.
 SPART_ENV="PD_SHARING=spart PD_CFG_DECODE=$C/static_decode.json"
@@ -88,9 +95,8 @@ SPART_ENV="PD_SHARING=spart PD_CFG_DECODE=$C/static_decode.json"
 # kvcached-only: prefill elastic.json (10 GiB cap), decode elastic_decode.json.
 KVCACHED_ENV="PD_SHARING=kvcached PD_CFG_DECODE=$C/elastic_decode.json"
 
-# Ours (uncapped): full Prism + store, no TPOT cap.
-SEG=${PRISM_KV_MC_SEGMENT_GB:-4}
-OURS_ENV="PD_SHARING=prism PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1 PRISM_KV_MC_SEGMENT_GB=$SEG"
+# Ours (uncapped): full Prism + store, no TPOT cap. Prism-specific flags only.
+OURS_ENV="PD_SHARING=prism PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1"
 
 # Ours+cap (AIMD v2): same as ours + cap flags. Ablation only.
 CAP_ENV="$OURS_ENV PRISM_TPOT_CAP=1 PRISM_CAP_V2=1 PRISM_CAP_TTFT_FRAC=0.5 PRISM_CAP_FLOOR_GUARD=1"

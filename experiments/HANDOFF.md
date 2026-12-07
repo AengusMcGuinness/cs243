@@ -563,6 +563,45 @@ Running: `i-07177935ebf8b3239` in us-east-1d. 6-hr timer from ~13:50 UTC.
 - Sources preflight.sh. Writes output to per-run files (not `| tee`). No shutdown.
 - Uses final decode budgets (8/9 GiB, 14 GiB).
 
+### Store-attach bug (fixed)
+The original `kv_store.py` attach was only patched into `update_memory_pool`
+(Prism's model activation path). In static/elastic mode, models are loaded at
+startup in `__init__` and never go through `update_memory_pool`, so the KV store
+was never initialized. Result: spart/kvcached handoff rate 58-60% vs ours 93-94%.
+
+**Fix** (patch_kvstore.py #18b): add a second attach point at the end of
+`__init__`, gated on `self._activated` (True in static/elastic, False in Prism
+worker-pool mode — no double-attach). After fix: spart 78-88%, kvcached 92.7%,
+ours 94.7%. Remaining gap (spart ~80% vs ours ~95%) is from small static pools
+running out of space for write-through. This is a real difference in the
+memory-sharing strategy, not a bug.
+
+### MASTER_PORT fix
+Consecutive PD runs hit EADDRINUSE on torch.distributed's MASTER_PORT (29500)
+from TIME_WAIT sockets. Fix: both run_pd.sh and run_ref.sh now pick a fresh
+free port per server (bind to port 0, read the port, release).
+
+### Verification sequence (back-to-back, no manual cleanup)
+
+| Run | Status | Handoff | Requests | kv_store inits |
+|---|---|---|---|---|
+| PD+ours | OK | 94.7% | 1508/1508 | 34 (prefill) + 33 (decode) |
+| Watchdog (120s) | HUNG, bounds | — | 142/1508 | — |
+| PD+S-Partition (follow-up) | timeout (progressing) | 78.1% | 1004/1508 | 16+16 |
+
+All 3 ran back-to-back with no manual cleanup between them. spart started
+after watchdog without STARTUP_FAILED and progressed normally.
+
+### Baseline throughput analysis (errors vs slowness)
+spart/kvcached timeout is **throughput**, not errors. Zero rejected/unfinished
+requests in proxy logs. Server logs show "Failed to allocate N tokens, retrying"
+(KV pool full under load) — expected for small static pools without Prism's
+scheduler. No OOM crashes, no CUDA exceptions, no worker deaths.
+
+### Phase 3 runtime re-estimate
+Baseline arms will hit the 50-min watchdog at 4× (and possibly 2×). Revised
+total: ~13.7 hr for core grid + cap ablation (was 6.9 hr). See PLAN.md.
+
 ### Instance state
-Running: `i-07177935ebf8b3239` in us-east-1d. Box left running for Terminal 1.
-Smoke results in `~/pd_smoke/`. Phase 3 queue ready but not started.
+Running: `i-07177935ebf8b3239` in us-east-1d. Timer extended 8 hr (to ~05:20 UTC).
+Verification results in `~/pd_verify/`. Phase 3 queue ready but not started.

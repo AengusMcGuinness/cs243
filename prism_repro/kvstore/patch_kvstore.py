@@ -53,7 +53,7 @@ if "PRISM_KV_STORE" not in s:
     f.write_text(s)
     print("patched scheduler.py (attach, save on deactivate, restore before match)")
 else:
-    assert s.count("PRISM_KV_STORE") == 3, "scheduler.py partially patched"
+    # May need incremental patches on top of an already-patched file.
     print("scheduler.py already patched")
 
 # 5. Experiment knob, not a policy change: Prism's idle-eviction threshold (hardcoded
@@ -389,6 +389,30 @@ if "PRISM_STEP_LOG" not in s:
 
     f.write_text(s)
     print("patched scheduler.py (step logger + tpot_cap init, logging, timer)")
+
+# 18b. kv_store attach in __init__ for static/elastic modes.
+# The original attach (#4) only fires in update_memory_pool (Prism's activation path).
+# In static/elastic mode, models are loaded at startup in __init__ and never go
+# through update_memory_pool. Add a second attach point after the _step_logger/
+# _tpot_ctrl init lines (which patch #18a just added). Gated on self._activated
+# (True in static/elastic, False in Prism worker-pool mode — so Prism mode
+# does NOT double-attach).
+s = f.read_text()
+init_anchor = ("        self._step_logger = None\n"
+               "        self._tpot_ctrl = None\n")
+init_attach = ("        self._step_logger = None\n"
+               "        self._tpot_ctrl = None\n"
+               "        # PRISM_KV_STORE __init__: attach for static/elastic modes (no update_memory_pool call)\n"
+               "        if self._activated and hasattr(self, 'token_to_kv_pool'):\n"
+               "            from sglang.srt.mem_cache import kv_store as _kv_store\n"
+               "            self.kv_retention = _kv_store.attach(self.model_name, self.token_to_kv_pool, self.tree_cache)\n")
+if "PRISM_KV_STORE __init__" not in s:
+    assert s.count(init_anchor) == 1, f"scheduler.py: __init__ attach anchor not found ({s.count(init_anchor)})"
+    s = s.replace(init_anchor, init_attach)
+    f.write_text(s)
+    print("patched scheduler.py __init__ (kv_store attach for static/elastic modes)")
+else:
+    print("scheduler.py __init__ already patched")
 
 # 19. TPOT cap: AIMD admission check and static per-model cap in get_new_batch_prefill.
 #     Instead of a GPU-wide gate, check per-model running KV against the AIMD limit

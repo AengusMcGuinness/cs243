@@ -131,6 +131,11 @@ if [ "$KVSTORE" != none ]; then
   fi
 fi
 
+# Pick a fresh MASTER_PORT to avoid EADDRINUSE from TIME_WAIT sockets.
+MASTER_PORT=$(python3 -c "import socket; s=socket.socket(); s.bind(('',0)); print(s.getsockname()[1]); s.close()")
+export MASTER_PORT
+echo "master_port=$MASTER_PORT" >> "$OUT/run.txt"
+
 cd "$OUT"
 CUDA_VISIBLE_DEVICES=$GPUS setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
   > "$OUT/server.log" 2>&1 &

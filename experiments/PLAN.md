@@ -102,8 +102,16 @@ peaked at 22.1 GiB used. No back-off needed.
 |---|---|---|
 | Core (2× + 4×) | 18 | 9×13 + 9×33 = **414 min (6.9 hr)** |
 | Baselines | — | **~22 min** (shared `base_long.json`) |
+| Cap ablation | 4 | 4×33 = **132 min (2.2 hr)** |
 | Optional 6× | 9 | 9×26 = **234 min (3.9 hr)** |
-| **Total** | **27** | **~10.8 hr** (7.3 hr without 6×) |
+| **Total** | **31** | **~13 hr** (9.1 hr without 6×) |
+
+**Revised estimate (Session 6 smoke):** spart and kvcached arms lack Prism's
+scheduler, so throughput is lower. At 2× with TIME_SCALE=0.5, spart completed
+~750-1000 of 1508 requests before BENCH_TIMEOUT=900s. At full speed (TIME_SCALE=1),
+4× runs will likely hit the 50-min watchdog. Each baseline run should be budgeted
+at 50 min. Revised core grid: ours runs ~15 min each (6×15=90), baseline runs
+~50 min each (12×50=600), cap ablation ~130 min. Total **~820 min (13.7 hr)**.
 
 ## 4. Phase 2 — comprehensive grid
 

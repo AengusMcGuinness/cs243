@@ -252,3 +252,14 @@ serves all but misses half). Any triage policy must also report:
   CPU and memory-bus contention; solo runs would likely score higher for
   both systems. The comparison is fair because both systems see the same
   contention.
+
+- **PD store-attach bug (Session 6)**: the original kv_store patch only
+  initialized the Mooncake store in `update_memory_pool` (Prism's model
+  activation path). Static and elastic modes load models in `__init__`
+  and skip that path, so the store was never attached. First smoke showed
+  spart/kvcached at 58-60% handoff vs ours at 93-94%. Fix: second attach
+  in `__init__`, gated on `self._activated` (no double-attach in Prism
+  mode). After fix: spart ~80-88%, kvcached 92.7%, ours 94.7%. The
+  remaining gap (~80% vs ~95% for spart) is real: small static pools
+  can't hold as many KV chunks for write-through. All Phase 3 runs use
+  the fixed patch.

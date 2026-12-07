@@ -72,7 +72,11 @@ flock -w "$LOCK_TIMEOUT" 9 || { echo "LOCK_TIMEOUT" > "$OUT/status.txt"; echo "$
 
 # ---- Pre-run cleanup ----
 # Kill leftover processes from crashed prior runs and remove stale shm segments.
+# Also free the torch.distributed MASTER_PORT (default 29500) which survives sglang kills.
 pkill -f "mooncake_master.*--rpc_port 5006" 2>/dev/null || true
+for mp in 29500 29502; do
+  fuser -k "$mp/tcp" 2>/dev/null || true
+done
 for suffix in _g0 _g1 _g2 _g3; do
   rm -f /dev/shm/kvcached"$suffix"* 2>/dev/null
 done
@@ -160,7 +164,12 @@ start_server() {
   local role=$1 gpus=$2 cfg=$3 g0=${2%%,*} d=$OUT/$1
   local port=$((31000 + 100 * g0)) redis=$((6379 + g0)) ngpu
   ngpu=$(echo "$gpus" | tr ',' '\n' | wc -l)
+  # Pick a fresh MASTER_PORT (torch.distributed TCPStore) to avoid EADDRINUSE
+  # from TIME_WAIT sockets left by a prior run.
+  local mport
+  mport=$(python3 -c "import socket; s=socket.socket(); s.bind(('',0)); print(s.getsockname()[1]); s.close()")
   mkdir -p "$d"; rm -f "$d"/kvstats_*.jsonl
+  echo "master_port=$mport" > "$d/master_port.txt"
   cp "$cfg" "$d/config.json"
   redis-cli -p "$redis" ping >/dev/null 2>&1 || redis-server --port "$redis" --daemonize yes --save "" >/dev/null 9>&-
   local args=(--model-config-file "$cfg" --host 127.0.0.1 --port "$port" --redis-port "$redis"
@@ -193,7 +202,7 @@ start_server() {
   # left $! pointing at the subshell: the servers outlived the run and held the caller's
   # pipe open.)
   cd "$d"
-  CUDA_VISIBLE_DEVICES=$gpus env "${renv[@]}" setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
+  MASTER_PORT=$mport CUDA_VISIBLE_DEVICES=$gpus env "${renv[@]}" setsid python3 -m sglang.launch_multi_model_server "${args[@]}" \
       > "$d/server.log" 2>&1 < /dev/null 9>&- &
   _record_pid $!
   echo $! > "$d/pid"
