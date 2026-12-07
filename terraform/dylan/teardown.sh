@@ -2,9 +2,16 @@
 set -euo pipefail
 
 # Terminate everything tagged cs243-dylan, verify volumes deleted, audit all regions.
+# Usage: teardown.sh [--region REGION]
 
 TAG="cs243-dylan"
-MAIN_REGION="us-east-1"
+MAIN_REGION="${REGION:-us-east-1}"
+while [[ $# -gt 0 ]]; do
+  case "$1" in
+    --region) MAIN_REGION="$2"; shift 2 ;;
+    *) echo "Usage: $0 [--region REGION]"; exit 1 ;;
+  esac
+done
 
 echo "=== Terminating cs243-dylan instances in $MAIN_REGION ==="
 INSTANCE_IDS=$(aws ec2 describe-instances --region "$MAIN_REGION" \

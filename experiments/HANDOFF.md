@@ -407,3 +407,74 @@ cap per model, step logger with tpot_ms/kv_limit fields. All pass.
 
 ### Instance state
 Nothing running. Instance `i-04429a284b8096782` terminated by ID.
+
+## 2026-12-07 — Session 5 (in progress): Phase 1 cap calibration
+
+### Merge and setup
+- Merged `dylan/tpot-cap` into `dylan/prism-pd`, resolved HANDOFF.md conflict
+  (chronological order, first cap entry renamed Session 4a). Added
+  `experiments/**/*steplog*.jsonl` to .gitignore. Pushed. Worktree removed.
+
+### Night 0 results recovery
+- Instance `i-097dc54995ca4dd1a` (g6.12xlarge, us-east-1c): InsufficientInstanceCapacity,
+  cannot restart. Detached root volume, attached to t3.small, rsynced `~/n0_results/`
+  to `~/cs243-runs/20261207-dylan-night0/`. Volume reattached, t3 terminated.
+- Recovered: lc60-prismfix-r2-s0, lc60-ours-r2-s0, lc60-prismfix-r3-s0 (3 of 8 lc60 runs),
+  plus 3 invalid 12-doc runs and pd-smoke-2x-s0.
+
+### Night 0 lc60 results (60-doc, Zipf 0.6)
+
+| System | Load | Seed | TTFT att | TPOT att | Both att | Cache% |
+|---|---|---|---|---|---|---|
+| prismfix | 2x | 0 | 0.675 | 0.660 | 0.569 | 71.2% |
+| ours | 2x | 0 | **0.725** | 0.548 | 0.450 | 81.8% |
+| prismfix | 3x | 0 | 0.525 | 0.861 | 0.462 | 64.6% |
+| ours | 3x | 0 | MISSING | — | — | — |
+
+Pattern confirmed: ours +5pp TTFT, −11.2pp TPOT at 2x. TPOT cap needed.
+
+### Night 0 timing diagnosis
+- Fix queue started 53 min late (invalid 12-doc queue + PD smoke consumed time).
+- **5-hour hang** after 02:05 UTC: lc60-ours-r3-s0 (3x, mooncake) hung during/after
+  BENCH_TIMEOUT. Held `mooncake.lock`, blocking lc60-ours-r2-s1 on the other
+  GPU pair via `flock`. Both queue subshells stalled until the 7-hr shutdown timer.
+- Measured slot durations: 2x = 13 min, 3x = 17–25+ min. PLAN.md 14 min/slot
+  holds for 2x only; use 20 min/slot for 3x.
+
+### Watchdog (run_ref.sh rewrite)
+Three execution layers (outermost first):
+1. **flock -o -w 2700**: mooncake lock, outermost. `-o` closes fd before exec so
+   children don't inherit. 45-min bounded wait; marks LOCK_TIMEOUT on expiry.
+2. **Watchdog** (RUN_WATCHDOG, default 2400s = 40 min): starts AFTER lock acquired.
+   Kills inner run's process group on timeout. Writes HUNG status with bounded
+   request count. Cleans up: port-bound processes, /dev/shm, nvidia-smi GPU check.
+   Does NOT fuser -k mooncake.lock (would kill the other run waiting on it).
+3. **Inner run**: server startup, benchmark, teardown (unchanged).
+
+Tested: `test_watchdog.sh` — 8/8 pass. Run A hangs holding lock, run B waits;
+A killed by watchdog at 60s; B gets lock within 7s and completes OK (not killed).
+
+### Queue script: queue_phase1.sh
+- Block A: backfill Night 0 missing runs (ours 3x s0, all seed 1) with PRISM_STEP_LOG=1
+- Extract per-model p50 decode KV tokens from 3x ours step logs
+- Block B: AIMD cap pairs (PRISM_TPOT_CAP=1) at 2x/3x, seeds 0,1
+- Block C: static cap pairs (PRISM_KV_TOKEN_CAP=p50) at 2x/3x, seeds 0,1
+- Block D: ours || prismfix 2x s0 re-run with step logging (at end)
+
+### Fallback regions (no launches — quota only)
+
+| Region | Quota request ID | AMI | SSH key |
+|---|---|---|---|
+| us-east-1 | (approved, 48 vCPU) | ami-073e6330364324673 | cs243-dylan |
+| us-west-2 | 192ad0a93da14f77bdfa6030b643132cebaHnYXd (PENDING) | ami-0200ce17ad03bbf94 (copying) | cs243-dylan |
+| us-east-2 | c858ae32f375494d8767315c957db55b06zeD1ps (PENDING) | ami-0745dec12205dfe09 (copying) | cs243-dylan |
+
+Scripts updated: `launch.sh`, `teardown.sh` now accept `--region` flag (default us-east-1).
+`check-quota.sh` already takes regions as positional args.
+
+### g6.12xlarge capacity
+Hunting in us-east-1 every 5 min (all 5 AZs). No capacity since session start.
+Deadline: 2 PM ET — if still unavailable, decision point on moving to g5.12xlarge.
+
+### Instance state
+Nothing running. `i-097dc54995ca4dd1a` stopped in us-east-1c (Night 0 disk preserved).
