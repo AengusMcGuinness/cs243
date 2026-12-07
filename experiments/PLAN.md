@@ -12,10 +12,10 @@ Defined once; every queue script sources these.
 |---|---|---|
 | **prismfix** | Authors' Prism + our bug fixes, no store | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 KVSTORE=none` |
 | **ours** | Fixes + valve + async Mooncake + parallel restores, conductor OFF | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1 KVSTORE=mooncake PRISM_KV_ASYNC=1 PRISM_KV_PREFETCH=1 PRISM_KV_WRITE_THROUGH=1 PRISM_KV_MC_SEGMENT_GB=4` |
-| **ours+cap** | Same as ours + TPOT-aware admission cap (Phase 1 deliverable) | Same as ours + `PRISM_TPOT_CAP=1` (TBD: TPOT cap env vars set after Phase 1 calibration) |
+| **ours+cap** | Same as ours + AIMD v2 cap (Phase 1: no cap beat uncapped ours on both-SLO; cap is an ablation) | Same as ours + `PRISM_TPOT_CAP=1 PRISM_CAP_V2=1 PRISM_CAP_TTFT_FRAC=0.5 PRISM_CAP_FLOOR_GUARD=1` |
 | **PD+S-Partition** | Disaggregated (Mooncake handoff), static partitions in each pool | `PD_MODE=pd` + static server mode in each pool |
 | **PD+kvcached-only** | Disaggregated, elastic (kvcached) memory in each pool | `PD_MODE=pd` + elastic server mode in each pool |
-| **PD+ours+cap** | Disaggregated, Prism + our store + cap in each pool | `PD_MODE=pd` + ours+cap settings in each pool |
+| **PD+ours** | Disaggregated, Prism + our store (uncapped) in each pool | `PD_MODE=pd` + ours settings in each pool |
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
 
@@ -47,8 +47,17 @@ Three-arm comparison: memory sharing strategy inside disaggregated pools, all wi
 |---|---|---|---|
 | PD+S-Partition | 2×, 4× | 0, 1, 2 | 6 |
 | PD+kvcached-only | 2×, 4× | 0, 1, 2 | 6 |
-| PD+ours+cap | 2×, 4× | 0, 1, 2 | 6 |
+| PD+ours | 2×, 4× | 0, 1, 2 | 6 |
 | *(optional)* all three | 6× | 0, 1, 2 | 9 |
+
+**PD cap ablation** (after the 18 core runs): PD+ours with vs without AIMD v2
+cap at 4×, seeds 0 and 1. 4 runs, ~2 hr. Tests whether the cap helps in the
+disaggregated setting where decode pools have dedicated GPUs.
+
+| Arm | Load | Seeds | Runs |
+|---|---|---|---|
+| PD+ours (uncapped) | 4× | 0, 1 | 2 |
+| PD+ours+cap (AIMD v2) | 4× | 0, 1 | 2 |
 
 Workload: long-context prompts. Sequential (PD uses all 4 GPUs).
 Baselines: all three PD arms share the same SLO baselines (`base_long.json`).
@@ -218,6 +227,6 @@ All results off the box by morning of Dec 11.
 | **Figure 1** | Phase 2 | Attainment vs load curves (4 panels: one per workload), two lines each |
 | **Table 2** | Phase 3 | Three PD arms: both-SLO attainment and median TPOT at 2× and 4× |
 | **Figure 2** | Phase 3 | Grouped bars: 3 arms × 2 loads, with error bars over 3 seeds |
-| **Table 3** | Phase 1 | prismfix vs ours vs ours+cap on long-context 2× and 3×: shows cap fixes the TPOT regression |
+| **Table 3** | Phase 1 | prismfix vs ours vs cap variants (AIMD v1, static, AIMD v2) on long-context 2× and 3×: cap ablation |
 | **Table 4** | Phase 2 ablations | Component contributions: store, async, prefetch, cap each removed |
 | **Figure 3** | Phase 2 | Cache hit rate vs load by workload (shows store value scales with prefix reuse) |

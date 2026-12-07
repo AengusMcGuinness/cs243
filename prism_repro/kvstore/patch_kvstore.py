@@ -407,7 +407,12 @@ if "PRISM_TPOT_GATE" not in s:
         "        if self._tpot_ctrl is not None:  # PRISM_TPOT_GATE\n"
         "            from sglang.srt.mem_cache import tpot_cap as _tpot_cap\n"
         "            _tc_running_kv = sum(getattr(r, 'extend_input_len', 0) + len(getattr(r, 'output_ids', [])) for r in self.running_batch.reqs) if hasattr(self, 'running_batch') and self.running_batch is not None else 0\n"
-        "            if _tpot_cap.ENABLED and not self._tpot_ctrl.should_admit(0, _tc_running_kv):\n"
+        "            _tc_oldest_wait_s = 0.0\n"
+        "            if self.waiting_queue:\n"
+        "                _tc_oldest_arr = min(getattr(r, 'arrival_time', 0) or 0 for r in self.waiting_queue)\n"
+        "                if _tc_oldest_arr > 0:\n"
+        "                    _tc_oldest_wait_s = time.time() - _tc_oldest_arr\n"
+        "            if _tpot_cap.ENABLED and not self._tpot_ctrl.should_admit(0, _tc_running_kv, oldest_wait_s=_tc_oldest_wait_s):\n"
         "                return None\n"
         "            if _tpot_cap.KV_TOKEN_CAP > 0 and _tpot_cap.check_kv_token_cap(self.model_name, _tc_running_kv):\n"
         "                return None\n")

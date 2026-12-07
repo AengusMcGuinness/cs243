@@ -476,5 +476,45 @@ Scripts updated: `launch.sh`, `teardown.sh` now accept `--region` flag (default 
 Hunting in us-east-1 every 5 min (all 5 AZs). No capacity since session start.
 Deadline: 2 PM ET — if still unavailable, decision point on moving to g5.12xlarge.
 
+### Phase 1 runs (g6.12xlarge `i-07177935ebf8b3239`, us-east-1d)
+
+Launched at ~13:50 UTC. Prism fork path: `~/prism-exp/prism-research`.
+Config path: `~/prism_repro/ref/configs/prism.json` (copied from old checkout).
+
+**Queue bugs found and fixed:**
+1. Config dir missing on new box (prism.json not in rsynced tree; copied from
+   `~/cs243/prism_repro/ref/configs/`). Added preflight check.
+2. `guard.sh` watchdog `sleep 2400` inherited `$()` pipe fd, blocking queue
+   subshells after each run. Fixed: redirect run_ref.sh to file instead of
+   capturing with `$()`.
+
+**Scheduler re-patch record:**
+- Re-patched at 16:17 UTC with updated `patch_kvstore.py` (adds `oldest_wait_s`).
+- OLD scheduler (no `oldest_wait_s`): A1, B (AIMD v1), C pairs 1-2 (static s0).
+- NEW scheduler: C pairs 3-4 (static s1), A2, D, E (AIMD v2).
+- Static runs unaffected: `PRISM_TPOT_CAP` off, `oldest_wait_s` path unreachable.
+
+**All runs completed OK** (no HUNG, no BENCH_FAILED).
+
+### Phase 1 decision: no cap beats uncapped ours
+
+| System | 2x s0 | 2x s1 | 3x s0 | 3x s1 | Mean |
+|---|---|---|---|---|---|
+| prismfix | 0.569 | 0.471 | 0.462 | 0.351 | **0.463** |
+| ours (uncapped) | 0.450 | 0.288 | 0.381 | 0.509 | **0.407** |
+| AIMD v2 | 0.417 | — | 0.327 | — | 0.372 |
+| AIMD v1 | 0.317 | — | 0.338 | — | 0.328 |
+| static 4307 | 0.169 | 0.163 | 0.130 | 0.138 | 0.150 |
+
+All caps destroyed TTFT more than they helped TPOT. The caps gate inside
+SGLang's engine (`get_new_batch_prefill`), below the deadline-ordered
+GPU-scheduler queue, so blocked requests wait in FIFO order and miss TTFT.
+
+**Decision:** primary system = **uncapped ours** for Phases 2 and 3.
+Cap is an ablation. AIMD v2 (best cap) used for PD cap ablation at 4×.
+PLAN.md updated: `ours+cap` = AIMD v2 env vars frozen; PD+ours+cap renamed
+PD+ours (uncapped); PD cap ablation added (4 runs, ~2 hr).
+
 ### Instance state
-Nothing running. `i-097dc54995ca4dd1a` stopped in us-east-1c (Night 0 disk preserved).
+Running: `i-07177935ebf8b3239` in us-east-1d. 6-hr timer from ~13:50 UTC.
+`i-097dc54995ca4dd1a` stopped in us-east-1c (Night 0 disk preserved).

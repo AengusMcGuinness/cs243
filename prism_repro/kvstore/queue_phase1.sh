@@ -1,14 +1,22 @@
 #!/usr/bin/env bash
 # Phase 1: cap calibration runs with step logging on every run.
 #
-# (a) ours || prismfix, 3x seed 0 — step log gives per-model experienced TPOT
-#     and decode KV tokens needed to calibrate static cap.
-#     Also backfill Night 0 missing runs: ours 3x s0, all seed 1 at 2x/3x.
-# (b) ours+AIMD (PRISM_TPOT_CAP=1) || prismfix, 2x and 3x, seeds 0 and 1.
-# (c) ours+static (PRISM_KV_TOKEN_CAP=<p50>) || prismfix, 2x and 3x, seeds 0 and 1.
+# Block order (decision-relevant first):
+#   A1) ours || prismfix, 3x seed 0 — step log for static cap calibration
+#   B)  ours+AIMD || prismfix, 2x and 3x, seeds 0 and 1
+#   C)  ours+static || prismfix, 2x and 3x, seeds 0 and 1
+#   A2) backfill: ours || prismfix, 2x seed 1 and 3x seed 1
+#   D)  ours || prismfix, 2x seed 0 with step logging (Night 0 had none)
 #
-# PRISM_STEP_LOG=1 on every run. Step logs write to $OUT/<name>/.
-# No shutdown at end (attended session).
+# Timing estimate (13 min/2x slot, 20 min/3x slot, 40 min/hung):
+#   A1: 1 slot at 3x  = 20 min
+#   B:  2 at 2x + 2 at 3x = 66 min
+#   C:  2 at 2x + 2 at 3x = 66 min
+#   A2: 1 at 2x + 1 at 3x = 33 min
+#   D:  1 at 2x  = 13 min
+#   Total: ~198 min = 3.3 hr
+#
+# PRISM_STEP_LOG=1 on every run. No shutdown at end (attended session).
 set -u
 KVD=$(readlink -f "$1")
 REF=$KVD/../ref
@@ -17,8 +25,8 @@ R=$REF/run_ref.sh
 W=$KVD/workloads_60
 
 rm -f "$HOME/STOP_QUEUE"
-python3 "$KVD/patch_kvstore.py" "$HOME/Prism/sglang_prism"
-export OUT=${OUT:-$HOME/phase1_results} RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500
+python3 "$KVD/patch_kvstore.py" "$HOME/prism-exp/prism-research"
+export OUT=${OUT:-$HOME/phase1_results} RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096
 mkdir -p "$OUT"
 
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/queue.log"; }
@@ -37,7 +45,6 @@ OURS="PRISM_KV_MC_SEGMENT_GB=$SEG PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_
 [ -f "$W/prompts_s0.json" ] || { log "FATAL: $W/prompts_s0.json missing"; exit 1; }
 
 export PRISM_SLO_BASE=$OUT/base_long.json
-# Copy base_long.json from Night 0 results if not present
 if [ ! -s "$PRISM_SLO_BASE" ]; then
   if [ -s "$HOME/n0_results/base_long.json" ]; then
     cp "$HOME/n0_results/base_long.json" "$PRISM_SLO_BASE"
@@ -47,8 +54,11 @@ if [ ! -s "$PRISM_SLO_BASE" ]; then
   fi
 fi
 
-# Step logging on every run
 export PRISM_STEP_LOG=1
+
+# ---- Preflight: abort early if anything is missing ----
+source "$KVD/../common/preflight.sh"
+preflight_check "$R" "$C/prism.json" "$W/prompts_s0.json" "$W/prompts_s1.json" "$PRISM_SLO_BASE"
 
 log "Phase 1 queue start"
 
@@ -68,7 +78,8 @@ run_paired() {
       export PRISM_STEP_LOG_DIR="$OUT/$1" PRISM_STEP_LOG_RUN="$1"
       mkdir -p "$OUT/$1"
       log "START $1 on 0,1"
-      log "$(env "${@:3}" bash "$R" prism "$1" 0,1 "$C/prism.json" "$2")"
+      env "${@:3}" bash "$R" prism "$1" 0,1 "$C/prism.json" "$2" </dev/null >"$OUT/$1/run_ref.out" 2>&1
+      log "$(tail -1 "$OUT/$1/run_ref.out" 2>/dev/null)"
       log "END $1 status=$(cat "$OUT/$1/status.txt" 2>/dev/null || echo UNKNOWN)"
     done
   ) &
@@ -82,7 +93,8 @@ run_paired() {
       export PRISM_STEP_LOG_DIR="$OUT/$1" PRISM_STEP_LOG_RUN="$1"
       mkdir -p "$OUT/$1"
       log "START $1 on 2,3"
-      log "$(env "${@:3}" bash "$R" prism "$1" 2,3 "$C/prism.json" "$2")"
+      env "${@:3}" bash "$R" prism "$1" 2,3 "$C/prism.json" "$2" </dev/null >"$OUT/$1/run_ref.out" 2>&1
+      log "$(tail -1 "$OUT/$1/run_ref.out" 2>/dev/null)"
       log "END $1 status=$(cat "$OUT/$1/status.txt" 2>/dev/null || echo UNKNOWN)"
     done
   ) &
@@ -91,26 +103,19 @@ run_paired() {
   log "BLOCK ${block_name}_DONE"
 }
 
-# ---- (a) ours || prismfix: 3x seed 0 (Night 0 missing), plus backfill 2x/3x seed 1 ----
-# Night 0 completed: prismfix 2x s0, ours 2x s0, prismfix 3x s0.
-# Missing: ours 3x s0, prismfix 2x s1, ours 2x s1, prismfix 3x s1, ours 3x s1.
-A_a=(); B_a=(); i=0
-for spec in "3 0" "2 1" "3 1"; do
-  rep=${spec% *}; seed=${spec#* }
-  p="lc60-prismfix-r$rep-s$seed $rep PRISM_PROMPTS=$W/prompts_s$seed.json $FIXED"
-  o="lc60-ours-r$rep-s$seed $rep PRISM_PROMPTS=$W/prompts_s$seed.json $OURS"
-  if [ $((i % 2)) = 0 ]; then A_a+=("$p"); B_a+=("$o"); else A_a+=("$o"); B_a+=("$p"); fi
-  i=$((i + 1))
-done
-run_paired "A_backfill" A_a B_a
+# ---- A1: ours || prismfix 3x seed 0 (for static cap calibration) ----
+A_a1=(); B_a1=()
+p="lc60-prismfix-r3-s0 3 PRISM_PROMPTS=$W/prompts_s0.json $FIXED"
+o="lc60-ours-r3-s0 3 PRISM_PROMPTS=$W/prompts_s0.json $OURS"
+A_a1+=("$p"); B_a1+=("$o")
+run_paired "A1_3x_s0" A_a1 B_a1
 
-# ---- Extract per-model p50 decode KV tokens from ours runs for static cap ----
-log "Extracting per-model p50 decode KV tokens from ours runs"
+# ---- Extract per-model p50 decode KV tokens from 3x ours step logs ----
+log "Extracting per-model p50 decode KV tokens from ours 3x step logs"
 source "$HOME/prism-exp/prism-venv/bin/activate" 2>/dev/null || true
 KV_CAP=$(python3 - "$OUT" <<'PYEOF'
 import glob, json, os, sys, numpy as np
 results_dir = sys.argv[1]
-# Collect per-model decode KV tokens from ours 3x runs ONLY (calibrate from 3x)
 model_kv = {}
 for f in sorted(glob.glob(os.path.join(results_dir, "lc60-ours-r3-*", "*steplog*.jsonl"))):
     with open(f) as fh:
@@ -131,7 +136,6 @@ if not model_kv:
     print("0")
     sys.exit(0)
 
-# Per-model p50
 p50s = {}
 for m in sorted(model_kv):
     arr = np.array(model_kv[m])
@@ -139,7 +143,6 @@ for m in sorted(model_kv):
     p50s[m] = p50
     print(f"  {m}: p50={p50} (n={len(arr)})", file=sys.stderr)
 
-# Use overall p50 as a single cap value (per-model caps need model-specific env vars)
 all_kv = []
 for v in model_kv.values():
     all_kv.extend(v)
@@ -150,7 +153,7 @@ PYEOF
 )
 log "Per-model p50 decode KV tokens (static cap): $KV_CAP"
 
-# ---- (b) ours+AIMD || prismfix: 2x and 3x, seeds 0 and 1 ----
+# ---- B: ours+AIMD || prismfix, 2x and 3x, seeds 0 and 1 ----
 A_b=(); B_b=(); i=0
 for seed in 0 1; do
   for rep in 2 3; do
@@ -162,7 +165,7 @@ for seed in 0 1; do
 done
 run_paired "B_AIMD" A_b B_b
 
-# ---- (c) ours+static || prismfix: 2x and 3x, seeds 0 and 1 ----
+# ---- C: ours+static || prismfix, 2x and 3x, seeds 0 and 1 ----
 if [ "$KV_CAP" -gt 0 ] 2>/dev/null; then
   A_c=(); B_c=(); i=0
   for seed in 0 1; do
@@ -178,7 +181,18 @@ else
   log "SKIP block C: no KV cap value from step logs"
 fi
 
-# ---- (d) ours || prismfix 2x seed 0 with step logging (Night 0 had none) ----
+# ---- A2: backfill remaining Night 0 missing runs (2x s1, 3x s1) ----
+A_a2=(); B_a2=(); i=0
+for spec in "2 1" "3 1"; do
+  rep=${spec% *}; seed=${spec#* }
+  p="lc60-prismfix-r$rep-s$seed $rep PRISM_PROMPTS=$W/prompts_s$seed.json $FIXED"
+  o="lc60-ours-r$rep-s$seed $rep PRISM_PROMPTS=$W/prompts_s$seed.json $OURS"
+  if [ $((i % 2)) = 0 ]; then A_a2+=("$p"); B_a2+=("$o"); else A_a2+=("$o"); B_a2+=("$p"); fi
+  i=$((i + 1))
+done
+run_paired "A2_backfill" A_a2 B_a2
+
+# ---- D: ours || prismfix 2x s0 with step logging (Night 0 had none) ----
 A_d=(); B_d=()
 p="lc60-prismfix-r2-s0-log 2 PRISM_PROMPTS=$W/prompts_s0.json $FIXED"
 o="lc60-ours-r2-s0-log 2 PRISM_PROMPTS=$W/prompts_s0.json $OURS"
