@@ -1,43 +1,46 @@
-"""Per-GPU decode-pressure controller (PRISM_TPOT_CAP=1).
+"""Per-model AIMD admission controller (PRISM_TPOT_CAP=1).
 
-Problem: with KV prefixes restored from the store, prefills are cheap, so the busy
-models admit more long decodes.  At 3x load, model_4 ran 37 concurrent decodes vs 19
-and TPOT rose from ~45 ms to ~75 ms, past its ~50 ms SLO.
+Problem: with KV prefixes restored from the store, prefills are cheap, so busy
+models admit too many long decodes.  At 3x, model_4 ran 37 concurrent decodes
+vs 19 and experienced TPOT rose from ~45 ms to ~75 ms, past its ~50 ms SLO.
 
-Design: models on the same GPU share state through /dev/shm (like mem_valve.py).
-Each GPU tracks a rolling p90 decode step time.  The target comes from the tightest
-TPOT SLO among the GPU's active models (from base_long.json via PRISM_SLO_BASE),
-times a margin knob (PRISM_TPOT_MARGIN, default 0.85).  When the p90 exceeds the
-target, models on that GPU stop admitting new prefills (waiting requests stay queued;
-running decodes are never preempted).  When the p90 drops below (target * hysteresis),
-admission resumes.
+Design (v2 — replaces the GPU-wide on/off gate from Session 5):
 
-/dev/shm protocol (one file per GPU):
-  /dev/shm/prism_tpotcap{PRISM_IPC_SUFFIX}_g{gpu}.json
-  {"target_ms": <float>, "gate_until": <unix>, "p90_ms": <float>,
-   "decode_steps": [<step_ms>, ...]}
+Signal: per MODEL, the experienced inter-token time = wall time between
+  consecutive decode steps of that model (includes waiting behind co-located
+  models).  Rolling p90 over a ~2 s window.
 
-The decode_steps array is a rolling window of the last WINDOW decode step times from
-all models on that GPU.  Each scheduler process appends its step times and reads back
-the shared p90.
+Target: each model's OWN TPOT SLO (base_long.json tpot_ms * 2) *
+  PRISM_TPOT_MARGIN (default 0.9).  No GPU-wide min.
 
-Env:
-  PRISM_TPOT_CAP=1          enable
-  PRISM_TPOT_MARGIN=0.85    target = tightest TPOT SLO * margin
-  PRISM_TPOT_WINDOW=100     rolling window size
-  PRISM_TPOT_GATE_S=1.0     minimum gate duration (hysteresis)
-  PRISM_TPOT_HYST=0.80      resume when p90 < target * hysteresis factor
+Actuator: an adaptive per-model limit on running decode KV tokens (AIMD).
+  - Start unlimited (sys.maxsize) until the first violation.
+  - Over target: limit *= PRISM_TPOT_MD (default 0.8), floor = 2 * avg_req_kv.
+  - Under target for PRISM_TPOT_AI_WAIT (default 2.0 s):
+    limit += one average request's tokens.
+  - Admit a waiting prefill only if running_kv + request_kv <= limit.
+  Bounds admission continuously: no gate, no backlog flush.
 
 Simpler ablation:
-  PRISM_KV_TOKEN_CAP=N      static per-GPU cap on total running decode KV tokens
+  PRISM_KV_TOKEN_CAP=N   static per-model cap on running decode KV tokens.
+
+Env:
+  PRISM_TPOT_CAP=1            enable AIMD controller
+  PRISM_TPOT_MARGIN=0.9       target = model SLO * 2 * margin
+  PRISM_TPOT_MD=0.8            multiplicative decrease factor
+  PRISM_TPOT_AI_WAIT=2.0       seconds under target before additive increase
+  PRISM_TPOT_WINDOW_S=2.0      rolling window duration for experienced TPOT
+  PRISM_KV_TOKEN_CAP=N         static per-model cap (0 = off)
 """
 from __future__ import annotations
 
 import json
 import logging
 import os
+import sys
 import time
-from typing import List, Optional
+from collections import deque
+from typing import Optional
 
 import numpy as np
 
@@ -45,24 +48,15 @@ logger = logging.getLogger(__name__)
 
 ENABLED = os.environ.get("PRISM_TPOT_CAP", "0") == "1"
 KV_TOKEN_CAP = int(os.environ.get("PRISM_KV_TOKEN_CAP", "0"))  # 0 = disabled
-MARGIN = float(os.environ.get("PRISM_TPOT_MARGIN", "0.85"))
-WINDOW = int(os.environ.get("PRISM_TPOT_WINDOW", "100"))
-GATE_S = float(os.environ.get("PRISM_TPOT_GATE_S", "1.0"))
-HYST = float(os.environ.get("PRISM_TPOT_HYST", "0.80"))
-_IPC_SUFFIX = os.environ.get("PRISM_IPC_SUFFIX", "")
-
-
-def _slo_path():
-    return os.environ.get("PRISM_SLO_BASE", "")
-
-
-def _shm_path(gpu_id: int) -> str:
-    return f"/dev/shm/prism_tpotcap{_IPC_SUFFIX}_g{gpu_id}.json"
+MARGIN = float(os.environ.get("PRISM_TPOT_MARGIN", "0.9"))
+MD_FACTOR = float(os.environ.get("PRISM_TPOT_MD", "0.8"))
+AI_WAIT_S = float(os.environ.get("PRISM_TPOT_AI_WAIT", "2.0"))
+WINDOW_S = float(os.environ.get("PRISM_TPOT_WINDOW_S", "2.0"))
 
 
 def _load_tpot_slos() -> dict:
     """Load per-model TPOT SLO baselines (ms) from PRISM_SLO_BASE."""
-    p = _slo_path()
+    p = os.environ.get("PRISM_SLO_BASE", "")
     if not p or not os.path.exists(p):
         return {}
     with open(p) as f:
@@ -70,129 +64,183 @@ def _load_tpot_slos() -> dict:
     return {k: v["tpot_ms"] for k, v in data.items() if "tpot_ms" in v}
 
 
+class AIMDController:
+    """Per-model AIMD controller.  One instance per model, owned by the scheduler."""
+
+    def __init__(self, model_name: str, target_ms: float):
+        self.model_name = model_name
+        self.target_ms = target_ms
+        # AIMD state
+        self.kv_limit: float = float(sys.maxsize)  # unlimited until first violation
+        self._ever_limited = False
+        # Experienced TPOT tracking: wall times of recent decode steps
+        self._decode_times: deque = deque()  # (wall_time,) for decode steps
+        self._last_decode_t: Optional[float] = None
+        self._tpot_samples: deque = deque()  # (wall_time, tpot_ms)
+        # Additive increase timing
+        self._under_since: Optional[float] = None
+        self._last_ai_t = 0.0
+        # Running KV tracking
+        self._avg_req_kv = 2000.0  # running estimate of avg request KV tokens
+        self._req_kv_samples = 0
+        # Stats
+        self._md_count = 0
+        self._ai_count = 0
+        self._deny_count = 0
+        self._total_limited_s = 0.0
+        self._limited_since: Optional[float] = None
+        logger.info(f"tpot_cap: model={model_name} target_ms={target_ms:.1f} "
+                    f"margin={MARGIN} md={MD_FACTOR} ai_wait={AI_WAIT_S}s")
+
+    def report_decode_step(self, now: float, running_kv: int, batch_size: int):
+        """Called after each decode/mixed step with the wall clock time."""
+        # Compute experienced TPOT: time since this model's last decode step
+        if self._last_decode_t is not None:
+            tpot_ms = (now - self._last_decode_t) * 1000.0
+            self._tpot_samples.append((now, tpot_ms))
+        self._last_decode_t = now
+        # Prune old samples outside window
+        cutoff = now - WINDOW_S
+        while self._tpot_samples and self._tpot_samples[0][0] < cutoff:
+            self._tpot_samples.popleft()
+        # Update avg request KV estimate
+        if batch_size > 0 and running_kv > 0:
+            avg = running_kv / batch_size
+            if self._req_kv_samples == 0:
+                self._avg_req_kv = avg
+            else:
+                # Exponential moving average
+                alpha = min(0.1, 1.0 / (self._req_kv_samples + 1))
+                self._avg_req_kv = (1 - alpha) * self._avg_req_kv + alpha * avg
+            self._req_kv_samples += 1
+        # AIMD logic
+        p90 = self.experienced_tpot_p90()
+        if p90 <= 0 or self.target_ms <= 0 or self.target_ms == float("inf"):
+            return
+        if p90 > self.target_ms:
+            # Multiplicative decrease
+            old = self.kv_limit
+            floor = max(2 * self._avg_req_kv, 1000)
+            self.kv_limit = max(self.kv_limit * MD_FACTOR, floor)
+            # First violation: start from current running KV
+            if not self._ever_limited:
+                self.kv_limit = max(running_kv * MD_FACTOR, floor)
+                self._ever_limited = True
+            self._md_count += 1
+            self._under_since = None
+            if self._limited_since is None:
+                self._limited_since = now
+            if self._md_count <= 20 or self._md_count % 50 == 0:
+                logger.info(f"tpot_cap: MD model={self.model_name} p90={p90:.1f}ms > "
+                            f"target={self.target_ms:.1f}ms limit={old:.0f}->{self.kv_limit:.0f}")
+        else:
+            # Under target: additive increase after AI_WAIT_S
+            if self._under_since is None:
+                self._under_since = now
+            if self._ever_limited and now - self._under_since >= AI_WAIT_S:
+                if now - self._last_ai_t >= 0.5:  # rate limit AI
+                    self.kv_limit += self._avg_req_kv
+                    self._ai_count += 1
+                    self._last_ai_t = now
+            # Track time at limit
+            if self._limited_since is not None and self.kv_limit >= sys.maxsize / 2:
+                self._total_limited_s += now - self._limited_since
+                self._limited_since = None
+
+    def experienced_tpot_p90(self) -> float:
+        if len(self._tpot_samples) < 3:
+            return 0.0
+        vals = [s[1] for s in self._tpot_samples]
+        return float(np.percentile(vals, 90))
+
+    def experienced_tpot_p50(self) -> float:
+        if len(self._tpot_samples) < 3:
+            return 0.0
+        vals = [s[1] for s in self._tpot_samples]
+        return float(np.percentile(vals, 50))
+
+    def should_admit(self, request_kv: int, running_kv: int) -> bool:
+        """Return True if this request can be admitted under the AIMD limit."""
+        if not ENABLED:
+            return True
+        if not self._ever_limited:
+            return True
+        if running_kv + request_kv <= self.kv_limit:
+            return True
+        self._deny_count += 1
+        return False
+
+    def stats(self) -> dict:
+        now = time.time()
+        limited_s = self._total_limited_s
+        if self._limited_since is not None:
+            limited_s += now - self._limited_since
+        return {
+            "model": self.model_name,
+            "target_ms": round(self.target_ms, 1),
+            "kv_limit": round(self.kv_limit, 0) if self.kv_limit < sys.maxsize / 2 else "unlimited",
+            "avg_req_kv": round(self._avg_req_kv, 0),
+            "md_count": self._md_count,
+            "ai_count": self._ai_count,
+            "deny_count": self._deny_count,
+            "limited_s": round(limited_s, 2),
+            "p90_tpot": round(self.experienced_tpot_p90(), 1),
+            "p50_tpot": round(self.experienced_tpot_p50(), 1),
+            "tpot_samples": len(self._tpot_samples),
+        }
+
+
 class DecodePressureController:
-    """One per scheduler process.  Call report_step() after each forward step and
-    should_gate() before admitting a prefill batch."""
+    """One per scheduler process.  Manages per-model AIMDControllers.
+    Models are created on first activation and rebound on subsequent ones."""
 
     def __init__(self, gpu_id: int, model_name: str):
         self.gpu_id = gpu_id
         self.model_name = model_name
-        self._shm = _shm_path(gpu_id)
         self._slos = _load_tpot_slos()
-        self._target_ms = self._compute_target()
-        self._local_steps: List[float] = []
-        self._gate_until = 0.0
-        self._last_write = 0.0
-        self._gated_since: Optional[float] = None
-        self._total_gated_s = 0.0
-        self._gate_count = 0
-        logger.info(f"tpot_cap: gpu={gpu_id} model={model_name} "
-                    f"target_ms={self._target_ms:.1f} margin={MARGIN} hyst={HYST}")
+        self._controllers: dict[str, AIMDController] = {}
+        self._ensure_controller(model_name)
+
+    def _target_for(self, model_name: str) -> float:
+        slo = self._slos.get(model_name, 0.0)
+        if slo <= 0:
+            return float("inf")
+        return slo * 2.0 * MARGIN
+
+    def _ensure_controller(self, model_name: str) -> AIMDController:
+        if model_name not in self._controllers:
+            self._controllers[model_name] = AIMDController(
+                model_name, self._target_for(model_name))
+        return self._controllers[model_name]
 
     def rebind(self, model_name: str):
         self.model_name = model_name
-        self._target_ms = self._compute_target()
+        self._ensure_controller(model_name)
 
-    def _compute_target(self) -> float:
-        """Target = tightest TPOT SLO on this GPU * margin.  For now we use just this
-        model's SLO; shared state file merges all models' SLOs on the GPU."""
-        slo = self._slos.get(self.model_name, 0.0)
-        if slo <= 0:
-            return float("inf")
-        return slo * 2.0 * MARGIN  # SLO attainment uses 2x solo P95
-
-    def report_step(self, step_type: str, step_ms: float):
-        """Called after each forward step.  Only decode and mixed steps count."""
+    def report_step(self, step_type: str, step_ms: float,
+                    running_kv: int = 0, batch_size: int = 0):
+        """Called after each forward step."""
         if step_type == "prefill":
             return
-        self._local_steps.append(step_ms)
-        if len(self._local_steps) > WINDOW:
-            self._local_steps = self._local_steps[-WINDOW:]
-        # Write to shared state periodically (every 5 steps or 0.5s)
-        now = time.time()
-        if now - self._last_write > 0.5 or len(self._local_steps) % 5 == 0:
-            self._write_shared(now)
+        ctrl = self._ensure_controller(self.model_name)
+        ctrl.report_decode_step(time.time(), running_kv, batch_size)
 
-    def _write_shared(self, now: float):
-        """Merge this process's steps into the shared /dev/shm file."""
-        self._last_write = now
-        try:
-            shared = self._read_shared()
-        except (OSError, ValueError, KeyError):
-            shared = {"decode_steps": [], "target_ms": float("inf"),
-                      "gate_until": 0.0, "p90_ms": 0.0}
-
-        # Merge: take the last WINDOW steps from all contributors
-        steps = shared.get("decode_steps", [])
-        steps.extend(self._local_steps[-20:])  # contribute recent local steps
-        steps = steps[-WINDOW:]
-
-        p90 = float(np.percentile(steps, 90)) if steps else 0.0
-        target = min(shared.get("target_ms", float("inf")), self._target_ms)
-
-        gate_until = shared.get("gate_until", 0.0)
-        if p90 > target and gate_until < now:
-            gate_until = now + GATE_S
-            self._gate_count += 1
-            logger.info(f"tpot_cap: GATING gpu={self.gpu_id} p90={p90:.1f}ms > "
-                        f"target={target:.1f}ms, gate for {GATE_S}s")
-        elif p90 < target * HYST and gate_until > now:
-            # Resume early only if well below target (hysteresis)
-            gate_until = 0.0
-            logger.info(f"tpot_cap: RESUME gpu={self.gpu_id} p90={p90:.1f}ms < "
-                        f"target*hyst={target * HYST:.1f}ms")
-
-        self._gate_until = gate_until
-        data = {"target_ms": target, "gate_until": gate_until,
-                "p90_ms": p90, "decode_steps": steps}
-        tmp = f"{self._shm}.{os.getpid()}"
-        try:
-            with open(tmp, "w") as f:
-                json.dump(data, f)
-            os.replace(tmp, self._shm)
-        except OSError as e:
-            logger.warning(f"tpot_cap: write failed: {e}")
-
-    def _read_shared(self) -> dict:
-        with open(self._shm) as f:
-            return json.load(f)
-
-    def should_gate(self) -> bool:
-        """Return True if this GPU should stop admitting new prefills."""
-        if not ENABLED:
-            return False
-        now = time.time()
-        # Re-read shared state (another process may have updated it)
-        try:
-            shared = self._read_shared()
-            gate_until = shared.get("gate_until", 0.0)
-        except (OSError, ValueError):
-            gate_until = self._gate_until
-
-        gated = now < gate_until
-        if gated and self._gated_since is None:
-            self._gated_since = now
-        elif not gated and self._gated_since is not None:
-            self._total_gated_s += now - self._gated_since
-            self._gated_since = None
-        return gated
+    def should_admit(self, request_kv: int, running_kv: int) -> bool:
+        """Check AIMD limit for current model."""
+        ctrl = self._controllers.get(self.model_name)
+        if ctrl is None:
+            return True
+        return ctrl.should_admit(request_kv, running_kv)
 
     def stats(self) -> dict:
-        now = time.time()
-        gated_s = self._total_gated_s
-        if self._gated_since is not None:
-            gated_s += now - self._gated_since
         return {
-            "gpu": self.gpu_id, "model": self.model_name,
-            "target_ms": self._target_ms, "gate_count": self._gate_count,
-            "gated_s": round(gated_s, 2),
-            "local_steps": len(self._local_steps),
-            "p90_local": round(float(np.percentile(self._local_steps, 90)), 1) if self._local_steps else 0.0,
+            "gpu": self.gpu_id,
+            "models": {m: c.stats() for m, c in self._controllers.items()},
         }
 
 
-def check_kv_token_cap(gpu_id: int, running_kv_tokens: int) -> bool:
-    """Return True if the static KV token cap is exceeded (gate prefill)."""
+def check_kv_token_cap(model_name: str, running_kv: int) -> bool:
+    """Return True if static per-model KV token cap is exceeded."""
     if KV_TOKEN_CAP <= 0:
         return False
-    return running_kv_tokens >= KV_TOKEN_CAP
+    return running_kv >= KV_TOKEN_CAP

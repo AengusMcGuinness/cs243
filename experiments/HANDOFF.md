@@ -243,3 +243,106 @@ margin for the full 8-model 4-GPU setup will happen in Phase 1 (Session 6).
 ### Instance state
 Nothing running. Instance `i-0b07a6f861bc9a8a6` terminated by ID (not teardown.sh —
 another instance is running overnight).
+
+## 2026-12-07 — Session 4b: AIMD admission controller (replaces on/off gate)
+
+### Why the Session 5 gate failed
+
+The on/off gate from Session 5 didn't work: p90 decode step was unchanged (32.9 vs
+32.6 ms), max batch rose 75 → 248. Problems:
+- Target (17.3 ms, from the 0.5B model's SLO) was below the ~33 ms achievable on a
+  shared L4, so it gated constantly.
+- Releasing the gate admitted the whole backlog at once.
+- It controlled raw step duration, not the inter-token time a request experiences.
+
+### New design: per-model AIMD on KV token limit
+
+Replaced `tpot_cap.py` entirely. Same env var (`PRISM_TPOT_CAP=1`), new mechanism:
+
+**Signal:** per model, the experienced inter-token time = wall time between
+consecutive decode steps of that model (includes waiting behind co-located models).
+Rolling p90 over a ~2 s window (`PRISM_TPOT_WINDOW_S`).
+
+**Target:** each model's OWN TPOT SLO (`base_long.json` tpot_ms × 2) ×
+`PRISM_TPOT_MARGIN` (default 0.9). No GPU-wide min.
+
+**Actuator:** adaptive per-model limit on running decode KV tokens (AIMD).
+- Start unlimited until the first violation.
+- Over target: `limit *= PRISM_TPOT_MD` (default 0.8), floor = 2 × avg request KV.
+- Under target for `PRISM_TPOT_AI_WAIT` (default 2.0 s): `limit += avg_req_kv`.
+- Admit a waiting prefill only if `running_kv + request_kv <= limit`.
+- Bounds admission continuously — no gate, no backlog flush.
+
+**Static ablation:** `PRISM_KV_TOKEN_CAP=N` is now per-model (not per-GPU).
+
+### Step logger changes
+
+Now also logs `tpot_ms` (experienced inter-token time) and `kv_limit` (current AIMD
+limit) in each step log line. `step_stats.py` reports per-model experienced TPOT
+p50/p90/p99, AIMD KV limit distribution, and time spent at the limit.
+
+### Smoke results (g6.2xlarge Spot, 1× L4, 2 models, 3× load)
+
+Instance `i-04429a284b8096782`, us-east-1a. 3 runs: cap off, AIMD on, static cap
+at nocap p50 KV tokens (3076). All completed OK.
+
+**Per-model experienced TPOT p90 (ms):**
+
+| Model | SLO target | cap OFF | AIMD ON | static (3076) |
+|---|---|---|---|---|
+| model_1 | 45.0 | 37.8 | 34.7 | 28.1 |
+| model_2 | 18.4 | 23.2 | 23.2 | 23.6 |
+
+**Per-GPU decode batch size:**
+
+| Metric | cap OFF | AIMD ON | static (3076) |
+|---|---|---|---|
+| p50 | 21 | 15 | 11 |
+| p90 | 42 | 35 | 19 |
+| max | 72 | 61 | 35 |
+
+**Per-GPU decode KV tokens:**
+
+| Metric | cap OFF | AIMD ON | static (3076) |
+|---|---|---|---|
+| p50 | 3,076 | 2,340 | 1,568 |
+| p90 | 6,240 | 5,048 | 3,614 |
+| max | 23,133 | 9,437 | 5,519 |
+
+**AIMD behavior:** 134 multiplicative decrease events. model_2 limited to ~1000
+KV tokens (at floor); model_1 oscillated 1000–26801. model_1 spent 344 s at limit,
+model_2 spent 142 s.
+
+**Step log row counts per model:**
+
+| Model | cap OFF | AIMD ON | static |
+|---|---|---|---|
+| model_1 | 10,300 | 12,850 | 21,650 |
+| model_2 | 3,350 | 4,050 | 3,400 |
+| Total | 13,650 | 16,900 | 25,050 |
+
+**Interpretation:**
+- AIMD lowered model_1's experienced TPOT p90 from 37.8 → 34.7 ms (8% improvement).
+- Max decode batch dropped 72 → 61; max KV tokens 23k → 9.4k (59% reduction).
+- model_2's TPOT was unchanged (already near its achievable minimum on shared GPU).
+- Static cap at p50 was more aggressive: model_1 TPOT p90 28.1 ms, max batch 35,
+  but at the cost of much higher step count (25k vs 13.6k) — more frequent, smaller
+  batches mean more scheduling overhead.
+- All three runs completed all requests — no stalls.
+- The AIMD mechanism works: it limits admission continuously without backlog flush,
+  converges under steady load, and the limit self-adjusts per model.
+
+### Unit tests
+
+20 tests in `test_tpot_cap.py`: target computation, unlimited-until-violation, MD on
+violation, no burst after violation clears, limit converges under steady load, admit
+check, AI rate limiting, experienced TPOT calculation, per-model independence, static
+cap per model, step logger with tpot_ms/kv_limit fields. All pass.
+
+### Spend
+
+- g6.2xlarge Spot: ~$0.88/hr, ran ~1.5 hr (workload gen + disk warm + 3 smoke runs)
+- Estimated session cost: ~$1.32
+
+### Instance state
+Nothing running. Instance `i-04429a284b8096782` terminated by ID.
