@@ -73,13 +73,13 @@ DECODE_ELASTIC_CAP=${PD_DECODE_ELASTIC_CAP:-14}  # kvcached decode pool (vs 10 f
 if [ ! -s "$C/static_decode.json" ] || [ ! -s "$C/elastic_decode.json" ]; then
   log "generating decode-pool configs (static_kv=$DECODE_STATIC_KV, elastic_cap=$DECODE_ELASTIC_CAP)"
   python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" \
-    --static-kv-gb "$DECODE_STATIC_KV" --elastic-cap-gb "$DECODE_ELASTIC_CAP" 2>&1 | tee -a "$OUT/queue.log"
+    --static-kv-gb "$DECODE_STATIC_KV" --elastic-cap-gb "$DECODE_ELASTIC_CAP" >> "$OUT/queue.log" 2>&1
   # make_configs.py writes static.json, elastic.json, prism.json. Rename for decode.
   mv "$C/static.json" "$C/static_decode.json"
   mv "$C/elastic.json" "$C/elastic_decode.json"
   rm -f "$C/prism.json"  # decode prism config same as prefill; not needed
   # Regenerate the prefill-pool configs (default budgets).
-  python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" 2>&1 | tee -a "$OUT/queue.log"
+  python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" >> "$OUT/queue.log" 2>&1
 fi
 
 # ---- Per-arm env var sets ----
@@ -100,10 +100,13 @@ run_one() {
   [ -f "$HOME/STOP_QUEUE" ] && { log "SKIP $name (queue stopped)"; return; }
   cleanup_all
   log "START $name"
+  # Write output to per-run file (not | tee) to avoid blocking on watchdog's pipe.
+  mkdir -p "$OUT/$name"
   env $sharing_env \
       PRISM_PROMPTS="$W/prompts_s${seed}.json" SEED=$seed \
       OUT="$OUT" \
-      bash "$KVD/run_pd.sh" "$name" "$rep" 2>&1 | tee -a "$OUT/queue.log"
+      bash "$KVD/run_pd.sh" "$name" "$rep" > "$OUT/$name/run_output.log" 2>&1
+  tail -1 "$OUT/$name/run_output.log" >> "$OUT/queue.log" 2>/dev/null
   log "END $name status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)"
 }
 

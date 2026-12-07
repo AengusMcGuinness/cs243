@@ -53,8 +53,10 @@ a, _ = p.parse_known_args()
 http.server.HTTPServer((a.host, a.port), H).serve_forever()
 PY
 cat > "$tmpdir/fakerepo/benchmark/multi-model/benchmark.py" <<'PY'
-"""Fake benchmark: sleeps forever (simulates hang)."""
-import time, signal
+"""Fake benchmark: sleeps forever (simulates hang), or exits fast if FAST_BENCH=1."""
+import os, time, signal
+if os.environ.get("FAST_BENCH") == "1":
+    import sys; sys.exit(0)
 signal.signal(signal.SIGTERM, lambda *a: exit(1))
 time.sleep(3600)
 PY
@@ -305,7 +307,98 @@ bash "$tmpdir/inner_test.sh" 2>/dev/null || true
 INNER_STATUS=$(cat "$d/test-inner/status.txt" 2>/dev/null || echo "MISSING")
 [ "$INNER_STATUS" = "STARTUP_FAILED" ] && ok "inner exit 1 preserves status" || fail "inner exit 1 preserves status (got: $INNER_STATUS)"
 
-# ---- 12. pd_proxy.py not modified ----
+# ==== Pipe-drain tests: fast benchmark, no orphan sleep ====
+# The guard.sh fix detaches the watchdog's stdout so its sleep doesn't hold
+# pipes open.  Verify that runs with a fast benchmark complete promptly when
+# called via $() and | tee, with no orphan sleep processes left behind.
+
+count_guard_sleeps() {
+  # Count sleep processes whose parent is a bash subshell from guard.sh.
+  # We look for sleeps with large values (the watchdog timeout).
+  pgrep -f "sleep (60|120|2400|3000)" 2>/dev/null | wc -l
+}
+
+echo ""
+echo "--- Pipe-drain: fast benchmark via | tee ---"
+
+# ---- 13. run_pd.sh fast benchmark | tee ----
+d=$tmpdir/fast_pd_tee; mkdir -p "$d"
+sleeps_before=$(count_guard_sleeps)
+T0=$(date +%s)
+timeout 30 bash -c "
+  HOME=$stub_home \
+  PRISM_SLO_BASE=$tmpdir/base.json \
+  PD_MODE=colo KVSTORE=none \
+  PYTHONPATH=$tmpdir/fakemod:\${PYTHONPATH:-} \
+  OUT=$d RUN_WATCHDOG=120 LOCK_TIMEOUT=10 RADIX=1 FAST_BENCH=1 \
+  PD_PROXY_SCRIPT=$tmpdir/fake_pd_proxy.py \
+  bash '$RUN_PD' test-fast-pd-tee 2 '$tmpdir/config.json' 2>&1 | tee '$d/run.log'
+" 2>/dev/null || true
+T1=$(date +%s); elapsed=$((T1-T0))
+sleeps_after=$(count_guard_sleeps)
+new_sleeps=$((sleeps_after - sleeps_before))
+
+[ $elapsed -le 30 ] && ok "pd fast|tee returns in ${elapsed}s (<=30)" || fail "pd fast|tee took ${elapsed}s (>30)"
+[ $new_sleeps -eq 0 ] && ok "pd fast|tee: no orphan sleeps" || fail "pd fast|tee: $new_sleeps orphan sleeps"
+
+# ---- 14. run_pd.sh fast benchmark via $() ----
+d=$tmpdir/fast_pd_subst; mkdir -p "$d"
+sleeps_before=$(count_guard_sleeps)
+T0=$(date +%s)
+_out=$(
+  HOME=$stub_home \
+  PRISM_SLO_BASE=$tmpdir/base.json \
+  PD_MODE=colo KVSTORE=none \
+  PYTHONPATH=$tmpdir/fakemod:${PYTHONPATH:-} \
+  OUT=$d RUN_WATCHDOG=120 LOCK_TIMEOUT=10 RADIX=1 FAST_BENCH=1 \
+  PD_PROXY_SCRIPT=$tmpdir/fake_pd_proxy.py \
+  bash "$RUN_PD" test-fast-pd-subst 2 "$tmpdir/config.json" 2>&1
+) || true
+T1=$(date +%s); elapsed=$((T1-T0))
+sleeps_after=$(count_guard_sleeps)
+new_sleeps=$((sleeps_after - sleeps_before))
+
+[ $elapsed -le 30 ] && ok "pd fast \$() returns in ${elapsed}s (<=30)" || fail "pd fast \$() took ${elapsed}s (>30)"
+[ $new_sleeps -eq 0 ] && ok "pd fast \$(): no orphan sleeps" || fail "pd fast \$(): $new_sleeps orphan sleeps"
+
+echo ""
+echo "--- Pipe-drain: fast benchmark run_ref.sh ---"
+
+# ---- 15. run_ref.sh fast benchmark | tee ----
+d=$tmpdir/fast_ref_tee; mkdir -p "$d"
+sleeps_before=$(count_guard_sleeps)
+T0=$(date +%s)
+timeout 30 bash -c "
+  HOME=$stub_home \
+  PYTHONPATH=$tmpdir/fakemod:\${PYTHONPATH:-} \
+  OUT=$d RUN_WATCHDOG=120 RADIX=1 KVSTORE=none FAST_BENCH=1 \
+  bash '$RUN_REF' static test-fast-ref-tee 0 '$tmpdir/config.json' 1 2>&1 | tee '$d/run.log'
+" 2>/dev/null || true
+T1=$(date +%s); elapsed=$((T1-T0))
+sleeps_after=$(count_guard_sleeps)
+new_sleeps=$((sleeps_after - sleeps_before))
+
+[ $elapsed -le 30 ] && ok "ref fast|tee returns in ${elapsed}s (<=30)" || fail "ref fast|tee took ${elapsed}s (>30)"
+[ $new_sleeps -eq 0 ] && ok "ref fast|tee: no orphan sleeps" || fail "ref fast|tee: $new_sleeps orphan sleeps"
+
+# ---- 16. run_ref.sh fast benchmark via $() ----
+d=$tmpdir/fast_ref_subst; mkdir -p "$d"
+sleeps_before=$(count_guard_sleeps)
+T0=$(date +%s)
+_out=$(
+  HOME=$stub_home \
+  PYTHONPATH=$tmpdir/fakemod:${PYTHONPATH:-} \
+  OUT=$d RUN_WATCHDOG=120 RADIX=1 KVSTORE=none FAST_BENCH=1 \
+  bash "$RUN_REF" static test-fast-ref-subst 0 "$tmpdir/config.json" 1 2>&1
+) || true
+T1=$(date +%s); elapsed=$((T1-T0))
+sleeps_after=$(count_guard_sleeps)
+new_sleeps=$((sleeps_after - sleeps_before))
+
+[ $elapsed -le 30 ] && ok "ref fast \$() returns in ${elapsed}s (<=30)" || fail "ref fast \$() took ${elapsed}s (>30)"
+[ $new_sleeps -eq 0 ] && ok "ref fast \$(): no orphan sleeps" || fail "ref fast \$(): $new_sleeps orphan sleeps"
+
+# ---- 17. pd_proxy.py not modified ----
 echo ""
 cd "$HERE/.." && git_status=$(git diff --name-only -- kvstore/pd_proxy.py 2>/dev/null)
 [ -z "$git_status" ] && ok "pd_proxy.py not modified" || fail "pd_proxy.py modified: $git_status"
