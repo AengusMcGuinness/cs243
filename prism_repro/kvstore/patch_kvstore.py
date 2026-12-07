@@ -321,3 +321,95 @@ if "PRISM_ARRIVALS" not in s:
         + old)
     f.write_text(s)
     print("patched trace.py (PRISM_ARRIVALS replays a synthetic request list)")
+
+# 17. Install step_logger.py and tpot_cap.py
+shutil.copy(here / "step_logger.py", root / "mem_cache/step_logger.py")
+shutil.copy(here / "tpot_cap.py", root / "mem_cache/tpot_cap.py")
+print("installed mem_cache/step_logger.py, mem_cache/tpot_cap.py")
+
+# 18. Step instrumentation (PRISM_STEP_LOG=1) and TPOT cap (PRISM_TPOT_CAP=1).
+#     Initialize _step_logger and _tpot_ctrl in Scheduler.__init__ (None when off)
+#     so every code path that runs steps can log. On activation, create or rebind.
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_STEP_LOG" not in s:
+    # 18a. In __init__, after the tput thread start, initialize to None.
+    old_init = ("        self.tput_update_thread = threading.Thread(\n"
+                "            target=self._send_token_tput_updates, daemon=True\n"
+                "        )\n"
+                "        self.tput_update_thread.start()\n")
+    assert s.count(old_init) == 1, f"scheduler.py: __init__ anchor not found ({s.count(old_init)})"
+    s = s.replace(old_init, old_init +
+        "\n        # PRISM_STEP_LOG / PRISM_TPOT_CAP: initialized here, created lazily on first activation\n"
+        "        self._step_logger = None\n"
+        "        self._tpot_ctrl = None\n")
+
+    # 18b. On activation (update_memory_pool), create or rebind.
+    old = ("        from sglang.srt.mem_cache import kv_store as _kv_store  # PRISM_KV_STORE\n"
+           "        self.kv_retention = _kv_store.attach(self.model_name, self.token_to_kv_pool, self.tree_cache)\n")
+    assert s.count(old) == 1, f"scheduler.py: step_logger activation anchor not found"
+    s = s.replace(old, old +
+        "        from sglang.srt.mem_cache import step_logger as _step_logger  # PRISM_STEP_LOG\n"
+        "        if self._step_logger is None:\n"
+        "            self._step_logger = _step_logger.StepLogger(self.gpu_id, self.model_name)\n"
+        "        else:\n"
+        "            self._step_logger.rebind(self.model_name)\n"
+        "        from sglang.srt.mem_cache import tpot_cap as _tpot_cap  # PRISM_TPOT_CAP\n"
+        "        if self._tpot_ctrl is None:\n"
+        "            self._tpot_ctrl = _tpot_cap.DecodePressureController(self.gpu_id, self.model_name)\n"
+        "        else:\n"
+        "            self._tpot_ctrl.rebind(self.model_name)\n")
+
+    # 18c. In event_loop_normal, log after each step and set step timer.
+    #      Pass running_kv and batch_size to tpot_ctrl for AIMD, and kv_limit to logger.
+    old = ("            if self._activated:  # PRISM_VALVE: give up cached prefixes to a waiting activation\n"
+           "                _mem_relief.poll(self)\n"
+           "            recv_other_requests = self.recv_other_requests()\n")
+    assert s.count(old) == 1, f"scheduler.py: step timing anchor not found"
+    s = s.replace(old,
+        "            if self._activated:  # PRISM_VALVE: give up cached prefixes to a waiting activation\n"
+        "                _mem_relief.poll(self)\n"
+        "            if self._activated and self.last_batch is not None and self._step_logger is not None:  # PRISM_STEP_LOG\n"
+        "                self._prism_step_ms = (time.perf_counter() - getattr(self, '_prism_step_t0', time.perf_counter())) * 1000\n"
+        "                _sl_batch = self.last_batch\n"
+        "                _sl_step_ms = self._prism_step_ms\n"
+        "                _sl_mode = getattr(_sl_batch, 'forward_mode', None)\n"
+        "                if _sl_mode is not None:\n"
+        "                    _sl_type = 'decode' if _sl_mode.is_decode() else ('prefill' if _sl_mode.is_extend() else 'mixed')\n"
+        "                    _sl_bs = getattr(_sl_batch, 'batch_size', lambda: 0)()\n"
+        "                    _sl_kv = sum(getattr(r, 'extend_input_len', 0) + getattr(r, 'output_ids_unfinished_count', lambda: 0)() for r in getattr(_sl_batch, 'reqs', [])) if hasattr(_sl_batch, 'reqs') else 0\n"
+        "                    _sl_kv_limit = None\n"
+        "                    if self._tpot_ctrl is not None:\n"
+        "                        self._tpot_ctrl.report_step(_sl_type, _sl_step_ms, _sl_kv, _sl_bs)\n"
+        "                        _sl_mc = self._tpot_ctrl._controllers.get(self.model_name)\n"
+        "                        _sl_kv_limit = _sl_mc.kv_limit if _sl_mc else None\n"
+        "                    self._step_logger.log(_sl_type, _sl_step_ms, _sl_bs, _sl_kv, _sl_kv_limit)\n"
+        "            self._prism_step_t0 = time.perf_counter()  # PRISM_STEP_TIMER\n"
+        "            recv_other_requests = self.recv_other_requests()\n")
+
+    f.write_text(s)
+    print("patched scheduler.py (step logger + tpot_cap init, logging, timer)")
+
+# 19. TPOT cap: AIMD admission check and static per-model cap in get_new_batch_prefill.
+#     Instead of a GPU-wide gate, check per-model running KV against the AIMD limit
+#     before admitting each request. This is checked after calc_priority picks the
+#     candidates, by filtering the can_run_list. For simplicity, we gate the whole
+#     prefill batch if the model is over its limit (the scheduler runs one model at a time).
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_TPOT_GATE" not in s:
+    old = ("        if getattr(self, '_prism_prefill_cooldown', 0.0) > time.time():  # PRISM_VALVE_REQUEUE\n"
+           "            return None\n")
+    assert s.count(old) == 1, f"scheduler.py: tpot gate anchor not found"
+    s = s.replace(old,
+        "        if getattr(self, '_prism_prefill_cooldown', 0.0) > time.time():  # PRISM_VALVE_REQUEUE\n"
+        "            return None\n"
+        "        if self._tpot_ctrl is not None:  # PRISM_TPOT_GATE\n"
+        "            from sglang.srt.mem_cache import tpot_cap as _tpot_cap\n"
+        "            _tc_running_kv = sum(getattr(r, 'extend_input_len', 0) + len(getattr(r, 'output_ids', [])) for r in self.running_batch.reqs) if hasattr(self, 'running_batch') and self.running_batch is not None else 0\n"
+        "            if _tpot_cap.ENABLED and not self._tpot_ctrl.should_admit(0, _tc_running_kv):\n"
+        "                return None\n"
+        "            if _tpot_cap.KV_TOKEN_CAP > 0 and _tpot_cap.check_kv_token_cap(self.model_name, _tc_running_kv):\n"
+        "                return None\n")
+    f.write_text(s)
+    print("patched scheduler.py (TPOT cap AIMD admission in get_new_batch_prefill)")
