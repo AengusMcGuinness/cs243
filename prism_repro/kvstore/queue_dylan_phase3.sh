@@ -19,7 +19,9 @@ W=${WL_DIR:-$KVD/workloads_60}
 
 rm -f "$HOME/STOP_QUEUE"
 python3 "$KVD/patch_kvstore.py" "$HOME/prism-exp/prism-research"
-export OUT=${OUT:-$HOME/pd_phase3} RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500
+# run_pd.sh's watchdog (RUN_WATCHDOG, default 3000 s) is the authoritative timeout.
+# No BENCH_TIMEOUT export: run_pd.sh derives it from the watchdog.
+export OUT=${OUT:-$HOME/pd_phase3} RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096
 export PD_MODE=pd PF_GPUS=0,1 DEC_GPUS=2,3
 mkdir -p "$OUT"
 
@@ -61,14 +63,33 @@ fi
 [ -s "$OUT/base_long.json" ] || die "NO_BASE_LONG"
 export PRISM_SLO_BASE=$OUT/base_long.json
 
+# ---- Generate decode-specific configs ----
+# Decode pool doesn't run long prefills, so it can use larger KV budgets.
+# Prefill pool: activation headroom needed; keep default budgets.
+# Decode pool: start from the largest budget that fits (determined during smoke;
+# back off on OOM). static_decode.json and elastic_decode.json are generated here.
+DECODE_STATIC_KV=${PD_DECODE_STATIC_KV:-8,9}  # spart decode pool (vs 4,5 for prefill)
+DECODE_ELASTIC_CAP=${PD_DECODE_ELASTIC_CAP:-14}  # kvcached decode pool (vs 10 for prefill)
+if [ ! -s "$C/static_decode.json" ] || [ ! -s "$C/elastic_decode.json" ]; then
+  log "generating decode-pool configs (static_kv=$DECODE_STATIC_KV, elastic_cap=$DECODE_ELASTIC_CAP)"
+  python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" \
+    --static-kv-gb "$DECODE_STATIC_KV" --elastic-cap-gb "$DECODE_ELASTIC_CAP" 2>&1 | tee -a "$OUT/queue.log"
+  # make_configs.py writes static.json, elastic.json, prism.json. Rename for decode.
+  mv "$C/static.json" "$C/static_decode.json"
+  mv "$C/elastic.json" "$C/elastic_decode.json"
+  rm -f "$C/prism.json"  # decode prism config same as prefill; not needed
+  # Regenerate the prefill-pool configs (default budgets).
+  python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" 2>&1 | tee -a "$OUT/queue.log"
+fi
+
 # ---- Per-arm env var sets ----
-# S-Partition: static KV, no Prism flags. Config: static.json (4/5 GiB).
-SPART_ENV="PD_SHARING=spart"
+# S-Partition: prefill static.json (4/5 GiB), decode static_decode.json (8/9 GiB).
+SPART_ENV="PD_SHARING=spart PD_CFG_DECODE=$C/static_decode.json"
 
-# kvcached-only: elastic, no controller. Config: elastic.json (10 GiB cap).
-KVCACHED_ENV="PD_SHARING=kvcached"
+# kvcached-only: prefill elastic.json (10 GiB cap), decode elastic_decode.json (14 GiB cap).
+KVCACHED_ENV="PD_SHARING=kvcached PD_CFG_DECODE=$C/elastic_decode.json"
 
-# Ours+cap: full Prism + store + TPOT cap. Config: prism.json.
+# Ours+cap: full Prism + store + TPOT cap. Same config both pools (controller-managed).
 SEG=${PRISM_KV_MC_SEGMENT_GB:-4}
 PRISM_ENV="PD_SHARING=prism PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 PRISM_VALVE=1 PRISM_KV_MC_SEGMENT_GB=$SEG PRISM_TPOT_CAP=1"
 

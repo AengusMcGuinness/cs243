@@ -18,10 +18,16 @@
 #     CFG: each server's model config (default depends on PD_SHARING; for colo: prism4.json)
 #   env: PF_GPUS (pd 0,1; colo 0,1,2,3)  DEC_GPUS (2,3)  OUT (~/pd_results)  PD_SEG_GB (2,
 #        Mooncake CPU memory per worker)  PD_PF_MB (2048, decode-side prefetch buffer per
-#        worker)  PRISM_SLO_BASE (required: SLOs for the conductor and the proxy log)
-#        PRISM_PROMPTS / SEED / MAX_MEM / CHUNKED_PREFILL / BENCH_TIMEOUT as in run_ref.sh;
+#        worker)  PD_CFG_DECODE (optional: config file for decode pool, overrides CFG)
+#        PRISM_SLO_BASE (required: SLOs for the conductor and the proxy log)
+#        PRISM_PROMPTS / SEED / MAX_MEM / CHUNKED_PREFILL / RUN_WATCHDOG as in run_ref.sh;
+#        RUN_WATCHDOG (default 3000 s)  LOCK_TIMEOUT (default 300 s)
 #        PRISM_* fix flags (ACT_MEM_FIX, DIRECT_LOAD, REQUEUE, VALVE, ...) go to both servers
 #        (only meaningful for PD_SHARING=prism).
+#
+# Safety: the run is guarded by a watchdog timer (RUN_WATCHDOG, default 3000 s) that
+# kills all children and writes HUNG status with attainment bounds from the proxy log.
+# The queue script does not need BENCH_TIMEOUT; run_pd.sh is self-contained.
 set -u
 [ -f "$HOME/STOP_QUEUE" ] && { echo "$1 SKIPPED (queue stopped)"; exit 0; }
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -40,6 +46,11 @@ else
   DEFPF=0,1
 fi
 NAME=$1 REP=$2 CFG=$(readlink -f "${3:-$HERE/../ref/configs/$DEFCFG}") TTFT=${4:-5} TPOT=${5:-2}
+# Per-role config: decode pool can use a different config (larger KV budgets, since
+# decode-pool requests don't run long prefills and need less activation headroom).
+# PD_CFG_DECODE overrides CFG for the decode pool only. Unset = both pools use CFG.
+CFG_DEC=${PD_CFG_DECODE:+$(readlink -f "$PD_CFG_DECODE")}
+CFG_DEC=${CFG_DEC:-$CFG}
 PF=${PF_GPUS:-$DEFPF} DG=${DEC_GPUS:-2,3}
 : "${PRISM_SLO_BASE:?run_pd.sh needs PRISM_SLO_BASE}"
 OUT=${OUT:-$HOME/pd_results}/$NAME
@@ -48,21 +59,24 @@ source "$HOME/prism-exp/exp/scripts/env.sh"
 REPO=$PRISM_REPO
 mkdir -p "$OUT"
 if [ -f "$OUT/status.txt" ] && grep -q '^OK' "$OUT/status.txt"; then echo "$NAME already done"; exit 0; fi
-exec 9>"$HOME/mooncake.lock"; flock 9  # one run at a time (GPUs, CPU memory)
+
+# ---- Lock ----
+# One PD run at a time (GPUs + CPU memory). Wait up to LOCK_TIMEOUT for the lock;
+# if another run holds it beyond that, exit with LOCK_TIMEOUT instead of blocking
+# the queue indefinitely.
+LOCK_TIMEOUT=${LOCK_TIMEOUT:-300}
+exec 9>"$HOME/mooncake.lock"
+flock -w "$LOCK_TIMEOUT" 9 || { echo "LOCK_TIMEOUT" > "$OUT/status.txt"; echo "$NAME LOCK_TIMEOUT"; exit 1; }
 # Every process started below closes fd 9 (9>&-): one that inherits it holds the lock
 # after this run ends (a redis-server started here once blocked the next run for 45 min).
 
-MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
-NMODELS=$(echo $MODELS | wc -w)
-WORKERS=$(python3 -c "
-import json,collections
-c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in m['init_placements'] if p['on'])
-print(max(c.values())+1)")
-{ echo "mode=$MODE sharing=$SHARING conductor=${CONDUCTOR:-0} proxy_args=${PD_PROXY_ARGS:-} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg=$CFG rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
-  echo "max_mem=$MAX_MEM vmem=$PRISM_VMEM_GB prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} chunked_prefill=${CHUNKED_PREFILL:-default}"
-  echo "pd_seg_gb=${PD_SEG_GB:-2} pd_pf_mb=${PD_PF_MB:-2048} pd_wait_s=${PRISM_PD_WAIT_S:-2.0}"
-  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD|CONDUCTOR|COND_|REQUEUE)" | sort
-  cp "$CFG" "$OUT/config.json"; } > "$OUT/run.txt"
+# ---- Pre-run cleanup ----
+# Kill leftover processes from crashed prior runs and remove stale shm segments.
+pkill -f "mooncake_master.*--rpc_port 5006" 2>/dev/null || true
+for suffix in _g0 _g1 _g2 _g3; do
+  rm -f /dev/shm/kvcached"$suffix"* 2>/dev/null
+done
+nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_before_start.txt" 2>/dev/null
 
 # A leftover server or proxy from an earlier run would answer on these ports and take
 # this run's requests; refuse to start instead.
@@ -72,10 +86,66 @@ for port in 30000 31000 31200; do
   fi
 done
 
+# ---- Watchdog ----
+# Kill the entire run after RUN_WATCHDOG seconds (default 3000 s = 50 min, covering a
+# 33-min 4x PD run with startup margin). Writes HUNG status with attainment bounds
+# from the proxy log before killing.
+WATCHDOG=${RUN_WATCHDOG:-3000}
+PER_REP=754  # requests per replication in the trace
+(
+  sleep "$WATCHDOG"
+  # Compute attainment bounds from whatever the proxy logged so far.
+  bounds=$(python3 -c "
+import json, os
+p = '$OUT/pd_requests.jsonl'
+base = json.load(open('$PRISM_SLO_BASE'))
+expected = $PER_REP * $REP
+both = finished = 0
+if os.path.exists(p):
+    for line in open(p):
+        r = json.loads(line)
+        b = base.get(r.get('model'))
+        if r.get('finish') is not None or r.get('rejected'):
+            finished += 1
+        if not b or r.get('finish') is None or r.get('prefill_first_token') is None:
+            continue
+        ttft = r['prefill_first_token'] - r['arrival']
+        tpot = r.get('tpot')
+        tpot_ok = (r.get('out_len') or 0) <= 1 or (tpot is not None and tpot * 1000 < 2 * b['tpot_ms'])
+        both += ttft < 5 * b['ttft_s'] and tpot_ok
+lo = both / expected if expected else 0
+hi = (both + expected - finished) / expected if expected else 0
+print(f'{lo:.3f}-{hi:.3f} ({finished}/{expected} finished)')
+" 2>/dev/null || echo "bounds unavailable")
+  echo "HUNG watchdog=${WATCHDOG}s both_slo=$bounds" > "$OUT/status.txt"
+  nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_hung.txt" 2>/dev/null
+  kill -TERM -- -"$$" 2>/dev/null
+  sleep 10
+  kill -KILL -- -"$$" 2>/dev/null
+) &
+WDPID=$!
+# Disown so the watchdog's exit doesn't trigger wait errors; it will be killed on
+# normal exit by the trap.
+
+MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
+NMODELS=$(echo $MODELS | wc -w)
+WORKERS=$(python3 -c "
+import json,collections
+c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in m['init_placements'] if p['on'])
+print(max(c.values())+1)")
+{ echo "mode=$MODE sharing=$SHARING conductor=${CONDUCTOR:-0} proxy_args=${PD_PROXY_ARGS:-} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg_prefill=$CFG cfg_decode=$CFG_DEC rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
+  echo "max_mem=$MAX_MEM vmem=$PRISM_VMEM_GB prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} chunked_prefill=${CHUNKED_PREFILL:-default} watchdog=$WATCHDOG"
+  echo "pd_seg_gb=${PD_SEG_GB:-2} pd_pf_mb=${PD_PF_MB:-2048} pd_wait_s=${PRISM_PD_WAIT_S:-2.0}"
+  env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD|CONDUCTOR|COND_|REQUEUE|TPOT_)" | sort
+  cp "$CFG" "$OUT/config_prefill.json"
+  cp "$CFG_DEC" "$OUT/config_decode.json"; } > "$OUT/run.txt"
+
 PIDS=()
 stop() {
+  kill "$WDPID" 2>/dev/null  # cancel watchdog on normal exit
   for p in "${PIDS[@]}"; do kill -TERM -- -"$p" 2>/dev/null; done; sleep 5
   for p in "${PIDS[@]}"; do kill -KILL -- -"$p" 2>/dev/null; done
+  nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_stop.txt" 2>/dev/null
 }
 trap stop EXIT
 
@@ -93,15 +163,17 @@ else
   export PRISM_KV_STORE=none
 fi
 
-# start_server ROLE GPUS -> sets SPORT; each server in its own directory (Prism's IPC
-# sockets are relative paths named by logical GPU id) with its own redis and shm names.
+# start_server ROLE GPUS CFG_FILE -> sets SPORT; each server in its own directory
+# (Prism's IPC sockets are relative paths named by logical GPU id) with its own
+# redis and shm names.
 start_server() {
-  local role=$1 gpus=$2 g0=${2%%,*} d=$OUT/$1
+  local role=$1 gpus=$2 cfg=$3 g0=${2%%,*} d=$OUT/$1
   local port=$((31000 + 100 * g0)) redis=$((6379 + g0)) ngpu
   ngpu=$(echo "$gpus" | tr ',' '\n' | wc -l)
   mkdir -p "$d"; rm -f "$d"/kvstats_*.jsonl
+  cp "$cfg" "$d/config.json"
   redis-cli -p "$redis" ping >/dev/null 2>&1 || redis-server --port "$redis" --daemonize yes --save "" >/dev/null 9>&-
-  local args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$port" --redis-port "$redis"
+  local args=(--model-config-file "$cfg" --host 127.0.0.1 --port "$port" --redis-port "$redis"
       --disable-cuda-graph --log-file "$d/server_internal.log")
   case $SHARING in
     spart)
@@ -139,10 +211,10 @@ start_server() {
   SPORT=$port
 }
 if [ "$MODE" = colo ]; then
-  start_server colo "$PF"; PPORT=$SPORT; DPORT=; PORTS=$PPORT
+  start_server colo "$PF" "$CFG"; PPORT=$SPORT; DPORT=; PORTS=$PPORT
 else
-  start_server prefill "$PF"; PPORT=$SPORT
-  start_server decode "$DG"; DPORT=$SPORT; PORTS="$PPORT $DPORT"
+  start_server prefill "$PF" "$CFG"; PPORT=$SPORT
+  start_server decode "$DG" "$CFG_DEC"; DPORT=$SPORT; PORTS="$PPORT $DPORT"
 fi
 for port in $PORTS; do
   for i in $(seq 1 240); do
@@ -166,7 +238,12 @@ kill -0 "$XPID" 2>/dev/null || { echo "PROXY_FAILED" > "$OUT/status.txt"; echo "
 nvidia-smi --query-gpu=index,memory.used --format=csv,noheader > "$OUT/gpu_after_start.txt"
 
 cd "$REPO/benchmark/multi-model"
-timeout "${BENCH_TIMEOUT:-10800}" python3 benchmark.py --base-url "http://127.0.0.1:$XPORT" \
+# The watchdog (RUN_WATCHDOG) is the authoritative timeout for the whole run.
+# BENCH_TIMEOUT is a soft inner limit on the benchmark alone — set it to watchdog minus
+# startup margin so the benchmark exits cleanly before the watchdog kills everything.
+BENCH_TIMEOUT=${BENCH_TIMEOUT:-$((WATCHDOG - 600))}
+[ "$BENCH_TIMEOUT" -lt 60 ] && BENCH_TIMEOUT=60
+timeout "$BENCH_TIMEOUT" python3 benchmark.py --base-url "http://127.0.0.1:$XPORT" \
   --num-models "$NMODELS" --model-paths $MODELS --e2e-benchmark --real-trace ./real_trace.pkl \
   --time-scale "${TIME_SCALE:-1}" --replication "$REP" --num-gpus 4 \
   --ttft-slo-scale "$TTFT" --tpot-slo-scale "$TPOT" --seed "${SEED:-42}" \
@@ -184,7 +261,8 @@ rej = sum('"rejected"' in l for l in open(p)) if os.path.exists(p) else 0
 tag = f" ({rej} rejected by the conductor)" if rej else ""
 print(("OK" if ok + rej >= 0.99 * len(rs) else f"DEGRADED {ok}/{len(rs)} succeeded") + tag)
 PY
-else
+elif ! grep -q '^HUNG' "$OUT/status.txt" 2>/dev/null; then
+  # Only write BENCH_FAILED if the watchdog hasn't already written HUNG.
   echo "BENCH_FAILED rc=$rc" > "$OUT/status.txt"
 fi
 echo "$NAME $(cat "$OUT/status.txt") | $(grep -c . "$OUT/actions.txt") controller actions"

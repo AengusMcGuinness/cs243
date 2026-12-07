@@ -58,9 +58,9 @@ avoids per-arm baseline noise.
 Time per run: ~13 min at 2×, ~33 min at 4× (25-min BENCH_TIMEOUT + startup), ~26 min at 6×.
 
 Implementation: `run_pd.sh` with `PD_SHARING=spart|kvcached|prism` selects the
-memory-sharing mode inside each pool. Config defaults: `static.json` (4/5 GiB),
-`elastic.json` (10 GiB cap), `prism.json`. Mooncake store is on in every arm
-for the prefill-to-decode handoff.
+memory-sharing mode inside each pool. Mooncake store is on in every arm for
+the prefill-to-decode handoff. `PD_CFG_DECODE` overrides the config for the
+decode pool only (see per-role budgets below).
 
 ### Memory fit (8 models per 2-GPU pool on 22 GiB L4s)
 
@@ -69,14 +69,26 @@ GPU 0 (heaviest): 2×1.5B + 2×0.5B weights ≈ 8 GiB + ~3 GiB per-worker overhe
 GPU 1: 1×1.5B + 3×0.5B ≈ 6 GiB + ~1.5 GiB overhead = ~7.5 GiB fixed.
 Remaining for KV cache + activations: ~11 / ~14.5 GiB.
 
-| Arm | KV budget | GPU 0 headroom | GPU 1 headroom | Fits? |
-|---|---|---|---|---|
-| S-Partition | 4 / 5 GiB static | ~7 GiB | ~9.5 GiB | Yes (same as ref) |
-| kvcached-only | 10 GiB cap (shared pool) | ~11 GiB (elastic) | ~14.5 GiB | Yes (same as ref) |
-| Prism+cap | MAX_MEM=16 (controller-managed) | ~11 GiB | ~14.5 GiB | Yes (PD smoke passed) |
-
 CHUNKED_PREFILL=4096 bounds peak prefill activations to ~0.5–1 GiB. Mooncake
-overhead is CPU-only (segments + pinned buffers). No adjustments needed.
+overhead is CPU-only (segments + pinned buffers).
+
+### Per-role budgets (prefill pool vs decode pool)
+
+The decode pool never runs long prefills (it receives pre-computed KV from the
+store), so it needs far less activation headroom and can use larger KV budgets.
+Giving the decode pool more KV memory is fair — it's the configuration an
+operator would choose for each role.
+
+| Arm | Prefill pool config | Decode pool config | Rationale |
+|---|---|---|---|
+| S-Partition | static.json (4/5 GiB) | static_decode.json (8/9 GiB, TBD) | Prefill needs activation headroom; ref OOMed at 8/9 GiB. Decode has no long prefills. |
+| kvcached-only | elastic.json (10 GiB cap) | elastic_decode.json (14 GiB cap, TBD) | Same reasoning. Elastic cap is per-model max, not a reservation. |
+| Prism+cap | prism.json (MAX_MEM=16) | prism.json (same) | Controller manages memory dynamically across both roles. |
+
+**TBD values**: the decode-pool budgets start at 8/9 GiB (spart) and 14 GiB
+(kvcached). The smoke test will start each at these values and back off on OOM.
+`queue_dylan_phase3.sh` takes `PD_DECODE_STATIC_KV` and `PD_DECODE_ELASTIC_CAP`
+env vars, defaulting to 8,9 and 14. Record the final values here after smoke.
 
 | | Runs | Minutes |
 |---|---|---|
