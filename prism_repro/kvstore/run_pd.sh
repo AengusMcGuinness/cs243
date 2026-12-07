@@ -1,27 +1,44 @@
 #!/bin/bash
-# One benchmark run of Prism behind the Conductor proxy (pd_proxy.py), in one of two modes:
-#   PD_MODE=pd   (default) prefill/decode disaggregation: a prefill-pool Prism server on
-#                PF_GPUS, a decode-pool Prism server on DEC_GPUS, and one Mooncake master
+# One benchmark run of Prism behind the Conductor proxy (pd_proxy.py), in one of three modes:
+#   PD_MODE=pd   (default) prefill/decode disaggregation: a prefill-pool server on
+#                PF_GPUS, a decode-pool server on DEC_GPUS, and one Mooncake master
 #                whose store carries the KV from one pool to the other;
-#   PD_MODE=colo one Prism server on PF_GPUS doing both phases (Mooncake only if
+#   PD_MODE=colo one server on PF_GPUS doing both phases (Mooncake only if
 #                KVSTORE=mooncake), so the conductor can be compared without disaggregation.
+# PD_SHARING controls the memory-sharing strategy inside each pool (PD_MODE=pd only):
+#   prism    (default) full Prism + our store + TPOT cap.
+#   spart    S-Partition: static per-model KV budgets (configs/static.json, 4/5 GiB).
+#   kvcached kvcached-only: elastic memory, no Prism controller (configs/elastic.json).
+# In all PD arms the Mooncake store is on for the prefill-to-decode handoff.
 # CONDUCTOR=1 turns on the proxy's admission control. Same benchmark and metrics as
 # ../ref/run_ref.sh; requests the conductor rejects count as SLO misses, and the run is
 # OK if at least 99% of requests either succeeded or were rejected.
 #
 #   run_pd.sh NAME REP [CFG] [TTFT_SCALE] [TPOT_SCALE]
-#     CFG: each server's model config (default: ../ref/configs/prism.json, the 2-GPU
-#          layout, for pd; prism4.json, the 4-GPU layout, for colo)
+#     CFG: each server's model config (default depends on PD_SHARING; for colo: prism4.json)
 #   env: PF_GPUS (pd 0,1; colo 0,1,2,3)  DEC_GPUS (2,3)  OUT (~/pd_results)  PD_SEG_GB (2,
 #        Mooncake CPU memory per worker)  PD_PF_MB (2048, decode-side prefetch buffer per
 #        worker)  PRISM_SLO_BASE (required: SLOs for the conductor and the proxy log)
 #        PRISM_PROMPTS / SEED / MAX_MEM / CHUNKED_PREFILL / BENCH_TIMEOUT as in run_ref.sh;
-#        PRISM_* fix flags (ACT_MEM_FIX, DIRECT_LOAD, REQUEUE, VALVE, ...) go to both servers.
+#        PRISM_* fix flags (ACT_MEM_FIX, DIRECT_LOAD, REQUEUE, VALVE, ...) go to both servers
+#        (only meaningful for PD_SHARING=prism).
 set -u
+[ -f "$HOME/STOP_QUEUE" ] && { echo "$1 SKIPPED (queue stopped)"; exit 0; }
 HERE=$(cd "$(dirname "$0")" && pwd)
 MODE=${PD_MODE:-pd}
-if [ "$MODE" = colo ]; then DEFCFG=prism4.json DEFPF=0,1,2,3 KVSTORE=${KVSTORE:-none}
-else DEFCFG=prism.json DEFPF=0,1 KVSTORE=mooncake; fi
+SHARING=${PD_SHARING:-prism}
+if [ "$MODE" = colo ]; then
+  DEFCFG=prism4.json DEFPF=0,1,2,3 KVSTORE=${KVSTORE:-none}
+else
+  KVSTORE=mooncake
+  case $SHARING in
+    spart)    DEFCFG=static.json ;;
+    kvcached) DEFCFG=elastic.json ;;
+    prism)    DEFCFG=prism.json ;;
+    *) echo "bad PD_SHARING=$SHARING (spart|kvcached|prism)"; exit 1 ;;
+  esac
+  DEFPF=0,1
+fi
 NAME=$1 REP=$2 CFG=$(readlink -f "${3:-$HERE/../ref/configs/$DEFCFG}") TTFT=${4:-5} TPOT=${5:-2}
 PF=${PF_GPUS:-$DEFPF} DG=${DEC_GPUS:-2,3}
 : "${PRISM_SLO_BASE:?run_pd.sh needs PRISM_SLO_BASE}"
@@ -41,7 +58,7 @@ WORKERS=$(python3 -c "
 import json,collections
 c=collections.Counter(p['gpu_ids'][0] for m in json.load(open('$CFG')) for p in m['init_placements'] if p['on'])
 print(max(c.values())+1)")
-{ echo "mode=$MODE conductor=${CONDUCTOR:-0} proxy_args=${PD_PROXY_ARGS:-} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg=$CFG rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
+{ echo "mode=$MODE sharing=$SHARING conductor=${CONDUCTOR:-0} proxy_args=${PD_PROXY_ARGS:-} kvstore=$KVSTORE prefill_gpus=$PF decode_gpus=$DG cfg=$CFG rep=$REP ttft_scale=$TTFT tpot_scale=$TPOT"
   echo "max_mem=$MAX_MEM vmem=$PRISM_VMEM_GB prompts=${PRISM_PROMPTS:-trace} seed=${SEED:-42} chunked_prefill=${CHUNKED_PREFILL:-default}"
   echo "pd_seg_gb=${PD_SEG_GB:-2} pd_pf_mb=${PD_PF_MB:-2048} pd_wait_s=${PRISM_PD_WAIT_S:-2.0}"
   env | grep -E "^PRISM_(KV_|IDLE_S|ACT_MEM_FIX|VALVE|DIRECT_LOAD|CONDUCTOR|COND_|REQUEUE)" | sort
@@ -85,11 +102,23 @@ start_server() {
   mkdir -p "$d"; rm -f "$d"/kvstats_*.jsonl
   redis-cli -p "$redis" ping >/dev/null 2>&1 || redis-server --port "$redis" --daemonize yes --save "" >/dev/null 9>&-
   local args=(--model-config-file "$CFG" --host 127.0.0.1 --port "$port" --redis-port "$redis"
-      --disable-cuda-graph --log-file "$d/server_internal.log"
-      --enable-elastic-memory --use-kvcached-v0 --enable-cpu-share-memory
-      --max-mem-usage "$MAX_MEM" --enable-gpu-scheduler --enable-controller
-      --policy simple-global --enable-model-service --enable-worker-pool
-      --workers-per-gpu "$WORKERS" --num-model-service-workers 2 --num-gpus "$ngpu")
+      --disable-cuda-graph --log-file "$d/server_internal.log")
+  case $SHARING in
+    spart)
+      # S-Partition: fixed KV pools from static.json, no elastic memory, no controller.
+      ;;
+    kvcached)
+      # kvcached-only: elastic memory via kvcached, no Prism controller.
+      args+=(--enable-elastic-memory --use-kvcached-v0)
+      ;;
+    prism)
+      # Full Prism: elastic memory, controller, scheduler, worker pool.
+      args+=(--enable-elastic-memory --use-kvcached-v0 --enable-cpu-share-memory
+             --max-mem-usage "$MAX_MEM" --enable-gpu-scheduler --enable-controller
+             --policy simple-global --enable-model-service --enable-worker-pool
+             --workers-per-gpu "$WORKERS" --num-model-service-workers 2 --num-gpus "$ngpu")
+      ;;
+  esac
   [ -n "${CHUNKED_PREFILL:-}" ] && args+=(--chunked-prefill-size "$CHUNKED_PREFILL")
   local renv=(PRISM_IPC_SUFFIX=_g$g0 PRISM_KV_STATS_DIR=$d)
   case $role in

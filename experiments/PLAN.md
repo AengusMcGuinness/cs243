@@ -57,6 +57,27 @@ SLO targets are identical, so a single baseline keeps comparisons fair and
 avoids per-arm baseline noise.
 Time per run: ~13 min at 2×, ~33 min at 4× (25-min BENCH_TIMEOUT + startup), ~26 min at 6×.
 
+Implementation: `run_pd.sh` with `PD_SHARING=spart|kvcached|prism` selects the
+memory-sharing mode inside each pool. Config defaults: `static.json` (4/5 GiB),
+`elastic.json` (10 GiB cap), `prism.json`. Mooncake store is on in every arm
+for the prefill-to-decode handoff.
+
+### Memory fit (8 models per 2-GPU pool on 22 GiB L4s)
+
+Each pool mirrors the ref experiment's 2-GPU layout (4 models per GPU).
+GPU 0 (heaviest): 2×1.5B + 2×0.5B weights ≈ 8 GiB + ~3 GiB per-worker overhead = ~11 GiB fixed.
+GPU 1: 1×1.5B + 3×0.5B ≈ 6 GiB + ~1.5 GiB overhead = ~7.5 GiB fixed.
+Remaining for KV cache + activations: ~11 / ~14.5 GiB.
+
+| Arm | KV budget | GPU 0 headroom | GPU 1 headroom | Fits? |
+|---|---|---|---|---|
+| S-Partition | 4 / 5 GiB static | ~7 GiB | ~9.5 GiB | Yes (same as ref) |
+| kvcached-only | 10 GiB cap (shared pool) | ~11 GiB (elastic) | ~14.5 GiB | Yes (same as ref) |
+| Prism+cap | MAX_MEM=16 (controller-managed) | ~11 GiB | ~14.5 GiB | Yes (PD smoke passed) |
+
+CHUNKED_PREFILL=4096 bounds peak prefill activations to ~0.5–1 GiB. Mooncake
+overhead is CPU-only (segments + pinned buffers). No adjustments needed.
+
 | | Runs | Minutes |
 |---|---|---|
 | Core (2× + 4×) | 18 | 9×13 + 9×33 = **414 min (6.9 hr)** |
