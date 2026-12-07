@@ -86,3 +86,21 @@ Nothing running. Terminated via teardown.sh; audit clean across all regions.
 - Kill stale mooncake_master / sglang processes before every run (the first smoke test failed on a leftover metrics port 9003). Queue scripts should do this automatically between runs.
 - The repo on the box uses an SSH remote: `git pull` there needs `ssh -A` agent forwarding from the laptop.
 - 2026-12-06 evening: On-Demand G/VT quota approved at 48 (g6.12xlarge On-Demand OK). Spot still 8, request open.
+
+## 2026-12-06 — Session 3: experiment plan
+
+### Done
+- Wrote `experiments/PLAN.md`: three-phase plan for Dec 8–10 on one g6.12xlarge.
+  - Phase 1 (Night 1, ~2 hr): A/B on long-context 2×/3× with 2 seeds — prismfix vs ours vs ours+cap — to calibrate the TPOT admission cap.
+  - Phase 3 (Night 1–2, ~6–10 hr): professor's PD experiment — 3 arms (S-Partition, kvcached-only, ours+cap) inside disaggregated pools, long-context, 2× and 4× (6× optional), 3 seeds.
+  - Phase 2 (Night 2–3, ~17 hr): prismfix vs ours+cap across 4 workloads (long-context, short-answer, multi-turn, burst/return), loads 1×–4×, 4 seeds, plus ablations.
+- Budget: ~30 box-hours, $139 On-Demand / $28 Spot, well within $400.
+- Cut priorities defined: burst/return and multi-turn workloads first, then 1× cells, then 6×, then seeds beyond 2.
+
+### Open
+- ours+cap admission cap not yet implemented; calibrate from Phase 1 results on Night 1.
+- PD arms for S-Partition and kvcached-only need run_pd.sh modified to support static/elastic server modes in each pool.
+- Spot quota still pending (8 vCPU, need 48 for g6.12xlarge).
+
+### Instance state
+Nothing running.
