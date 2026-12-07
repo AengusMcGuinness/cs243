@@ -22,12 +22,18 @@ W=${WL_DIR:-$KVD/workloads_60}
 source "$KVD/../common/preflight.sh"
 preflight_check "$KVD/run_pd.sh" "$C/prism.json" "$C/static.json" "$C/elastic.json" \
                 "$W/prompts_s0.json" "$W/prompts_s1.json" "$W/prompts_s2.json"
+# Verify decode-pool configs exist (or will be generated below); also check pickle
+for extra in "$C/static_decode.json" "$C/elastic_decode.json"; do
+  [ -s "$extra" ] || echo "NOTE: $extra missing, will generate below"
+done
 
 rm -f "$HOME/STOP_QUEUE"
 python3 "$KVD/patch_kvstore.py" "$HOME/prism-exp/prism-research"
 # run_pd.sh's watchdog (RUN_WATCHDOG, default 3000 s) is the authoritative timeout.
 export OUT=${OUT:-$HOME/pd_phase3} RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096
 export PD_MODE=pd PF_GPUS=0,1 DEC_GPUS=2,3
+# Step log on every Prism run (ours / ours+cap arms)
+export PRISM_STEP_LOG=1
 mkdir -p "$OUT"
 
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/queue.log"; }
@@ -107,14 +113,18 @@ run_one() {
   local name="pd-${label}-r${rep}-s${seed}"
   [ -f "$HOME/STOP_QUEUE" ] && { log "SKIP $name (queue stopped)"; return; }
   cleanup_all
+  local t_start=$(date +%s)
   log "START $name"
   mkdir -p "$OUT/$name"
   env $sharing_env \
+      PRISM_STEP_LOG_DIR="$OUT/$name" PRISM_STEP_LOG_RUN="$name" \
       PRISM_PROMPTS="$W/prompts_s${seed}.json" SEED=$seed \
       OUT="$OUT" \
       bash "$KVD/run_pd.sh" "$name" "$rep" > "$OUT/$name/run_output.log" 2>&1
+  local t_end=$(date +%s)
+  local elapsed=$(( t_end - t_start ))
   tail -1 "$OUT/$name/run_output.log" >> "$OUT/queue.log" 2>/dev/null
-  log "END $name status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)"
+  log "END $name status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN) wall=${elapsed}s"
 }
 
 # ---- Core grid: 3 arms × {2x, 4x} × 3 seeds = 18 runs ----
@@ -138,14 +148,18 @@ for seed in 0 1; do
 done
 log "BLOCK_CAP_ABLATION_DONE"
 
-# ---- Optional: 6x ----
-log "BLOCK_6X: optional 6x (3 arms × 3 seeds = 9 runs)"
-for seed in 0 1 2; do
-  run_one spart    "$SPART_ENV"    6 "$seed"
-  run_one kvcached "$KVCACHED_ENV" 6 "$seed"
-  run_one ours     "$OURS_ENV"     6 "$seed"
-done
-log "BLOCK_6X_DONE"
+# ---- Optional: 6x (skip with SKIP_6X=1) ----
+if [ "${SKIP_6X:-0}" = 0 ]; then
+  log "BLOCK_6X: optional 6x (3 arms × 3 seeds = 9 runs)"
+  for seed in 0 1 2; do
+    run_one spart    "$SPART_ENV"    6 "$seed"
+    run_one kvcached "$KVCACHED_ENV" 6 "$seed"
+    run_one ours     "$OURS_ENV"     6 "$seed"
+  done
+  log "BLOCK_6X_DONE"
+else
+  log "BLOCK_6X: skipped (SKIP_6X=1)"
+fi
 
 # ---- Summary ----
 log "Phase 3 grid complete. Generating stats."

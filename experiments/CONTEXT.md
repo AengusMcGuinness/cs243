@@ -9,8 +9,8 @@
   S-Partition vs kvcached-only vs Prism + our store.
 - Branch dylan/prism-pd. Teammates run their own experiments in parallel
   on their own accounts; don't touch their branches.
-- Budget: $400 of AWS spend total. Stop launching at $400; ask before
-  passing $250.
+- Budget: $800 of AWS spend total. Stop launching at $800; ask before
+  passing $700.
 - Deadline: experiments done and summarized by the morning of Dec 11
   (Eastern). Report due Dec 15.
 - Hardware: one g6.12xlarge (4x L4) in us-east-1. At most two server stacks
