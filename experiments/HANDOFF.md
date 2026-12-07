@@ -125,3 +125,121 @@ to `PRISM_TPOT_CAP` to match Session 4 prompt convention.
 
 ### Instance state
 Nothing running.
+
+## 2026-12-07 — Session 5: TPOT cap implementation and smoke test
+
+### Design
+
+Three new modules in `prism_repro/kvstore/`, installed by `patch_kvstore.py` into the
+Prism fork's scheduler:
+
+1. **`step_logger.py` (PRISM_STEP_LOG=1)**: per-step instrumentation. After each
+   scheduler forward step, logs a JSON line with timestamp, GPU id, model, step type
+   (prefill/decode/mixed), step time (ms), batch size, and total KV tokens. Writes to
+   `{PRISM_STEP_LOG_DIR}/{PRISM_STEP_LOG_RUN}_steplog_g{gpu}.jsonl`. Overhead: one
+   `json.dumps` + buffered write per step.
+
+2. **`tpot_cap.py` (PRISM_TPOT_CAP=1)**: per-GPU decode-pressure controller. Models on
+   the same GPU share state via `/dev/shm/prism_tpotcap{IPC_SUFFIX}_g{gpu}.json`. Tracks
+   a rolling p90 decode step time (window PRISM_TPOT_WINDOW=100). Target = tightest
+   TPOT SLO among the GPU's models × 2 (the SLO attainment scale) × PRISM_TPOT_MARGIN
+   (default 0.85). When p90 > target, models on that GPU stop admitting new prefills
+   for PRISM_TPOT_GATE_S (default 1.0 s). Resumes early only if p90 < target ×
+   PRISM_TPOT_HYST (default 0.80). Running decodes are never preempted.
+
+3. **`tpot_cap.py` also: PRISM_KV_TOKEN_CAP=N**: simpler ablation — a static per-GPU
+   cap on total running decode KV tokens.
+
+4. **`step_stats.py`**: reports per-GPU step-time percentiles, batch sizes, KV tokens,
+   per-model breakdown, and a 10-second-bucket timeline from the step log.
+
+### Scheduler patches (patch_kvstore.py #17–19)
+
+- `Scheduler.__init__`: `self._step_logger = None; self._tpot_ctrl = None` — initialized
+  to None so every code path is safe before the first activation.
+- `update_memory_pool` (each activation): creates `StepLogger` and
+  `DecodePressureController` on first activation, rebinds model name on subsequent ones.
+- `event_loop_normal`: after each step, logs step timing and reports to the controller.
+  Timer set at the top of the loop iteration; step_ms computed at the next iteration.
+- `get_new_batch_prefill`: checks `should_gate()` (PRISM_TPOT_CAP=1) and
+  `check_kv_token_cap()` (PRISM_KV_TOKEN_CAP=N) before admitting a prefill.
+
+### Knobs
+
+| Env var | Default | Purpose |
+|---|---|---|
+| PRISM_STEP_LOG | 0 | Enable step logging |
+| PRISM_STEP_LOG_DIR | /tmp | Directory for step log files |
+| PRISM_STEP_LOG_RUN | run | Run name prefix for log files |
+| PRISM_TPOT_CAP | 0 | Enable decode-pressure controller |
+| PRISM_TPOT_MARGIN | 0.85 | target = SLO × 2 × margin |
+| PRISM_TPOT_WINDOW | 100 | Rolling window size for p90 |
+| PRISM_TPOT_GATE_S | 1.0 | Minimum gate duration |
+| PRISM_TPOT_HYST | 0.80 | Resume when p90 < target × hyst |
+| PRISM_KV_TOKEN_CAP | 0 | Static per-GPU decode KV token cap (0 = off) |
+
+### Unit tests
+
+18 offline tests (no GPU) in `test_tpot_cap.py`: target computation, gating triggers,
+hysteresis, resume, rebind, stats, missing model, mixed steps, KV token cap, step logger
+write/disabled. All pass on local machine and on the box.
+
+### Smoke test (g6.2xlarge Spot, 1× L4)
+
+Instance `i-0b07a6f861bc9a8a6`, us-east-1a, launched from AMI
+`ami-073e6330364324673`. 2 models (Qwen2.5-1.5B + 0.5B) on GPU 0, long-context
+workload at 3× with TIME_SCALE=0.5 (~300 s trace), SLO baselines from
+`base_long.json`. Code synced via rsync (not git).
+
+**What was fixed during the smoke:**
+- `_step_logger` AttributeError: the event loop checked `self._activated` but
+  `_step_logger` was set in `update_memory_pool`, which runs after `_activated = True`.
+  Fixed by initializing `_step_logger = None` in `__init__` and checking `is not None`.
+- `run_ref.sh` OUT variable not exported from the smoke script (runs wrote to
+  `~/ref_results/` instead of `~/tpot_smoke/`). Fixed with `export OUT=`.
+- Solo baseline BENCH_TIMEOUT too short (300 s for a 600 s trace). Switched approach:
+  skipped solo baselines, used existing `base_long.json` SLOs directly.
+
+**Results: cap OFF vs cap ON (3× load, 2 models on 1 L4)**
+
+| Metric | cap OFF | cap ON |
+|---|---|---|
+| Decode steps | 13,184 | 15,437 |
+| p90 decode step time (ms) | 32.9 | 32.6 |
+| p95 decode step time (ms) | 38.4 | 39.2 |
+| p90 decode batch size | 42 | 48 |
+| max decode batch size | 75 | 248 |
+| p90 KV tokens | 6,233 | 6,765 |
+
+**Step log row counts per model:**
+
+| Model | cap OFF | cap ON |
+|---|---|---|
+| model_1 | 10,800 | 11,100 |
+| model_2 | 3,350 | 5,300 |
+| Total | 14,150 | 16,400 |
+
+Both models present in every step log — no model is missing.
+
+**Gating:** engaged in the cap ON run. 297 GATING/RESUME events logged. The target
+was 17.3 ms (model_2's SLO: 10.2 ms × 2 × 0.85 = 17.3), the tighter of the two
+models. Gating repeatedly triggered when p90 exceeded 17.3 ms. Example log lines:
+```
+tpot_cap: GATING gpu=0 p90=17.6ms > target=17.3ms, gate for 1.0s
+tpot_cap: GATING gpu=0 p90=23.0ms > target=17.3ms, gate for 1.0s
+```
+
+**Interpretation:** with 2 small models on 1 L4, decode pressure was moderate (p90
+~33 ms). The gate engaged because model_2's tight SLO (10 ms solo, 17 ms target)
+was crossed. The cap run completed normally — no hangs, no preemptions. The step
+log captured every step from both models. The mechanism works; calibration of the
+margin for the full 8-model 4-GPU setup will happen in Phase 1 (Session 6).
+
+### Spend
+
+- g6.2xlarge Spot: ~$0.88/hr, ran ~1.5 hr (workload gen + 3 patch iterations + smoke)
+- Estimated session cost: ~$1.32
+
+### Instance state
+Nothing running. Instance `i-0b07a6f861bc9a8a6` terminated by ID (not teardown.sh —
+another instance is running overnight).

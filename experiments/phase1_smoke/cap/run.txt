@@ -1,0 +1,10 @@
+mode=prism gpus=0 cfg=/home/ubuntu/tpot_smoke/cfg_smoke.json rep=3 ts=0.5 ttft_scale=5 tpot_scale=2
+max_mem=16 slo_base=/home/ubuntu/tpot_smoke/base_long.json vmem=8
+radix=1 prompts=/home/ubuntu/cs243/prism_repro/kvstore/workloads/prompts_s0.json seed=42 kvstore=mooncake chunked_prefill=4096
+PRISM_ACT_MEM_FIX=1
+PRISM_DIRECT_LOAD=1
+PRISM_KV_ASYNC=1
+PRISM_KV_MC_SEGMENT_GB=4
+PRISM_KV_PREFETCH=1
+PRISM_KV_WRITE_THROUGH=1
+PRISM_VALVE=1
