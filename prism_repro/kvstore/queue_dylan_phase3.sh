@@ -22,10 +22,9 @@ W=${WL_DIR:-$KVD/workloads_60}
 source "$KVD/../common/preflight.sh"
 preflight_check "$KVD/run_pd.sh" "$C/prism.json" "$C/static.json" "$C/elastic.json" \
                 "$W/prompts_s0.json" "$W/prompts_s1.json" "$W/prompts_s2.json"
-# Verify decode-pool configs exist (or will be generated below); also check pickle
-for extra in "$C/static_decode.json" "$C/elastic_decode.json"; do
-  [ -s "$extra" ] || echo "NOTE: $extra missing, will generate below"
-done
+# base_long.json must be reachable from at least one source
+[ -s "$KVD/base_long.json" ] || [ -s ~/phase1_results/base_long.json ] \
+  || { echo "FATAL: no base_long.json source (checked $KVD/ and ~/phase1_results/)"; exit 1; }
 
 rm -f "$HOME/STOP_QUEUE"
 python3 "$KVD/patch_kvstore.py" "$HOME/prism-exp/prism-research"
@@ -39,13 +38,47 @@ mkdir -p "$OUT"
 log() { echo "[$(date -u +%H:%M:%S)] $*" | tee -a "$OUT/queue.log"; }
 die() { log "FATAL: $*"; exit 1; }
 
+# Log any signal that hits the queue, so we know what killed it.
+for _sig in HUP INT QUIT TERM USR1 USR2 PIPE ALRM; do
+  trap "log 'SIGNAL: received SIG$_sig (pid=$$)'; exit 128" "$_sig"
+done
+trap "log 'EXIT: queue exiting (pid=$$, code=\$?)'" EXIT
+
 cleanup_all() {
-  pkill -f mooncake_master 2>/dev/null || true
-  pkill -f sglang 2>/dev/null || true
-  pkill -f 'redis-server' 2>/dev/null || true
-  # Free torch.distributed MASTER_PORT (survives sglang kills)
-  for mp in 29500 29502; do fuser -k "$mp/tcp" 2>/dev/null || true; done
-  sleep 5
+  # Patterns must match only server processes, never queue/tmux/tee/bash
+  pkill -f 'sglang.launch_multi_model_server' 2>/dev/null || true
+  pkill -f 'mooncake_master.*--rpc_port' 2>/dev/null || true
+  pkill -f 'redis-server.*--port' 2>/dev/null || true
+  pkill -f 'pd_proxy.py' 2>/dev/null || true
+  sleep 3
+  pkill -9 -f 'sglang.launch_multi_model_server' 2>/dev/null || true
+  pkill -9 -f 'mooncake_master.*--rpc_port' 2>/dev/null || true
+  # Free known ports: LISTEN sockets only, never kill connected clients or queue.
+  # Build ancestor set to protect ($$, its parents up to PID 1).
+  local _ancestors=" " _p=$$
+  while [ "$_p" -gt 1 ]; do
+    _ancestors+="$_p "
+    _p=$(awk '{print $4}' /proc/$_p/stat 2>/dev/null || echo 1)
+  done
+  for p in 29500 29502 30000 31000 31200; do
+    local pids
+    pids=$(lsof -ti "tcp:$p" -sTCP:LISTEN 2>/dev/null) || true
+    for pid in $pids; do
+      [[ "$_ancestors" == *" $pid "* ]] && continue
+      kill -KILL "$pid" 2>/dev/null || true
+    done
+  done
+  # Remove stale CUDA IPC shared memory and semaphores from dead sglang workers.
+  # These accumulate across runs (~2 GB each) and are not needed once processes exit.
+  find /dev/shm -maxdepth 1 -name 'cuda.shm.*' -user "$(id -un)" -delete 2>/dev/null || true
+  find /dev/shm -maxdepth 1 -name 'sem.mp-*' -user "$(id -un)" -delete 2>/dev/null || true
+  # Wait for GPU memory to actually free (sglang workers hold VRAM after SIGTERM)
+  for i in $(seq 1 12); do
+    local busy
+    busy=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | wc -l)
+    [ "$busy" -eq 0 ] && break
+    sleep 5
+  done
 }
 
 log "Phase 3 queue start"
@@ -88,11 +121,15 @@ if [ ! -s "$C/static_decode.json" ] || [ ! -s "$C/elastic_decode.json" ]; then
   rm -f "$C/prism.json"
   python3 "$REF/make_configs.py" "$REF/prism_trace.json" "$C" >> "$OUT/queue.log" 2>&1
 fi
+[ -s "$C/static_decode.json" ] || die "static_decode.json missing after generation"
+[ -s "$C/elastic_decode.json" ] || die "elastic_decode.json missing after generation"
 
 # ---- Store/handoff settings (identical for every PD arm) ----
 # Every arm uses the same Mooncake store settings for the prefill-to-decode handoff.
 # PD_SEG_GB sets PRISM_KV_MC_SEGMENT_GB inside run_pd.sh. Only memory sharing differs.
-export PD_SEG_GB=4
+# PD_SEG_GB=4 OOMed on spart 2x (32 GB store + 16×10 GB sglang > 181 GB RAM).
+# PD_SEG_GB=2 halves store memory; handoff still works, just fewer cached KV.
+export PD_SEG_GB=${PD_SEG_GB:-2}
 
 # ---- Per-arm env var sets (from PLAN.md §1) ----
 # S-Partition: prefill static.json (4/5 GiB), decode static_decode.json.
@@ -116,11 +153,22 @@ run_one() {
   local t_start=$(date +%s)
   log "START $name"
   mkdir -p "$OUT/$name"
-  env $sharing_env \
-      PRISM_STEP_LOG_DIR="$OUT/$name" PRISM_STEP_LOG_RUN="$name" \
-      PRISM_PROMPTS="$W/prompts_s${seed}.json" SEED=$seed \
-      OUT="$OUT" \
-      bash "$KVD/run_pd.sh" "$name" "$rep" > "$OUT/$name/run_output.log" 2>&1
+  local attempt
+  for attempt in 1 2; do
+    env $sharing_env \
+        PRISM_STEP_LOG_DIR="$OUT/$name" PRISM_STEP_LOG_RUN="$name" \
+        PRISM_PROMPTS="$W/prompts_s${seed}.json" SEED=$seed \
+        OUT="$OUT" \
+        bash "$KVD/run_pd.sh" "$name" "$rep" > "$OUT/$name/run_output.log" 2>&1
+    local st; st=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)
+    if [ "$st" = "STARTUP_FAILED" ] && [ "$attempt" = 1 ]; then
+      log "RETRY $name (STARTUP_FAILED on attempt 1)"
+      rm -f "$OUT/$name/status.txt"
+      cleanup_all
+      continue
+    fi
+    break
+  done
   local t_end=$(date +%s)
   local elapsed=$(( t_end - t_start ))
   tail -1 "$OUT/$name/run_output.log" >> "$OUT/queue.log" 2>/dev/null

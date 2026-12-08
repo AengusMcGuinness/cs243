@@ -50,15 +50,28 @@ kill_tracked() {
   [ -n "${bp:-}" ] && kill "$sig" "$bp" 2>/dev/null
 }
 
-# verify_ports_clean PORT...: kill anything still listening on these ports.
+# verify_ports_clean PORT...: kill anything still LISTENING on these ports.
+# Only targets listeners (-sTCP:LISTEN), never connected clients, and never
+# the caller's own process tree ($$, its parents, or the queue supervisor).
 verify_ports_clean() {
+  # Build ancestor set to protect: walk up from $$ to PID 1.
+  local _ancestors=" "
+  local _p=$$
+  while [ "$_p" -gt 1 ]; do
+    _ancestors+="$_p "
+    _p=$(awk '{print $4}' /proc/$_p/stat 2>/dev/null || echo 1)
+  done
   for port in "$@"; do
-    local pid
-    pid=$(lsof -ti "tcp:$port" 2>/dev/null) || true
-    if [ -n "$pid" ]; then
-      echo "guard: straggler on port $port pid=$pid, killing" >> "$GUARD_OUT/cleanup.log"
-      kill -KILL $pid 2>/dev/null || true
-    fi
+    local pids
+    pids=$(lsof -ti "tcp:$port" -sTCP:LISTEN 2>/dev/null) || true
+    for pid in $pids; do
+      if [[ "$_ancestors" == *" $pid "* ]]; then
+        echo "guard: SKIPPING ancestor pid=$pid on port $port" >> "$GUARD_OUT/cleanup.log"
+        continue
+      fi
+      echo "guard: straggler LISTEN on port $port pid=$pid, killing" >> "$GUARD_OUT/cleanup.log"
+      kill -KILL "$pid" 2>/dev/null || true
+    done
   done
 }
 

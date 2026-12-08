@@ -605,3 +605,270 @@ total: ~13.7 hr for core grid + cap ablation (was 6.9 hr). See PLAN.md.
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Timer extended 8 hr (to ~05:20 UTC).
 Verification results in `~/pd_verify/`. Phase 3 queue ready but not started.
+
+## 2026-12-07 — Session 7: Night 1 (Phase 3 queue)
+
+### Setup
+- Merged `origin/dylan/pd-arms` (fb2cdbe) into `dylan/prism-pd` (fast-forward).
+- Budget updated: $800 total, stop at $800, ask before $700.
+- Instance `i-07177935ebf8b3239` shutdown behavior changed from terminate to **stop**.
+- Rsynced code to box. md5 comparison: all shared files match; remote has
+  generated configs (expected).
+
+### Prism fork reset incident
+- Ran `git checkout -- . && git clean -fd` on `~/prism-exp/prism-research` to
+  get a clean base for re-patching. This reverted two setup-created changes:
+  1. **model_info.json** restored to upstream (missing Qwen2.5 profiled entries).
+     Prism's GPU scheduler refuses to start without them. Only affects the `ours`
+     arm (spart/kvcached don't use `--enable-gpu-scheduler`).
+  2. All patch_prism.py and patch_kvstore.py changes (re-applied successfully).
+- **Impact:** ours-r2-s0 hit STARTUP_FAILED (GPUScheduler.__del__ during init)
+  between ~21:55 UTC and the fix at ~00:30 UTC. spart and kvcached results from
+  this window are valid.
+- **Fix:** copied `~/prism-exp/setup/model_info.json` back. Verified 28 entries,
+  5 Qwen paths. Future ours runs pick up the fix (run_pd.sh re-reads modules).
+- **Rule for future sessions:** never `git checkout -- .` or `git clean -fd` the
+  Prism fork. To reset, only revert the specific patched files and re-run setup's
+  fork steps in order: `patch_prism.py`, the `model_info.json` copy, then
+  `patch_kvstore.py`. And never run manual `pkill` while a queue is running.
+
+### PD_SEG_GB change: 4 to 2
+- spart-r2-s0 at PD_SEG_GB=4 triggered OOM at ~23:05 UTC. Mooncake store grew
+  to 32 GB (20k+ KV keys from slow prefill pool) + 16 sglang workers with ~10 GB
+  shared memory each exceeded 181 GB box RAM. Linux OOM killer killed a
+  pt_main_thread, then systemd killed the entire user scope (including tmux).
+- Changed default to `PD_SEG_GB=2` (halves store allocation). spart-r2-s0 at
+  PD_SEG_GB=2 completed OK in 985s with 179/181 GB peak memory.
+- All arms now use PD_SEG_GB=2 for store parity.
+- `pd-kvcached-r2-s0` ran with PD_SEG_GB=4 (from first queue attempt). Moved to
+  `_superseded_pd-kvcached-r2-s0_seg4`; pass 2 re-runs it at PD_SEG_GB=2.
+
+### run_pd.sh port picker change (~22:00 UTC)
+- Before: `socket.bind(('',0))` (OS-assigned ephemeral port).
+- After: random port 40000-59999 with 5-attempt retry.
+- Also added aggressive cleanup (SIGKILL stragglers, wait for GPU memory free)
+  and STARTUP_FAILED retry (1 extra attempt per run).
+- Runs before the change (spart-r2-s0 attempt 1, kvcached-r2-s0, ours-r2-s0
+  attempt 1) used old logic. All later runs use new logic.
+
+### run_pd.sh skip-rule change
+- Old: skip only `OK` status.
+- New: skip any final status (`OK`, `DEGRADED`, `HUNG`, `BENCH_FAILED rc=124`).
+  Re-run only transient failures (`STARTUP_FAILED`, `PORT_BUSY`, `LOCK_TIMEOUT`,
+  `MOONCAKE_FAILED`, `PROXY_FAILED`, or missing status).
+
+### Queue design
+- `queue_dylan_night1.sh`: wrapper, `SKIP_6X=1`, runs `queue_dylan_phase3.sh`.
+- ONE tmux session `night1` running pass 1 then pass 2 sequentially:
+  `bash night1.sh; bash night1.sh`. Pass 2 retries failed/missing runs.
+- `PRISM_STEP_LOG=1` on all runs. Per-run wall-clock seconds in queue.log.
+- pkill patterns narrowed to `sglang.launch_multi_model_server`,
+  `mooncake_master.*--rpc_port`, `redis-server.*--port`, `pd_proxy.py`.
+
+### Results so far (pass 1 in progress)
+
+| Run | Status | Wall (s) | PD_SEG_GB | Notes |
+|---|---|---|---|---|
+| pd-spart-r2-s0 | OK | 985 | 2 | attempt 2 (attempt 1 STARTUP_FAILED port race) |
+| pd-kvcached-r2-s0 | superseded | — | 4 | moved aside for store parity |
+| pd-ours-r2-s0 | STARTUP_FAILED | — | 2 | model_info.json missing Qwen; fixed |
+| pd-spart-r2-s1 | OK | 953 | 2 | |
+| pd-kvcached-r2-s1 | PROVISIONAL | — | 2 | stall at 940 requests (see below) |
+
+### Stall detector (added ~00:20 UTC Dec 8)
+- run_pd.sh now monitors pd_requests.jsonl during the benchmark. If no new
+  completed requests for 10 consecutive minutes, writes `STALLED at N/total
+  after Ts both_slo=lo-hi (finished/expected finished)` and kills the benchmark.
+- STALLED is a final status (skipped on retry), same as HUNG/BENCH_FAILED.
+- kvcached-r2-s0 and kvcached-r2-s1 hit BENCH_TIMEOUT before this existed;
+  future kvcached runs will get STALLED in ~12 min instead of ~40.
+
+### kvcached stall — open
+
+All kvcached 2× runs stall at ~940/1508 requests, including Session 6 smoke (942).
+- **Both pools stuck**: prefill 152 alloc failures, decode 73.
+- **GPU memory**: GPUs 1-3 at 94% (21.5/23 GiB). GPU 0 has headroom (15.2 GiB).
+- **Root cause**: decode elastic cap (14 GiB per model) over-commits GPU memory.
+  4 models × 14 GiB = 56 GiB cap, but GPU 2 (heaviest decode GPU) has only ~15 GiB
+  free after model weights. Once 2-3 models fill their caps, the last can't allocate.
+  Requests spin in "Failed to allocate N tokens, retrying..." indefinitely.
+- **Store is active**: 16k keys, saves/restores in both pools (65/74). Not a store bug.
+  The first kvcached smoke (Session 6, before store-attach fix) stalled at 942 too,
+  confirming the store isn't the cause.
+- **Root cause**: cross-model memory overcommit with no reclaim. Per-model elastic
+  caps sum past GPU memory, and once full, there's no eviction to free space.
+- **Plan**: test with decode elastic cap = 10 GiB tomorrow to see if it helps.
+- **This is a real limitation of elastic memory on these GPUs**, not a transient failure.
+  BENCH_TIMEOUT ends these runs with BENCH_FAILED rc=124, which is a final status.
+- **Impact on results**: kvcached attainment is bounded — 940/1508 = max 62.3% both-SLO.
+  This is a valid data point (the kvcached strategy exhausts memory before completing the
+  trace). Mark kvcached results PROVISIONAL until we decide whether the decode-pool cap
+  should be lowered (would reduce per-request KV quality) or if 62% is the fair ceiling.
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown behavior: stop.
+Timer: ~~15:56~~ extended to 02:08 UTC Dec 9 (~18h from now).
+Queue started ~23:19 UTC Dec 7. Died at ~03:30 UTC Dec 8 (OOM during kvcached-r4-s1).
+Restarted at 14:10 UTC under supervisor (pid 510231).
+
+## 2026-12-08 — Session 8: Queue death diagnosis and supervisor
+
+### Queue death root cause
+- **NOT port cleanup** (original hypothesis). The `fuser -k PORT/tcp` and
+  `lsof -ti tcp:PORT` only match local ports, so client connections weren't
+  hit. However, `lsof -ti tcp:PORT` in guard.sh DID match both listeners
+  and established connections (not just LISTEN) — fixed anyway as defense.
+- **Actual cause: OOM from Mooncake store**. `mc-tcp-io-0` (Mooncake TCP I/O
+  thread) triggered OOM killer at 03:39:25 UTC. OOM killed user `systemd`
+  (pid 351238), which killed entire user scope including tmux and queue.
+  Same pattern as Night 0 (PD_SEG_GB=4 → systemd killed). This time at
+  PD_SEG_GB=2, during kvcached-r4-s1 attempt 2.
+- kvcached 4× memory pressure: servers + Mooncake store + sglang workers
+  exceed 181 GB box RAM under heavy elastic memory allocation.
+
+### Fixes applied
+1. **Port cleanup restricted to LISTEN sockets** (`guard.sh`, `queue_dylan_phase3.sh`,
+   `run_pd.sh`): all `lsof`/`fuser` port kills now use `-sTCP:LISTEN` and exclude
+   the caller's ancestor process tree (`$$` up to PID 1).
+2. **Signal trap handlers** in queue script: logs any signal received with timestamp
+   to queue.log (for future diagnosis).
+3. **Stall-detect status preservation** (`run_pd.sh`): fixed bug where stall detector
+   wrote STALLED to status.txt but the post-benchmark check overwrote it with
+   `BENCH_FAILED rc=143`. Now checks for both `^HUNG` and `^STALLED` prefixes.
+4. **Reclassified misclassified runs**: pd-kvcached-r2-s2 and pd-kvcached-r4-s0
+   changed from `BENCH_FAILED rc=143` to `STALLED` (both were genuine stalls).
+5. **Supervisor wrapper** (`supervisor_phase3.sh`): runs under `setsid nohup` (not
+   tmux), survives systemd scope kills. Loops queue script until ALL_DONE or
+   MAX_RESTARTS=20. Logs exit code/signal on death, restarts after 30s.
+   Supervisor auto-sets `oom_score_adj=-1000` on itself and each queue child.
+6. **OOM containment** (`run_pd.sh`): each run's heavy processes (sglang, mooncake,
+   proxy) run inside a systemd scope with `MemoryMax=total_RAM - 6 GB` and
+   `OOMPolicy=kill`. OOM kills only the run's scope, not the queue. Detected via
+   dmesg OOM count delta; writes `OOM at N/total both_slo=...` as a final status.
+   Scope path read from `systemctl show -p ControlGroup` (not /proc/PID/cgroup,
+   which returns the login session scope — caused PIDs to not be in the scope).
+7. **Memory sampler** (`run_pd.sh`): background process samples `free -g`, top RSS
+   processes, and GPU memory every 30s into `$OUT/memory_samples.log`.
+8. **Attempt archival** (`run_pd.sh`): at the start of each attempt, moves existing
+   per-run outputs (pd_requests.jsonl, bench.log, server logs, etc.) into
+   `attempt_<timestamp>/` inside the run dir. Prevents cross-attempt accumulation.
+9. **Safe deploy**: all file updates use `cp` to temp file + `mv` (atomic rename).
+   Never `cp` over a running script.
+10. **Stale /dev/shm cleanup** (`run_pd.sh`, `cleanup_all`): CUDA IPC shm files
+    (`cuda.shm.*`) and semaphores (`sem.mp-*`) accumulated across runs (~200 files
+    per session). The files are small (80 KB each) but `df` showed 32 GB used in
+    tmpfs — this was live anonymous shared memory from sglang workers (mmap
+    MAP_SHARED), not the files. Files are cleaned between runs with blind `find
+    -delete` (safe because PD runs are sequential). **For Phase 2 paired runs,
+    use lsof-based in-use check instead** — paired stacks have live sibling
+    segments. Host memory returns to ~4/181 GB baseline between runs (verified at
+    spart-r4-s2 → kvcached-r4-s2 boundary: cleanup.log shows 176G free).
+
+### Phase 2 / valve supervisor decision
+No per-run scopes for paired runs. Instead, run the supervisor as a system unit
+outside any login session:
+```
+sudo systemd-run --unit=queue-supervisor --uid=ubuntu \
+  -p OOMScoreAdjust=-1000 -p Restart=no \
+  bash supervisor_phase3.sh ...
+```
+The supervisor already restarts the queue itself, so `Restart=no` is correct.
+If host memory runs out, the kernel kills a server process; that run fails and
+is recorded, and the queue survives via `OOMScoreAdjust=-1000`.
+
+Use this approach for valve runs and tonight's Phase 2 queue. Leave the current
+Phase 3 supervisor (pid 510231, setsid) alone until Phase 3 finishes.
+
+**shm cleanup note**: the blind `find -delete` for `cuda.shm.*`/`sem.mp-*` in
+run_pd.sh and cleanup_all is safe ONLY because PD runs are sequential. For
+Phase 2 paired runs, use the lsof-based in-use check (`lsof +D /dev/shm` once,
+delete only files NOT in the open set).
+
+### Request count contamination (corrected)
+spart-r2-s0 and spart-r2-s1 had extra entries in `pd_requests.jsonl` from prior
+interrupted attempts (the queue retried these runs, appending to the same file):
+- spart-r2-s0: 2274 = 766 (attempt 1, killed) + 1508 (attempt 2, final)
+- spart-r2-s1: 2214 = 706 (attempt 1, killed) + 1508 (attempt 2, final)
+
+Split by the largest time gap in arrival timestamps. Archived prior attempt entries
+to `attempt_prior/pd_requests.jsonl`. Both final attempts have exactly 1508 entries.
+
+Corrected both-SLO:
+- spart-r2-s0: 0.326 (was 0.607 with contaminated data)
+- spart-r2-s1: 0.306 (was 0.558)
+
+Now consistent with spart-r2-s2 (0.293).
+
+**REPORT_NOTES:**
+- All results come from final attempts only. Prior interrupted attempts are
+  archived in `attempt_prior/` or `attempt_<timestamp>/` subdirectories.
+- Scoring: unfinished requests counted as misses. Expected = 754 × rep.
+  Single score per run (lower bound = final answer).
+- **kvcached stalls** are memory deadlocks: elastic memory fills across models,
+  no reclaim path, ~40% of requests never finish. These are real limitations of
+  the kvcached-only strategy.
+- **ours stalls** (r2-s0 at 1494/1508, r4-s2 at 2878/3016) are a
+  benchmark-client issue, not a server deadlock. All logged requests
+  finished. The 14/138 "missing" requests were never sent by the benchmark
+  client — the servers were idle (all models deactivated) when the stall
+  detector fired. Scored conservatively: unsent requests count as misses,
+  worth at most ~0.05 on both-SLO (negligible vs seed variance of ~0.2 at 4×).
+- **spart never stalls**: static pools never deadlock. Lower attainment is
+  from throughput limitation (no scheduler), not from incomplete runs.
+
+### 96-vCPU note
+Approved at 64 vCPU. Second g6.12xlarge not possible. Single box for the rest.
+
+### Phase 3 results (consistent scoring: unfinished = miss)
+
+| Arm | Load | Seed | Status | Both-SLO | Pass/Fin/Exp |
+|---|---|---|---|---|---|
+| spart | 2× | 0 | OK | 0.326 | 492/1508/1508 |
+| spart | 2× | 1 | OK | 0.306 | 462/1508/1508 |
+| spart | 2× | 2 | OK | 0.293 | 442/1508/1508 |
+| spart | 4× | 0 | OK | 0.189 | 571/3016/3016 |
+| spart | 4× | 1 | OK | 0.184 | 555/3016/3016 |
+| spart | 4× | 2 | OK | 0.196 | 591/3016/3016 |
+| kvcached | 2× | 0 | STALLED | 0.528 | 796/942/1508 |
+| kvcached | 2× | 1 | BENCH_FAILED | 0.507 | 764/940/1508 |
+| kvcached | 2× | 2 | STALLED | 0.525 | 791/935/1508 |
+| kvcached | 4× | 0 | STALLED | 0.223 | 674/1792/3016 |
+| kvcached | 4× | 1 | STALLED | 0.195 | 587/1498/3016 |
+| kvcached | 4× | 2 | STALLED | 0.178 | 537/1785/3016 |
+| **ours** | **2×** | **0** | STALLED | **0.653** | 984/1494/1508 |
+| **ours** | **2×** | **1** | OK | **0.564** | 850/1508/1508 |
+| **ours** | **2×** | **2** | OK | **0.564** | 851/1508/1508 |
+| **ours** | **4×** | **0** | OK | **0.429** | 1295/3016/3016 |
+| **ours** | **4×** | **1** | OK | **0.251** | 757/3016/3016 |
+| **ours** | **4×** | **2** | STALLED | **0.209** | 630/2878/3016 |
+
+**Means:**
+- 2×: ours 0.594, kvcached 0.520, spart 0.308
+- 4×: ours 0.296, kvcached 0.199, spart 0.190
+
+**Paired comparison (ours vs baseline, seed-matched):**
+
+| Load | Comparison | Diffs (s0,s1,s2) | Wins | Mean | 95% CI |
+|---|---|---|---|---|---|
+| 2× | ours − spart | +0.33, +0.26, +0.27 | 3/3 | **+0.285** | [+0.194, +0.376] |
+| 2× | ours − kvcached | +0.13, +0.06, +0.04 | 3/3 | **+0.074** | [−0.039, +0.186] |
+| 4× | ours − spart | +0.24, +0.07, +0.01 | 3/3 | **+0.107** | [−0.188, +0.401] |
+| 4× | ours − kvcached | +0.21, +0.06, +0.03 | 3/3 | **+0.098** | [−0.137, +0.333] |
+
+Ours wins every seed-matched comparison (12/12). At 2× vs spart, CI entirely
+positive. Other comparisons directionally positive but CIs cross zero (n=3).
+
+**4× ours seed variance analysis:**
+Controller actions near-identical across seeds (s0=33, s1=31, s2=32). All
+actions are deactivate (idle eviction) + activate (inactive reactivation) +
+3-4 migrations. spart/kvcached have 0 actions (no controller). The seed
+variance (0.43/0.25/0.21) is NOT placement-driven — it's from request
+ordering interacting with scheduler admission decisions.
+
+**Cap ablation (in progress):**
+- ours-cap-r4-s0: in progress
+- ours-cap-r4-s1: pending
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown: 02:08 UTC Dec 9.
+Supervisor pid 510231 (setsid, session leader, oom_score_adj=-1000).
