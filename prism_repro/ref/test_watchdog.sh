@@ -145,13 +145,19 @@ mkdir -p "$OUT_DIR/fakerepo/benchmark/multi-model" "$OUT_DIR/fakemod/sglang"
 cat > "$OUT_DIR/fakemod/sglang/__init__.py" <<'PY'
 PY
 cat > "$OUT_DIR/fakemod/sglang/launch_multi_model_server.py" <<'PY'
-"""Fake server: HTTP on --port, responds to /get_model_names."""
-import argparse, http.server, json
+"""Fake server: HTTP on --port, responds to /get_model_names.
+Logs access lines like SGLang's uvicorn (the stall detector greps for '" 200 ')."""
+import argparse, http.server, json, sys
 class H(http.server.BaseHTTPRequestHandler):
     def do_GET(self):
         self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
         self.wfile.write(json.dumps(["model_1","model_2"]).encode())
-    def log_message(self, *a): pass
+    def do_POST(self):
+        self.send_response(200); self.send_header("Content-Type","application/json"); self.end_headers()
+        self.wfile.write(b'{}')
+    def log_message(self, fmt, *args):
+        sys.stderr.write('(APIServer pid=%d) INFO: %s - "%s" %s\n' % (
+            __import__('os').getpid(), self.client_address[0], args[0] if args else '', args[1] if len(args)>1 else ''))
 p = argparse.ArgumentParser(); p.add_argument("--port", type=int, required=True); p.add_argument("--host", default="127.0.0.1")
 a, _ = p.parse_known_args()
 http.server.HTTPServer((a.host, a.port), H).serve_forever()
@@ -242,10 +248,18 @@ else
 fi
 
 # ---- Test 9: Stall detector — STALLED written when no progress ----
+# The stall detector uses server.log HTTP 200 lines.  The fake server logs
+# access lines for the startup health checks (/get_model_names), giving a
+# nonzero baseline.  The benchmark then hangs without sending more requests,
+# so the count stays flat and the detector fires STALLED after two intervals.
 echo ""
-echo "=== Test 9: stall detector ==="
+echo "=== Test 9: stall detector (hang after startup) ==="
 d=$OUT_DIR/stall_test; mkdir -p "$d"
-# Use a 3-second stall check with a hanging benchmark
+# STALL_CHECK_S=3 so the detector fires quickly.  The startup probes produce
+# ~120 GET requests (240 iterations × 2s sleep, but the server starts fast,
+# so only a handful).  After that, the hanging benchmark adds no POST 200s,
+# but the GET 200s from startup give the initial nonzero count.  The second
+# check sees no change → STALLED.
 timeout 30 bash -c "
   HOME=$stub_home \
   PYTHONPATH=$OUT_DIR/fakemod:\${PYTHONPATH:-} \
@@ -253,8 +267,9 @@ timeout 30 bash -c "
   bash '$RUN_REF' static test-stall 0 '$OUT_DIR/config.json' 1
 " 2>/dev/null || true
 STALL_STATUS=$(cat "$d/test-stall/status.txt" 2>/dev/null || echo "MISSING")
+echo "  status: $STALL_STATUS"
 echo "$STALL_STATUS" | grep -q "^STALLED\|^HUNG" \
-  && pass "stall detector: wrote STALLED or HUNG ($STALL_STATUS)" \
+  && pass "stall detector: wrote STALLED or HUNG" \
   || fail "stall detector: status is '$STALL_STATUS'"
 
 # ---- Test 10: lsof-based /dev/shm cleanup — spares in-use segments ----
@@ -315,6 +330,57 @@ out=$(HOME=$stub_home PYTHONPATH=$OUT_DIR/fakemod:${PYTHONPATH:-} \
       OUT=$d RUN_WATCHDOG=60 RADIX=1 KVSTORE=none \
       bash "$RUN_REF" static test-skip-bf1 0 "$OUT_DIR/config.json" 1 2>&1) || true
 echo "$out" | grep -q "already done" && fail "skip rule: BENCH_FAILED rc=1 wrongly skipped" || pass "skip rule: BENCH_FAILED rc=1 retried"
+
+# ---- Test 13: Stall detector does NOT fire when progress continues ----
+# A benchmark that sends POST requests to the server every second, producing
+# new HTTP 200 lines in server.log.  With STALL_CHECK_S=3, the detector
+# should see increasing counts and never fire.
+echo ""
+echo "=== Test 13: stall detector spares progressing run ==="
+
+# Create a benchmark that POSTs to the server periodically, then exits cleanly
+cat > "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark_progress.py" <<'BPPY'
+"""Fake benchmark: sends POST /v1/completions every 0.5s for 10s, then exits."""
+import os, sys, time, urllib.request
+port = None
+for i, a in enumerate(sys.argv):
+    if a == "--base-url":
+        port = sys.argv[i+1].split(":")[-1]
+        break
+if not port:
+    sys.exit(1)
+t0 = time.time()
+while time.time() - t0 < 10:
+    try:
+        req = urllib.request.Request(f"http://127.0.0.1:{port}/v1/completions",
+                                     data=b'{}', method='POST',
+                                     headers={'Content-Type': 'application/json'})
+        urllib.request.urlopen(req, timeout=2)
+    except Exception:
+        pass
+    time.sleep(0.5)
+BPPY
+
+# Swap the benchmark to our progress-producing version
+mv "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark.py" "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark_orig.py"
+cp "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark_progress.py" "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark.py"
+
+d=$OUT_DIR/stall_progress; mkdir -p "$d"
+timeout 30 bash -c "
+  HOME=$stub_home \
+  PYTHONPATH=$OUT_DIR/fakemod:\${PYTHONPATH:-} \
+  OUT=$d RUN_WATCHDOG=60 RADIX=1 KVSTORE=none STALL_CHECK_S=3 \
+  bash '$RUN_REF' static test-progress 0 '$OUT_DIR/config.json' 1
+" 2>/dev/null || true
+
+# Restore original benchmark
+mv "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark_orig.py" "$OUT_DIR/fakerepo/benchmark/multi-model/benchmark.py"
+
+PROG_STATUS=$(cat "$d/test-progress/status.txt" 2>/dev/null || echo "MISSING")
+echo "  status: $PROG_STATUS"
+echo "$PROG_STATUS" | grep -q "^STALLED" \
+  && fail "stall detector: wrongly fired STALLED on progressing run ($PROG_STATUS)" \
+  || pass "stall detector: did not fire on progressing run ($PROG_STATUS)"
 
 echo ""
 echo "=== Results: $PASS passed, $FAIL failed ==="

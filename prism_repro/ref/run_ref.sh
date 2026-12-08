@@ -15,8 +15,8 @@
 #      PRISM_PROMPTS (make_workload.py output; default: the trace's "Hello ..." prompts),
 #      KVSTORE (none | local | mooncake: KV retention, ../kvstore/kv_store.py; needs RADIX=1),
 #      PRISM_KV_* (kv_store.py knobs, passed through),
-#      RUN_WATCHDOG (wall-clock timeout in seconds for the entire run, default 2400 = 40 min),
-#      STALL_CHECK_S (stall detector interval, default 600 = 10 min),
+#      RUN_WATCHDOG (wall-clock timeout in seconds for the entire run, default 3000 = 50 min),
+#      STALL_CHECK_S (stall detector interval, default 0 = disabled; uses server.log HTTP 200s),
 #      MEM_SAMPLE_S (memory sampler interval, default 30).
 # Writes OUT/NAME/{server.log,bench.log,*.json,status.txt,mem_samples.csv}.
 #
@@ -118,20 +118,16 @@ _shm_cleanup
 # ---- Guard: shared watchdog and process tracking ----
 source "$HERE/../common/guard.sh"
 guard_init "$OUT"
-WATCHDOG=${RUN_WATCHDOG:-2400}
+WATCHDOG=${RUN_WATCHDOG:-3000}
 GUARD_PORTS="$PORT"
 
-# Count completed requests in the output file.
-_count_completed() {
-  python3 -c "
-import glob, json, os
-d = '$OUT'
-fs = sorted(glob.glob(os.path.join(d, '*output_requests*.json')), key=os.path.getmtime)
-if fs:
-    rs = json.load(open(fs[-1])); print(sum(r['success'] for r in rs))
-else:
-    print(0)
-" 2>/dev/null || echo 0
+# Count completed requests from the server's HTTP 200 response lines.
+# The benchmark writes output_requests.json only at the END of a run, so it
+# cannot be used for mid-run progress.  The SGLang server logs one uvicorn
+# access line per completed request:
+#   (APIServer pid=NNN) INFO: 127.0.0.1:PORT - "POST /v1/... HTTP/1.1" 200 OK
+_count_server_completions() {
+  grep -c '" 200' "$OUT/server.log" 2>/dev/null || echo 0
 }
 
 # Watchdog hook: HUNG status with output-file bounds.
@@ -245,38 +241,31 @@ timeout "$BENCH_TIMEOUT" python3 benchmark.py --base-url "http://127.0.0.1:$PORT
 BPID=$!
 record_bpid $BPID
 
-# ---- Stall detector (background) ----
-# If no new completed requests for STALL_CHECK_S, write STALLED and kill benchmark.
-STALL_CHECK_S=${STALL_CHECK_S:-600}
+# ---- Stall detector (background, disabled by default) ----
+# Monitors server.log for HTTP 200 completion lines.  If no new completions
+# for STALL_CHECK_S after at least one request has completed, writes STALLED.
+# Default 0 = disabled.  The 50-min watchdog covers total hangs; this catches
+# a live server that stops making progress.
+STALL_CHECK_S=${STALL_CHECK_S:-0}
 _STALL_PID=
 if [ "$STALL_CHECK_S" -gt 0 ]; then
   (
     exec </dev/null >/dev/null 2>&1
-    prev=0
+    prev=-1  # -1 = no check yet; never stall before the first completion
     while true; do
       sleep "$STALL_CHECK_S" &
       _SSLEEP=$!
       trap 'kill $_SSLEEP 2>/dev/null; exit 0' TERM
       wait $_SSLEEP 2>/dev/null || exit 0
-      # Check if benchmark still running
       kill -0 "$BPID" 2>/dev/null || exit 0
-      cur=$(_count_completed)
-      if [ "$cur" = "$prev" ] && [ "$prev" != "0" -o "$cur" = "0" ]; then
-        # Stalled: no progress since last check
-        python3 -c "
-import glob, json, os
-d = '$OUT'
-fs = sorted(glob.glob(os.path.join(d, '*output_requests*.json')), key=os.path.getmtime)
-if fs:
-    rs = json.load(open(fs[-1])); ok = sum(r['success'] for r in rs)
-    print(f'STALLED {ok}/{len(rs)} no progress for ${STALL_CHECK_S}s')
-else:
-    print('STALLED 0/0 no progress for ${STALL_CHECK_S}s')
-" > "$OUT/status.txt" 2>/dev/null || echo "STALLED no progress for ${STALL_CHECK_S}s" > "$OUT/status.txt"
+      cur=$(_count_server_completions)
+      if [ "$prev" -ge 0 ] && [ "$cur" -gt 0 ] && [ "$cur" = "$prev" ]; then
+        echo "STALLED $cur completions, no progress for ${STALL_CHECK_S}s" > "$OUT/status.txt"
         kill "$BPID" 2>/dev/null
         exit 0
       fi
-      prev=$cur
+      # Only start tracking after the first completion arrives
+      [ "$cur" -gt 0 ] && prev=$cur
     done
   ) &
   _STALL_PID=$!
