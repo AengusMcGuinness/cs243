@@ -15,8 +15,18 @@
 #      PRISM_PROMPTS (make_workload.py output; default: the trace's "Hello ..." prompts),
 #      KVSTORE (none | local | mooncake: KV retention, ../kvstore/kv_store.py; needs RADIX=1),
 #      PRISM_KV_* (kv_store.py knobs, passed through),
-#      RUN_WATCHDOG (wall-clock timeout in seconds for the entire run, default 2400 = 40 min).
-# Writes OUT/NAME/{server.log,bench.log,*.json,status.txt}.
+#      RUN_WATCHDOG (wall-clock timeout in seconds for the entire run, default 2400 = 40 min),
+#      STALL_CHECK_S (stall detector interval, default 600 = 10 min),
+#      MEM_SAMPLE_S (memory sampler interval, default 30).
+# Writes OUT/NAME/{server.log,bench.log,*.json,status.txt,mem_samples.csv}.
+#
+# Hardening:
+#   - Attempt archival: if a prior attempt exists, moves its outputs to attempt_<ts>/.
+#   - Skip rule: skips OK, DEGRADED, HUNG, STALLED, OOM, BENCH_FAILED rc=124.
+#     Retries only STARTUP_FAILED, STARTUP_TIMEOUT, PORT_BUSY, LOCK_TIMEOUT, MOONCAKE_FAILED.
+#   - Stall detector: if no new completed requests for STALL_CHECK_S, writes STALLED.
+#   - Memory sampler: nvidia-smi every MEM_SAMPLE_S to mem_samples.csv.
+#   - /dev/shm cleanup: lsof-based in-use check only (safe for paired stacks).
 #
 # Execution layers (outermost first):
 #   1. flock -o -E 75 -w 2700 on mooncake.lock (if KVSTORE=mooncake) — serializes
@@ -61,7 +71,49 @@ source "$HOME/prism-exp/exp/scripts/env.sh"
 export PRISM_IPC_SUFFIX=_g$G0
 REPO=$PRISM_REPO
 mkdir -p "$OUT"
-if [ -f "$OUT/status.txt" ] && grep -q '^OK' "$OUT/status.txt"; then echo "$NAME already done"; exit 0; fi
+
+# ==== Skip rule ====
+# Skip terminal statuses; retry only startup/port/lock failures.
+if [ -f "$OUT/status.txt" ]; then
+  _status=$(head -1 "$OUT/status.txt")
+  case "$_status" in
+    OK*|DEGRADED*|HUNG*|STALLED*|OOM*)
+      echo "$NAME already done ($_status)"; exit 0 ;;
+    BENCH_FAILED\ rc=124*)
+      echo "$NAME already done ($_status, timeout)"; exit 0 ;;
+    STARTUP_FAILED*|STARTUP_TIMEOUT*|PORT_BUSY*|LOCK_TIMEOUT*|MOONCAKE_FAILED*)
+      # Retryable — archive and retry below
+      ;;
+    *)
+      # Unknown status — archive and retry
+      ;;
+  esac
+fi
+
+# ==== Attempt archival ====
+# Move prior attempt outputs into attempt_<timestamp>/ so the retry starts clean.
+if [ -f "$OUT/status.txt" ] || compgen -G "$OUT/server.log" >/dev/null 2>&1; then
+  _ts=$(date +%Y%m%d_%H%M%S)
+  _arch="$OUT/attempt_${_ts}"
+  mkdir -p "$_arch"
+  for _f in "$OUT"/*; do
+    [ -f "$_f" ] && mv "$_f" "$_arch/" 2>/dev/null || true
+  done
+  echo "$NAME archived prior attempt to attempt_${_ts}"
+fi
+
+# ---- /dev/shm cleanup: lsof-based in-use check ----
+# Two stacks may run at once on different GPU pairs; a blind delete would hit
+# the paired stack's segments.  Only remove segments not held open by any process.
+_shm_cleanup() {
+  for f in /dev/shm/kvcached*; do
+    [ -e "$f" ] || continue
+    if ! lsof "$f" >/dev/null 2>&1; then
+      rm -f "$f" 2>/dev/null
+    fi
+  done
+}
+_shm_cleanup
 
 # ---- Guard: shared watchdog and process tracking ----
 source "$HERE/../common/guard.sh"
@@ -69,7 +121,20 @@ guard_init "$OUT"
 WATCHDOG=${RUN_WATCHDOG:-2400}
 GUARD_PORTS="$PORT"
 
-# Watchdog hook: simple HUNG status with output-file bounds.
+# Count completed requests in the output file.
+_count_completed() {
+  python3 -c "
+import glob, json, os
+d = '$OUT'
+fs = sorted(glob.glob(os.path.join(d, '*output_requests*.json')), key=os.path.getmtime)
+if fs:
+    rs = json.load(open(fs[-1])); print(sum(r['success'] for r in rs))
+else:
+    print(0)
+" 2>/dev/null || echo 0
+}
+
+# Watchdog hook: HUNG status with output-file bounds.
 guard_watchdog_hook() {
   local wd_s=$1
   local bound
@@ -88,6 +153,24 @@ else:
 
 guard_start_watchdog "$WATCHDOG"
 trap guard_stop EXIT
+
+# ---- Memory sampler (background) ----
+MEM_SAMPLE_S=${MEM_SAMPLE_S:-30}
+(
+  exec </dev/null >"$OUT/mem_samples.csv" 2>/dev/null
+  echo "timestamp,gpu,mem_used_mib"
+  while true; do
+    sleep "$MEM_SAMPLE_S" &
+    _MSLEEP=$!
+    trap 'kill $_MSLEEP 2>/dev/null; exit 0' TERM
+    wait $_MSLEEP 2>/dev/null || exit 0
+    nvidia-smi --query-gpu=index,memory.used --format=csv,noheader,nounits 2>/dev/null | \
+      while IFS=', ' read -r idx mem; do
+        echo "$(date +%s),$idx,$mem"
+      done
+  done
+) &
+_MEM_PID=$!
 
 redis-cli -p "$REDIS_PORT" ping >/dev/null 2>&1 || redis-server --port "$REDIS_PORT" --daemonize yes --save "" >/dev/null
 MODELS=$(python3 -c "import json;print(' '.join(m['model_name'] for m in json.load(open('$CFG'))))")
@@ -161,11 +244,55 @@ timeout "$BENCH_TIMEOUT" python3 benchmark.py --base-url "http://127.0.0.1:$PORT
   --exp-name "$NAME" --results-path "$OUT" --request-path "$OUT" > "$OUT/bench.log" 2>&1 &
 BPID=$!
 record_bpid $BPID
+
+# ---- Stall detector (background) ----
+# If no new completed requests for STALL_CHECK_S, write STALLED and kill benchmark.
+STALL_CHECK_S=${STALL_CHECK_S:-600}
+_STALL_PID=
+if [ "$STALL_CHECK_S" -gt 0 ]; then
+  (
+    exec </dev/null >/dev/null 2>&1
+    prev=0
+    while true; do
+      sleep "$STALL_CHECK_S" &
+      _SSLEEP=$!
+      trap 'kill $_SSLEEP 2>/dev/null; exit 0' TERM
+      wait $_SSLEEP 2>/dev/null || exit 0
+      # Check if benchmark still running
+      kill -0 "$BPID" 2>/dev/null || exit 0
+      cur=$(_count_completed)
+      if [ "$cur" = "$prev" ] && [ "$prev" != "0" -o "$cur" = "0" ]; then
+        # Stalled: no progress since last check
+        python3 -c "
+import glob, json, os
+d = '$OUT'
+fs = sorted(glob.glob(os.path.join(d, '*output_requests*.json')), key=os.path.getmtime)
+if fs:
+    rs = json.load(open(fs[-1])); ok = sum(r['success'] for r in rs)
+    print(f'STALLED {ok}/{len(rs)} no progress for ${STALL_CHECK_S}s')
+else:
+    print('STALLED 0/0 no progress for ${STALL_CHECK_S}s')
+" > "$OUT/status.txt" 2>/dev/null || echo "STALLED no progress for ${STALL_CHECK_S}s" > "$OUT/status.txt"
+        kill "$BPID" 2>/dev/null
+        exit 0
+      fi
+      prev=$cur
+    done
+  ) &
+  _STALL_PID=$!
+fi
+
 wait "$BPID" 2>/dev/null
 rc=$?
 
+# Kill background helpers
+kill "$_MEM_PID" 2>/dev/null; wait "$_MEM_PID" 2>/dev/null
+[ -n "$_STALL_PID" ] && { kill "$_STALL_PID" 2>/dev/null; wait "$_STALL_PID" 2>/dev/null; }
+
 grep -h "ACTION" "$OUT"/server_internal.log* 2>/dev/null > "$OUT/actions.txt"
-if [ $rc -eq 0 ] && compgen -G "$OUT/*output_requests*.json" >/dev/null; then
+if grep -q '^STALLED' "$OUT/status.txt" 2>/dev/null; then
+  : # stall detector already wrote status
+elif [ $rc -eq 0 ] && compgen -G "$OUT/*output_requests*.json" >/dev/null; then
   python3 - "$OUT" > "$OUT/status.txt" <<'PY'
 import glob, json, os, sys
 f = sorted(glob.glob(os.path.join(sys.argv[1], "*output_requests*.json")), key=os.path.getmtime)[-1]
