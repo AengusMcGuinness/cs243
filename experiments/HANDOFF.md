@@ -963,3 +963,74 @@ the setup copy.
 
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Nothing running on GPUs.
+
+---
+
+## Session 10 — Dec 8 (Mon) evening
+
+### kvcached PD stall fix
+
+**Root cause**: `kv_store.py:531` sets `r._kv_tried = True` once and never
+clears it. Line 529 skips any request with `_kv_tried=True`. On
+`restore_nomem` (lines 710, 744), `_restore()` returns 0, and the request
+stays in `waiting_queue` but is **permanently skipped** — left pending
+indefinitely. In non-PD mode this is harmless (the request still gets a
+normal prefill recompute via `calc_priority`), but in PD decode mode there
+is no prefill recompute path, so the request hangs forever.
+
+**pd-kvcached-r2-s0 timeline**: Zero decode `/generate` calls after 14:23:00.
+`restore_nomem: 1` on model_4's decode scheduler. Memory held by running
+decode KV (model_1: 515 restores, 1.78M restored tokens). No recovery path.
+
+**Fix** (two new env flags, both default off):
+
+1. `PRISM_RESTORE_RETRY=1`: on `restore_nomem`, clear `_kv_tried` so the
+   request is retried next scheduling cycle. After 60 failures or 120 s,
+   fall back to normal prefill recompute (non-PD) or retry indefinitely
+   (PD decode, where there is no prefill fallback).
+
+2. `PRISM_VALVE_ON_RESTORE=1`: on `restore_nomem`, post a valve `request()`
+   for the needed GB before retrying, so other models' Relief evicts cached
+   prefixes and trims kvcached pages. Uses `getattr`/`try-except` for pool
+   fields — never raises.
+
+Both flags off = all new code unreachable (`_handle_restore_nomem` returns
+immediately). Stats output gains 3 zero-valued keys; no behavioral change.
+
+### restore_nomem in ours runs (Phase 3)
+
+All ours runs had `restore_nomem > 0`:
+- 2× seeds 0-2: 360, 522, 503 (avg ~462)
+- 4× seeds 0-2: 950, 1484, 2199 (avg ~1544)
+- 4× capped seeds 0-1: 4867, 3963
+
+Ours runs did NOT stall because `_kv_tried=True` just skips the store
+restore — the request still gets a normal prefill recompute via
+`calc_priority`. **No re-run needed**: the existing ours results are valid.
+`PRISM_RESTORE_RETRY` only matters for kvcached PD mode where there is no
+prefill fallback.
+
+### Phase 3b plan
+
+`queue_dylan_phase3b.sh` — ready to launch after Phase 2 finishes.
+
+Two smoke tests at 2× TIME_SCALE=0.5 (pass = ≥1100/1508, no stall):
+1. kvcached + `PRISM_RESTORE_RETRY=1`
+2. kvcached + `PRISM_RESTORE_RETRY=1` + `PRISM_VALVE_ON_RESTORE=1`
+
+Then 12 timed runs: kvcached+retry and kvcached+retry+valve at 2×/4×,
+seeds 0–2. Same settings as Phase 3 (PD_SEG_GB=2, same decode caps,
+supervisor, per-run scopes).
+
+### Box state
+- Phase 2 running on all 4 GPUs. Do NOT start servers, kill processes, or
+  re-patch the fork.
+- Phase 3b script committed and ready. Launch after Phase 2 completes.
+
+### Dec 9 schedule
+1. Morning: Phase 2 finishes (or is finishing).
+2. Launch Phase 3b smokes + 12 runs (~6 hr at Phase 3 pace).
+3. While 3b runs: sync Phase 2 results, generate tables.
+4. Night 3: Phase 2 short-answer or multi-turn (whichever didn't finish).
+5. Slides for Night 3: Phase 3 PD comparison (3 arms → 5 arms with 3b),
+   Phase 2 long-context attainment curves, ablation table draft.

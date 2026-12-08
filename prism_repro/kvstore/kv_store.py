@@ -255,6 +255,16 @@ class KVRetention:
         self.pd_role = os.environ.get("PRISM_PD_ROLE", "")
         self.pd_wait = _env("PRISM_PD_WAIT_S", 2.0, float)
         self.pd_hold: list = []
+        # PRISM_RESTORE_RETRY=1: on restore_nomem, clear _kv_tried so the request
+        # is retried next cycle instead of pending forever. After _retry_max failures
+        # or _retry_timeout_s, fall back to normal prefill (mark _kv_tried=True).
+        # In PD decode mode there is no prefill fallback, so retry indefinitely.
+        self.restore_retry = _env("PRISM_RESTORE_RETRY", 0, int) == 1
+        self._retry_max = _env("PRISM_RESTORE_RETRY_MAX", 60, int)
+        self._retry_timeout_s = _env("PRISM_RESTORE_RETRY_TIMEOUT_S", 120.0, float)
+        # PRISM_VALVE_ON_RESTORE=1: on restore_nomem, post a valve request() for the
+        # needed GB so other models' Relief evicts cached prefixes and trims pages.
+        self.valve_on_restore = _env("PRISM_VALVE_ON_RESTORE", 0, int) == 1
         if self.pd_role == "decode" and not self.prefetch:
             raise ValueError("PRISM_PD_ROLE=decode needs PRISM_KV_PREFETCH=1")
         for b in bufs:
@@ -268,6 +278,7 @@ class KVRetention:
             "deact_saves", "deact_chunks", "deact_s", "deact_truncated",
             "restore_lookups", "restore_hits", "restored_chunks", "restored_tokens",
             "restore_s", "restore_get_s", "restore_nomem", "restore_short",
+            "restore_retry_requeued", "restore_retry_gave_up", "restore_valve_requests",
             "pf_started", "pf_ready", "pf_waited", "pf_wait_s", "pf_noslot", "pf_discarded",
             "wt_requests", "pd_held", "pd_hold_s", "pd_short", "pd_poll_s")}
         self.last_log = time.time()
@@ -554,10 +565,50 @@ class KVRetention:
                 self.stats["restored_chunks"] += got
                 self.stats["restored_tokens"] += got * C
                 budget -= got * C
+            else:
+                self._handle_restore_nomem(r, len(keys) * C)
             if got < j:
                 self.stats["restore_short"] += 1
         self.stats["restore_s"] += time.perf_counter() - t0
         self._maybe_log()
+
+    def _handle_restore_nomem(self, r, need_tokens):
+        """PRISM_RESTORE_RETRY / PRISM_VALVE_ON_RESTORE: on restore_nomem, optionally
+        retry the request and/or post a valve request for the needed memory."""
+        if not self.restore_retry and not self.valve_on_restore:
+            return
+        count = getattr(r, "_kv_nomem_count", 0) + 1
+        r._kv_nomem_count = count
+        if not hasattr(r, "_kv_nomem_t0"):
+            r._kv_nomem_t0 = time.time()
+        elapsed = time.time() - r._kv_nomem_t0
+        # Valve request: tell other models on this GPU to free memory.
+        if self.valve_on_restore:
+            try:
+                pool = self.pool
+                tok_bytes = getattr(pool, "cell_size", 0) * 2 * getattr(pool, "layer_num", 0)
+                if tok_bytes > 0:
+                    need_gb = need_tokens * tok_bytes / (1 << 30)
+                    gpu_id = getattr(pool, "gpu_id", None)
+                    if gpu_id is not None:
+                        from sglang.srt.mem_cache import mem_valve as _mem_valve
+                        _mem_valve.request(gpu_id, need_gb)
+                        self.stats["restore_valve_requests"] += 1
+                        logger.info(f"kv_store: valve request for {need_gb:.2f} GB on GPU {gpu_id} "
+                                    f"(restore_nomem #{count}, {elapsed:.1f}s)")
+            except Exception as e:
+                logger.warning(f"kv_store: valve_on_restore failed: {e!r}")
+        # Retry: clear _kv_tried so restore_waiting tries again next cycle.
+        if self.restore_retry:
+            is_pd_decode = self.pd_role == "decode"
+            # In PD decode mode there is no prefill fallback; retry indefinitely.
+            if is_pd_decode or (count < self._retry_max and elapsed < self._retry_timeout_s):
+                r._kv_tried = False
+                self.stats["restore_retry_requeued"] += 1
+            else:
+                # Give up: let the request fall through to normal prefill recompute.
+                self.stats["restore_retry_gave_up"] += 1
+                logger.warning(f"kv_store: restore retry gave up after {count} attempts / {elapsed:.1f}s")
 
     # -- prefetch ------------------------------------------------------------------
     # Wait for an unfinished prefetch only for the first PF_BLOCK requests. Requests reach
@@ -626,6 +677,9 @@ class KVRetention:
                 self.stats["restored_chunks"] += got
                 self.stats["restored_tokens"] += got * C
                 budget -= got * C
+            elif job.got > 0:
+                # Prefetch succeeded but GPU alloc failed (restore_nomem).
+                self._handle_restore_nomem(r, job.got * C)
         for rid in [k for k in self.pf_jobs if k not in live]:  # left the queue unrestored
             if self.pf_jobs[rid][1].future.done():
                 self._release(self.pf_jobs.pop(rid)[1])

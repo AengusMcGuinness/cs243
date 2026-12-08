@@ -15,7 +15,8 @@ Defined once; every queue script sources these.
 | **ours+cap** | Same as ours + AIMD v2 cap (Phase 1: no cap beat uncapped ours on both-SLO; cap is an ablation) | Same as ours + `PRISM_TPOT_CAP=1 PRISM_CAP_V2=1 PRISM_CAP_TTFT_FRAC=0.5 PRISM_CAP_FLOOR_GUARD=1` |
 | **PD+S-Partition** | Disaggregated (Mooncake handoff), fixed per-model KV slices | `PD_MODE=pd` + static server mode in each pool |
 | **PD+kvcached-only** | Disaggregated, naive elastic: per-model caps, no cross-model reclaim. Stalls at ~940/1508 under prefix caching (memory overcommit). Results bounded or STALLED. | `PD_MODE=pd` + elastic server mode in each pool |
-| **PD+kvcached+valve** | **DROPPED**: valve cannot reclaim running-decode KV across models. The kvcached stall is a running-memory deadlock (not cached-prefix), so cross-model cached-prefix eviction does not help. See HANDOFF.md Session 9. | — |
+| **PD+kvcached+retry** | Disaggregated, naive elastic + restore retry: on restore_nomem, re-queue instead of pending forever. Fixes the kvcached PD stall. | `PD_MODE=pd` + elastic + `PRISM_RESTORE_RETRY=1` |
+| **PD+kvcached+retry+valve** | Same + valve-on-restore: post valve request on restore_nomem so other models free cached prefixes. Tests whether cross-model eviction helps after the deadlock is broken by retry. | `PD_MODE=pd` + elastic + `PRISM_RESTORE_RETRY=1 PRISM_VALVE_ON_RESTORE=1` |
 | **PD+ours** | Disaggregated, Prism + our store (uncapped) in each pool | `PD_MODE=pd` + ours settings in each pool |
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
@@ -66,8 +67,20 @@ disaggregated setting where decode pools have dedicated GPUs.
 | PD+ours (uncapped) | 4× | 0, 1 | 2 |
 | PD+ours+cap (AIMD v2) | 4× | 0, 1 | 2 |
 
+**Phase 3b** (after Phase 2): kvcached with restore retry fix. The Phase 3
+kvcached stall was caused by `_kv_tried` being set permanently on
+`restore_nomem` — fixed by `PRISM_RESTORE_RETRY=1` (clear and re-queue).
+`PRISM_VALVE_ON_RESTORE=1` adds cross-model eviction on restore failure.
+
+| Arm | Load | Seeds | Runs |
+|---|---|---|---|
+| PD+kvcached+retry | 2×, 4× | 0, 1, 2 | 6 |
+| PD+kvcached+retry+valve | 2×, 4× | 0, 1, 2 | 6 |
+
+Script: `queue_dylan_phase3b.sh`. Smokes first (2× TIME_SCALE=0.5, pass ≥ 1100/1508).
+
 Workload: long-context prompts. Sequential (PD uses all 4 GPUs).
-Baselines: all three PD arms share the same SLO baselines (`base_long.json`).
+Baselines: all five PD arms share the same SLO baselines (`base_long.json`).
 The PD arms differ only in memory-sharing strategy; the model, workload, and
 SLO targets are identical, so a single baseline keeps comparisons fair and
 avoids per-arm baseline noise.
@@ -223,11 +236,15 @@ Phase 3 core only: 18 runs (spart/kvcached/ours × 2×/4× × 3 seeds)
 
 | Block | What | Hours |
 |---|---|---|
-| 1 | **Phase 2 multi-turn**: 16 paired slots | 3.7 |
-| 2 | Burst/return baseline measurement (~22 min) | 0.4 |
-| 3 | **Phase 2 burst/return**: 16 paired slots | 3.7 |
-| 4 | **Phase 2 ablations**: 8 runs | 1.7 |
-| | **Total** | **~9.5 hr** |
+| 1 | Phase 2 finishes (long-context, if still running) | — |
+| 2 | **Phase 3b**: 2 smokes + 12 kvcached runs (retry / retry+valve) | 6.0 |
+| 3 | **Phase 2 short-answer or multi-turn** (whichever didn't finish) | 3.7 |
+| 4 | Sync Phase 2 results, generate tables | 0.5 |
+| | **Total** | **~10 hr** |
+
+**Night 3 slides**: Phase 3 PD comparison (3 arms from Phase 3 + 2 arms
+from Phase 3b = 5 arms), Phase 2 long-context attainment curves, ablation
+table draft. kvcached stall diagnosis narrative (before/after).
 
 ### Night of Dec 10 (Wed) — spare
 
