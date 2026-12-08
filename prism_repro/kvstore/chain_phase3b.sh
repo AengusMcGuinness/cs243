@@ -130,12 +130,94 @@ step2() {
 
 if [ "$DRY_RUN" = "1" ]; then
   step2 "check"
+  log "DRY_RUN: would retry BENCH_FAILED lc60-*-r1-s* pairs from Phase 2"
+  for _seed in 0 1 2 3; do
+    for _arm in prismfix ours; do
+      _d="$PHASE2_OUT/lc60-${_arm}-r1-s${_seed}"
+      [ -f "$_d/status.txt" ] && {
+        _st=$(cat "$_d/status.txt")
+        case "$_st" in BENCH_FAILED*) log "DRY_RUN: would retry lc60-${_arm}-r1-s${_seed} ($_st)" ;; esac
+      }
+    done
+  done
   log "DRY_RUN: would launch Phase 3b queue"
   log "DRY_RUN: done — exiting without changes"
   exit 0
 fi
 
 step2 "run"
+
+# ---- Step 2.5: Retry failed Phase 2 1x pairs ----
+# The first 1x runs hit a model_8 tail hang with the old 6-hour benchmark
+# timeout. The fix (600 s per-request timeout) is now in benchmark.py.
+# Re-run any lc60-*-r1-s* pair whose status is BENCH_FAILED.
+log "checking for Phase 2 1x retries..."
+_RETRY_COUNT=0
+_REF="$KVD/../ref"
+_C="$_REF/configs"
+_W="${WL_DIR:-$KVD/workloads_60}"
+_P2="$PHASE2_OUT"
+
+# Source the Phase 2 env vars and run_paired function
+_PRISMFIX_ENV="PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 KVSTORE=none"
+_OURS_ENV="PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1 KVSTORE=mooncake PRISM_KV_ASYNC=1 PRISM_KV_PREFETCH=1 PRISM_KV_WRITE_THROUGH=1 PRISM_KV_MC_SEGMENT_GB=4"
+export RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096
+
+_cleanup_between() {
+  pkill -f mooncake_master 2>/dev/null || true
+  pkill -f sglang 2>/dev/null || true
+  pkill -f 'redis-server' 2>/dev/null || true
+  sleep 5
+}
+
+_retry_paired() {
+  local seed=$1
+  local slo_base="$_P2/base_long.json"
+  local name_pf="lc60-prismfix-r1-s${seed}"
+  local name_ours="lc60-ours-r1-s${seed}"
+  local prompts="$_W/prompts_s${seed}.json"
+  _cleanup_between
+  log "RETRY $name_pf || $name_ours"
+  local gpus_a gpus_b
+  if [ $((seed % 2)) -eq 0 ]; then gpus_a=0,1; gpus_b=2,3; else gpus_a=2,3; gpus_b=0,1; fi
+  mkdir -p "$_P2/$name_pf" "$_P2/$name_ours"
+  env $_PRISMFIX_ENV PRISM_SLO_BASE="$slo_base" PRISM_PROMPTS="$prompts" SEED=$seed OUT="$_P2" \
+    bash "$_REF/run_ref.sh" prism "$name_pf" "$gpus_a" "$_C/prism.json" 1 \
+    > "$_P2/$name_pf/run_output.log" 2>&1 &
+  local pid_pf=$!
+  env $_OURS_ENV PRISM_STEP_LOG=1 PRISM_STEP_LOG_DIR="$_P2/$name_ours" PRISM_STEP_LOG_RUN="$name_ours" \
+    PRISM_SLO_BASE="$slo_base" PRISM_PROMPTS="$prompts" SEED=$seed OUT="$_P2" \
+    bash "$_REF/run_ref.sh" prism "$name_ours" "$gpus_b" "$_C/prism.json" 1 \
+    > "$_P2/$name_ours/run_output.log" 2>&1 &
+  local pid_ours=$!
+  wait $pid_pf 2>/dev/null || true
+  wait $pid_ours 2>/dev/null || true
+  log "RETRY DONE $name_pf status=$(cat "$_P2/$name_pf/status.txt" 2>/dev/null || echo UNKNOWN)"
+  log "RETRY DONE $name_ours status=$(cat "$_P2/$name_ours/status.txt" 2>/dev/null || echo UNKNOWN)"
+}
+
+for _seed in 0 1 2 3; do
+  _any_failed=0
+  for _arm in prismfix ours; do
+    _d="$_P2/lc60-${_arm}-r1-s${_seed}"
+    if [ -f "$_d/status.txt" ]; then
+      _st=$(cat "$_d/status.txt")
+      case "$_st" in
+        BENCH_FAILED*)
+          log "clearing $_d status ($_st) for retry"
+          rm -f "$_d/status.txt"
+          _any_failed=1
+          ;;
+      esac
+    fi
+  done
+  if [ "$_any_failed" = "1" ]; then
+    _retry_paired "$_seed"
+    _RETRY_COUNT=$((_RETRY_COUNT + 1))
+  fi
+done
+log "Phase 2 1x retries done ($_RETRY_COUNT pairs retried)"
+_cleanup_between
 
 # ---- Step 3: Launch Phase 3b ----
 log "launching Phase 3b queue"

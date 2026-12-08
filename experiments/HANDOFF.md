@@ -1122,22 +1122,36 @@ per-request timeout now produces.
 Queue updated: Block 3 retries all 1x seeds (s0-s3) that hit BENCH_FAILED.
 Clears status and re-runs with the 600s timeout.
 
+### Timeout fix verified
+
+s2 (1x, seed 2): **OK**. 754 total, 752 success, 2 failed (model_8 timeout).
+Both arms identical. Wall time 1271s (~21 min) vs old 2503s (~42 min).
+s3 running, same fix active. s0 and s1 (old timeout) will be retried by chain.
+
+### 1x retry moved to chain
+
+Block 3 retry in `queue_dylan_phase2.sh` removed (running queue reads old
+script). Retries now in `chain_phase3b.sh` Step 2.5: after Phase 2 ALL_DONE
+and before Phase 3b, any `lc60-*-r1-s*` with BENCH_FAILED gets cleared and
+re-run as a paired slot. Dry run confirmed picks up s0 and s1. Chain-p3b
+restarted (invocation 1b3b345925eb40d3bd31eb94834c71a3).
+
 ### Phase 2 ETA (revised)
 
-Original: long-context ~5.3 hr + short-answer ~4 hr = ~9.5 hr.
+1x pairs: s0,s1 wasted ~41 min each (old timeout). s2,s3 ~21 min each (fix).
+Total 1x block: 41+41+21+21 = 124 min (vs original ~52 min).
+2x-4x: unaffected (~12 pairs × avg ~20 min = ~240 min).
+Short-answer: ~4 hr.
+Phase 2 ALL_DONE: ~04:40 UTC Dec 9.
 
-Additions:
-- 1x tail hangs: up to +10 min per 1x pair (600s timeout for 2 requests).
-  4 seeds × 10 min = 40 min.
-- Block 3 retries: up to 4 1x pairs × ~23 min = ~92 min (1.5 hr).
-
-Revised: ~11.5 hr from 18:34 UTC → finishes ~06:00 UTC Dec 9.
-Chain starts Phase 3b ~06:05. Phase 3b ~7 hr → ~13:00 UTC.
+Chain retries s0+s1 (2 pairs × ~21 min = 42 min): done ~05:25 UTC.
+Phase 3b starts ~05:30. Phase 3b ~7 hr → ~12:30 UTC.
 
 ### Dec 9 schedule
-1. ~06:00 UTC: Phase 2 finishes, chain auto-starts Phase 3b.
-2. ~06:05 UTC: Phase 3b smokes (2 runs, ~30 min each).
-3. ~07:00 UTC: If smokes pass, 12 timed runs (~6 hr).
-4. ~13:00 UTC: Phase 3b complete. Sync results.
-5. Night 3 slides: Phase 3 PD comparison (5 arms), Phase 2 long-context
+1. ~04:40 UTC: Phase 2 ALL_DONE. Chain starts retries.
+2. ~05:25 UTC: Retries done. Chain starts Phase 3b.
+3. ~05:30 UTC: Phase 3b smokes (2 runs, ~30 min each).
+4. ~06:00 UTC: If smokes pass, 12 timed runs (~6 hr).
+5. ~12:30 UTC: Phase 3b complete. Sync results.
+6. Night 3 slides: Phase 3 PD comparison (5 arms), Phase 2 long-context
    attainment curves, ablation table draft, kvcached stall narrative.
