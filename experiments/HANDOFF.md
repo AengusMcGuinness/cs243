@@ -1087,10 +1087,57 @@ Phase 2 ETA ~04:00 UTC, Phase 3b ~7 hr → finishes ~11:00 UTC. 7h buffer.
 - chain-p3b unit waiting for Phase 2 to finish. Will auto-launch Phase 3b.
 - No manual intervention needed for Phase 3b launch.
 
+### 1x model_8 tail hang (benchmark fix)
+
+**Symptom**: at 1x load (754 requests), benchmark hangs on 2 model_8 requests
+(req_736, req_744) after all other requests complete. 752/754 finish in ~10 min,
+then "Waiting for task" until BENCH_TIMEOUT kills the process. No
+`output_requests.json` written. Both prismfix and ours identical.
+
+**Cause**: the benchmark's idle-model deactivation threshold fires after all
+non-model_8 requests finish. All models except model_8 deactivate. The
+scheduler's reactivation of model_8 for the last 2 requests never completes
+(Prism scheduler bug: single-model activation after all others deactivated).
+Deterministic: `real_trace.pkl` maps the same trace indices to model_8 at
+all seeds (selected_ranks = [2,14,3,10,5,19,23,24], model_8 = rank 24).
+Same cause as Phase 3 ours tail stalls (pd-ours-r2-s0, pd-ours-r4-s2).
+
+At 2x+, overlapping requests keep model_8 active, so the hang doesn't trigger.
+
+**Fix**: reduced `AIOHTTP_TIMEOUT` from 6 hours to 600 s in benchmark.py
+(env override: `BENCH_REQ_TIMEOUT`). Timed-out requests return
+`success=False`, benchmark writes results normally. Created
+`prism_repro/ref/patch_benchmark.py` for reproducibility.
+
+**All Phase 2 results use a 600 s per-request client timeout; timed-out
+requests count as SLO misses.** Phase 3b uses the same timeout (benchmark.py
+fix persists through chain re-patch; `patch_kvstore.py` doesn't touch
+benchmark.py). Phase 3b results are directly comparable.
+
+Phase 3 results (before this fix) used BENCH_TIMEOUT to kill the benchmark,
+losing `output_requests.json` for the rare tail-hang runs. Those runs scored
+conservatively (unfinished = miss), which is equivalent to what the 600s
+per-request timeout now produces.
+
+Queue updated: Block 3 retries all 1x seeds (s0-s3) that hit BENCH_FAILED.
+Clears status and re-runs with the 600s timeout.
+
+### Phase 2 ETA (revised)
+
+Original: long-context ~5.3 hr + short-answer ~4 hr = ~9.5 hr.
+
+Additions:
+- 1x tail hangs: up to +10 min per 1x pair (600s timeout for 2 requests).
+  4 seeds × 10 min = 40 min.
+- Block 3 retries: up to 4 1x pairs × ~23 min = ~92 min (1.5 hr).
+
+Revised: ~11.5 hr from 18:34 UTC → finishes ~06:00 UTC Dec 9.
+Chain starts Phase 3b ~06:05. Phase 3b ~7 hr → ~13:00 UTC.
+
 ### Dec 9 schedule
-1. ~04:00 UTC: Phase 2 finishes, chain auto-starts Phase 3b.
-2. ~04:05 UTC: Phase 3b smokes (2 runs, ~30 min each).
-3. ~05:00 UTC: If smokes pass, 12 timed runs (~6 hr).
-4. ~11:00 UTC: Phase 3b complete. Sync results.
+1. ~06:00 UTC: Phase 2 finishes, chain auto-starts Phase 3b.
+2. ~06:05 UTC: Phase 3b smokes (2 runs, ~30 min each).
+3. ~07:00 UTC: If smokes pass, 12 timed runs (~6 hr).
+4. ~13:00 UTC: Phase 3b complete. Sync results.
 5. Night 3 slides: Phase 3 PD comparison (5 arms), Phase 2 long-context
    attainment curves, ablation table draft, kvcached stall narrative.

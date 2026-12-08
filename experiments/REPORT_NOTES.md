@@ -276,6 +276,25 @@ serves all but misses half). Any triage policy must also report:
   the elastic cap size. A lower cap would stall earlier (fewer running
   decodes fit), not later.
 
+- **1x tail hang (Phase 2)**: at 1x load, the last 2 model_8 requests
+  (req_736, req_744) hang after all other requests complete. The
+  benchmark's idle-model deactivation fires, all models deactivate, and
+  model_8's reactivation for the final 2 requests never completes
+  (Prism scheduler bug: single-model reactivation after all others
+  deactivated). Deterministic: same trace + rank mapping = same requests
+  at all seeds, identical in both prismfix and ours. At 2x+, overlapping
+  requests keep model_8 active, so the hang doesn't trigger. Same root
+  cause as Phase 3 ours tail stalls (pd-ours-r2-s0 at 1494/1508,
+  pd-ours-r4-s2 at 2878/3016). Fixed by reducing per-request HTTP
+  timeout from 6 hours to 600 s. Timed-out requests count as SLO misses.
+
+- **Phase 2 timeout policy**: all Phase 2 results use a 600 s per-request
+  client timeout (`BENCH_REQ_TIMEOUT=600`). Requests that exceed 600 s
+  are recorded as `success=False` (SLO miss). Phase 3b uses the same
+  timeout. Phase 3 results (before this fix) used BENCH_TIMEOUT to kill
+  the entire benchmark, losing `output_requests.json`. Those runs scored
+  conservatively (unfinished = miss), which is equivalent.
+
 - **PD store-attach bug (Session 6)**: the original kv_store patch only
   initialized the Mooncake store in `update_memory_pool` (Prism's model
   activation path). Static and elastic modes load models in `__init__`

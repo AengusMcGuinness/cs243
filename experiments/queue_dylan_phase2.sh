@@ -193,6 +193,22 @@ for rep in 1 2 3 4; do
 done
 log "BLOCK_SHORT_DONE"
 
+# ==== Block 3: Retry 1x pairs that hit the model_8 tail hang ====
+# The benchmark's 6-hour per-request timeout let 2 model_8 requests hang
+# indefinitely. Fixed by reducing AIOHTTP_TIMEOUT to 600 s. Timed-out
+# requests count as SLO misses. Retry all 1x seeds that failed.
+log "BLOCK_RETRY: re-run 1x pairs with 600 s per-request timeout"
+for _seed in 0 1 2 3; do
+  for _d in "$OUT/lc60-prismfix-r1-s${_seed}" "$OUT/lc60-ours-r1-s${_seed}"; do
+    [ -f "$_d/status.txt" ] && {
+      _st=$(cat "$_d/status.txt")
+      case "$_st" in BENCH_FAILED*) rm -f "$_d/status.txt"; log "cleared $_d status ($_st)" ;; esac
+    }
+  done
+  run_paired lc60 "$OUT/base_long.json" "$W_LONG" 1 "$_seed"
+done
+log "BLOCK_RETRY_DONE"
+
 # ---- Summary ----
 log "Phase 2 grid complete."
 log "ALL_DONE"
