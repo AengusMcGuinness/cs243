@@ -970,24 +970,40 @@ Running: `i-07177935ebf8b3239` in us-east-1d. Nothing running on GPUs.
 
 ### kvcached PD stall fix
 
-**Root cause**: `kv_store.py:531` sets `r._kv_tried = True` once and never
-clears it. Line 529 skips any request with `_kv_tried=True`. On
-`restore_nomem` (lines 710, 744), `_restore()` returns 0, and the request
-stays in `waiting_queue` but is **permanently skipped** — left pending
-indefinitely. In non-PD mode this is harmless (the request still gets a
-normal prefill recompute via `calc_priority`), but in PD decode mode there
-is no prefill recompute path, so the request hangs forever.
+**Root cause** (two layers):
 
-**pd-kvcached-r2-s0 timeline**: Zero decode `/generate` calls after 14:23:00.
-`restore_nomem: 1` on model_4's decode scheduler. Memory held by running
-decode KV (model_1: 515 restores, 1.78M restored tokens). No recovery path.
+1. `_kv_tried` bug (`kv_store.py:531`): set `True` once, never cleared.
+   On `restore_nomem`, `_restore()` returns 0, request stays in
+   `waiting_queue` but permanently skipped by `restore_waiting`. In
+   non-PD mode this is harmless — request flows through `calc_priority`
+   and gets a full prefill recompute. In PD decode mode, the same
+   recompute path exists but can also fail if the pool is full.
+
+2. Pool saturation: running decodes fill elastic caps across all models.
+   New restores fail (`restore_nomem`), and without cross-model memory
+   reclaim (valve/PRISM_REQUEUE), the decode side can't free enough
+   memory for new requests. Throughput collapses → stall detector fires.
+
+**pd-kvcached-r2-s0 timeline**: Prefill stopped at 14:22:47 (~12.8 s
+before decode). Decode last activity at 14:23:00. model_4 had 0 completed
+decode requests — `restore_nomem: 1` meant its sole handoff attempt failed
+and the request was never retried. model_1 (515 restores, 1.78M tokens)
+consumed the memory. The stall is pool-wide saturation, not one model's
+single failure.
+
+**Why ours recovered**: Prism's scheduler + valve reclaims memory across
+models. After `_kv_tried=True`, the request still flows through
+`calc_priority` for a decode-side recompute. With PRISM_VALVE and
+PRISM_REQUEUE, the recompute's KV alloc can wait for cross-model eviction.
+kvcached lacks both.
 
 **Fix** (two new env flags, both default off):
 
 1. `PRISM_RESTORE_RETRY=1`: on `restore_nomem`, clear `_kv_tried` so the
-   request is retried next scheduling cycle. After 60 failures or 120 s,
-   fall back to normal prefill recompute (non-PD) or retry indefinitely
-   (PD decode, where there is no prefill fallback).
+   request is retried on the next scheduling cycle. After 60 failures or
+   120 s, fall back to normal prefill recompute. Same cap in all modes
+   (including PD decode). Exponential backoff between retries (1 s → 10 s)
+   prevents re-fetching from the store every scheduling cycle.
 
 2. `PRISM_VALVE_ON_RESTORE=1`: on `restore_nomem`, post a valve `request()`
    for the needed GB before retrying, so other models' Relief evicts cached
@@ -1004,11 +1020,12 @@ All ours runs had `restore_nomem > 0`:
 - 4× seeds 0-2: 950, 1484, 2199 (avg ~1544)
 - 4× capped seeds 0-1: 4867, 3963
 
-Ours runs did NOT stall because `_kv_tried=True` just skips the store
-restore — the request still gets a normal prefill recompute via
-`calc_priority`. **No re-run needed**: the existing ours results are valid.
-`PRISM_RESTORE_RETRY` only matters for kvcached PD mode where there is no
-prefill fallback.
+Ours runs recovered because `_kv_tried=True` just skips the store restore
+— the request still gets a normal prefill recompute via `calc_priority`,
+and PRISM_VALVE + PRISM_REQUEUE ensure the recompute's KV alloc can wait
+for cross-model eviction. **No re-run needed**: existing ours results are
+valid. `PRISM_RESTORE_RETRY` matters for kvcached PD mode where there is
+no valve/requeue safety net.
 
 ### Phase 3b plan
 

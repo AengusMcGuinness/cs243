@@ -135,10 +135,64 @@ run_one() {
 SMOKE_PASS=1100
 log "BLOCK_SMOKE: kvcached+retry and kvcached+retry+valve at 2x TIME_SCALE=0.5"
 
+smoke_diag() {
+  # Log per-model completions, last request times, and KV store retry stats.
+  local name=$1 d="$OUT/$1"
+  log "SMOKE_DIAG: $name"
+
+  # Per-server completions and last-request time
+  for role in prefill decode; do
+    local slog="$d/$role/server.log"
+    if [ -f "$slog" ]; then
+      log "  $role completions by model:"
+      python3 -c "
+import json, sys
+reqs = {}; last_t = 0
+for line in open('$slog'):
+    try:
+        r = json.loads(line)
+    except: continue
+    m = r.get('model', '?')
+    reqs[m] = reqs.get(m, 0) + 1
+    t = r.get('t', 0)
+    if t > last_t: last_t = t
+for m in sorted(reqs): print(f'    {m}: {reqs[m]}')
+import datetime
+if last_t > 0:
+    print(f'  last request: {datetime.datetime.utcfromtimestamp(last_t).strftime(\"%H:%M:%S\")} UTC')
+else:
+    print('  last request: (no timestamps)')
+" 2>/dev/null | tee -a "$OUT/queue.log" || true
+    else
+      log "  $role: no server.log"
+    fi
+  done
+
+  # KV store stats (restore_nomem, retry, valve)
+  log "  kv_store retry stats (summed over all workers):"
+  python3 -c "
+import glob, json, os
+keys = ['restore_nomem', 'restore_retry_requeued', 'restore_retry_gave_up', 'restore_valve_requests']
+tot = {k: 0 for k in keys}
+for f in glob.glob(os.path.join('$d', '**', 'kvstats_*.jsonl'), recursive=True):
+    lines = [json.loads(l) for l in open(f) if l.strip()]
+    if not lines: continue
+    last = lines[-1]
+    for k in keys:
+        tot[k] += last.get(k, 0)
+parts = [f'{k}={tot[k]}' for k in keys]
+print('    ' + ', '.join(parts))
+" 2>/dev/null | tee -a "$OUT/queue.log" || true
+}
+
 smoke_check() {
   local name=$1
   local status
   status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)
+
+  # Always log diagnostics, pass or fail
+  smoke_diag "$name"
+
   if [ "$status" = "STALLED" ] || [ "$status" = "HUNG" ]; then
     log "SMOKE FAIL: $name stalled ($status)"
     return 1

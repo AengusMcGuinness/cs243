@@ -534,11 +534,14 @@ class KVRetention:
         t0 = time.perf_counter()
         budget = self.restore_max
         C = self.chunk
+        now = time.time()
         for r in waiting_queue[:64]:
             if budget < C:
                 break
             if getattr(r, "_kv_tried", False):
                 continue
+            if getattr(r, "_kv_retry_after", 0) > now:
+                continue  # backoff: wait before retrying
             r._kv_tried = True
             key = r.adjust_max_prefix_ids()
             n_full = len(key) // C
@@ -572,6 +575,10 @@ class KVRetention:
         self.stats["restore_s"] += time.perf_counter() - t0
         self._maybe_log()
 
+    # Backoff between restore retries: start at 1 s, double each time, cap at 10 s.
+    _RETRY_BACKOFF_INIT = 1.0
+    _RETRY_BACKOFF_MAX = 10.0
+
     def _handle_restore_nomem(self, r, need_tokens):
         """PRISM_RESTORE_RETRY / PRISM_VALVE_ON_RESTORE: on restore_nomem, optionally
         retry the request and/or post a valve request for the needed memory."""
@@ -598,17 +605,21 @@ class KVRetention:
                                     f"(restore_nomem #{count}, {elapsed:.1f}s)")
             except Exception as e:
                 logger.warning(f"kv_store: valve_on_restore failed: {e!r}")
-        # Retry: clear _kv_tried so restore_waiting tries again next cycle.
+        # Retry: clear _kv_tried so restore_waiting tries again after a backoff.
+        # Same cap for all modes (including PD decode): fall back to recompute.
         if self.restore_retry:
-            is_pd_decode = self.pd_role == "decode"
-            # In PD decode mode there is no prefill fallback; retry indefinitely.
-            if is_pd_decode or (count < self._retry_max and elapsed < self._retry_timeout_s):
+            if count < self._retry_max and elapsed < self._retry_timeout_s:
                 r._kv_tried = False
+                # Exponential backoff: don't re-fetch from the store every cycle.
+                backoff = min(self._RETRY_BACKOFF_INIT * (2 ** (count - 1)),
+                              self._RETRY_BACKOFF_MAX)
+                r._kv_retry_after = time.time() + backoff
                 self.stats["restore_retry_requeued"] += 1
             else:
                 # Give up: let the request fall through to normal prefill recompute.
                 self.stats["restore_retry_gave_up"] += 1
-                logger.warning(f"kv_store: restore retry gave up after {count} attempts / {elapsed:.1f}s")
+                logger.warning(f"kv_store: restore retry gave up after {count} attempts / "
+                               f"{elapsed:.1f}s, falling back to recompute")
 
     # -- prefetch ------------------------------------------------------------------
     # Wait for an unfinished prefetch only for the first PF_BLOCK requests. Requests reach
@@ -635,11 +646,14 @@ class KVRetention:
 
     def _restore_waiting_prefetch(self, waiting_queue):
         t0 = time.perf_counter()
+        now = time.time()
         C, budget, live = self.chunk, self.restore_max, {id(r) for r in self.pd_hold}
         for i, r in enumerate(list(waiting_queue[:64])):
             live.add(id(r))
             if getattr(r, "_kv_tried", False) or budget < C:
                 continue
+            if getattr(r, "_kv_retry_after", 0) > now:
+                continue  # backoff: wait before retrying
             ent = self.pf_jobs.get(id(r))
             if ent is None:
                 job = self._start_prefetch(r)
