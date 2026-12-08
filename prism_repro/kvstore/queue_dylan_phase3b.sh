@@ -136,71 +136,73 @@ SMOKE_PASS=1100
 log "BLOCK_SMOKE: kvcached+retry and kvcached+retry+valve at 2x TIME_SCALE=0.5"
 
 smoke_diag() {
-  # Log per-model completions, last request times, and KV store retry stats.
+  # Log per-model completions (prefill/decode), last completion times,
+  # and KV store retry stats from pd_requests.jsonl and kvstats_*.jsonl.
   local name=$1 d="$OUT/$1"
   log "SMOKE_DIAG: $name"
-
-  # Per-server completions and last-request time
-  for role in prefill decode; do
-    local slog="$d/$role/server.log"
-    if [ -f "$slog" ]; then
-      log "  $role completions by model:"
-      python3 -c "
-import json, sys
-reqs = {}; last_t = 0
-for line in open('$slog'):
-    try:
-        r = json.loads(line)
-    except: continue
-    m = r.get('model', '?')
-    reqs[m] = reqs.get(m, 0) + 1
-    t = r.get('t', 0)
-    if t > last_t: last_t = t
-for m in sorted(reqs): print(f'    {m}: {reqs[m]}')
-import datetime
-if last_t > 0:
-    print(f'  last request: {datetime.datetime.utcfromtimestamp(last_t).strftime(\"%H:%M:%S\")} UTC')
-else:
-    print('  last request: (no timestamps)')
-" 2>/dev/null | tee -a "$OUT/queue.log" || true
-    else
-      log "  $role: no server.log"
-    fi
-  done
-
-  # KV store stats (restore_nomem, retry, valve)
-  log "  kv_store retry stats (summed over all workers):"
   python3 -c "
-import glob, json, os
+import json, os, glob, datetime
+
+d = '$d'
+pdr = os.path.join(d, 'pd_requests.jsonl')
+
+# --- Per-model completions and last timestamps from pd_requests.jsonl ---
+if os.path.isfile(pdr):
+    reqs = [json.loads(l) for l in open(pdr) if l.strip()]
+    total = len(reqs)
+    # Per-model counts
+    by_model = {}
+    for r in reqs:
+        m = r.get('model', '?')
+        by_model[m] = by_model.get(m, 0) + 1
+    print(f'  completed: {total}')
+    for m in sorted(by_model):
+        print(f'    {m}: {by_model[m]}')
+    # Last prefill and decode times
+    pf_times = [r['prefill_returned'] for r in reqs if r.get('prefill_returned')]
+    dec_times = [r['finish'] for r in reqs if r.get('finish')]
+    def fmt(t):
+        return datetime.datetime.fromtimestamp(t, datetime.timezone.utc).strftime('%H:%M:%S') + ' UTC'
+    if pf_times:
+        print(f'  last prefill completion: {fmt(max(pf_times))}')
+    if dec_times:
+        print(f'  last decode completion:  {fmt(max(dec_times))}')
+else:
+    print('  pd_requests.jsonl: not found')
+
+# --- KV store stats (summed over all workers, prefill + decode) ---
 keys = ['restore_nomem', 'restore_retry_requeued', 'restore_retry_gave_up', 'restore_valve_requests']
-tot = {k: 0 for k in keys}
-for f in glob.glob(os.path.join('$d', '**', 'kvstats_*.jsonl'), recursive=True):
-    lines = [json.loads(l) for l in open(f) if l.strip()]
-    if not lines: continue
-    last = lines[-1]
-    for k in keys:
-        tot[k] += last.get(k, 0)
-parts = [f'{k}={tot[k]}' for k in keys]
-print('    ' + ', '.join(parts))
+for role in ['prefill', 'decode']:
+    tot = {k: 0 for k in keys}
+    found = 0
+    for f in sorted(glob.glob(os.path.join(d, role, 'kvstats_*.jsonl'))):
+        lines = [json.loads(l) for l in open(f) if l.strip()]
+        if not lines: continue
+        found += 1
+        last = lines[-1]
+        for k in keys:
+            tot[k] += last.get(k, 0)
+    parts = ', '.join(f'{k}={tot[k]}' for k in keys)
+    print(f'  {role} kv_stats ({found} workers): {parts}')
 " 2>/dev/null | tee -a "$OUT/queue.log" || true
 }
 
 smoke_check() {
-  local name=$1
+  local name=$1 d="$OUT/$1"
   local status
-  status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)
+  status=$(cat "$d/status.txt" 2>/dev/null || echo UNKNOWN)
 
   # Always log diagnostics, pass or fail
   smoke_diag "$name"
 
-  if [ "$status" = "STALLED" ] || [ "$status" = "HUNG" ]; then
-    log "SMOKE FAIL: $name stalled ($status)"
-    return 1
-  fi
-  # Check attainment from proxy log
+  # Pass rule: ≥ SMOKE_PASS completed requests in pd_requests.jsonl, no stall
   local completed=0
-  if [ -f "$OUT/$name/proxy.log" ]; then
-    completed=$(grep -c '"status":"ok"' "$OUT/$name/proxy.log" 2>/dev/null || echo 0)
+  if [ -f "$d/pd_requests.jsonl" ]; then
+    completed=$(wc -l < "$d/pd_requests.jsonl")
+  fi
+  if [ "$status" = "STALLED" ] || [ "$status" = "HUNG" ]; then
+    log "SMOKE FAIL: $name stalled ($status, $completed completed)"
+    return 1
   fi
   if [ "$completed" -lt "$SMOKE_PASS" ]; then
     log "SMOKE FAIL: $name completed only $completed/$SMOKE_PASS"

@@ -1065,15 +1065,28 @@ First pair (lc60 1x s0) health check at ~18:51 UTC (17 min):
 **ETA**: long-context block ~5.3 hr → finishes ~00:00 UTC Dec 9. Short-answer
 baselines + block ~4 hr → all done ~04:00 UTC Dec 9. Total ~9.5 hr.
 
+### Phase 3b chained launch
+
+`chain_phase3b.sh` started as `systemd-run --unit=chain-p3b` (OOMScoreAdjust=-1000).
+Invocation ID `31421703fafc4c6790f0f2bfbb2dee73`.
+Waits for `queue-supervisor-p2` to become inactive + ALL_DONE in queue.log,
+then re-patches fork with updated `kv_store.py` (restore retry + backoff),
+verifies model_info.json, checks GPUs idle, cleans /dev/shm, runs preflight,
+launches `queue_dylan_phase3b.sh` directly (chain is the supervisor).
+
+Shutdown timer extended from 02:08 to **13:02 UTC Dec 9** (18h, `shutdown -h +1080`).
+Phase 2 ETA ~04:00 UTC Dec 9, Phase 3b ~7 hr → finishes ~11:00 UTC Dec 9.
+2h buffer before shutdown.
+
 ### Box state
-- Phase 2 running on all 4 GPUs. Do NOT start servers, kill processes, or
-  re-patch the fork.
-- Phase 3b script committed and ready. Launch after Phase 2 completes.
+- Phase 2 running on all 4 GPUs (queue-supervisor-p2).
+- chain-p3b unit waiting for Phase 2 to finish. Will auto-launch Phase 3b.
+- No manual intervention needed for Phase 3b launch.
 
 ### Dec 9 schedule
-1. Morning: Phase 2 finishes (or is finishing).
-2. Launch Phase 3b smokes + 12 runs (~6 hr at Phase 3 pace).
-3. While 3b runs: sync Phase 2 results, generate tables.
-4. Night 3: Phase 2 short-answer or multi-turn (whichever didn't finish).
-5. Slides for Night 3: Phase 3 PD comparison (3 arms → 5 arms with 3b),
-   Phase 2 long-context attainment curves, ablation table draft.
+1. ~04:00 UTC: Phase 2 finishes, chain auto-starts Phase 3b.
+2. ~04:05 UTC: Phase 3b smokes (2 runs, ~30 min each).
+3. ~05:00 UTC: If smokes pass, 12 timed runs (~6 hr).
+4. ~11:00 UTC: Phase 3b complete. Sync results.
+5. Night 3 slides: Phase 3 PD comparison (5 arms), Phase 2 long-context
+   attainment curves, ablation table draft, kvcached stall narrative.
