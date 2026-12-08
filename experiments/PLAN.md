@@ -2,7 +2,7 @@
 
 Hardware: one g6.12xlarge (4× L4), us-east-1, at most two stacks at once (see CONTEXT.md).
 Pricing: On-Demand $4.60/hr (confirmed quota), Spot $0.91/hr (quota pending).
-Budget cap: $400 total, ~$1.32 spent so far.
+Budget cap: $800 total. Box runs continuously through Dec 11.
 
 ## 1. Systems
 
@@ -13,8 +13,9 @@ Defined once; every queue script sources these.
 | **prismfix** | Authors' Prism + our bug fixes, no store | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_REQUEUE=1 KVSTORE=none` |
 | **ours** | Fixes + valve + async Mooncake + parallel restores, conductor OFF | `PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1 KVSTORE=mooncake PRISM_KV_ASYNC=1 PRISM_KV_PREFETCH=1 PRISM_KV_WRITE_THROUGH=1 PRISM_KV_MC_SEGMENT_GB=4` |
 | **ours+cap** | Same as ours + AIMD v2 cap (Phase 1: no cap beat uncapped ours on both-SLO; cap is an ablation) | Same as ours + `PRISM_TPOT_CAP=1 PRISM_CAP_V2=1 PRISM_CAP_TTFT_FRAC=0.5 PRISM_CAP_FLOOR_GUARD=1` |
-| **PD+S-Partition** | Disaggregated (Mooncake handoff), static partitions in each pool | `PD_MODE=pd` + static server mode in each pool |
-| **PD+kvcached-only** | Disaggregated, elastic (kvcached) memory in each pool | `PD_MODE=pd` + elastic server mode in each pool |
+| **PD+S-Partition** | Disaggregated (Mooncake handoff), fixed per-model KV slices | `PD_MODE=pd` + static server mode in each pool |
+| **PD+kvcached-only** | Disaggregated, naive elastic: per-model caps, no cross-model reclaim. Stalls at ~940/1508 under prefix caching (memory overcommit). Results bounded or STALLED. | `PD_MODE=pd` + elastic server mode in each pool |
+| **PD+kvcached+valve** | Disaggregated, strong elastic: same as kvcached-only plus `PRISM_VALVE=1` for cross-model cached-prefix eviction. Added Dec 8 if smoke shows valve works in kvcached mode. | `PD_MODE=pd` + elastic + `PRISM_VALVE=1` |
 | **PD+ours** | Disaggregated, Prism + our store (uncapped) in each pool | `PD_MODE=pd` + ours settings in each pool |
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
@@ -41,14 +42,21 @@ Time: Night 0 ~1.5 hr (4 paired slots); Session 5 ~1.5 hr (4+ paired slots).
 
 ## 3. Phase 3 — professor's PD experiment (highest priority)
 
-Three-arm comparison: memory sharing strategy inside disaggregated pools, all with Mooncake KV handoff between prefill and decode.
+Four-arm comparison: memory sharing strategy inside disaggregated pools, all with
+Mooncake KV handoff between prefill and decode.
+
+Report framing: **Prism vs fixed slices vs elastic without reclaim vs elastic with
+reclaim.** If Prism beats kvcached+valve, its advantage goes beyond reclaim
+(controller, placement, scheduling); if they tie, the advantage is mostly
+cross-model reclaim.
 
 | Arm | Load | Seeds | Runs |
 |---|---|---|---|
 | PD+S-Partition | 2×, 4× | 0, 1, 2 | 6 |
 | PD+kvcached-only | 2×, 4× | 0, 1, 2 | 6 |
+| PD+kvcached+valve | 2×, 4× | 0, 1, 2 | 6 |
 | PD+ours | 2×, 4× | 0, 1, 2 | 6 |
-| *(optional)* all three | 6× | 0, 1, 2 | 9 |
+| *(optional)* all four | 6× | 0, 1, 2 | 12 |
 
 **PD cap ablation** (after the 18 core runs): PD+ours with vs without AIMD v2
 cap at 4×, seeds 0 and 1. 4 runs, ~2 hr. Tests whether the cap helps in the
@@ -185,44 +193,50 @@ Spot prices from `describe-spot-price-history` (us-east-1b $0.91/hr, 2026-12-06)
 
 Quota is approved. Cap is set before Night 1.
 
-### Session 6 — Dec 8 (Mon) daytime
+### Session 6 — Dec 7 (Sun) daytime
 
 PD arm setup and smoke tests: verify S-Partition, kvcached-only, and
-ours+cap all start correctly in PD mode. No timed runs.
+ours all start correctly in PD mode. No timed runs.
 
-### Night 1 — Dec 8 (Mon)
+### Night 1 — Dec 7–8 (Sun night)
 
-Launch ~8 PM ET, 12 hr window.
+Phase 3 core only: 18 runs (spart/kvcached/ours × 2×/4× × 3 seeds)
++ 2 cap-ablation runs. No Phase 2.
 
-| Block | What | Hours |
-|---|---|---|
-| 1 | Warm disk, kill stale processes | 0.3 |
-| 2 | **Phase 3 core**: PD baselines (shared `base_long.json`) + 18 runs (2× and 4×) | 7.3 |
-| 3 | **Phase 2 long-context**: 16 paired slots | 3.7 |
-| 4 | Sync results, terminate | — |
-| | **Total** | **~11.3 hr** |
-
-### Night 2 — Dec 9 (Tue)
+### Dec 8 (Mon) daytime — Session 8
 
 | Block | What | Hours |
 |---|---|---|
-| 1 | Warm disk | 0.3 |
+| 1 | kvcached+valve smoke: verify valve works in kvcached mode | 0.5 |
+| 2 | 10 GiB decode-cap kvcached run (cap-dependence check) | 0.5 |
+| 3 | **PD+kvcached+valve**: 6 runs (2×/4× × 3 seeds) | 3–5 |
+| 4 | **Phase 2 long-context** starts: paired slots | 3.7+ |
+
+### Night 2 — Dec 8–9 (Mon night)
+
+| Block | What | Hours |
+|---|---|---|
+| 1 | Phase 2 long-context continues (if not done) | — |
 | 2 | **Phase 2 short-answer**: 16 paired slots | 3.7 |
-| 3 | **Phase 2 multi-turn**: 16 paired slots | 3.7 |
-| 4 | Burst/return baseline measurement (~22 min) + **Phase 2 burst/return**: 16 paired slots | 4.1 |
-| 5 | Sync results, terminate | — |
-| | **Total** | **~11.8 hr** |
+| | **Total** | **~7 hr** |
 
-### Night 3 — Dec 10 (Wed)
+### Dec 9 (Tue) daytime + Night 3
 
 | Block | What | Hours |
 |---|---|---|
-| 1 | Warm disk | 0.3 |
-| 2 | **Phase 2 ablations**: 8 runs | 1.7 |
-| 3 | **Optional PD 6×**: 9 runs | 3.9 |
-| 4 | Any re-runs for failed/hung cells | 1.0 |
-| 5 | Sync results, terminate | — |
-| | **Total** | **~6.9 hr** |
+| 1 | **Phase 2 multi-turn**: 16 paired slots | 3.7 |
+| 2 | Burst/return baseline measurement (~22 min) | 0.4 |
+| 3 | **Phase 2 burst/return**: 16 paired slots | 3.7 |
+| 4 | **Phase 2 ablations**: 8 runs | 1.7 |
+| | **Total** | **~9.5 hr** |
+
+### Night of Dec 10 (Wed) — spare
+
+| Block | What | Hours |
+|---|---|---|
+| 1 | Re-runs for failed/STALLED/hung cells | 2.0 |
+| 2 | **Optional PD 6×**: 12 runs (4 arms) | 5.2 |
+| 3 | Late-request ablation (if time) | 2.0 |
 
 All results off the box by morning of Dec 11.
 
@@ -232,8 +246,8 @@ All results off the box by morning of Dec 11.
 |---|---|---|
 | **Table 1** (main) | Phase 2 | prismfix vs ours+cap: TTFT, TPOT, both-SLO attainment by workload and load, with 95% CIs |
 | **Figure 1** | Phase 2 | Attainment vs load curves (4 panels: one per workload), two lines each |
-| **Table 2** | Phase 3 | Three PD arms: both-SLO attainment and median TPOT at 2× and 4× |
-| **Figure 2** | Phase 3 | Grouped bars: 3 arms × 2 loads, with error bars over 3 seeds |
+| **Table 2** | Phase 3 | Four PD arms: both-SLO attainment and median TPOT at 2× and 4× |
+| **Figure 2** | Phase 3 | Grouped bars: 4 arms × 2 loads, with error bars over 3 seeds |
 | **Table 3** | Phase 1 | prismfix vs ours vs cap variants (AIMD v1, static, AIMD v2) on long-context 2× and 3×: cap ablation |
 | **Table 4** | Phase 2 ablations | Component contributions: store, async, prefetch, cap each removed |
 | **Figure 3** | Phase 2 | Cache hit rate vs load by workload (shows store value scales with prefix reuse) |

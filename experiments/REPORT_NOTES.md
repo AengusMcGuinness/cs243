@@ -253,6 +253,14 @@ serves all but misses half). Any triage policy must also report:
   both systems. The comparison is fair because both systems see the same
   contention.
 
+- **Phase 3 report framing**: Prism vs fixed slices vs elastic without
+  reclaim vs elastic with reclaim. If Prism beats kvcached+valve, its
+  advantage goes beyond reclaim (controller, placement, scheduling); if
+  they tie, the advantage is mostly cross-model cached-prefix reclaim via
+  the valve. The kvcached-only arm shows what happens without reclaim:
+  per-model elastic caps overcommit GPU memory and stall under prefix
+  caching at ~62% completion (940/1508 at 2×).
+
 - **PD store-attach bug (Session 6)**: the original kv_store patch only
   initialized the Mooncake store in `update_memory_pool` (Prism's model
   activation path). Static and elastic modes load models in `__init__`
