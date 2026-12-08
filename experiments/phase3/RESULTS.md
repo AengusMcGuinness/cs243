@@ -59,8 +59,10 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 - **ours stalls** (r2-s0, r4-s2): benchmark-client issue. All logged requests
   finished; 14/138 unsent requests scored as misses. Worth at most ~0.05.
 - **spart**: never stalls. Lower attainment from throughput (no scheduler).
-- **4x ours variance** (0.43/0.25/0.21): NOT placement-driven (controller
-  actions identical at 31-33 per seed). Seed-dependent request ordering
-  interacting with scheduler admission.
+- **4x ours variance** (0.43/0.25/0.21): cause not determined. Controller
+  action counts are similar (31-33 per seed), but equal counts don't imply
+  equal model-to-GPU placements — different placement sequences under
+  different request orderings could explain the spread. Actual per-seed
+  placement logs not yet compared.
 - **Cap ablation**: mixed. Cap hurts s0 (-0.079), helps s1 (+0.043).
   Same finding as Phase 1: cap gates prefills below the scheduler.

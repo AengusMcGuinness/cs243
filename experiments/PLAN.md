@@ -15,7 +15,7 @@ Defined once; every queue script sources these.
 | **ours+cap** | Same as ours + AIMD v2 cap (Phase 1: no cap beat uncapped ours on both-SLO; cap is an ablation) | Same as ours + `PRISM_TPOT_CAP=1 PRISM_CAP_V2=1 PRISM_CAP_TTFT_FRAC=0.5 PRISM_CAP_FLOOR_GUARD=1` |
 | **PD+S-Partition** | Disaggregated (Mooncake handoff), fixed per-model KV slices | `PD_MODE=pd` + static server mode in each pool |
 | **PD+kvcached-only** | Disaggregated, naive elastic: per-model caps, no cross-model reclaim. Stalls at ~940/1508 under prefix caching (memory overcommit). Results bounded or STALLED. | `PD_MODE=pd` + elastic server mode in each pool |
-| **PD+kvcached+valve** | Disaggregated, strong elastic: same as kvcached-only plus `PRISM_VALVE=1` for cross-model cached-prefix eviction. Added Dec 8 if smoke shows valve works in kvcached mode. | `PD_MODE=pd` + elastic + `PRISM_VALVE=1` |
+| **PD+kvcached+valve** | **DROPPED**: valve cannot reclaim running-decode KV across models. The kvcached stall is a running-memory deadlock (not cached-prefix), so cross-model cached-prefix eviction does not help. See HANDOFF.md Session 9. | — |
 | **PD+ours** | Disaggregated, Prism + our store (uncapped) in each pool | `PD_MODE=pd` + ours settings in each pool |
 
 All systems: `RADIX=1 MAX_MEM=16 CHUNKED_PREFILL=4096 BENCH_TIMEOUT=1500`.
@@ -42,21 +42,20 @@ Time: Night 0 ~1.5 hr (4 paired slots); Session 5 ~1.5 hr (4+ paired slots).
 
 ## 3. Phase 3 — professor's PD experiment (highest priority)
 
-Four-arm comparison: memory sharing strategy inside disaggregated pools, all with
+Three-arm comparison: memory sharing strategy inside disaggregated pools, all with
 Mooncake KV handoff between prefill and decode.
 
-Report framing: **Prism vs fixed slices vs elastic without reclaim vs elastic with
-reclaim.** If Prism beats kvcached+valve, its advantage goes beyond reclaim
-(controller, placement, scheduling); if they tie, the advantage is mostly
-cross-model reclaim.
+Report framing: **Prism (full scheduler + valve + store) vs fixed slices vs naive
+elastic.** kvcached+valve was dropped after diagnosis showed the stall is a
+running-memory deadlock (not cached-prefix), so the valve cannot help.
+See HANDOFF.md Session 9 for the full stall diagnosis.
 
 | Arm | Load | Seeds | Runs |
 |---|---|---|---|
 | PD+S-Partition | 2×, 4× | 0, 1, 2 | 6 |
 | PD+kvcached-only | 2×, 4× | 0, 1, 2 | 6 |
-| PD+kvcached+valve | 2×, 4× | 0, 1, 2 | 6 |
 | PD+ours | 2×, 4× | 0, 1, 2 | 6 |
-| *(optional)* all four | 6× | 0, 1, 2 | 12 |
+| *(optional)* all three | 6× | 0, 1, 2 | 9 |
 
 **PD cap ablation** (after the 18 core runs): PD+ours with vs without AIMD v2
 cap at 4×, seeds 0 and 1. 4 runs, ~2 hr. Tests whether the cap helps in the
@@ -203,13 +202,13 @@ ours all start correctly in PD mode. No timed runs.
 Phase 3 core only: 18 runs (spart/kvcached/ours × 2×/4× × 3 seeds)
 + 2 cap-ablation runs. No Phase 2.
 
-### Dec 8 (Mon) daytime — Session 8
+### Dec 8 (Mon) daytime — Sessions 8-9
 
 | Block | What | Hours |
 |---|---|---|
-| 1 | kvcached+valve smoke: verify valve works in kvcached mode | 0.5 |
-| 2 | 10 GiB decode-cap kvcached run (cap-dependence check) | 0.5 |
-| 3 | **PD+kvcached+valve**: 6 runs (2×/4× × 3 seeds) | 3–5 |
+| 1 | Phase 3 completion (OOM containment, supervisor) | — |
+| 2 | kvcached+valve smoke: stall diagnosis | 1 |
+| 3 | kvcached+valve DROPPED (running-memory deadlock, not cached-prefix) | — |
 | 4 | **Phase 2 long-context** starts: paired slots | 3.7+ |
 
 ### Night 2 — Dec 8–9 (Mon night)

@@ -165,9 +165,9 @@ def main():
     print("- **ours stalls** (r2-s0, r4-s2): benchmark-client issue. All logged requests")
     print("  finished; 14/138 unsent requests scored as misses. Worth at most ~0.05.")
     print("- **spart**: never stalls. Lower attainment from throughput (no scheduler).")
-    print("- **4x ours variance** (0.43/0.25/0.21): NOT placement-driven (controller")
-    print("  actions identical at 31-33 per seed). Seed-dependent request ordering")
-    print("  interacting with scheduler admission.")
+    print("- **4x ours variance** (0.43/0.25/0.21): cause not determined. Controller")
+    print("  action counts similar (31-33), but equal counts don't imply equal")
+    print("  model-to-GPU placements. Per-seed placement logs not yet compared.")
     print("- **Cap ablation**: mixed. Cap hurts s0 (-0.079), helps s1 (+0.043).")
     print("  Same finding as Phase 1: cap gates prefills below the scheduler.")
 

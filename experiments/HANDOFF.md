@@ -859,11 +859,12 @@ Ours wins every seed-matched comparison (12/12). At 2× vs spart, CI entirely
 positive. Other comparisons directionally positive but CIs cross zero (n=3).
 
 **4× ours seed variance analysis:**
-Controller actions near-identical across seeds (s0=33, s1=31, s2=32). All
-actions are deactivate (idle eviction) + activate (inactive reactivation) +
-3-4 migrations. spart/kvcached have 0 actions (no controller). The seed
-variance (0.43/0.25/0.21) is NOT placement-driven — it's from request
-ordering interacting with scheduler admission decisions.
+Controller action counts near-identical across seeds (s0=33, s1=31, s2=32).
+All actions are deactivate (idle eviction) + activate (inactive reactivation)
++ 3-4 migrations. spart/kvcached have 0 actions (no controller). The seed
+variance (0.43/0.25/0.21) cause is not determined — equal action counts
+don't imply equal model-to-GPU placements. Different placement sequences
+under different request orderings could explain the spread.
 
 **Cap ablation (in progress):**
 - ours-cap-r4-s0: in progress
@@ -872,3 +873,93 @@ ordering interacting with scheduler admission decisions.
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown: 02:08 UTC Dec 9.
 Supervisor pid 510231 (setsid, session leader, oom_score_adj=-1000).
+
+## 2026-12-08 — Session 9: Valve-in-kvcached diagnosis, Phase 2 prep
+
+### Merge and push
+- Merged `origin/dylan/phase2-prep` (ef348e6) into `dylan/prism-pd`. Two new
+  commits: Phase 2 queue, run_ref.sh hardening, supervisor, launcher, and stall
+  detector fix. Pushed.
+- Rsynced merged tree to box (excludes: .git, __pycache__, workloads, configs,
+  *.jsonl, results).
+
+### Night 1 Phase 3: confirmed complete
+Both passes finished. Supervisor exited normally (restarts=0). ALL_DONE at
+17:53:54 UTC. 20 runs total (18 core + 2 cap ablation). Results synced to
+`~/cs243-runs/20261208-dylan-phase3/`. Full stats in `pd_stats_full.md`.
+
+### Phase 3 results summary
+
+| Arm | 2× mean [95% CI] | 4× mean [95% CI] |
+|---|---|---|
+| ours | 0.594 [0.467, 0.720] | 0.296 [0.006, 0.587] |
+| kvcached | 0.520 [0.491, 0.548] | 0.199 [0.142, 0.256] |
+| spart | 0.309 [0.267, 0.350] | 0.190 [0.175, 0.205] |
+| ours-cap | — | 0.322 [-0.030, 0.674] |
+
+Statuses: spart 6/6 OK, kvcached 0/6 OK (all STALLED/BENCH_FAILED), ours 4/6 OK.
+
+### 4× ours variance note
+Corrected in RESULTS.md, HANDOFF.md, generate_results.py: "cause not determined"
+replaces "NOT placement-driven." Equal controller-action counts (31-33) don't
+imply equal model-to-GPU placements. Per-seed placement logs not compared.
+
+### kvcached+valve stall diagnosis
+
+**Valve infrastructure works in kvcached elastic mode**: Relief poll fires every
+100 ms in `event_loop_normal` (`self._activated` always True in elastic mode).
+`wait_for_alloc` hooks fire in `alloc_token_slots` after the 20-retry loop.
+Valve shm files created (`/dev/shm/prism_valve_g*`).
+
+**But the valve never fires** because the 20-retry loop in `alloc_token_slots`
+always succeeds by evicting the calling model's own radix cache:
+- `tree_cache.evict(num_tokens, pool.free)` frees cached tokens from the same model
+- `pool.alloc(num_tokens)` succeeds on retry
+- `wait_for_alloc` is never reached (alloc never returns None after 20 retries)
+
+**And even if the valve did fire, it cannot fix the stall.** Diagnostic from
+`pd-kvcached-r2-s0` (Phase 3):
+
+1. **Alloc failures stopped 5 min before the stall**: last at 14:22:53, stall
+   detected at ~14:27:46. The retry loop is not the bottleneck at stall time.
+2. **model_4 decode scheduler alive but idle**: `restore_nomem: 1` — tried to
+   restore a prefix from the store, failed with no memory. Only 1 of its PD
+   handoffs completed on the decode side.
+3. **Memory held by running decodes, not cached prefixes**: model_1 consumed
+   515 restores, 1.78M restored tokens. Its running decodes hold the GPU
+   memory. The valve can only evict CACHED (non-running) prefixes.
+
+**Deadlock chain**: decode models fill elastic caps with running decode KV →
+new PD handoffs for model_4 arrive → decode can't restore their prefixes
+(`restore_nomem`) → no mechanism to evict running decode KV across models →
+request hangs forever.
+
+**Decision**: drop `PD+kvcached+valve` arm. The stall is a running-memory
+deadlock, not a cached-memory deadlock. Cross-model cached-prefix eviction
+(the valve) operates on the wrong layer. PLAN.md Phase 3 arms table updated
+to three arms.
+
+### Smoke test timeline
+- Smoke (a) kvcached+valve, 14 GiB decode cap, 2× TIME_SCALE=0.5: stalled at
+  942/1508 (same as kvcached-only). Zero valve events in `server_internal.log`.
+  Zero `mem_valve:` messages. 228 "Failed to allocate" in decode pool, all
+  resolved by self-eviction.
+- Smoke (b) kvcached 10 GiB decode cap: not run (diagnosis conclusive).
+
+### model_info.json incident
+`git checkout -- .` on the fork (Session 7) deleted model_info.json from the
+scheduling directory. Reset during this session's re-patch also dropped it.
+Restored from `~/prism-exp/setup/model_info.json`. Verified: 113 lines, diff
+matches. **Rule**: after any fork reset, always restore model_info.json from
+the setup copy.
+
+### Box state for Phase 2
+- Fork clean: re-patched without broadcast, model_info.json verified.
+- GPUs: all 4 at 0 MiB (no processes).
+- Memory: 4/181 GB used (clean).
+- Workloads: linked from ~/prism_repro/kvstore/workloads_60/.
+- Decode configs: static_decode.json, elastic_decode.json present.
+- Box ready for Phase 2 queue launch (7-8 PM ET).
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Nothing running on GPUs.

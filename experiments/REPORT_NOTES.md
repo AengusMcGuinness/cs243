@@ -253,13 +253,28 @@ serves all but misses half). Any triage policy must also report:
   both systems. The comparison is fair because both systems see the same
   contention.
 
-- **Phase 3 report framing**: Prism vs fixed slices vs elastic without
-  reclaim vs elastic with reclaim. If Prism beats kvcached+valve, its
-  advantage goes beyond reclaim (controller, placement, scheduling); if
-  they tie, the advantage is mostly cross-model cached-prefix reclaim via
-  the valve. The kvcached-only arm shows what happens without reclaim:
-  per-model elastic caps overcommit GPU memory and stall under prefix
-  caching at ~62% completion (940/1508 at 2×).
+- **Phase 3 report framing**: Prism (full scheduler + valve + store) vs
+  fixed slices (S-Partition) vs naive elastic (kvcached-only). Three arms,
+  not four — kvcached+valve was dropped after diagnosis showed the valve
+  cannot help (see stall diagnosis below).
+
+- **kvcached stall diagnosis (Session 9)**: cross-model memory overcommit
+  with no reclaim path for RUNNING decode KV. Elastic per-model caps sum
+  past GPU memory (4 models × 14 GiB = 56 GiB cap vs ~15 GiB free per GPU).
+  At ~940/1508 requests (2×), decode models fill their KV pools with running
+  decodes. New PD handoffs fail with `restore_nomem`. The valve (PRISM_VALVE)
+  can only evict CACHED prefixes, not running decode KV, so it operates on
+  the wrong layer. Alloc failures stopped 5 min before the stall — the
+  20-retry loop in `alloc_token_slots` self-evicts cached prefixes and
+  succeeds, but the system deadlocks when no cached prefixes remain and
+  running decodes hold all memory. The RADIX=1 setting exacerbates this:
+  it enables prefix caching, which causes more KV to be cached/restored
+  from the store, filling memory faster.
+
+- **Cap-dependence check**: not run (10 GiB decode cap). The diagnosis
+  conclusively showed the stall is from running-decode memory, not from
+  the elastic cap size. A lower cap would stall earlier (fewer running
+  decodes fit), not later.
 
 - **PD store-attach bug (Session 6)**: the original kv_store patch only
   initialized the Mooncake store in `update_memory_pool` (Prism's model
