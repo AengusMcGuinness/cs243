@@ -213,28 +213,44 @@ smoke_check() {
 }
 
 # Smoke 1: kvcached + retry
+RETRY_SMOKE_OK=0
 env TIME_SCALE=0.5 run_one kvcached-retry-smoke "$KVCACHED_RETRY_ENV" 2 0
-if ! smoke_check pd-kvcached-retry-smoke-r2-s0; then
-  log "SMOKE 1 FAILED — aborting"
-  exit 1
+if smoke_check pd-kvcached-retry-smoke-r2-s0; then
+  RETRY_SMOKE_OK=1
+else
+  log "SMOKE 1 FAILED: kvcached+retry arm will be skipped"
 fi
 
 # Smoke 2: kvcached + retry + valve
+VALVE_SMOKE_OK=0
 env TIME_SCALE=0.5 run_one kvcached-retry-valve-smoke "$KVCACHED_RETRY_VALVE_ENV" 2 0
-if ! smoke_check pd-kvcached-retry-valve-smoke-r2-s0; then
-  log "SMOKE 2 FAILED — aborting"
-  exit 1
+if smoke_check pd-kvcached-retry-valve-smoke-r2-s0; then
+  VALVE_SMOKE_OK=1
+else
+  log "SMOKE 2 FAILED: kvcached+retry+valve arm will be skipped"
 fi
 
-log "BLOCK_SMOKE_DONE: both smokes passed"
+if [ "$RETRY_SMOKE_OK" = 0 ] && [ "$VALVE_SMOKE_OK" = 0 ]; then
+  log "BLOCK_SMOKE_DONE: BOTH smokes failed — no timed runs to do"
+  log "ALL_DONE"
+  exit 0
+fi
+log "BLOCK_SMOKE_DONE: retry=$RETRY_SMOKE_OK valve=$VALVE_SMOKE_OK"
 
-# ---- Timed runs: 2 arms x {2x, 4x} x 3 seeds = 12 runs ----
-log "BLOCK_TIMED: kvcached+retry and kvcached+retry+valve, 2x and 4x, seeds 0-2"
+# ---- Timed runs: per-arm gated by smoke results ----
+TIMED_ARMS=""
+[ "$RETRY_SMOKE_OK" = 1 ] && TIMED_ARMS="retry"
+[ "$VALVE_SMOKE_OK" = 1 ] && TIMED_ARMS="$TIMED_ARMS valve"
+log "BLOCK_TIMED: arms=[$TIMED_ARMS], 2x and 4x, seeds 0-2"
 
 for rep in 2 4; do
   for seed in 0 1 2; do
-    run_one kvcached-retry       "$KVCACHED_RETRY_ENV"       "$rep" "$seed"
-    run_one kvcached-retry-valve "$KVCACHED_RETRY_VALVE_ENV" "$rep" "$seed"
+    if [ "$RETRY_SMOKE_OK" = 1 ]; then
+      run_one kvcached-retry       "$KVCACHED_RETRY_ENV"       "$rep" "$seed"
+    fi
+    if [ "$VALVE_SMOKE_OK" = 1 ]; then
+      run_one kvcached-retry-valve "$KVCACHED_RETRY_VALVE_ENV" "$rep" "$seed"
+    fi
   done
 done
 log "BLOCK_TIMED_DONE"

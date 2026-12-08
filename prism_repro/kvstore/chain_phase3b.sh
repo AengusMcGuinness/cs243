@@ -19,6 +19,7 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 KVD=${1:-$HERE}
 PHASE2_OUT=${PHASE2_OUT:-$HOME/phase2_results}
+PHASE2_QUEUE_LOG="$PHASE2_OUT/queue.log"
 export OUT=${OUT:-$HOME/pd_phase3b}
 DRY_RUN=${DRY_RUN:-0}
 POLL_INTERVAL=60
@@ -27,8 +28,9 @@ LOGFILE="$HOME/chain_phase3b.log"
 mkdir -p "$OUT"
 
 log() { echo "[$(date -u '+%Y-%m-%d %H:%M:%S')] CHAIN: $*" | tee -a "$LOGFILE"; }
+abort() { log "ABORT: $*"; exit 1; }
 
-log "started (pid=$$, phase2_out=$PHASE2_OUT, out=$OUT, dry_run=$DRY_RUN)"
+log "started (pid=$$, phase2_queue_log=$PHASE2_QUEUE_LOG, out=$OUT, dry_run=$DRY_RUN)"
 
 # ---- Step 1: Wait for Phase 2 to finish ----
 log "waiting for queue-supervisor-p2 to become inactive..."
@@ -47,13 +49,12 @@ log "queue-supervisor-p2 state: $unit_state"
 
 # Verify Phase 2 completed successfully
 if [ "$DRY_RUN" = "1" ]; then
-  log "DRY_RUN: would check $PHASE2_OUT/queue.log for ALL_DONE"
+  log "DRY_RUN: would check $PHASE2_QUEUE_LOG for ALL_DONE"
 else
-  if ! grep -q 'ALL_DONE' "$PHASE2_OUT/queue.log" 2>/dev/null; then
-    log "ABORT: Phase 2 did not complete (no ALL_DONE in $PHASE2_OUT/queue.log)"
-    exit 1
+  if ! grep -q 'ALL_DONE' "$PHASE2_QUEUE_LOG" 2>/dev/null; then
+    abort "Phase 2 did not complete (no ALL_DONE in $PHASE2_QUEUE_LOG)"
   fi
-  log "Phase 2 completed (ALL_DONE found)"
+  log "Phase 2 completed (ALL_DONE found in $PHASE2_QUEUE_LOG)"
 fi
 
 # ---- Step 2: Prepare the fork ----
@@ -64,35 +65,31 @@ MODEL_INFO_DEST="$PRISM_DIR/python/sglang/multi_model/scheduling/model_info.json
 step2() {
   local action=$1  # "check" or "run"
 
-  # 2a. Rsync updated kv_store.py + mem_valve.py to the repo copy
-  log "${action}: rsync kv_store.py and mem_valve.py to repo"
-  if [ "$action" = "run" ]; then
-    cp "$KVD/kv_store.py" "$KVD/../../prism_repro/kvstore/kv_store.py" 2>/dev/null || true
-    cp "$KVD/mem_valve.py" "$KVD/../../prism_repro/kvstore/mem_valve.py" 2>/dev/null || true
-  fi
-
-  # 2b. Re-run the patch
+  # 2a. Re-run the patch (copies kv_store.py and mem_valve.py into the fork)
   log "${action}: patch_kvstore.py $PRISM_DIR"
   if [ "$action" = "run" ]; then
     python3 "$KVD/patch_kvstore.py" "$PRISM_DIR"
   fi
 
-  # 2c. Verify model_info.json
+  # 2b. Verify model_info.json — restore if missing/mismatched, abort only if still bad
   log "${action}: verify model_info.json"
   if [ "$action" = "run" ]; then
-    if [ -f "$SETUP_MODEL_INFO" ] && [ -f "$MODEL_INFO_DEST" ]; then
-      if ! diff -q "$SETUP_MODEL_INFO" "$MODEL_INFO_DEST" >/dev/null 2>&1; then
-        log "model_info.json mismatch — restoring from setup copy"
-        cp "$SETUP_MODEL_INFO" "$MODEL_INFO_DEST"
-      else
-        log "model_info.json matches setup copy"
-      fi
-    else
-      log "WARNING: model_info.json or setup copy not found"
+    if [ ! -f "$SETUP_MODEL_INFO" ]; then
+      abort "setup model_info.json not found at $SETUP_MODEL_INFO"
     fi
+    # First check: copy if missing or mismatched
+    if [ ! -f "$MODEL_INFO_DEST" ] || ! diff -q "$SETUP_MODEL_INFO" "$MODEL_INFO_DEST" >/dev/null 2>&1; then
+      log "model_info.json missing or mismatched — restoring from setup copy"
+      cp "$SETUP_MODEL_INFO" "$MODEL_INFO_DEST"
+    fi
+    # Second check: verify copy succeeded
+    if ! diff -q "$SETUP_MODEL_INFO" "$MODEL_INFO_DEST" >/dev/null 2>&1; then
+      abort "model_info.json still mismatches after restore from $SETUP_MODEL_INFO"
+    fi
+    log "model_info.json verified (matches setup copy)"
   fi
 
-  # 2d. Check GPUs at 0 MiB
+  # 2c. Check GPUs at 0 MiB
   log "${action}: check GPUs idle"
   if [ "$action" = "run" ]; then
     local busy
@@ -102,14 +99,13 @@ step2() {
       sleep 60
       busy=$(nvidia-smi --query-compute-apps=pid --format=csv,noheader 2>/dev/null | wc -l)
       if [ "$busy" -gt 0 ]; then
-        log "ABORT: $busy GPU processes still running after wait"
-        exit 1
+        abort "$busy GPU processes still running after 60s wait"
       fi
     fi
     log "GPUs idle (0 compute processes)"
   fi
 
-  # 2e. Clean /dev/shm
+  # 2d. Clean /dev/shm
   log "${action}: clean /dev/shm"
   if [ "$action" = "run" ]; then
     find /dev/shm -maxdepth 1 -name 'cuda.shm.*' -user "$(id -un)" -delete 2>/dev/null || true
@@ -119,7 +115,7 @@ step2() {
     log "/dev/shm cleaned"
   fi
 
-  # 2f. Preflight
+  # 2e. Preflight
   local REF="$KVD/../ref"
   local C="$REF/configs"
   local W="${WL_DIR:-$KVD/workloads_60}"
@@ -134,7 +130,7 @@ step2() {
 
 if [ "$DRY_RUN" = "1" ]; then
   step2 "check"
-  log "DRY_RUN: would launch Phase 3b supervisor"
+  log "DRY_RUN: would launch Phase 3b queue"
   log "DRY_RUN: done — exiting without changes"
   exit 0
 fi

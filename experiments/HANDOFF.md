@@ -1068,15 +1068,19 @@ baselines + block ~4 hr → all done ~04:00 UTC Dec 9. Total ~9.5 hr.
 ### Phase 3b chained launch
 
 `chain_phase3b.sh` started as `systemd-run --unit=chain-p3b` (OOMScoreAdjust=-1000).
-Invocation ID `31421703fafc4c6790f0f2bfbb2dee73`.
-Waits for `queue-supervisor-p2` to become inactive + ALL_DONE in queue.log,
-then re-patches fork with updated `kv_store.py` (restore retry + backoff),
-verifies model_info.json, checks GPUs idle, cleans /dev/shm, runs preflight,
-launches `queue_dylan_phase3b.sh` directly (chain is the supervisor).
+Invocation ID `5cb1cff6aaef4c87b1043259223333f4`.
+Waits for `queue-supervisor-p2` to become inactive + ALL_DONE in
+`$HOME/phase2_results/queue.log`, then re-patches fork with updated
+`kv_store.py` (restore retry + backoff), verifies model_info.json (restores
+from setup copy if missing/mismatched, aborts only if still bad), checks GPUs
+idle, cleans /dev/shm, runs preflight, launches `queue_dylan_phase3b.sh`.
 
-Shutdown timer extended from 02:08 to **13:02 UTC Dec 9** (18h, `shutdown -h +1080`).
-Phase 2 ETA ~04:00 UTC Dec 9, Phase 3b ~7 hr → finishes ~11:00 UTC Dec 9.
-2h buffer before shutdown.
+Per-arm smoke gating: retry smoke gates 6 kvcached+retry runs, valve smoke
+gates 6 kvcached+retry+valve runs. Each arm independent. If both fail, queue
+exits cleanly with ALL_DONE (no timed runs).
+
+Shutdown: **18:00 UTC Dec 9** (`shutdown -h +1374`).
+Phase 2 ETA ~04:00 UTC, Phase 3b ~7 hr → finishes ~11:00 UTC. 7h buffer.
 
 ### Box state
 - Phase 2 running on all 4 GPUs (queue-supervisor-p2).
