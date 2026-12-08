@@ -1039,6 +1039,32 @@ Then 12 timed runs: kvcached+retry and kvcached+retry+valve at 2×/4×,
 seeds 0–2. Same settings as Phase 3 (PD_SEG_GB=2, same decode caps,
 supervisor, per-run scopes).
 
+### Phase 2 launch
+
+**Launched**: 18:34:06 UTC Dec 8 via `systemd-run --unit=queue-supervisor-p2`
+(OOMScoreAdjust=-1000, Restart=no). Supervisor invocation ID
+5200fbc3b7744daa9a3b50e54bfd4137.
+
+Pre-launch verification:
+- No `PRISM_VALVE_BROADCAST` anywhere in fork or repo (grep clean)
+- `patch_kvstore.py` md5 matches Phase 3 commit 9304192 (zero diff)
+- Patched `schedule_batch.py` md5: f9d1f03c03c499a020a6c0f08b9582f5
+- Patched `scheduler.py` md5: b7c22112c5b4a046d6f09a092b2532cf
+- model_info.json matches setup copy
+- 60-doc workloads (seeds 0-3) in place
+- All GPUs at 0 MiB, /dev/shm clean (8 stale files removed), no STOP_QUEUE
+
+First pair (lc60 1x s0) health check at ~18:51 UTC (17 min):
+- Both servers running (ports 31000, 31200; 2 GPU pairs)
+- 783 HTTP 200s on each server (754 requests + health checks)
+- GPU scheduler queue_len: 0 (all dispatched)
+- Benchmark processes alive (prismfix pid 657734, ours pid 657786)
+- Watchdog: 0 lines on both
+- KV store active on ours (model_1: 413 saves, 257 restores)
+
+**ETA**: long-context block ~5.3 hr → finishes ~00:00 UTC Dec 9. Short-answer
+baselines + block ~4 hr → all done ~04:00 UTC Dec 9. Total ~9.5 hr.
+
 ### Box state
 - Phase 2 running on all 4 GPUs. Do NOT start servers, kill processes, or
   re-patch the fork.
