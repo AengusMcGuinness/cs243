@@ -1380,6 +1380,23 @@ Queue uses same kvcv config as Session 11 eval (10 GiB decode cap,
 PRISM_VALVE=1, PRISM_VALVE_ON_STARVE=1, PRISM_VALVE_FACTOR=4) plus
 PRISM_VALVE_HEADROOM_GB=1.5.
 
+### Phase 2 extras launch
+
+Launched 18:56:37 UTC Dec 9 via `systemd-run --unit=phase2-extras`
+(OOMScoreAdjust=-1000). Supervisor invocation 63a5ca312.
+
+Queue order: (1) ablations (store-off, sync-save, prefetch-off; lc60 2x
+seeds 0-1; 6 solo runs), (2) multi-turn baselines + 16 paired slots,
+(3) burst/return baselines + 16 paired slots.
+
+Workloads generated on box: `workloads_multi/` (ShareGPT base, 4 seeds),
+`workloads_burst/` (alternating-burst, 4 seeds). Definitions per PLAN.md §4.
+
+10-min check: first ablation 78%, 1212 HTTP 200s. Healthy.
+Shutdown extended to Fri 2026-12-11 18:46 UTC.
+ETA: ~04:30 UTC Dec 10.
+
 ### Instance state
-Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
+Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
+phase2-extras active. GPUs in use (ablations).
 GPUs idle. No processes.
