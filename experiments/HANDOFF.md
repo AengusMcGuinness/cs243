@@ -1147,11 +1147,49 @@ Phase 2 ALL_DONE: ~04:40 UTC Dec 9.
 Chain retries s0+s1 (2 pairs × ~21 min = 42 min): done ~05:25 UTC.
 Phase 3b starts ~05:30. Phase 3b ~7 hr → ~12:30 UTC.
 
-### Dec 9 schedule
-1. ~04:40 UTC: Phase 2 ALL_DONE. Chain starts retries.
-2. ~05:25 UTC: Retries done. Chain starts Phase 3b.
-3. ~05:30 UTC: Phase 3b smokes (2 runs, ~30 min each).
-4. ~06:00 UTC: If smokes pass, 12 timed runs (~6 hr).
-5. ~12:30 UTC: Phase 3b complete. Sync results.
-6. Night 3 slides: Phase 3 PD comparison (5 arms), Phase 2 long-context
-   attainment curves, ablation table draft, kvcached stall narrative.
+## 2026-12-09 — Session 11: Phase 3b smoke failure, Phase 2 complete
+
+### Phase 2 complete
+
+ALL_DONE at 04:35:57 UTC. 32 long-context + 32 short-answer pairs.
+Long-context 4x: prismfix DEGRADED (2422-2868/3016), ours all OK.
+Short-answer: one ours DEGRADED (sa-ours-r1-s2: 717/754), rest all OK.
+
+Chain retried 1x s0+s1 at 04:36-04:59 UTC. Both OK with 600s timeout.
+All 32 long-context pairs now OK (s0 s1 retried, s2 s3 had fix from start).
+
+### Phase 3b queue bug: `env` on shell function
+
+Original failure: `env TIME_SCALE=0.5 run_one ...` — `env` treats `run_one`
+as external command, but it's a bash function. Error: `env: 'run_one': No such
+file or directory`. Both smokes failed instantly with 0 requests.
+
+Fixed: replaced `env TIME_SCALE=0.5 run_one` with `export TIME_SCALE=0.5` +
+`run_one` + `unset TIME_SCALE`. Deployed to box.
+
+### Phase 3b smoke 1: kvcached+retry FAILED
+
+Ran by hand after fix. Stalled at 942/1508 — same as Phase 3 kvcached.
+`PRISM_RESTORE_RETRY=1` requeues `restore_nomem` requests (model_1: 159
+requeued, 0 gave up) but memory never frees. Running decodes hold all KV.
+Requeue just postpones failure.
+
+**Same root cause as Session 9**: running-memory deadlock. Not cached-prefix.
+Not fixable by retry, valve, or any mechanism that only reclaims cached state.
+Would need preemption of running decodes or hard memory limits per model —
+both out of scope.
+
+**Decision: Phase 3b abandoned.** Three-arm Phase 3 (spart, kvcached, ours)
+is final. kvcached stalls at ~62% are a real limitation, not a bug to fix.
+
+### Shutdown timer
+Confirmed `Fri 2026-12-11 01:20:02 UTC` (~36 h). No change needed.
+
+### Box state
+- Phase 2 results in `~/phase2_results/`. All OK.
+- Phase 3b smoke in `~/pd_phase3b/`. Failed, can ignore.
+- GPUs idle. No processes.
+- Box available for Phase 2 extras (multi-turn, burst/return, ablations).
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.

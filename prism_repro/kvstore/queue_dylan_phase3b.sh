@@ -214,7 +214,9 @@ smoke_check() {
 
 # Smoke 1: kvcached + retry
 RETRY_SMOKE_OK=0
-env TIME_SCALE=0.5 run_one kvcached-retry-smoke "$KVCACHED_RETRY_ENV" 2 0
+export TIME_SCALE=0.5
+run_one kvcached-retry-smoke "$KVCACHED_RETRY_ENV" 2 0
+unset TIME_SCALE
 if smoke_check pd-kvcached-retry-smoke-r2-s0; then
   RETRY_SMOKE_OK=1
 else
@@ -223,7 +225,9 @@ fi
 
 # Smoke 2: kvcached + retry + valve
 VALVE_SMOKE_OK=0
-env TIME_SCALE=0.5 run_one kvcached-retry-valve-smoke "$KVCACHED_RETRY_VALVE_ENV" 2 0
+export TIME_SCALE=0.5
+run_one kvcached-retry-valve-smoke "$KVCACHED_RETRY_VALVE_ENV" 2 0
+unset TIME_SCALE
 if smoke_check pd-kvcached-retry-valve-smoke-r2-s0; then
   VALVE_SMOKE_OK=1
 else
