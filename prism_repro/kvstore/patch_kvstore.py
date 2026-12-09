@@ -442,3 +442,38 @@ if "PRISM_TPOT_GATE" not in s:
         "                return None\n")
     f.write_text(s)
     print("patched scheduler.py (TPOT cap AIMD admission in get_new_batch_prefill)")
+
+# 20. Starve detection (PRISM_VALVE_ON_STARVE=1): when get_new_batch_prefill
+#     returns None because batch_is_full (memory limit) with a non-empty waiting
+#     queue, post a valve request so other models on the same GPU evict cached
+#     prefixes. This handles the case where a model is starved at admission
+#     (the PrefillAdder rejects it before any alloc), which the alloc-failure
+#     valve (patch #11) can't see.
+f = root / "managers/scheduler.py"
+s = f.read_text()
+if "PRISM_VALVE_STARVE" not in s:
+    # Add StarveDetector to __init__
+    old_init = ("        # PRISM_KV_STORE __init__: attach for static/elastic modes (no update_memory_pool call)\n")
+    assert s.count(old_init) == 1, f"scheduler.py: starve init anchor not found ({s.count(old_init)})"
+    s = s.replace(old_init,
+        "        from sglang.srt.mem_cache import mem_valve as _starve_mv  # PRISM_VALVE_STARVE\n"
+        "        self._starve_detector = _starve_mv.StarveDetector() if _starve_mv.STARVE_ENABLED else None\n"
+        + old_init)
+
+    # Call starve detector when can_run_list is empty
+    old_empty = ("        can_run_list = adder.can_run_list\n"
+                 "        if len(can_run_list) == 0:\n"
+                 "            return None\n")
+    assert s.count(old_empty) == 1, f"scheduler.py: can_run_list empty anchor not found ({s.count(old_empty)})"
+    s = s.replace(old_empty,
+        "        can_run_list = adder.can_run_list\n"
+        "        if len(can_run_list) == 0:\n"
+        "            if self._starve_detector is not None:  # PRISM_VALVE_STARVE\n"
+        "                self._starve_detector.check(\n"
+        "                    len(self.waiting_queue), self.batch_is_full,\n"
+        "                    self.gpu_id, self.token_to_kv_pool)\n"
+        "            return None\n")
+    f.write_text(s)
+    print("patched scheduler.py (starve detection in get_new_batch_prefill)")
+else:
+    print("scheduler.py starve detection already patched")

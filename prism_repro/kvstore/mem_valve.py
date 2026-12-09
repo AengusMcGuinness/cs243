@@ -41,10 +41,47 @@ PREFILL_WAIT_S = float(os.environ.get("PRISM_VALVE_PREFILL_WAIT_S", "2" if REQUE
 COOLDOWN_S = float(os.environ.get("PRISM_VALVE_COOLDOWN_S", "0.5"))
 
 
+STARVE_ENABLED = os.environ.get("PRISM_VALVE_ON_STARVE", "0") == "1"
+STARVE_INTERVAL_S = float(os.environ.get("PRISM_VALVE_STARVE_INTERVAL_S", "0.5"))
+
+
 class KVAllocFailed(RuntimeError):
     """A prefill batch could not get KV slots; the scheduler requeues it."""
 POLL_S = 0.1
-_stats = {"requests": 0, "relief_events": 0, "evicted_tokens": 0, "freed_gb": 0.0}
+_stats = {"requests": 0, "relief_events": 0, "evicted_tokens": 0, "freed_gb": 0.0,
+          "starve_requests": 0}
+
+
+class StarveDetector:
+    """Detects when a model is starved at admission (waiting queue non-empty,
+    no prefill batch formed because of memory) and asks other models for room."""
+
+    def __init__(self):
+        self.last_request_t = 0.0
+        self.starve_start = 0.0  # when starvation began (0 = not starved)
+
+    def check(self, waiting_queue_len, batch_is_full, gpu_id, pool):
+        """Call after get_new_batch_prefill returns None."""
+        if not STARVE_ENABLED or not ENABLED:
+            return
+        if waiting_queue_len == 0 or not batch_is_full:
+            self.starve_start = 0.0
+            return
+        now = time.time()
+        if self.starve_start == 0.0:
+            self.starve_start = now
+        if now - self.starve_start < STARVE_INTERVAL_S:
+            return
+        if now - self.last_request_t < STARVE_INTERVAL_S:
+            return
+        self.last_request_t = now
+        # Estimate need: one chunked prefill (4096 tokens)
+        tok_bytes = pool.cell_size * 2 * pool.layer_num
+        need_gb = 4096 * tok_bytes / (1 << 30)
+        request(gpu_id, need_gb)
+        _stats["starve_requests"] += 1
+        logger.info(f"mem_valve: STARVE request gpu={gpu_id} need={need_gb:.3f} GB "
+                    f"waiting={waiting_queue_len} (totals: {_stats['starve_requests']})")
 
 
 def _path(gpu_id):

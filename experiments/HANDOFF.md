@@ -1226,5 +1226,35 @@ decode memory filling all elastic cap space.
 
 Phase 3 three-arm framing final. kvcached stalls are a real limitation.
 
+### Admission starvation fix: PRISM_VALVE_ON_STARVE
+
+**Root cause confirmed**: model_4 (and model_3) on decode GPU 0 starved at
+admission, not deadlocked at alloc. `get_new_batch_prefill` returned None
+because PrefillAdder's memory check failed (GPU 0 at 100% from model_1 +
+model_3 cached/running KV). No alloc attempted, so valve/requeue/retry
+never fired.
+
+Evidence from requeue smoke: model_4 had exactly 1 prefill batch, 0 decode
+batches, 0 alloc failures, 0 running requests. Meanwhile model_1 at 75%
+token usage with 1-24 running reqs, model_3 at 100% with 1 req.
+
+**Fix (patch #20)**: `StarveDetector` in `mem_valve.py`. When
+`get_new_batch_prefill` returns None with non-empty waiting queue and
+`batch_is_full=True`, posts `mem_valve.request()` every 0.5s. Other models'
+Relief (requires `PRISM_VALVE=1`) evicts cached prefixes and trims kvcached
+pages + `torch.cuda.empty_cache()`. Gated by `PRISM_VALVE_ON_STARVE=1`.
+
+**Smoke result** (kvcached + PRISM_VALVE=1 + PRISM_VALVE_ON_STARVE=1):
+- 1195/1508 completed (was 942). DEGRADED, not stalled.
+- model_4: 211 completions (was 0). model_3: 44 (was 2).
+- 176 starve events, 861 relief events.
+- Passed 1100 threshold. Valve broke kvcached admission starvation.
+
+### Phase 3b relaunch plan
+
+Smoke passed. Update queue_dylan_phase3b.sh to use
+`PRISM_VALVE=1 PRISM_VALVE_ON_STARVE=1` for the kvcached+valve arm.
+Launch via supervisor.
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
