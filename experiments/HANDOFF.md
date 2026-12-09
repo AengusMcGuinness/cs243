@@ -1191,5 +1191,40 @@ Confirmed `Fri 2026-12-11 01:20:02 UTC` (~36 h). No change needed.
 - GPUs idle. No processes.
 - Box available for Phase 2 extras (multi-turn, burst/return, ablations).
 
+### Additional kvcached stall investigation
+
+**Hypothesis tested**: prefill workers exit(1) on alloc failure (the
+`ALLOC_RETRY=False` path in schedule_batch.py). Prism never restarts dead
+workers, their requests hang forever.
+
+**Partial confirmation**: 5/6 Phase 3 kvcached runs had fatal alloc failures
+("out of memory. Try to lower your batch size" + exit(1)) in the PREFILL pool:
+- pd-kvcached-r2-s0 prefill: 1
+- pd-kvcached-r2-s1 prefill: 2
+- pd-kvcached-r4-s0 prefill: 2
+- pd-kvcached-r4-s1 prefill: 2
+- pd-kvcached-r4-s2 prefill: 1
+Decode pool: 0 in all runs (20-retry loop always succeeded).
+
+**But exit(1) is not the dominant cause.** Smoke with `PRISM_REQUEUE=1`
+(prevents exit(1) by requeueing failed prefills): stalled at 942/1508,
+same as every other variant. 0 requeue events triggered — the 20-retry
+loop succeeds before requeue kicks in. The stall is purely from running-
+decode memory filling all elastic cap space.
+
+**Missing request analysis (pd-kvcached-r2-s0)**:
+- 566 missing requests: 524 model_4, 42 model_3 (both GPU 0 in decode pool)
+- Earliest missing: req_416 model_4, arrival=206 (early in trace)
+- Largest: 10,836 total KV tokens (~0.9 GiB). Well within 14 GiB cap.
+- Not blocked by one giant request. model_4 starves because model_1 and
+  model_3 (same GPU 0) fill memory with running decodes.
+
+**Conclusion**: three stall mechanisms investigated, all insufficient alone:
+1. Worker exit(1): happens in prefill but 20-retry prevents most. PRISM_REQUEUE=1 doesn't help.
+2. restore_nomem: PRISM_RESTORE_RETRY requeues but memory never frees.
+3. Running-decode overcommit: dominant cause. No fix without decode preemption.
+
+Phase 3 three-arm framing final. kvcached stalls are a real limitation.
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
