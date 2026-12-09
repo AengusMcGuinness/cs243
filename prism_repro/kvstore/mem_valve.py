@@ -163,6 +163,7 @@ class Relief:
             alloc = getattr(pool, "kv_allocator", None)
             if alloc is not None and hasattr(alloc, "trim"):
                 alloc.trim()  # unmap kvcached's free pages
+        after_trim = get_available_gpu_memory("cuda", scheduler.gpu_id)
         # Headroom guard: when HEADROOM_GB is set, never call empty_cache().
         # Above headroom: enough free memory, no need to release activation cache.
         # Below headroom: releasing activation cache is WORSE — kvcached's
@@ -177,7 +178,7 @@ class Relief:
         _stats["evicted_tokens"] += n
         _stats["freed_gb"] += max(0.0, after - before)
         logger.info(f"mem_valve: relief for {need_gb:.2f} GB: evicted {n} cached tokens, "
-                    f"free {before:.2f} -> {after:.2f} GB"
+                    f"free {before:.2f} -> {after_trim:.2f} (trim) -> {after:.2f} GB"
                     f"{' (empty_cache skipped, headroom guard)' if HEADROOM_GB > 0 else ''}"
                     f"; totals {json.dumps(_stats)}")
 

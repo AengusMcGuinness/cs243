@@ -497,3 +497,26 @@ if "PRISM_VALVE_STARVE" not in s:
     print("patched scheduler.py (starve detection in get_new_batch_prefill)")
 else:
     print("scheduler.py starve detection already patched")
+
+# 21. Headroom guard (PRISM_VALVE_HEADROOM_GB): in v0 elastic mode, available_size()
+#     bypasses _physical_free_size and returns the slab allocator's value directly.
+#     Cap it at the token count that fits in (physical_free - headroom_gb), so the
+#     PrefillAdder and decode-reserve checks stop admitting work that would eat
+#     torch's activation headroom.  Flag unset or 0 = no change.
+f = root / "mem_cache/memory_pool.py"
+s = f.read_text()
+if "PRISM_VALVE_HEADROOM" not in s:
+    old = ("            if self.use_kvcached_v0:\n"
+           "                return self.kv_allocator.available_size()\n")
+    assert s.count(old) == 1, f"memory_pool.py: v0 available_size anchor not found ({s.count(old)})"
+    s = s.replace(old,
+        "            if self.use_kvcached_v0:  # PRISM_VALVE_HEADROOM\n"
+        "                _avail = self.kv_allocator.available_size()\n"
+        "                _headroom_gb = float(__import__('os').environ.get('PRISM_VALVE_HEADROOM_GB', '0'))\n"
+        "                if _headroom_gb > 0:\n"
+        "                    _avail = min(_avail, max(0, self._physical_free_size(_headroom_gb)))\n"
+        "                return _avail\n")
+    f.write_text(s)
+    print("patched memory_pool.py (headroom guard in v0 available_size)")
+else:
+    print("memory_pool.py headroom guard already patched")

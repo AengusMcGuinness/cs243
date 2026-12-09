@@ -1403,7 +1403,48 @@ Workloads generated on box: `workloads_multi/` (ShareGPT base, 4 seeds),
 Shutdown extended to Fri 2026-12-11 18:46 UTC.
 ETA: ~04:30 UTC Dec 10.
 
+### Headroom v3: guard moved to memory_pool.py
+
+**Previous patches.py change was dead code.** The box uses `--use-kvcached-v0`
+which routes through the fork's `memory_pool.py:406` → `slab_allocator.py`
+(editable install at `/home/ubuntu/prism-exp/kvcached-prism/`). The kvcache
+submodule's `patches.py` is never loaded.
+
+**Deployment path**: `patch_kvstore.py` #21 patches the fork's memory_pool.py
+directly. The v0 `available_size()` path now calls
+`self._physical_free_size(headroom_gb)` as a cap when `PRISM_VALVE_HEADROOM_GB`
+is set. `_physical_free_size(reserve_gb)` already exists in memory_pool.py and
+handles the bytes→tokens conversion correctly (accounts for `layer_num`, K+V,
+`block_mem_size`, `PAGE_SIZE`). Flag unset = original `return kv_allocator.available_size()`.
+
+**bytes_per_token for 1.5B**: `cell_size = 28672 bytes` (from server log).
+This equals `2 kv_heads × 128 head_dim × 2 bytes × 28 layers × 2 (K+V)`.
+`block_mem_size = 1 × cell_size = 28672`. Pool: 10 GB / 28672 = 365,123 tokens.
+For 0.5B: `cell_size = 12288 = 2 × 64 × 2 × 24 × 2`.
+
+**trim() works without empty_cache()**: slab_allocator has `trim()` at line 645
+(delegates to `page_allocator.trim()`). Relief evict → free → trim unmaps
+kvcached pages, returning physical memory. Relief now logs intermediate free
+memory: `free {before} -> {after_trim} (trim) -> {after} GB`.
+
+**kvcache submodule reverted** to pinned commit `04ccd1d`.
+
+### Night 3 chain (chain_night3.sh)
+
+Launched 20:00:07 UTC Dec 9 as `systemd-run --unit=chain-night3`
+(OOMScoreAdjust=-1000). Invocation 622b1d84b1404f0c891a44d3eea904d9.
+Waiting for phase2-extras to become inactive.
+
+Queue order after phase2-extras completes:
+
+a. **Ours-solo ablation ref**: ours lc60 2× seeds 0-1 (solo, not paired)
+b. **Ours PD re-runs**: pd-ours-timeout r2-s0 and r4-s2 (600s timeout)
+c. **kvcached+requeue**: 2×/4× seeds 0-2 (PRISM_REQUEUE=1, stall detector)
+d. **Headroom smokes + eval**: 2× s3 (must ≥90% completed) and 4× s3
+   (must have no torch OOM). Both pass → kvcv+hr 2× seeds 0-2.
+
+If phase2-extras ends without ALL_DONE, blocks a-b skipped (logged), c-d run.
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-phase2-extras active. GPUs in use (ablations).
-GPUs idle. No processes.
+phase2-extras active. chain-night3 waiting (pid 1229180).
