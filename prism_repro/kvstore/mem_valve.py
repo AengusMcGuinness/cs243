@@ -44,6 +44,12 @@ COOLDOWN_S = float(os.environ.get("PRISM_VALVE_COOLDOWN_S", "0.5"))
 STARVE_ENABLED = os.environ.get("PRISM_VALVE_ON_STARVE", "0") == "1"
 STARVE_INTERVAL_S = float(os.environ.get("PRISM_VALVE_STARVE_INTERVAL_S", "0.5"))
 
+# Headroom guard: keep at least this much physical GPU memory free so torch can
+# allocate activation tensors after kvcached maps pages.  Unset or 0 = no change.
+# Prevents the OOM where Relief.empty_cache() frees activation cache, kvcached's
+# preallocator maps it as KV pages, and the next forward pass has no room.
+HEADROOM_GB = float(os.environ.get("PRISM_VALVE_HEADROOM_GB", "0"))
+
 
 class KVAllocFailed(RuntimeError):
     """A prefill batch could not get KV slots; the scheduler requeues it."""
@@ -157,13 +163,26 @@ class Relief:
             alloc = getattr(pool, "kv_allocator", None)
             if alloc is not None and hasattr(alloc, "trim"):
                 alloc.trim()  # unmap kvcached's free pages
-        torch.cuda.empty_cache()  # release torch's cached activation blocks too
+        # Headroom guard: skip empty_cache() when free memory already exceeds the
+        # headroom, so torch's cached activation blocks stay reserved and kvcached's
+        # preallocator cannot map them as KV pages.  Without this, the freed
+        # activation cache becomes KV pages and the next forward pass OOMs.
+        skip_empty = False
+        if HEADROOM_GB > 0:
+            free_now = get_available_gpu_memory("cuda", scheduler.gpu_id)
+            if free_now >= HEADROOM_GB:
+                skip_empty = True
+                _stats["headroom_skips"] = _stats.get("headroom_skips", 0) + 1
+        if not skip_empty:
+            torch.cuda.empty_cache()  # release torch's cached activation blocks too
         after = get_available_gpu_memory("cuda", scheduler.gpu_id)
         _stats["relief_events"] += 1
         _stats["evicted_tokens"] += n
         _stats["freed_gb"] += max(0.0, after - before)
         logger.info(f"mem_valve: relief for {need_gb:.2f} GB: evicted {n} cached tokens, "
-                    f"free {before:.2f} -> {after:.2f} GB; totals {json.dumps(_stats)}")
+                    f"free {before:.2f} -> {after:.2f} GB"
+                    f"{' (empty_cache skipped, headroom OK)' if skip_empty else ''}"
+                    f"; totals {json.dumps(_stats)}")
 
 
 # -- activation lock (with PRISM_ACT_MEM_FIX=1) -------------------------------------------
@@ -205,6 +224,16 @@ def activation_lock(gpu_id):
             fcntl.flock(f, fcntl.LOCK_UN)
 
 
+def headroom_ok(gpu_id):
+    """Return True if free GPU memory is at or above the headroom threshold.
+    Always True when PRISM_VALVE_HEADROOM_GB is unset or 0."""
+    if HEADROOM_GB <= 0:
+        return True
+    import torch
+    free, _total = torch.cuda.mem_get_info(gpu_id)
+    return free / (1 << 30) >= HEADROOM_GB
+
+
 def wait_for_alloc(pool, tree_cache, num_tokens, wait_s=None):
     """A batch could not get KV slots (SGLang would exit the worker): ask the other models
     on this GPU for room and retry for up to wait_s (ALLOC_WAIT_S). Returns the slots or None."""
@@ -218,6 +247,8 @@ def wait_for_alloc(pool, tree_cache, num_tokens, wait_s=None):
         time.sleep(0.1)
         if tree_cache is not None:
             tree_cache.evict(num_tokens, pool.free)
+        if not headroom_ok(pool.gpu_id):
+            continue  # wait for more memory before letting kvcached map pages
         out = pool.alloc(num_tokens)
     _stats["alloc_waits"] = _stats.get("alloc_waits", 0) + 1
     logger.info(f"mem_valve: KV alloc of {num_tokens} tokens ({need_gb:.2f} GB) "

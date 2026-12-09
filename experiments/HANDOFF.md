@@ -1323,3 +1323,63 @@ but attempt 2 always succeeds.
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
 GPUs idle. No processes.
+
+## 2026-12-09 — Session 12: Headroom guard for torch OOM
+
+### OOM root cause confirmed
+
+Seeds 0 and 2 OOM on decode GPU 0 during decode forward pass (activation
+allocation). The sequence:
+
+1. Relief.relieve() evicts cached tokens, trims kvcached pages, calls
+   `torch.cuda.empty_cache()`.
+2. empty_cache() returns torch's cached activation blocks to the OS/driver.
+3. kvcached's background preallocator sees the freed physical memory and maps
+   it as new KV pages.
+4. Next decode forward pass needs activation memory (70 MiB), only 57 MiB
+   free → `torch.OutOfMemoryError`.
+
+**Yes, the OOM is caused by our valve's empty_cache().** Without the valve,
+Relief never fires and torch's activation cache stays reserved. The valve's
+evict+trim path is fine (it frees kvcached's own pages). The problem is
+specifically empty_cache() handing activation memory to kvcached's preallocator.
+
+Seed 0: 517 relief events (each calls empty_cache), 120 starve events.
+Seed 2: relief/starve counts not fully recorded but same mechanism.
+Seed 1 and seed 3: completed 100% — seed-dependent memory pressure patterns
+determine whether fragmentation pushes free memory below activation needs.
+
+### Fix: PRISM_VALVE_HEADROOM_GB
+
+New flag in `mem_valve.py`. Default unset (0) = no behavioral change.
+When set (e.g., 1.5):
+
+1. **Relief.relieve()**: skips `torch.cuda.empty_cache()` when free GPU memory
+   already exceeds the headroom threshold. Torch's cached activation blocks
+   stay reserved; kvcached's preallocator cannot map them as KV pages.
+   Logged as `(empty_cache skipped, headroom OK)` with `headroom_skips` stat.
+
+2. **wait_for_alloc()**: before calling `pool.alloc()`, checks
+   `headroom_ok(gpu_id)`. If free memory is below headroom, skips the alloc
+   attempt and waits for more memory to free (the relief loop continues).
+
+3. **headroom_ok(gpu_id)**: utility function using `torch.cuda.mem_get_info`.
+   Returns True when HEADROOM_GB is 0 (unset) or when free >= headroom.
+
+**Safety**: with HEADROOM_GB unset or 0, all three code paths are no-ops.
+Phase 2 and ours arm results unchanged. Only affects runs that explicitly
+set PRISM_VALVE_HEADROOM_GB.
+
+### Test plan (queue_headroom_eval.sh, prepared but not launched)
+
+Step 1: seed 3 smoke at 2× full scale with headroom=1.5 GB.
+  Pass criterion: status OK or DEGRADED with >=1400/1508 finished.
+Step 2: if smoke passes, seeds 0-2 at 2× full scale with headroom=1.5 GB.
+
+Queue uses same kvcv config as Session 11 eval (10 GiB decode cap,
+PRISM_VALVE=1, PRISM_VALVE_ON_STARVE=1, PRISM_VALVE_FACTOR=4) plus
+PRISM_VALVE_HEADROOM_GB=1.5.
+
+### Instance state
+Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
+GPUs idle. No processes.
