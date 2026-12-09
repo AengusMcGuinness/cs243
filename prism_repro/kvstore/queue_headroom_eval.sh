@@ -107,25 +107,27 @@ run_one() {
   log "END $name status=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN) wall=${elapsed}s"
 }
 
-# Step 1: smoke test — seed 3 at 2x full scale
-log "STEP_1: smoke seed 3, 2x full scale, headroom=1.5 GB"
-run_one kvcv-hr "$KVCV_ENV" 2 3
+# Step 1: smoke test — seed 3 at 4× full scale (the tuning seed OOM'd at 4×).
+# Pass criterion: no torch OOM (completion may be low at 4×).
+log "STEP_1: smoke seed 3, 4x full scale, headroom=1.5 GB"
+run_one kvcv-hr "$KVCV_ENV" 4 3
 
-smoke_st=$(cat "$OUT/pd-kvcv-hr-r2-s3/status.txt" 2>/dev/null || echo UNKNOWN)
-smoke_fin=$(wc -l < "$OUT/pd-kvcv-hr-r2-s3/pd_requests.jsonl" 2>/dev/null || echo 0)
-log "SMOKE result: status=$smoke_st finished=$smoke_fin/1508"
+smoke_st=$(cat "$OUT/pd-kvcv-hr-r4-s3/status.txt" 2>/dev/null || echo UNKNOWN)
+smoke_fin=$(wc -l < "$OUT/pd-kvcv-hr-r4-s3/pd_requests.jsonl" 2>/dev/null || echo 0)
+smoke_oom=$(grep -c "OutOfMemoryError" "$OUT/pd-kvcv-hr-r4-s3/decode/server_internal.log" 2>/dev/null || echo 0)
+log "SMOKE result: status=$smoke_st finished=$smoke_fin/3016 torch_oom=$smoke_oom"
 
-if [ "$smoke_st" != "OK" ] && [ "$smoke_st" != "DEGRADED" ]; then
+if [ "$smoke_oom" -gt 0 ]; then
+  log "SMOKE FAILED (torch OOM still present). Stopping."
+  log "ALL_DONE (smoke failed — OOM not fixed)"
+  exit 0
+fi
+if [ "$smoke_st" = "STARTUP_FAILED" ] || [ "$smoke_st" = "UNKNOWN" ]; then
   log "SMOKE FAILED ($smoke_st). Stopping."
   log "ALL_DONE (smoke failed)"
   exit 0
 fi
-if [ "$smoke_fin" -lt 1400 ]; then
-  log "SMOKE FAILED (only $smoke_fin/1508 finished, need >=1400). Stopping."
-  log "ALL_DONE (smoke failed)"
-  exit 0
-fi
-log "SMOKE PASSED. Proceeding to evaluation seeds 0-2."
+log "SMOKE PASSED (no torch OOM). Proceeding to evaluation seeds 0-2 at 2x."
 
 # Step 2: evaluation — seeds 0-2 at 2x full scale
 log "STEP_2: kvcv+headroom at 2x, seeds 0-2"

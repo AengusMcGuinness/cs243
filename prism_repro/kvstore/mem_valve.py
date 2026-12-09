@@ -163,17 +163,14 @@ class Relief:
             alloc = getattr(pool, "kv_allocator", None)
             if alloc is not None and hasattr(alloc, "trim"):
                 alloc.trim()  # unmap kvcached's free pages
-        # Headroom guard: skip empty_cache() when free memory already exceeds the
-        # headroom, so torch's cached activation blocks stay reserved and kvcached's
-        # preallocator cannot map them as KV pages.  Without this, the freed
-        # activation cache becomes KV pages and the next forward pass OOMs.
-        skip_empty = False
+        # Headroom guard: when HEADROOM_GB is set, never call empty_cache().
+        # Above headroom: enough free memory, no need to release activation cache.
+        # Below headroom: releasing activation cache is WORSE — kvcached's
+        # preallocator maps the freed blocks as KV pages and the next forward
+        # pass OOMs.  Evict+trim (above) still reclaim kvcached's own pages.
         if HEADROOM_GB > 0:
-            free_now = get_available_gpu_memory("cuda", scheduler.gpu_id)
-            if free_now >= HEADROOM_GB:
-                skip_empty = True
-                _stats["headroom_skips"] = _stats.get("headroom_skips", 0) + 1
-        if not skip_empty:
+            _stats["headroom_skips"] = _stats.get("headroom_skips", 0) + 1
+        else:
             torch.cuda.empty_cache()  # release torch's cached activation blocks too
         after = get_available_gpu_memory("cuda", scheduler.gpu_id)
         _stats["relief_events"] += 1
@@ -181,7 +178,7 @@ class Relief:
         _stats["freed_gb"] += max(0.0, after - before)
         logger.info(f"mem_valve: relief for {need_gb:.2f} GB: evicted {n} cached tokens, "
                     f"free {before:.2f} -> {after:.2f} GB"
-                    f"{' (empty_cache skipped, headroom OK)' if skip_empty else ''}"
+                    f"{' (empty_cache skipped, headroom guard)' if HEADROOM_GB > 0 else ''}"
                     f"; totals {json.dumps(_stats)}")
 
 
