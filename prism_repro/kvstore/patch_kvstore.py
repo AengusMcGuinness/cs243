@@ -460,7 +460,23 @@ if "PRISM_VALVE_STARVE" not in s:
         "        self._starve_detector = _starve_mv.StarveDetector() if _starve_mv.STARVE_ENABLED else None\n"
         + old_init)
 
-    # Call starve detector when can_run_list is empty
+    # Hook starve into decode-reserve refusal (the first return None for memory)
+    old_reserve = ("            if current_available_size < reserved_for_decode:\n"
+                   "                return None\n")
+    assert s.count(old_reserve) == 1, f"scheduler.py: decode-reserve anchor not found ({s.count(old_reserve)})"
+    s = s.replace(old_reserve,
+        "            if current_available_size < reserved_for_decode:\n"
+        "                if self._starve_detector is not None:  # PRISM_VALVE_STARVE (decode-reserve)\n"
+        "                    _sv_head_kv = 0\n"
+        "                    if self.waiting_queue:\n"
+        "                        _sv_h = self.waiting_queue[0]\n"
+        "                        _sv_head_kv = getattr(_sv_h, 'origin_input_ids_unpadded_length', 0) + getattr(_sv_h, 'sampling_params', type('', (), {'max_new_tokens': 512})).max_new_tokens\n"
+        "                    self._starve_detector.check(\n"
+        "                        len(self.waiting_queue), True,\n"
+        "                        self.gpu_id, self.token_to_kv_pool, _sv_head_kv)\n"
+        "                return None\n")
+
+    # Call starve detector when can_run_list is empty (PrefillAdder rejection)
     old_empty = ("        can_run_list = adder.can_run_list\n"
                  "        if len(can_run_list) == 0:\n"
                  "            return None\n")
@@ -469,9 +485,13 @@ if "PRISM_VALVE_STARVE" not in s:
         "        can_run_list = adder.can_run_list\n"
         "        if len(can_run_list) == 0:\n"
         "            if self._starve_detector is not None:  # PRISM_VALVE_STARVE\n"
+        "                _sv_head_kv = 0\n"
+        "                if self.waiting_queue:\n"
+        "                    _sv_h = self.waiting_queue[0]\n"
+        "                    _sv_head_kv = getattr(_sv_h, 'origin_input_ids_unpadded_length', 0) + getattr(_sv_h, 'sampling_params', type('', (), {'max_new_tokens': 512})).max_new_tokens\n"
         "                self._starve_detector.check(\n"
         "                    len(self.waiting_queue), self.batch_is_full,\n"
-        "                    self.gpu_id, self.token_to_kv_pool)\n"
+        "                    self.gpu_id, self.token_to_kv_pool, _sv_head_kv)\n"
         "            return None\n")
     f.write_text(s)
     print("patched scheduler.py (starve detection in get_new_batch_prefill)")

@@ -1250,11 +1250,42 @@ pages + `torch.cuda.empty_cache()`. Gated by `PRISM_VALVE_ON_STARVE=1`.
 - 176 starve events, 861 relief events.
 - Passed 1100 threshold. Valve broke kvcached admission starvation.
 
-### Phase 3b relaunch plan
+### Variant tuning results
 
-Smoke passed. Update queue_dylan_phase3b.sh to use
-`PRISM_VALVE=1 PRISM_VALVE_ON_STARVE=1` for the kvcached+valve arm.
-Launch via supervisor.
+| Variant | Comp/Total | model_4 | Starve | Relief | Config |
+|---|---|---|---|---|---|
+| Phase 3 kvcached (baseline) | 942/1508 | 0 | 0 | 0 | 14 GiB cap, no valve |
+| starve-v1 (seed 0, TS=0.5) | 1195/1508 | 211 | 176 | 861 | 14 GiB, valve+starve, factor=2 |
+| B: 10g+f4 (seed 3, TS=0.5) | 1508/1508 | 524 | 312 | 1121 | 10 GiB, valve+starve, factor=4 |
+| B: fullscale 2x (seed 3) | 1508/1508 | 524 | 981 | 1616 | same, TIME_SCALE=1.0, watchdog=3000 |
+| B: 4x (seed 3, TS=0.5) | 921/3016 | 4 | 68 | 354 | same, 4x load |
+
+**Recommended config for 6 evaluation runs (kvcached+valve arm):**
+```
+PD_SHARING=kvcached
+PD_CFG_DECODE=elastic_decode_10g.json  (10 GiB per-model cap)
+PRISM_VALVE=1
+PRISM_VALVE_ON_STARVE=1
+PRISM_VALVE_FACTOR=4
+RUN_WATCHDOG=3000
+```
+
+Key changes from Phase 3 kvcached:
+1. Decode elastic cap 14 → 10 GiB (less overcommit per model)
+2. `PRISM_VALVE=1`: Relief evicts neighbors' cached prefixes
+3. `PRISM_VALVE_ON_STARVE=1`: starve detector fires on admission refusal
+4. `PRISM_VALVE_FACTOR=4`: evict 4x the shortfall (kvcached pages scatter)
+5. `RUN_WATCHDOG=3000`: enough time for full-scale runs
+
+**2x full-scale passes 90% bar at 100%.** 4x struggles (30.5%) — expected
+at this memory pressure. model_4 SLO = 0% (all late from starvation delay)
+but that's correct scoring: completed-but-late = SLO miss.
+
+**Flags-off safety**: all new code behind `PRISM_VALVE_ON_STARVE=1` (default
+off) and `PRISM_VALVE=1` (default off). Phase 2 runs use neither flag.
+ours arm uses PRISM_VALVE=1 but not PRISM_VALVE_ON_STARVE=1 (ours uses
+Prism worker-pool mode, not elastic, so starve detector is irrelevant).
 
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
+GPUs idle. No processes.

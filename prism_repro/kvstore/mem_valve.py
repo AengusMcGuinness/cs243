@@ -60,13 +60,16 @@ class StarveDetector:
         self.last_request_t = 0.0
         self.starve_start = 0.0  # when starvation began (0 = not starved)
 
-    def check(self, waiting_queue_len, batch_is_full, gpu_id, pool):
-        """Call after get_new_batch_prefill returns None."""
+    def check(self, waiting_queue_len, batch_is_full, gpu_id, pool,
+              head_kv_tokens=0):
+        """Call after get_new_batch_prefill returns None.
+        head_kv_tokens: prompt_len + output_len of head waiting request (0 = use default 4096)."""
         if not STARVE_ENABLED or not ENABLED:
             return
-        if waiting_queue_len == 0 or not batch_is_full:
+        if waiting_queue_len == 0:
             self.starve_start = 0.0
             return
+        # Fire on batch_is_full OR decode-reserve refusal (both mean "can't prefill due to memory")
         now = time.time()
         if self.starve_start == 0.0:
             self.starve_start = now
@@ -75,13 +78,14 @@ class StarveDetector:
         if now - self.last_request_t < STARVE_INTERVAL_S:
             return
         self.last_request_t = now
-        # Estimate need: one chunked prefill (4096 tokens)
         tok_bytes = pool.cell_size * 2 * pool.layer_num
-        need_gb = 4096 * tok_bytes / (1 << 30)
+        need_tokens = max(head_kv_tokens, 4096)
+        need_gb = need_tokens * tok_bytes / (1 << 30)
         request(gpu_id, need_gb)
         _stats["starve_requests"] += 1
         logger.info(f"mem_valve: STARVE request gpu={gpu_id} need={need_gb:.3f} GB "
-                    f"waiting={waiting_queue_len} (totals: {_stats['starve_requests']})")
+                    f"({need_tokens} tokens) waiting={waiting_queue_len} "
+                    f"(totals: {_stats['starve_requests']})")
 
 
 def _path(gpu_id):
