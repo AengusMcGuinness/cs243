@@ -281,8 +281,9 @@ serves all but misses half). Any triage policy must also report:
   benchmark's idle-model deactivation fires, all models deactivate, and
   model_8's reactivation for the final 2 requests never completes
   (Prism scheduler bug: single-model reactivation after all others
-  deactivated). Deterministic: same trace + rank mapping = same requests
-  at all seeds, identical in both prismfix and ours. At 2x+, overlapping
+  deactivated). Seen on seeds 2 and 3 at the original run; the seeds 0
+  and 1 retries (with 600s per-request timeout) had none. Identical
+  within each pair (prismfix and ours hit the same 2 requests). At 2x+, overlapping
   requests keep model_8 active, so the hang doesn't trigger. Same root
   cause as Phase 3 ours tail stalls (pd-ours-r2-s0 at 1494/1508,
   pd-ours-r4-s2 at 2878/3016). Fixed by reducing per-request HTTP
@@ -305,3 +306,34 @@ serves all but misses half). Any triage policy must also report:
   remaining gap (~80% vs ~95% for spart) is real: small static pools
   can't hold as many KV chunks for write-through. All Phase 3 runs use
   the fixed patch.
+
+---
+
+## 6. Phase 2 workload split: prefill-bound vs decode-bound
+
+### Summary
+
+The store's value depends on whether the workload is prefill-bound or
+decode-bound:
+
+**Short-answer (prefill-bound):** outputs are 16-64 tokens, so decode
+never dominates GPU time. The store's restored prefixes translate directly
+into higher throughput and better SLO attainment. Ours wins Both-SLO at
+every load from 2x-4x (12/12 seed wins, mean +0.154 to +0.214 pp). TTFT
+and TPOT both improve because faster prefills don't create enough decode
+pressure to matter.
+
+**Long-context (decode-bound):** outputs average ~270 tokens, making
+decode the GPU bottleneck at 2x+. The store improves TTFT (ours wins
+TTFT-SLO at 2x-3x, all seeds) but worsens TPOT: faster prefills admit
+more concurrent decodes, saturating GPU memory bandwidth. Net effect on
+Both-SLO: ours wins at 1x (+0.083, CI entirely positive), prismfix wins
+at 2x (-0.095, CI entirely negative), wash at 3x-4x (CIs cross zero).
+
+### Implication
+
+The store is unambiguously beneficial for prefill-dominated workloads.
+For decode-heavy workloads, the store needs decode-aware admission control
+to convert its TTFT gains into end-to-end wins. The caps tested in Phase 1
+(AIMD, static KV limit) gate below the GPU scheduler and destroy TTFT
+ordering — a scheduler-level backpressure mechanism is needed (§4).
