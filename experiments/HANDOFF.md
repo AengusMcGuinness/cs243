@@ -1429,22 +1429,37 @@ memory: `free {before} -> {after_trim} (trim) -> {after} GB`.
 
 **kvcache submodule reverted** to pinned commit `04ccd1d`.
 
-### Night 3 chain (chain_night3.sh)
+### Night 3 chain (chain_night3.sh, v2)
 
-Launched 20:00:07 UTC Dec 9 as `systemd-run --unit=chain-night3`
-(OOMScoreAdjust=-1000). Invocation 622b1d84b1404f0c891a44d3eea904d9.
-Waiting for phase2-extras to become inactive.
+Restarted 21:06:45 UTC Dec 9 as `systemd-run --unit=chain-night3`
+(OOMScoreAdjust=-1000). Invocation abdf0acd725e4feaab5c071a3ea2daef.
+Runs from `~/cs243/prism_repro/kvstore` (the tree Phase 2/3/extras used).
 
-Queue order after phase2-extras completes:
+**v1 bugs fixed:**
+- Block b had `PD_SHARING=kvcached` — wrong (Phase 3 ours used `PD_SHARING=prism`
+  with `cfg_decode=prism.json`, not elastic). Fixed to match pd-ours-r2-s0 run.txt.
+- Block c had `elastic_decode_10g.json` (10 GiB) — wrong (Phase 3 kvcached used
+  `elastic_decode.json`, 14 GiB). Fixed. Only intended diff: `+PRISM_REQUEUE=1`.
+- KVD pointed to `~/prism_repro/` — wrong (Phase 2/extras used `~/cs243/prism_repro/`).
 
-a. **Ours-solo ablation ref**: ours lc60 2× seeds 0-1 (solo, not paired)
-b. **Ours PD re-runs**: pd-ours-timeout r2-s0 and r4-s2 (600s timeout)
-c. **kvcached+requeue**: 2×/4× seeds 0-2 (PRISM_REQUEUE=1, stall detector)
-d. **Headroom smokes + eval**: 2× s3 (must ≥90% completed) and 4× s3
-   (must have no torch OOM). Both pass → kvcv+hr 2× seeds 0-2.
+**Dry-run verified env diffs against original run.txt files:**
 
-If phase2-extras ends without ALL_DONE, blocks a-b skipped (logged), c-d run.
+| Block | Reference run | Intended diff only |
+|---|---|---|
+| a | Phase 2 lc60-ours-r2-s0 | solo (not paired), different OUT |
+| b | Phase 3 pd-ours-r2-s0 | 600s per-request timeout (benchmark.py), new name |
+| c | Phase 3 pd-kvcached-r2-s0 | +PRISM_REQUEUE=1 |
+| d | kvcv eval pd-kvcv-r2-s1 | +PRISM_VALVE_HEADROOM_GB=1.5 |
+
+Queue blocks after phase2-extras completes:
+
+a. **Ours-solo ablation ref**: lc60 2× seeds 0-1 (run_ref.sh prism, solo)
+b. **Ours PD re-runs**: pd-ours-timeout r2-s0, r4-s2 (PD_SHARING=prism, 600s timeout)
+c. **kvcached+requeue**: 2×/4× seeds 0-2 (elastic_decode.json 14 GiB, +PRISM_REQUEUE=1)
+d. **Headroom smokes + eval**: 2× s3 (≥90%) + 4× s3 (no OOM) → kvcv+hr 2× s0-2
+
+Blocks a,b skip if phase2-extras ends without ALL_DONE.
 
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-phase2-extras active. chain-night3 waiting (pid 1229180).
+phase2-extras active. chain-night3 waiting (pid 1261987).
