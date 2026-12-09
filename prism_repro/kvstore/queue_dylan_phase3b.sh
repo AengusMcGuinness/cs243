@@ -110,17 +110,18 @@ run_one() {
   log "START $name"
   mkdir -p "$OUT/$name"
   local attempt
-  for attempt in 1 2; do
+  for attempt in 1 2 3; do
     env $sharing_env \
         PRISM_STEP_LOG_DIR="$OUT/$name" PRISM_STEP_LOG_RUN="$name" \
         PRISM_PROMPTS="$W/prompts_s${seed}.json" SEED=$seed \
         OUT="$OUT" \
         bash "$KVD/run_pd.sh" "$name" "$rep" > "$OUT/$name/run_output.log" 2>&1
     local st; st=$(cat "$OUT/$name/status.txt" 2>/dev/null || echo UNKNOWN)
-    if [ "$st" = "STARTUP_FAILED" ] && [ "$attempt" = 1 ]; then
-      log "RETRY $name (STARTUP_FAILED on attempt 1)"
+    if [ "$st" = "STARTUP_FAILED" ] && [ "$attempt" -lt 3 ]; then
+      log "RETRY $name (STARTUP_FAILED on attempt $attempt, waiting 20s)"
       rm -f "$OUT/$name/status.txt"
       cleanup_all
+      sleep 20
       continue
     fi
     break

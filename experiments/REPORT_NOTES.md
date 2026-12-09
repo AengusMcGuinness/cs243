@@ -253,10 +253,24 @@ serves all but misses half). Any triage policy must also report:
   both systems. The comparison is fair because both systems see the same
   contention.
 
-- **Phase 3 report framing**: Prism (full scheduler + valve + store) vs
-  fixed slices (S-Partition) vs naive elastic (kvcached-only). Three arms,
-  not four — kvcached+valve was dropped after diagnosis showed the valve
-  cannot help (see stall diagnosis below).
+- **Phase 3 report framing**: four arms — Prism (ours), S-Partition, naive
+  elastic (kvcached-only), and kvcached + cross-model reclaim (kvcv). The
+  kvcv arm uses `PRISM_VALVE=1 PRISM_VALVE_ON_STARVE=1 PRISM_VALVE_FACTOR=4`
+  with a 10 GiB decode elastic cap. Config tuned on seed 3 (see variant
+  table in HANDOFF.md), evaluated on seeds 0-2.
+
+- **kvcv arm limitations**: 2x evaluation: seed 1 OK (1508/1508), seeds 0
+  and 2 DEGRADED (885/1508, 653/1508) due to torch CUDA OOM on decode GPU 0.
+  Valve-driven eviction + reallocation fragments GPU memory; torch's
+  activation allocator fails to find contiguous blocks. 4x: 956/3016
+  (31.7%), below 90% threshold, not evaluated. model_4's completed requests
+  all miss SLO at 2x (late due to initial starvation delay).
+
+- **kvcv arm value**: valve breaks admission starvation (model_4: 0 → 524
+  completed at tuning). But torch OOM makes results unreliable across seeds.
+  Report kvcv as a proof-of-concept: cross-model reclaim via cached-prefix
+  eviction helps, but needs `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
+  or explicit memory reservation to prevent fragmentation crashes.
 
 - **kvcached stall diagnosis (Session 9)**: cross-model memory overcommit
   with no reclaim path for RUNNING decode KV. Elastic per-model caps sum

@@ -1286,6 +1286,40 @@ off) and `PRISM_VALVE=1` (default off). Phase 2 runs use neither flag.
 ours arm uses PRISM_VALVE=1 but not PRISM_VALVE_ON_STARVE=1 (ours uses
 Prism worker-pool mode, not elastic, so starve detector is irrelevant).
 
+### Evaluation results (kvcv arm, 2x, seeds 0-2)
+
+| Seed | Status | Completed | model_4 | CUDA OOM | Starve | Relief |
+|---|---|---|---|---|---|---|
+| 0 | DEGRADED | 885/1508 | 215 | 1 (decode GPU 0) | 120 | 517 |
+| 1 | OK | 1508/1508 | 524 | 0 | 485+ | — |
+| 2 | DEGRADED | 653/1508 | — | 1 (decode GPU 0) | — | — |
+| 3 (tuning) | OK | 1508/1508 | 524 | 0 | 981 | 1616 |
+
+**Torch OOM on seeds 0 and 2.** Valve-driven eviction + reallocation fragments
+GPU memory. `torch.OutOfMemoryError: Tried to allocate 70 MiB` with 57 MiB free
+on a 22 GiB GPU. The KV token pool (kvcached) has space; torch's activation
+allocator doesn't. Crashes the decode server, proxy returns "Internal Server
+Error" for all subsequent requests.
+
+Seed 1 and seed 3 (tuning): 100% completion. Seed-dependent memory pressure
+patterns determine whether fragmentation triggers OOM.
+
+**4x full-scale (seed 3)**: 956/3016 (31.7%). Below 90%. Skipped in evaluation.
+
+**Conclusion**: kvcv arm unreliable at 2x due to torch OOM fragmentation.
+Report as 4-arm Phase 3 with caveat: kvcv results bounded by server crash
+on 2/3 evaluation seeds. The improvement over kvcached-only is real (valve
+breaks admission starvation) but needs `PYTORCH_CUDA_ALLOC_CONF=
+expandable_segments:True` or memory reservation to prevent torch OOM.
+
+### Port collision fix
+
+`run_pd.sh` MASTER_PORT picker now rejects TIME_WAIT ports (checks `ss -tn
+state time-wait`). Queue retry increased 2 → 3 attempts with 20s wait +
+cleanup between. Eval queue adds 20s pre-cleanup sleep per run. Still hit
+1 STARTUP_FAILED per run on attempt 1 (port lingers ~15s after sglang exits),
+but attempt 2 always succeeds.
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 01:20 UTC.
 GPUs idle. No processes.

@@ -317,13 +317,24 @@ start_server() {
   local port=$((31000 + 100 * g0)) redis=$((6379 + g0)) ngpu
   ngpu=$(echo "$gpus" | tr ',' '\n' | wc -l)
   # Pick a fresh MASTER_PORT (torch.distributed TCPStore) to avoid EADDRINUSE
-  # from TIME_WAIT sockets left by a prior run.
+  # from TIME_WAIT sockets left by a prior run. Also reject ports in TIME_WAIT.
   local mport
   mport=$(python3 -c "
-import socket, random
-for _ in range(5):
+import socket, random, subprocess
+tw = set()
+try:
+    out = subprocess.check_output(['ss', '-tn', 'state', 'time-wait'], text=True)
+    for line in out.strip().split('\n')[1:]:
+        parts = line.split()
+        if len(parts) >= 4:
+            port = parts[3].rsplit(':', 1)[-1]
+            if port.isdigit(): tw.add(int(port))
+except: pass
+for _ in range(20):
     p = random.randint(40000, 59999)
+    if p in tw: continue
     s = socket.socket()
+    s.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
     try:
         s.bind(('', p)); s.close(); print(p); break
     except OSError:
