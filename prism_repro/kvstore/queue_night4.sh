@@ -170,4 +170,136 @@ for seed in 0 1 2; do
 done
 log "BLOCK_C_DONE"
 
+# ==== Block d: Retries for failed runs ====
+log "BLOCK_D: retries for STARTUP_FAILED / HUNG / OOM / BENCH_FAILED (not rc=124)"
+
+retry_if_failed() {
+  local dir=$1 name=$2
+  local st_file="$dir/$name/status.txt"
+  [ -f "$st_file" ] || return 0
+  local st; st=$(cat "$st_file")
+  case "$st" in
+    STARTUP_FAILED*|HUNG*|OOM*)
+      log "RETRY_D: $dir/$name ($st)"
+      rm -f "$st_file"
+      return 1 ;;
+    BENCH_FAILED*)
+      # Only retry non-rc=124 (rc=124 = benchmark timeout, expected)
+      case "$st" in *rc=124*) return 0 ;; esac
+      log "RETRY_D: $dir/$name ($st)"
+      rm -f "$st_file"
+      return 1 ;;
+  esac
+  return 0
+}
+
+# Scan pd_phase3_extra
+for d in ~/pd_phase3_extra/pd-*; do
+  [ -d "$d" ] || continue
+  name=$(basename "$d")
+  [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP retry $name (deadline)"; continue; }
+  retry_if_failed ~/pd_phase3_extra "$name" || {
+    # Parse arm/rep/seed from name: pd-{arm}-r{rep}-s{seed}
+    _arm=$(echo "$name" | sed 's/^pd-//;s/-r[0-9]*-s[0-9]*$//')
+    _rep=$(echo "$name" | grep -o 'r[0-9]*' | tr -d r)
+    _seed=$(echo "$name" | grep -o 's[0-9]*$' | tr -d s)
+    case "$_arm" in
+      ours)     env_str="$OURS_PD_ENV" ;;
+      spart)    env_str="$SPART_PD_ENV" ;;
+      kvcached) env_str="$KVCACHED_ENV" ;;
+      *) log "SKIP retry $name (unknown arm $_arm)"; continue ;;
+    esac
+    export OUT=~/pd_phase3_extra
+    run_pd "$_arm" "$env_str" "$_rep" "$_seed"
+    export OUT=~/night4_results
+  }
+done
+
+# Scan night4_results
+for d in ~/night4_results/pd-*; do
+  [ -d "$d" ] || continue
+  name=$(basename "$d")
+  [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP retry $name (deadline)"; continue; }
+  retry_if_failed ~/night4_results "$name" || {
+    _arm=$(echo "$name" | sed 's/^pd-//;s/-r[0-9]*-s[0-9]*$//')
+    _rep=$(echo "$name" | grep -o 'r[0-9]*' | tr -d r)
+    _seed=$(echo "$name" | grep -o 's[0-9]*$' | tr -d s)
+    case "$_arm" in
+      ours)     env_str="$OURS_PD_ENV" ;;
+      spart)    env_str="$SPART_PD_ENV" ;;
+      kvcached) env_str="$KVCACHED_ENV" ;;
+      *) log "SKIP retry $name (unknown arm $_arm)"; continue ;;
+    esac
+    run_pd "$_arm" "$env_str" "$_rep" "$_seed"
+  }
+done
+log "BLOCK_D_DONE"
+
+# ==== Block e: kvcv + headroom 0.5 GB ====
+KVCV_HR_ENV="PD_SHARING=kvcached PD_CFG_DECODE=$C/elastic_decode_10g.json PRISM_VALVE=1 PRISM_VALVE_ON_STARVE=1 PRISM_VALVE_FACTOR=4 PRISM_VALVE_HEADROOM_GB=0.5"
+
+log "BLOCK_E: kvcv + headroom 0.5 GB"
+
+# Smoke 1: 2x seed 3, full scale
+if [ "$(date +%s)" -lt "$((DEADLINE - 2400))" ]; then
+  run_pd kvcv-hr05 "$KVCV_HR_ENV" 2 3
+  _sm1_st=$(cat "$OUT/pd-kvcv-hr05-r2-s3/status.txt" 2>/dev/null || echo UNKNOWN)
+  _sm1_fin=$(wc -l < "$OUT/pd-kvcv-hr05-r2-s3/pd_requests.jsonl" 2>/dev/null || echo 0)
+  _sm1_oom=$(grep -c "OutOfMemoryError" "$OUT/pd-kvcv-hr05-r2-s3/decode/server_internal.log" 2>/dev/null || echo 0)
+  log "SMOKE_E_2x: status=$_sm1_st fin=$_sm1_fin/1508 oom=$_sm1_oom"
+  _sm1_pass=0
+  [ "$_sm1_fin" -ge 1357 ] && [ "$_sm1_oom" -eq 0 ] && _sm1_pass=1
+else
+  log "SKIP smoke 2x (deadline)"
+  _sm1_pass=0
+fi
+
+# Smoke 2: 4x seed 3 (informational)
+if [ "$(date +%s)" -lt "$((DEADLINE - 2400))" ]; then
+  run_pd kvcv-hr05 "$KVCV_HR_ENV" 4 3
+  _sm2_st=$(cat "$OUT/pd-kvcv-hr05-r4-s3/status.txt" 2>/dev/null || echo UNKNOWN)
+  _sm2_fin=$(wc -l < "$OUT/pd-kvcv-hr05-r4-s3/pd_requests.jsonl" 2>/dev/null || echo 0)
+  _sm2_oom=$(grep -c "OutOfMemoryError" "$OUT/pd-kvcv-hr05-r4-s3/decode/server_internal.log" 2>/dev/null || echo 0)
+  log "SMOKE_E_4x: status=$_sm2_st fin=$_sm2_fin/3016 oom=$_sm2_oom"
+else
+  log "SKIP smoke 4x (deadline)"
+fi
+
+# Eval: 2x seeds 0-2 (only if smoke 1 passed)
+if [ "$_sm1_pass" = "1" ]; then
+  log "SMOKE_E_PASSED. kvcv+hr05 eval 2x seeds 0-2"
+  for seed in 0 1 2; do
+    [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP kvcv-hr05 2x s$seed (deadline)"; continue; }
+    run_pd kvcv-hr05 "$KVCV_HR_ENV" 2 "$seed"
+  done
+else
+  log "SMOKE_E_FAILED. Skipping kvcv eval."
+fi
+log "BLOCK_E_DONE"
+
+# ==== Block f: optional extra seeds 6-7 ====
+log "BLOCK_F: optional seeds 6-7 (ours + spart 4x)"
+
+# Generate workloads if missing
+for seed in 6 7; do
+  if [ ! -s "$W/prompts_s${seed}.json" ] && [ "$(date +%s)" -lt "$((DEADLINE - 3600))" ]; then
+    log "generating lc60 seed $seed"
+    source ~/prism-exp/exp/scripts/env.sh 2>/dev/null || true
+    source ~/prism-exp/prism-venv/bin/activate 2>/dev/null || true
+    _sg=~/datasets/sharegpt/ShareGPT_V3_unfiltered_cleaned_split.json
+    _tok=$(python3 -c 'from huggingface_hub import snapshot_download as s; print(s("Qwen/Qwen2.5-1.5B-Instruct", allow_patterns=["*.json","*.txt"]))' 2>/dev/null)
+    python3 "$KVD/make_longctx_workload.py" "$REF/prism_trace.json" "$_sg" "$_tok" \
+      "$W/prompts_s${seed}.json" --seed "$seed" --docs 60 --zipf 0.6 >> "$OUT/queue.log" 2>&1 || true
+  fi
+done
+
+for seed in 6 7; do
+  [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP 4x s$seed (deadline)"; continue; }
+  [ -s "$W/prompts_s${seed}.json" ] || { log "SKIP 4x s$seed (no workload)"; continue; }
+  run_pd ours  "$OURS_PD_ENV"  4 "$seed"
+  [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP spart 4x s$seed (deadline)"; continue; }
+  run_pd spart "$SPART_PD_ENV" 4 "$seed"
+done
+log "BLOCK_F_DONE"
+
 log "ALL_DONE"

@@ -1507,6 +1507,29 @@ sudo systemd-run --unit=night4-queue --uid=ubuntu -p OOMScoreAdjust=-1000 \
   ~/cs243/prism_repro/kvstore/queue_night4.sh ~/cs243/prism_repro/kvstore
 ```
 
+### Night 4 queue (v2, prepared, not launched)
+
+Blocks b-f (block a removed earlier):
+- **b**: Phase 2 paired sa+lc60, 2x/3x, seeds 4-5 (8 slots, ~2 hr)
+- **c**: Phase 3 6x ours+spart, seeds 0-2 (6 runs, ~2.6 hr)
+- **d**: Retries — scan pd_phase3_extra + night4_results for STARTUP_FAILED /
+  HUNG / OOM / BENCH_FAILED (not rc=124). Skip kvcached STALLED/DEGRADED.
+  Re-run into same folder (run_pd.sh archives failed attempt). (~0-1 hr)
+- **e**: kvcv + headroom 0.5 GB. Smoke 2x s3 (pass = ≥1357 + 0 OOM), smoke
+  4x s3 (informational), then eval 2x s0-2 if smoke passes. (~2.1 hr)
+- **f**: Optional seeds 6-7 ours+spart 4x, workloads generated on the fly.
+  (~1.8 hr)
+
+All blocks skip if deadline (Fri 10:00 UTC) approached. Total ~8.5 hr.
+ETA if started ~17:00 UTC: done ~02:00 Fri with margin.
+
+Launch command (unchanged):
+```
+sudo systemd-run --unit=night4-queue --uid=ubuntu -p OOMScoreAdjust=-1000 \
+  -p Restart=no bash ~/cs243/experiments/supervisor.sh \
+  ~/cs243/prism_repro/kvstore/queue_night4.sh ~/cs243/prism_repro/kvstore
+```
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
 phase3-extra-seeds active. night4 prepared but not launched.
