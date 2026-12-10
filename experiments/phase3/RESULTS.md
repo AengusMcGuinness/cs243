@@ -71,9 +71,10 @@ worker-crash bug.
 **Result**: same stall. kvcached+requeue completes 936-940/1508 at 2x, nearly
 identical to original kvcached (935-942/1508). Zero requeue events triggered -
 the 20-retry loop succeeds before requeue fires. The stall is not the
-worker-crash bug. It is admission starvation: running-decode KV fills all
-elastic cap space, PrefillAdder rejects new requests, and no mechanism
-reclaims running-decode memory.
+worker-crash bug. It is admission starvation: the starved model's admission
+check never passes because other models on its GPU hold the memory, much
+of it as cached prefixes, and kvcached has no cross-model reclaim. Adding
+reclaim (the kvcv arm) unblocks it.
 
 ## kvcached + cross-model reclaim (kvcv)
 
@@ -129,8 +130,9 @@ Placeholder. Seeds 3-5 will be regenerated when they land.
   timeout. Re-runs use 600 s per-request timeout; scores replace originals
   regardless of direction. r2-s0: 0.653 -> 0.605 (OK). r4-s2: 0.209 -> 0.362
   (DEGRADED, 214 unsent).
-- **kvcached stalls**: admission starvation (~38-41% unfinished). Running-
-  decode KV fills elastic cap, PrefillAdder rejects, no reclaim path.
+- **kvcached stalls**: admission starvation (~38-41% unfinished). Starved
+  model's admission check fails because neighbors hold memory (much of it
+  cached prefixes), and kvcached has no cross-model reclaim.
   kvcached+requeue confirms the stall is not the worker-crash bug.
 - **spart**: never stalls. Lower attainment from throughput (no scheduler).
 - **4x ours variance** (0.43/0.25/0.36): same seed (r4-s2) scored 0.209 and

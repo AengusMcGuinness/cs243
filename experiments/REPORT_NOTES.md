@@ -273,23 +273,19 @@ serves all but misses half). Any triage policy must also report:
   eviction helps, but needs a mechanism to prevent Relief's `empty_cache()`
   from surrendering activation memory to kvcached's preallocator.
 
-- **kvcached stall diagnosis (Session 9)**: cross-model memory overcommit
-  with no reclaim path for RUNNING decode KV. Elastic per-model caps sum
-  past GPU memory (4 models × 14 GiB = 56 GiB cap vs ~15 GiB free per GPU).
-  At ~940/1508 requests (2×), decode models fill their KV pools with running
-  decodes. New PD handoffs fail with `restore_nomem`. The valve (PRISM_VALVE)
-  can only evict CACHED prefixes, not running decode KV, so it operates on
-  the wrong layer. Alloc failures stopped 5 min before the stall — the
-  20-retry loop in `alloc_token_slots` self-evicts cached prefixes and
-  succeeds, but the system deadlocks when no cached prefixes remain and
-  running decodes hold all memory. The RADIX=1 setting exacerbates this:
-  it enables prefix caching, which causes more KV to be cached/restored
-  from the store, filling memory faster.
+- **kvcached stall diagnosis (Session 9)**: admission starvation. Elastic
+  per-model caps sum past GPU memory (4 models × 14 GiB = 56 GiB cap vs
+  ~15 GiB free per GPU). At ~940/1508 requests (2×), the starved model's
+  (model_4) admission check never passes because other models on its GPU
+  hold the memory, much of it as cached prefixes. kvcached has no cross-
+  model reclaim — each model can only self-evict its own cached prefixes,
+  not its neighbors'. The 20-retry loop in `alloc_token_slots` self-evicts
+  and succeeds for the allocating model, but other models' cached prefixes
+  remain. Adding cross-model reclaim (the kvcv arm with
+  PRISM_VALVE_ON_STARVE) unblocks model_4 (0 → 524 completions).
 
-- **Cap-dependence check**: not run (10 GiB decode cap). The diagnosis
-  conclusively showed the stall is from running-decode memory, not from
-  the elastic cap size. A lower cap would stall earlier (fewer running
-  decodes fit), not later.
+- **Cap-dependence check**: not run (10 GiB decode cap). A lower cap
+  would stall earlier (less memory per model), not later.
 
 - **1x tail hang (Phase 2)**: at 1x load, the last 2 model_8 requests
   (req_736, req_744) hang after all other requests complete. The
@@ -322,8 +318,10 @@ serves all but misses half). Any triage policy must also report:
   on seeds 0 and 1 at 2×. Same stall point as kvcached without requeue.
   PRISM_REQUEUE=1 tests the worker-exit (`exit(1)`) crash bug, not
   `_kv_tried`. The stall persists identically, confirming it is admission
-  starvation (running-decode KV fills elastic cap, PrefillAdder rejects),
-  not the crash. Zero requeue events triggered — the 20-retry loop always
+  starvation: the starved model's admission check never passes because
+  other models on its GPU hold the memory (much of it cached prefixes),
+  and kvcached has no cross-model reclaim. Adding reclaim (kvcv arm)
+  unblocks it. Not the crash. Zero requeue events triggered — the 20-retry loop always
   succeeds before requeue fires.
 
 - **PD store-attach bug (Session 6)**: the original kv_store patch only

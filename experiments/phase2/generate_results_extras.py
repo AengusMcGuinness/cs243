@@ -160,8 +160,8 @@ def main():
 
     print_paired_tables(mt_scores, "mt", arms, reps, seeds)
 
-    print("No significant difference between arms at any load. All Both-SLO")
-    print("CIs include zero; largest mean diff is -0.016 (2x).")
+    print("No significant difference; the store restores almost nothing on multi-turn")
+    print("(0-1% hit rate vs 27-37% on long-context).")
     print()
 
     # ==== Ablations ====

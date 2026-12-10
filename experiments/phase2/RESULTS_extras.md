@@ -73,8 +73,8 @@ Failed/timed-out requests = misses. Expected = 754 x load.
 | 3x | 0.803 | 0.798 | -0.006 | [-0.012, +0.001] | 0/4 |
 | 4x | 0.767 | 0.762 | -0.005 | [-0.008, -0.002] | 0/4 |
 
-No significant difference between arms at any load. All Both-SLO
-CIs include zero; largest mean diff is -0.016 (2x).
+No significant difference; the store restores almost nothing on multi-turn
+(0-1% hit rate vs 27-37% on long-context).
 
 ## Ablations
 
