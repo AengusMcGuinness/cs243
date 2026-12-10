@@ -160,13 +160,18 @@ def main():
 
     print_paired_tables(mt_scores, "mt", arms, reps, seeds)
 
+    print("No significant difference between arms at any load. All Both-SLO")
+    print("CIs include zero; largest mean diff is -0.016 (2x).")
+    print()
+
     # ==== Ablations ====
     print("## Ablations")
     print()
-    print("Long-context 2x, seeds 0-1. Each ablation removes one component from ours.")
-    print("Reference: ours-solo (block a, night 3), scored against `base_long.json`.")
-    print("Phase 2 lc60-ours-r2 ran paired with prismfix (co-tenancy noise);")
-    print("ours-solo ran solo on the same box for a cleaner ablation baseline.")
+    print("Long-context 2x, seeds 0-1 (n = 2, indicative). Each ablation removes")
+    print("one component from ours. Reference: ours-solo (block a, night 3),")
+    print("scored against `base_long.json`. Phase 2 lc60-ours-r2 ran paired with")
+    print("prismfix (co-tenancy noise); ours-solo ran solo on the same box for a")
+    print("cleaner ablation baseline.")
     print()
 
     # Score ablation runs and ours-solo reference

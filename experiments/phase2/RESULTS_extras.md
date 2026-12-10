@@ -73,12 +73,16 @@ Failed/timed-out requests = misses. Expected = 754 x load.
 | 3x | 0.803 | 0.798 | -0.006 | [-0.012, +0.001] | 0/4 |
 | 4x | 0.767 | 0.762 | -0.005 | [-0.008, -0.002] | 0/4 |
 
+No significant difference between arms at any load. All Both-SLO
+CIs include zero; largest mean diff is -0.016 (2x).
+
 ## Ablations
 
-Long-context 2x, seeds 0-1. Each ablation removes one component from ours.
-Reference: ours-solo (block a, night 3), scored against `base_long.json`.
-Phase 2 lc60-ours-r2 ran paired with prismfix (co-tenancy noise);
-ours-solo ran solo on the same box for a cleaner ablation baseline.
+Long-context 2x, seeds 0-1 (n = 2, indicative). Each ablation removes
+one component from ours. Reference: ours-solo (block a, night 3),
+scored against `base_long.json`. Phase 2 lc60-ours-r2 ran paired with
+prismfix (co-tenancy noise); ours-solo ran solo on the same box for a
+cleaner ablation baseline.
 
 | Ablation | Seed | TTFT-SLO | TPOT-SLO | Both-SLO |
 |---|---|---|---|---|

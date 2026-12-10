@@ -261,16 +261,17 @@ serves all but misses half). Any triage policy must also report:
 
 - **kvcv arm limitations**: 2x evaluation: seed 1 OK (1508/1508), seeds 0
   and 2 DEGRADED (885/1508, 653/1508) due to torch CUDA OOM on decode GPU 0.
-  Valve-driven eviction + reallocation fragments GPU memory; torch's
-  activation allocator fails to find contiguous blocks. 4x: 956/3016
-  (31.7%), below 90% threshold, not evaluated. model_4's completed requests
-  all miss SLO at 2x (late due to initial starvation delay).
+  Relief's `empty_cache()` releases activation cache; kvcached's preallocator
+  maps the freed pages for KV storage; next forward pass has no activation
+  memory (57 MiB free, ~150 MiB reserved-unallocated on 22 GiB GPU). 4x:
+  956/3016 (31.7%), below 90% threshold, not evaluated. model_4's completed
+  requests all miss SLO at 2x (late due to initial starvation delay).
 
 - **kvcv arm value**: valve breaks admission starvation (model_4: 0 → 524
   completed at tuning). But torch OOM makes results unreliable across seeds.
   Report kvcv as a proof-of-concept: cross-model reclaim via cached-prefix
-  eviction helps, but needs `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True`
-  or explicit memory reservation to prevent fragmentation crashes.
+  eviction helps, but needs a mechanism to prevent Relief's `empty_cache()`
+  from surrendering activation memory to kvcached's preallocator.
 
 - **kvcached stall diagnosis (Session 9)**: cross-model memory overcommit
   with no reclaim path for RUNNING decode KV. Elastic per-model caps sum
@@ -319,9 +320,11 @@ serves all but misses half). Any triage policy must also report:
 
 - **kvcached + PRISM_REQUEUE=1 (Phase 3 comparison)**: stalled at 940/1508
   on seeds 0 and 1 at 2×. Same stall point as kvcached without requeue.
-  Confirms the stall is admission starvation (not the worker-crash exit(1)
-  bug). PRISM_REQUEUE prevents exit(1) but doesn't trigger because the
-  20-retry loop always succeeds.
+  PRISM_REQUEUE=1 tests the worker-exit (`exit(1)`) crash bug, not
+  `_kv_tried`. The stall persists identically, confirming it is admission
+  starvation (running-decode KV fills elastic cap, PrefillAdder rejects),
+  not the crash. Zero requeue events triggered — the 20-retry loop always
+  succeeds before requeue fires.
 
 - **PD store-attach bug (Session 6)**: the original kv_store patch only
   initialized the Mooncake store in `update_memory_pool` (Prism's model

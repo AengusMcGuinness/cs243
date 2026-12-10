@@ -13,8 +13,8 @@ Usage: python3 generate_results.py PHASE3_DIR NIGHT3_DIR KVCV_DIR BASE_JSON > RE
   KVCV_DIR:   ~/pd_kvcv_eval (kvcv eval runs)
   BASE_JSON:  base_long.json
 
-Re-run rule: for ours r2-s0 and r4-s2, use the 600s-timeout re-run
-(pd-ours-timeout-*) from NIGHT3_DIR instead of the stalled original.
+Re-run rule: runs that hung under the old 6 h client timeout are replaced
+by their re-run with the 600 s client, whatever the re-run scores.
 """
 import json, os, sys, glob, re, math
 from collections import defaultdict
@@ -195,9 +195,10 @@ def main():
     print()
     print("## kvcached + requeue")
     print()
-    print("Re-run of the kvcached arm with `PRISM_REQUEUE=1`: on `restore_nomem`, the")
-    print("request is re-queued instead of pending forever. Tests whether the Phase 3")
-    print("kvcached stall is caused by the permanent `_kv_tried` flag.")
+    print("Re-run of the kvcached arm with `PRISM_REQUEUE=1`: on worker-exit")
+    print("(`exit(1)` from alloc failure), the request is re-queued instead of")
+    print("lost. Tests whether the Phase 3 kvcached stall is caused by the")
+    print("worker-crash bug.")
     print()
     print("| Load | Seed | Status | Both-SLO | Fin | Exp |")
     print("|---|---|---|---|---|---|")
@@ -213,10 +214,10 @@ def main():
     print()
     print("**Result**: same stall. kvcached+requeue completes 936-940/1508 at 2x, nearly")
     print("identical to original kvcached (935-942/1508). Zero requeue events triggered -")
-    print("the 20-retry loop succeeds before requeue fires. The stall is purely from")
-    print("running-decode memory filling all elastic cap space with no reclaim path.")
-    print("This confirms the stall is **not** the `_kv_tried` crash bug - it is a")
-    print("running-memory deadlock.")
+    print("the 20-retry loop succeeds before requeue fires. The stall is not the")
+    print("worker-crash bug. It is admission starvation: running-decode KV fills all")
+    print("elastic cap space, PrefillAdder rejects new requests, and no mechanism")
+    print("reclaims running-decode memory.")
 
     # kvcv discussion
     print()
@@ -257,10 +258,12 @@ def main():
             print(f"| {seed} | {status[:20]} | {att:.3f} | {fin} | {oom} |")
 
     print()
-    print("**Torch OOM on seeds 0 and 2.** Valve-driven eviction + reallocation fragments")
-    print("GPU memory. The improvement over kvcached-only is real (valve breaks admission")
-    print("starvation), but 2/3 evaluation seeds crash. Needs `PYTORCH_CUDA_ALLOC_CONF=")
-    print("expandable_segments:True` or memory reservation to prevent torch OOM.")
+    print("**Torch OOM on seeds 0 and 2.** Relief calls `torch.cuda.empty_cache()`,")
+    print("releasing the process's activation cache. kvcached's preallocator maps the")
+    print("freed pages for KV storage. On the next forward pass, torch has no")
+    print("activation memory left (57 MiB free, ~150 MiB reserved-unallocated on a")
+    print("22 GiB GPU). The improvement over kvcached-only is real (valve breaks")
+    print("admission starvation), but 2/3 evaluation seeds crash.")
 
     # Headroom
     print()
@@ -295,16 +298,16 @@ def main():
     print()
     print("## Notes")
     print()
-    print("- **ours r2-s0 / r4-s2 re-runs**: original runs stalled at benchmark-client")
-    print("  level (BENCH_TIMEOUT hit before all requests sent). Re-runs use 600 s")
-    print("  per-request timeout. Rule: use re-run when it has OK/DEGRADED status")
-    print("  (all requests sent). r2-s0: OK (0.605). r4-s2: DEGRADED (0.362).")
-    print("- **kvcached stalls**: memory deadlock (~38-41% unfinished). Elastic memory")
-    print("  fills across models with no reclaim path. Real limitation of the strategy.")
-    print("  kvcached+requeue confirms the stall is not the crash bug.")
+    print("- **ours r2-s0 / r4-s2 re-runs**: original runs hung under the 6 h client")
+    print("  timeout. Re-runs use 600 s per-request timeout; scores replace originals")
+    print("  regardless of direction. r2-s0: 0.653 -> 0.605 (OK). r4-s2: 0.209 -> 0.362")
+    print("  (DEGRADED, 214 unsent).")
+    print("- **kvcached stalls**: admission starvation (~38-41% unfinished). Running-")
+    print("  decode KV fills elastic cap, PrefillAdder rejects, no reclaim path.")
+    print("  kvcached+requeue confirms the stall is not the worker-crash bug.")
     print("- **spart**: never stalls. Lower attainment from throughput (no scheduler).")
-    print("- **4x ours variance** (0.43/0.25/0.36): seed-dependent placement sequences")
-    print("  under different request orderings.")
+    print("- **4x ours variance** (0.43/0.25/0.36): same seed (r4-s2) scored 0.209 and")
+    print("  0.362 on two runs, so 4x has large run-to-run variance.")
     print("- **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).")
     print("  Same finding as Phase 1: cap gates prefills below the scheduler.")
 

@@ -54,9 +54,10 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 
 ## kvcached + requeue
 
-Re-run of the kvcached arm with `PRISM_REQUEUE=1`: on `restore_nomem`, the
-request is re-queued instead of pending forever. Tests whether the Phase 3
-kvcached stall is caused by the permanent `_kv_tried` flag.
+Re-run of the kvcached arm with `PRISM_REQUEUE=1`: on worker-exit
+(`exit(1)` from alloc failure), the request is re-queued instead of
+lost. Tests whether the Phase 3 kvcached stall is caused by the
+worker-crash bug.
 
 | Load | Seed | Status | Both-SLO | Fin | Exp |
 |---|---|---|---|---|---|
@@ -69,10 +70,10 @@ kvcached stall is caused by the permanent `_kv_tried` flag.
 
 **Result**: same stall. kvcached+requeue completes 936-940/1508 at 2x, nearly
 identical to original kvcached (935-942/1508). Zero requeue events triggered -
-the 20-retry loop succeeds before requeue fires. The stall is purely from
-running-decode memory filling all elastic cap space with no reclaim path.
-This confirms the stall is **not** the `_kv_tried` crash bug - it is a
-running-memory deadlock.
+the 20-retry loop succeeds before requeue fires. The stall is not the
+worker-crash bug. It is admission starvation: running-decode KV fills all
+elastic cap space, PrefillAdder rejects new requests, and no mechanism
+reclaims running-decode memory.
 
 ## kvcached + cross-model reclaim (kvcv)
 
@@ -100,10 +101,12 @@ Final config: 10 GiB decode cap, valve + starve detector, factor=4.
 | 1 | OK | 0.292 | 1508 | 0 |
 | 2 | DEGRADED 653/1508 su | 0.228 | 653 | 1 |
 
-**Torch OOM on seeds 0 and 2.** Valve-driven eviction + reallocation fragments
-GPU memory. The improvement over kvcached-only is real (valve breaks admission
-starvation), but 2/3 evaluation seeds crash. Needs `PYTORCH_CUDA_ALLOC_CONF=
-expandable_segments:True` or memory reservation to prevent torch OOM.
+**Torch OOM on seeds 0 and 2.** Relief calls `torch.cuda.empty_cache()`,
+releasing the process's activation cache. kvcached's preallocator maps the
+freed pages for KV storage. On the next forward pass, torch has no
+activation memory left (57 MiB free, ~150 MiB reserved-unallocated on a
+22 GiB GPU). The improvement over kvcached-only is real (valve breaks
+admission starvation), but 2/3 evaluation seeds crash.
 
 ### Headroom guard (kvcv-hr)
 
@@ -122,15 +125,15 @@ Placeholder. Seeds 3-5 will be regenerated when they land.
 
 ## Notes
 
-- **ours r2-s0 / r4-s2 re-runs**: original runs stalled at benchmark-client
-  level (BENCH_TIMEOUT hit before all requests sent). Re-runs use 600 s
-  per-request timeout. Rule: use re-run when it has OK/DEGRADED status
-  (all requests sent). r2-s0: OK (0.605). r4-s2: DEGRADED (0.362).
-- **kvcached stalls**: memory deadlock (~38-41% unfinished). Elastic memory
-  fills across models with no reclaim path. Real limitation of the strategy.
-  kvcached+requeue confirms the stall is not the crash bug.
+- **ours r2-s0 / r4-s2 re-runs**: original runs hung under the 6 h client
+  timeout. Re-runs use 600 s per-request timeout; scores replace originals
+  regardless of direction. r2-s0: 0.653 -> 0.605 (OK). r4-s2: 0.209 -> 0.362
+  (DEGRADED, 214 unsent).
+- **kvcached stalls**: admission starvation (~38-41% unfinished). Running-
+  decode KV fills elastic cap, PrefillAdder rejects, no reclaim path.
+  kvcached+requeue confirms the stall is not the worker-crash bug.
 - **spart**: never stalls. Lower attainment from throughput (no scheduler).
-- **4x ours variance** (0.43/0.25/0.36): seed-dependent placement sequences
-  under different request orderings.
+- **4x ours variance** (0.43/0.25/0.36): same seed (r4-s2) scored 0.209 and
+  0.362 on two runs, so 4x has large run-to-run variance.
 - **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).
   Same finding as Phase 1: cap gates prefills below the scheduler.
