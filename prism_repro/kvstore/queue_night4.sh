@@ -146,14 +146,7 @@ KVCACHED_ENV="PD_SHARING=kvcached PD_CFG_DECODE=$C/elastic_decode.json"
 OURS_PD_ENV="PD_SHARING=prism PRISM_ACT_MEM_FIX=1 PRISM_DIRECT_LOAD=1 PRISM_VALVE=1"
 SPART_PD_ENV="PD_SHARING=spart PD_CFG_DECODE=$C/static_decode.json"
 
-# ==== Block a: PD+kvcached, 2x/4x, seeds 3-5 ====
-log "BLOCK_A: PD+kvcached (original) 2x/4x seeds 3-5"
-for rep in 4 2; do
-  for seed in 3 4 5; do
-    run_pd kvcached "$KVCACHED_ENV" "$rep" "$seed"
-  done
-done
-log "BLOCK_A_DONE"
+# Block a removed: kvcached seeds 3-5 already in phase3-extra-seeds queue.
 
 # ==== Block b: Phase 2 paired, sa + lc60, 2x/3x, seeds 4-5 ====
 log "BLOCK_B: Phase 2 paired sa + lc60, 2x/3x, seeds 4-5"
