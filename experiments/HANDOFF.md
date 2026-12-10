@@ -1478,6 +1478,35 @@ d. **Headroom smokes + eval**: 2× s3 (≥90%) + 4× s3 (no OOM) → kvcv+hr 2×
   are baked into the workload JSON.
 - burst-eval launched 03:44 UTC Dec 10 (4 paired slots).
 
+## 2026-12-10 — Session 13: Phase 3 extra seeds + Night 4 prep
+
+### Phase 3 extra seeds (running)
+
+Launched 14:05 UTC as `phase3-extra-seeds.service`. Seeds 3-5 for ours +
+spart at 4x (6 runs) then 2x (6 runs), then kvcached (6 runs).
+
+First result: ours 4x s3 = 0.246 both-SLO (Phase 3 range: 0.21-0.43). Normal.
+
+ETA: 4x block ~2.5 hr (done ~16:30), 2x ~1.5 hr (done ~18:00), kvcached
+~2.5 hr (done ~20:30 UTC).
+
+### Night 4 queue (prepared, not launched)
+
+`queue_night4.sh` waits for `phase3-extra-seeds` to finish, then:
+- Block a: PD+kvcached (original) 2x/4x seeds 3-5 (~2.5 hr)
+- Block b: Phase 2 paired sa+lc60 2x/3x seeds 4-5 (~2 hr)
+- Block c: Phase 3 6x ours+spart seeds 0-2, deadline Fri 10:00 UTC (~2.6 hr)
+
+Dry-run verified: only diff from originals is seed/load/name.
+Short-answer seeds 4-5 generated. lc60 seeds 4-5 generated.
+
+Launch command:
+```
+sudo systemd-run --unit=night4-queue --uid=ubuntu -p OOMScoreAdjust=-1000 \
+  -p Restart=no bash ~/cs243/experiments/supervisor.sh \
+  ~/cs243/prism_repro/kvstore/queue_night4.sh ~/cs243/prism_repro/kvstore
+```
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-burst-eval running. chain-night3 waiting for burst-eval (pid 1479205).
+phase3-extra-seeds active. night4 prepared but not launched.
