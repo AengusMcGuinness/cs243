@@ -233,6 +233,36 @@ for d in ~/night4_results/pd-*; do
     run_pd "$_arm" "$env_str" "$_rep" "$_seed"
   }
 done
+# Scan night4_results for failed Phase 2 pairs (sa-*, lc60-*)
+for d in ~/night4_results/sa-* ~/night4_results/lc60-*; do
+  [ -d "$d" ] || continue
+  name=$(basename "$d")
+  [ "$(date +%s)" -gt "$((DEADLINE - 2400))" ] && { log "SKIP retry $name (deadline)"; continue; }
+  retry_if_failed ~/night4_results "$name" || {
+    # Parse: {wl}-{arm}-r{rep}-s{seed}
+    _wl=$(echo "$name" | cut -d- -f1)       # sa or lc60
+    _arm=$(echo "$name" | cut -d- -f2)      # prismfix or ours
+    _rep=$(echo "$name" | grep -o 'r[0-9]*' | tr -d r)
+    _seed=$(echo "$name" | grep -o 's[0-9]*$' | tr -d s)
+    if [ "$_arm" = "prismfix" ] || [ "$_arm" = "ours" ]; then
+      # Re-run the pair (both arms), not just the failed one
+      _slo="$OUT/base_long.json"
+      _wl_dir="$W"
+      [ "$_wl" = "sa" ] && { _slo="$OUT/base_short.json"; _wl_dir="$W_SHORT"; }
+      # Only re-run if the partner also needs retry or hasn't run
+      _partner_arm="ours"; [ "$_arm" = "ours" ] && _partner_arm="prismfix"
+      _partner="$_wl-${_partner_arm}-r${_rep}-s${_seed}"
+      _partner_st=$(cat "$OUT/$_partner/status.txt" 2>/dev/null || echo UNKNOWN)
+      case "$_partner_st" in STARTUP_FAILED*|HUNG*|OOM*|BENCH_FAILED*)
+        case "$_partner_st" in *rc=124*) ;; *) rm -f "$OUT/$_partner/status.txt" ;; esac
+      ;; esac
+      log "RETRY_D pair: $_wl r$_rep s$_seed"
+      run_paired "$_wl" "$_slo" "$_wl_dir" "$_rep" "$_seed"
+    else
+      log "SKIP retry $name (not prismfix/ours)"
+    fi
+  }
+done
 log "BLOCK_D_DONE"
 
 # ==== Block e: kvcv + headroom 0.5 GB ====
