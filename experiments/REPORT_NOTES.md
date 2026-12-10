@@ -284,8 +284,9 @@ serves all but misses half). Any triage policy must also report:
   remain. Adding cross-model reclaim (the kvcv arm with
   PRISM_VALVE_ON_STARVE) unblocks model_4 (0 → 524 completions).
 
-- **Cap-dependence check**: not run (10 GiB decode cap). A lower cap
-  would stall earlier (less memory per model), not later.
+- **Cap-dependence check**: not tested on plain kvcached. In the kvcv
+  tuning (with reclaim on), lowering the decode cap from 14 to 10 GiB
+  raised completion from 1292/1508 to 1508/1508 (seed 3).
 
 - **1x tail hang (Phase 2)**: at 1x load, the last 2 model_8 requests
   (req_736, req_744) hang after all other requests complete. The
