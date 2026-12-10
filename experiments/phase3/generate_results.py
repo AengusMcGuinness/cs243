@@ -7,11 +7,12 @@ Scoring: for each run, read pd_requests.jsonl (final attempt only).
   - Expected = 754 * rep.
   - Both-SLO = pass / expected.
 
-Usage: python3 generate_results.py PHASE3_DIR NIGHT3_DIR KVCV_DIR BASE_JSON > RESULTS.md
-  PHASE3_DIR: ~/cs243-runs/20261208-dylan-phase3 (original runs)
+Usage: python3 generate_results.py PHASE3_DIR NIGHT3_DIR KVCV_DIR BASE_JSON [EXTRA_DIR] > RESULTS.md
+  PHASE3_DIR: ~/cs243-runs/20261208-dylan-phase3 (original runs, seeds 0-2)
   NIGHT3_DIR: ~/night3_results (ours-timeout re-runs, kvcached-rq, kvcv-hr)
   KVCV_DIR:   ~/pd_kvcv_eval (kvcv eval runs)
   BASE_JSON:  base_long.json
+  EXTRA_DIR:  ~/pd_phase3_extra (seeds 3-5, optional)
 
 Re-run rule: runs that hung under the old 6 h client timeout are replaced
 by their re-run with the 600 s client, whatever the re-run scores.
@@ -81,14 +82,18 @@ def main():
     night3_dir = sys.argv[2]
     kvcv_dir = sys.argv[3]
     base = json.load(open(sys.argv[4]))
+    extra_dir = sys.argv[5] if len(sys.argv) > 5 else None
 
     # Collect all runs
     phase3_runs = collect_runs(phase3_dir, base)
     night3_runs = collect_runs(night3_dir, base)
     kvcv_runs = collect_runs(kvcv_dir, base)
+    extra_runs = collect_runs(extra_dir, base) if extra_dir else {}
 
     # Apply re-run rule: replace ours r2-s0 and r4-s2 with timeout re-runs
     core_results = dict(phase3_runs)
+    # Merge extra seeds (3-5)
+    core_results.update(extra_runs)
     # Map ours-timeout back to ours
     for name, data in night3_runs.items():
         arm = data[0]
@@ -109,7 +114,10 @@ def main():
     # Print
     print("# Phase 3 Results")
     print()
-    print("Generated from `~/cs243-runs/20261208-dylan-phase3/` and `~/night3_results/`.")
+    sources = "`~/cs243-runs/20261208-dylan-phase3/`, `~/night3_results/`"
+    if extra_dir:
+        sources += ", `~/pd_phase3_extra/`"
+    print(f"Generated from {sources}.")
     print("Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.")
     print()
 
@@ -154,13 +162,17 @@ def main():
         att = both / exp if exp else 0
         seed_scores[rep][(arm, seed)] = att
 
-    print("| Load | Comparison | Diffs (s0, s1, s2) | Wins | Mean | 95% CI |")
+    # Find all seeds present for ours
+    all_seeds = sorted(set(s for (a, s) in seed_scores[2] if a == "ours") |
+                       set(s for (a, s) in seed_scores[4] if a == "ours"))
+    seed_hdr = ", ".join(f"s{s}" for s in all_seeds)
+    print(f"| Load | Comparison | Diffs ({seed_hdr}) | Wins | Mean | 95% CI |")
     print("|---|---|---|---|---|---|")
     for rep in [2, 4]:
         for baseline in ["spart", "kvcached"]:
             diffs = []
             diff_strs = []
-            for seed in [0, 1, 2]:
+            for seed in all_seeds:
                 o = seed_scores[rep].get(("ours", seed))
                 b = seed_scores[rep].get((baseline, seed))
                 if o is not None and b is not None:
@@ -289,12 +301,6 @@ def main():
     print("bar). Headroom guard reserves too much memory from kvcached's token pool.")
     print("Skipped full evaluation.")
 
-    # Seeds 3-5 placeholder
-    print()
-    print("## Seeds 3-5")
-    print()
-    print("Placeholder. Seeds 3-5 will be regenerated when they land.")
-
     # Notes
     print()
     print("## Notes")
@@ -308,8 +314,9 @@ def main():
     print("  cached prefixes), and kvcached has no cross-model reclaim.")
     print("  kvcached+requeue confirms the stall is not the worker-crash bug.")
     print("- **spart**: never stalls. Lower attainment from throughput (no scheduler).")
-    print("- **4x ours variance** (0.43/0.25/0.36): same seed (r4-s2) scored 0.209 and")
-    print("  0.362 on two runs, so 4x has large run-to-run variance.")
+    print("- **4x variance**: seeds 3-5 ran lower for all arms (spart, kvcached, ours).")
+    print("  Same seed (r4-s2) scored 0.209 and 0.362 on two runs. Large run-to-run")
+    print("  variance at 4x.")
     print("- **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).")
     print("  Same finding as Phase 1: cap gates prefills below the scheduler.")
 

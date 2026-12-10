@@ -1,6 +1,6 @@
 # Phase 3 Results
 
-Generated from `~/cs243-runs/20261208-dylan-phase3/` and `~/night3_results/`.
+Generated from `~/cs243-runs/20261208-dylan-phase3/`, `~/night3_results/`, `~/pd_phase3_extra/`.
 Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 
 ## Per-run results
@@ -10,40 +10,58 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 | kvcached | 2x | 0 | STALLED at 942/754*2 | 0.528 | 796 | 942 | 1508 |
 | kvcached | 2x | 1 | BENCH_FAILED rc=124 | 0.507 | 764 | 940 | 1508 |
 | kvcached | 2x | 2 | STALLED at 935/1508  | 0.525 | 791 | 935 | 1508 |
+| kvcached | 2x | 3 | DEGRADED 940/1508 su | 0.460 | 693 | 940 | 1508 |
+| kvcached | 2x | 4 | DEGRADED 966/1508 su | 0.464 | 699 | 966 | 1508 |
+| kvcached | 2x | 5 | DEGRADED 903/1508 su | 0.318 | 480 | 903 | 1508 |
 | kvcached | 4x | 0 | STALLED at 1792/3016 | 0.223 | 674 | 1792 | 3016 |
 | kvcached | 4x | 1 | STALLED at 1498/754* | 0.195 | 587 | 1498 | 3016 |
 | kvcached | 4x | 2 | STALLED at 1785/754* | 0.178 | 537 | 1785 | 3016 |
+| kvcached | 4x | 3 | DEGRADED 1797/3016 s | 0.143 | 432 | 1797 | 3016 |
+| kvcached | 4x | 4 | DEGRADED 1828/3016 s | 0.215 | 649 | 1828 | 3016 |
+| kvcached | 4x | 5 | DEGRADED 1786/3016 s | 0.155 | 468 | 1786 | 3016 |
 | ours-cap | 4x | 0 | OK | 0.350 | 1055 | 3015 | 3016 |
 | ours-cap | 4x | 1 | OK | 0.294 | 888 | 3016 | 3016 |
 | ours | 2x | 0 | OK (600s re-run) | 0.605 | 912 | 1508 | 1508 |
 | ours | 2x | 1 | OK | 0.564 | 850 | 1508 | 1508 |
 | ours | 2x | 2 | OK | 0.564 | 851 | 1508 | 1508 |
+| ours | 2x | 3 | DEGRADED 1396/1508 s | 0.525 | 792 | 1396 | 1508 |
+| ours | 2x | 4 | OK | 0.580 | 874 | 1507 | 1508 |
+| ours | 2x | 5 | OK | 0.631 | 952 | 1507 | 1508 |
 | ours | 4x | 0 | OK | 0.429 | 1295 | 3016 | 3016 |
 | ours | 4x | 1 | OK | 0.251 | 757 | 3016 | 3016 |
 | ours | 4x | 2 | DEGRADED 2461/3016 s | 0.362 | 1093 | 2802 | 3016 |
+| ours | 4x | 3 | DEGRADED 2919/3016 s | 0.246 | 742 | 2919 | 3016 |
+| ours | 4x | 4 | DEGRADED 1872/3016 s | 0.187 | 564 | 1872 | 3016 |
+| ours | 4x | 5 | OK | 0.274 | 826 | 3015 | 3016 |
 | spart | 2x | 0 | OK | 0.326 | 492 | 1508 | 1508 |
 | spart | 2x | 1 | OK | 0.306 | 462 | 1508 | 1508 |
 | spart | 2x | 2 | OK | 0.293 | 442 | 1508 | 1508 |
+| spart | 2x | 3 | OK | 0.318 | 480 | 1508 | 1508 |
+| spart | 2x | 4 | OK | 0.309 | 466 | 1508 | 1508 |
+| spart | 2x | 5 | OK | 0.284 | 428 | 1508 | 1508 |
 | spart | 4x | 0 | OK | 0.189 | 571 | 3016 | 3016 |
 | spart | 4x | 1 | OK | 0.184 | 555 | 3016 | 3016 |
 | spart | 4x | 2 | OK | 0.196 | 591 | 3016 | 3016 |
+| spart | 4x | 3 | DEGRADED 2336/3016 s | 0.177 | 535 | 2616 | 3016 |
+| spart | 4x | 4 | DEGRADED 2244/3016 s | 0.170 | 512 | 2546 | 3016 |
+| spart | 4x | 5 | DEGRADED 2229/3016 s | 0.158 | 476 | 2567 | 3016 |
 
 ## Per-arm means
 
 | Arm | 2x mean (n) | 4x mean (n) |
 |---|---|---|
-| spart | 0.309 (3) | 0.190 (3) |
-| kvcached | 0.520 (3) | 0.199 (3) |
-| ours | 0.578 (3) | 0.348 (3) |
+| spart | 0.306 (6) | 0.179 (6) |
+| kvcached | 0.467 (6) | 0.185 (6) |
+| ours | 0.578 (6) | 0.292 (6) |
 
 ## Paired-by-seed comparison
 
-| Load | Comparison | Diffs (s0, s1, s2) | Wins | Mean | 95% CI |
+| Load | Comparison | Diffs (s0, s1, s2, s3, s4, s5) | Wins | Mean | 95% CI |
 |---|---|---|---|---|---|
-| 2x | ours - spart | +0.279, +0.257, +0.271 | 3/3 | +0.269 | [+0.242, +0.296] |
-| 2x | ours - kvcached | +0.077, +0.057, +0.040 | 3/3 | +0.058 | [+0.012, +0.104] |
-| 4x | ours - spart | +0.240, +0.067, +0.166 | 3/3 | +0.158 | [-0.058, +0.374] |
-| 4x | ours - kvcached | +0.206, +0.056, +0.184 | 3/3 | +0.149 | [-0.052, +0.350] |
+| 2x | ours - spart | +0.279, +0.257, +0.271, +0.207, +0.271, +0.347 | 6/6 | +0.272 | [+0.225, +0.319] |
+| 2x | ours - kvcached | +0.077, +0.057, +0.040, +0.066, +0.116, +0.313 | 6/6 | +0.111 | [+0.004, +0.218] |
+| 4x | ours - spart | +0.240, +0.067, +0.166, +0.069, +0.017, +0.116 | 6/6 | +0.113 | [+0.028, +0.197] |
+| 4x | ours - kvcached | +0.206, +0.056, +0.184, +0.103, -0.028, +0.119 | 5/6 | +0.107 | [+0.017, +0.197] |
 
 ## Cap ablation (4x, AIMD v2)
 
@@ -120,10 +138,6 @@ OOM prevented (0 torch OOM). But completion dropped to 51% at 2x (below 90%
 bar). Headroom guard reserves too much memory from kvcached's token pool.
 Skipped full evaluation.
 
-## Seeds 3-5
-
-Placeholder. Seeds 3-5 will be regenerated when they land.
-
 ## Notes
 
 - **ours r2-s0 / r4-s2 re-runs**: original runs hung under the 6 h client
@@ -135,7 +149,8 @@ Placeholder. Seeds 3-5 will be regenerated when they land.
   cached prefixes), and kvcached has no cross-model reclaim.
   kvcached+requeue confirms the stall is not the worker-crash bug.
 - **spart**: never stalls. Lower attainment from throughput (no scheduler).
-- **4x ours variance** (0.43/0.25/0.36): same seed (r4-s2) scored 0.209 and
-  0.362 on two runs, so 4x has large run-to-run variance.
+- **4x variance**: seeds 3-5 ran lower for all arms (spart, kvcached, ours).
+  Same seed (r4-s2) scored 0.209 and 0.362 on two runs. Large run-to-run
+  variance at 4x.
 - **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).
   Same finding as Phase 1: cap gates prefills below the scheduler.
