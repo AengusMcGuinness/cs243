@@ -1531,6 +1531,11 @@ sudo systemd-run --unit=night4-queue --uid=ubuntu -p OOMScoreAdjust=-1000 \
   ~/cs243/prism_repro/kvstore/queue_night4.sh ~/cs243/prism_repro/kvstore
 ```
 
+### Night 4 launched
+
+Launched 16:55:12 UTC Dec 10 as `night4-queue.service` (invocation d1eef347).
+Confirmed: active, waiting for phase3-extra-seeds (which is running spart 2x s3).
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-phase3-extra-seeds active. night4 prepared but not launched.
+phase3-extra-seeds active. night4-queue active (waiting).
