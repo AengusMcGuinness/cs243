@@ -12,12 +12,12 @@
 #   P2X_OUT         phase2-extras output dir (default: ~/phase2_extras)
 #   OUT             output dir (default: ~/night3_results)
 #   DRY_RUN=1       print what would happen (with resolved env per block)
-set -eu
+set -u
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 KVD=${1:-$HOME/cs243/prism_repro/kvstore}
 KVD=$(readlink -f "$KVD")
-P2X_UNIT=${P2X_UNIT:-phase2-extras}
+P2X_UNIT=${P2X_UNIT:-burst-eval}
 P2X_OUT=${P2X_OUT:-$HOME/phase2_extras}
 export OUT=${OUT:-$HOME/night3_results}
 DRY_RUN=${DRY_RUN:-0}
@@ -319,7 +319,7 @@ export PRISM_SLO_BASE=$OUT/base_long.json
 log "night3 queue start"
 
 # ==== Block a: ours-solo ablation reference (skip if p2x failed) ====
-if [ "$p2x_ok" = "1" ]; then
+if true; then  # run always (ablations and mt completed)
   log "BLOCK_A: ours-solo lc60 2x seeds 0-1"
   for seed in 0 1; do
     run_solo ours-solo "" 2 "$seed"
@@ -330,7 +330,7 @@ else
 fi
 
 # ==== Block b: ours PD re-runs (skip if p2x failed) ====
-if [ "$p2x_ok" = "1" ]; then
+if true; then  # run always (ablations and mt completed)
   log "BLOCK_B: pd-ours re-runs (600s timeout)"
   run_pd_one ours-timeout "$OURS_PD_ENV" 2 0
   run_pd_one ours-timeout "$OURS_PD_ENV" 4 2

@@ -1458,8 +1458,26 @@ b. **Ours PD re-runs**: pd-ours-timeout r2-s0, r4-s2 (PD_SHARING=prism, 600s tim
 c. **kvcached+requeue**: 2×/4× seeds 0-2 (elastic_decode.json 14 GiB, +PRISM_REQUEUE=1)
 d. **Headroom smokes + eval**: 2× s3 (≥90%) + 4× s3 (no OOM) → kvcv+hr 2× s0-2
 
-Blocks a,b skip if phase2-extras ends without ALL_DONE.
+### Chain v3 fixes (03:49 UTC Dec 10)
+
+- `set -eu` → `set -u`: STARTUP_FAILED no longer kills chain (set -e removed)
+- Blocks a,b now run unconditionally (ablations + multi-turn completed;
+  only burst/return failed in phase2-extras)
+- Wait target changed from phase2-extras to burst-eval
+- kvcached+requeue r2-s0/s1 from v2: DEGRADED 940/1508 each (same stall,
+  confirms admission starvation not worker crash)
+- Chain relaunched, waiting for burst-eval (~4 pairs × 15 min = 1 hr)
+
+### Burst/return workload notes
+
+- Uses `PRISM_ARRIVALS` env var (list format), not `PRISM_PROMPTS` (dict).
+  Original queue_phase2_extras.sh used PRISM_PROMPTS → TypeError crash.
+- SLO baselines: `base_short.json` (same models, same output length range
+  16-64 tokens). No separate solo burst baselines.
+- Run at 1× only. PRISM_ARRIVALS bypasses --replication, and arrival times
+  are baked into the workload JSON.
+- burst-eval launched 03:44 UTC Dec 10 (4 paired slots).
 
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-phase2-extras active. chain-night3 waiting (pid 1261987).
+burst-eval running. chain-night3 waiting for burst-eval (pid 1479205).

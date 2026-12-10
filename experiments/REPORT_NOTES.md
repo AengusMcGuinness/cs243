@@ -310,6 +310,19 @@ serves all but misses half). Any triage policy must also report:
   the entire benchmark, losing `output_requests.json`. Those runs scored
   conservatively (unfinished = miss), which is equivalent.
 
+- **Burst/return workload**: uses `PRISM_ARRIVALS` (make_burst_workload.py
+  output is a JSON list, not the trace-keyed dict). Bypasses `--replication`
+  and `--time-scale` in benchmark.py's trace.py. Run at 1× only (default
+  rate ~4.7 req/s over 600s). SLO baselines reuse `base_short.json` —
+  same long-doc prompts with short outputs (16-64 tokens), same models,
+  same hardware. No separate solo baselines needed.
+
+- **kvcached + PRISM_REQUEUE=1 (Phase 3 comparison)**: stalled at 940/1508
+  on seeds 0 and 1 at 2×. Same stall point as kvcached without requeue.
+  Confirms the stall is admission starvation (not the worker-crash exit(1)
+  bug). PRISM_REQUEUE prevents exit(1) but doesn't trigger because the
+  20-retry loop always succeeds.
+
 - **PD store-attach bug (Session 6)**: the original kv_store patch only
   initialized the Mooncake store in `update_memory_pool` (Prism's model
   activation path). Static and elastic modes load models in `__init__`

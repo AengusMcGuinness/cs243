@@ -185,35 +185,77 @@ for rep in 1 2 3 4; do
 done
 log "BLOCK_MULTI_TURN_DONE"
 
-# ==== Block 3: Burst/return (baselines, then grid) ====
+# ==== Block 3: Burst/return ====
 log "BLOCK_BURST_RETURN"
 
-# Burst/return baselines
+# Burst/return baselines: reuse short-answer baselines (same output length
+# range 16-64 tokens, same models, same hardware). Burst prompts use
+# PRISM_ARRIVALS (list format), incompatible with solo baseline measurement.
 if [ ! -s "$OUT/base_burst.json" ]; then
-  log "measuring burst/return baselines"
-  cleanup_between
-  for g in 0 1 2 3; do
-    ( for k in $((g + 1)) $((g + 5)); do
-        env PRISM_PROMPTS="$W_BURST/prompts_s0.json" OUT="$OUT" \
-          bash "$R" static "solo-burst-model_$k" "$g" "$C/solo_model_$k.json" 1
-      done ) &
-    sleep 20
-  done
-  wait
-  python3 "$REF/attain.py" base "$OUT"/solo-burst-model_[0-9] --out "$OUT/base_burst.json" >> "$OUT/queue.log" 2>&1
-  log "burst/return baselines done"
+  if [ -s "$OUT/base_short.json" ]; then
+    cp "$OUT/base_short.json" "$OUT/base_burst.json"
+    log "burst baselines: reusing base_short.json"
+  else
+    die "NO_BASE_BURST (and no base_short.json to reuse)"
+  fi
 fi
-[ -s "$OUT/base_burst.json" ] || die "NO_BASE_BURST"
 
-# Burst/return uses PRISM_ARRIVALS (synthetic request list replaces the trace)
-# because make_burst_workload.py produces arrivals, not the trace mapping.
-PRISMFIX_BURST="$PRISMFIX_ENV"
-OURS_BURST="$OURS_ENV"
+# Burst/return uses PRISM_ARRIVALS (make_burst_workload.py output is a list,
+# not the trace-keyed dict). Override run_paired to set PRISM_ARRIVALS.
+run_paired_burst() {
+  local wl=$1 slo_base=$2 wl_dir=$3 rep=$4 seed=$5
+  local name_pf="${wl}-prismfix-r${rep}-s${seed}"
+  local name_ours="${wl}-ours-r${rep}-s${seed}"
+  local prompts="$wl_dir/prompts_s${seed}.json"
 
-for rep in 1 2 3 4; do
-  for seed in 0 1 2 3; do
-    run_paired br "$OUT/base_burst.json" "$W_BURST" "$rep" "$seed"
+  [ -f "$HOME/STOP_QUEUE" ] && { log "SKIP $name_pf + $name_ours (queue stopped)"; return; }
+  cleanup_between
+
+  local t_start=$(date +%s)
+  log "START $name_pf || $name_ours (rep=$rep seed=$seed)"
+
+  local gpus_a gpus_b
+  if [ $((seed % 2)) -eq 0 ]; then gpus_a=0,1; gpus_b=2,3; else gpus_a=2,3; gpus_b=0,1; fi
+  mkdir -p "$OUT/$name_pf" "$OUT/$name_ours"
+
+  local _attempt _ok_pf=0 _ok_ours=0
+  for _attempt in 1 2 3; do
+    env $PRISMFIX_ENV PRISM_SLO_BASE="$slo_base" PRISM_ARRIVALS="$prompts" SEED=$seed OUT="$OUT" \
+      bash "$R" prism "$name_pf" "$gpus_a" "$C/prism.json" "$rep" \
+      > "$OUT/$name_pf/run_output.log" 2>&1 &
+    local pid_pf=$!
+    env $OURS_ENV PRISM_STEP_LOG=1 PRISM_STEP_LOG_DIR="$OUT/$name_ours" PRISM_STEP_LOG_RUN="$name_ours" \
+      PRISM_SLO_BASE="$slo_base" PRISM_ARRIVALS="$prompts" SEED=$seed OUT="$OUT" \
+      bash "$R" prism "$name_ours" "$gpus_b" "$C/prism.json" "$rep" \
+      > "$OUT/$name_ours/run_output.log" 2>&1 &
+    local pid_ours=$!
+    wait $pid_pf 2>/dev/null || true
+    wait $pid_ours 2>/dev/null || true
+
+    local st_pf; st_pf=$(cat "$OUT/$name_pf/status.txt" 2>/dev/null || echo UNKNOWN)
+    local st_ours; st_ours=$(cat "$OUT/$name_ours/status.txt" 2>/dev/null || echo UNKNOWN)
+    [ "$st_pf" != "STARTUP_FAILED" ] && _ok_pf=1
+    [ "$st_ours" != "STARTUP_FAILED" ] && _ok_ours=1
+    if [ "$_ok_pf" = 1 ] && [ "$_ok_ours" = 1 ]; then break; fi
+    if [ "$_attempt" -lt 3 ]; then
+      log "RETRY pair (pf=$st_pf ours=$st_ours, attempt $_attempt, waiting 20s)"
+      [ "$st_pf" = "STARTUP_FAILED" ] && rm -f "$OUT/$name_pf/status.txt"
+      [ "$st_ours" = "STARTUP_FAILED" ] && rm -f "$OUT/$name_ours/status.txt"
+      cleanup_between
+      sleep 20
+    fi
   done
+
+  local elapsed=$(( $(date +%s) - t_start ))
+  log "END $name_pf status=$(cat "$OUT/$name_pf/status.txt" 2>/dev/null || echo UNKNOWN)"
+  log "END $name_ours status=$(cat "$OUT/$name_ours/status.txt" 2>/dev/null || echo UNKNOWN) wall=${elapsed}s"
+}
+
+# Burst uses PRISM_ARRIVALS which bypasses --replication. The workload already
+# has arrivals at the default rate (~4.7 req/s over 600s). Run at 1x (rep=1)
+# with all 4 seeds. Load scaling would need arrival-time division, deferred.
+for seed in 0 1 2 3; do
+  run_paired_burst br "$OUT/base_burst.json" "$W_BURST" 1 "$seed"
 done
 log "BLOCK_BURST_RETURN_DONE"
 
