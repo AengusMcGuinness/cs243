@@ -132,6 +132,7 @@ python3 experiments/phase2/generate_results.py \
 # Phase 2 extras (multi-turn, ablations, burst)
 python3 experiments/phase2/generate_results_extras.py \
   ~/cs243-runs/final/phase2_extras \
+  ~/cs243-runs/final/night3_results \
   > experiments/phase2/RESULTS_extras.md
 
 # Phase 3
