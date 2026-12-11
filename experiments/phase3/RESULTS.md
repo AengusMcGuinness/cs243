@@ -202,8 +202,7 @@ under all workload patterns. s1 and s2 completed OK with 0 OOM.
 - **spart**: never stalls at 2x. Lower attainment from throughput (no scheduler).
 - **4x variance**: large run-to-run variance. Same seed (r4-s2) scored
   0.209 (original) and 0.362 (re-run). Range across seeds 0-7: 0.158-0.429
-  for ours (spart tight: 0.158-0.196). Caused by per-run server startup
-  timing and request-ordering interactions, not placement differences.
+  for ours (spart tight: 0.158-0.196). Cause not determined.
   Seeds 6-7 added to widen 4x CI.
 - **6x**: both arms overloaded. ours completes ~93%, spart ~58%, but ours
   has slightly lower Both-SLO (0.100 vs 0.112, loses 2/3 seeds).

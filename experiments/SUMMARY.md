@@ -53,7 +53,7 @@ n=2 (seeds 0-1 at 2x). Directional, not significant.
 | 4x | ours - spart (8 seeds) | 7/8 | +0.106 | [+0.033, +0.180] |
 | 4x | ours - kvcached | 5/6 | +0.107 | [+0.017, +0.197] |
 
-23/26 wins at 2x/4x. All CIs exclude zero (2x vs kvcached barely: lower
+24/26 wins at 2x/4x. All CIs exclude zero (2x vs kvcached barely: lower
 bound +0.004).
 
 ### 6x load (ours vs spart, seeds 0-2)
@@ -64,31 +64,27 @@ seeds). High load causes SLO violations to dominate completion advantage.
 
 ### kvcached stall mechanism
 
-kvcached-only stalls at ~940/1508 (2x). Root cause: admission starvation.
-model_4 on decode GPU 0 starves because neighbors' running decodes fill
-elastic cap. PrefillAdder rejects before any alloc attempt. No crash,
-no retry, no valve fires — the scheduler simply never forms a prefill batch.
+kvcached-only stalls at ~940/1508 (2x). model_4's admission check never
+passes because other models on its GPU hold the memory, much of it as
+cached prefixes; kvcached has no cross-model reclaim. Adding reclaim (kvcv)
+unblocks it.
 
 ### kvcv (cross-model reclaim, discussion only)
 
 Valve + starve detector breaks admission starvation (model_4: 0 to 524
 completed at tuning). But Relief's `torch.cuda.empty_cache()` surrenders
 activation memory to kvcached's page preallocator. Next forward pass OOMs.
-Not GPU memory fragmentation — a specific mechanism: empty_cache frees
-torch's activation blocks, kvcached's preallocator immediately maps them
-as KV pages, leaving no room for the next decode step's activations.
 
-Headroom guard (0.5 GiB): skips empty_cache when free memory exceeds
-threshold. Completes 2/3 evaluation seeds (s1 OK, s2 OK, s0 still OOMs
-with 1 torch OutOfMemoryError). Proof-of-concept, not production-ready.
+Headroom guard (0.5 GiB): with the flag set, the valve never calls
+`empty_cache`, and kvcached's `available_size` is capped at physical free
+memory minus the headroom. Completes 2/3 evaluation seeds (s1 OK, s2 OK,
+s0 still OOMs with 1 torch OutOfMemoryError). Proof-of-concept.
 
 ### 4x run-to-run variance
 
-Large for ours: same seed scored 0.209 (original) and 0.362 (re-run with
-600s timeout) at 4x seed 2. Across seeds 0-7, range is 0.158-0.429.
-Caused by per-run server startup timing and request-ordering interactions,
-not by placement differences. spart is tight (0.158-0.196) because it has
-no dynamic scheduling.
+Large for ours: same seed scored 0.209 (original) and 0.362 (re-run) at
+4x seed 2. Across seeds 0-7, range is 0.158-0.429. Cause not determined.
+spart is tight (0.158-0.196).
 
 ## Where to find results
 
@@ -112,8 +108,8 @@ no dynamic scheduling.
 **Caveated:**
 - kvcv: discussion only (torch OOM from empty_cache mechanism). Headroom 0.5 completes 2/3 seeds.
 - 4x ours variance: large run-to-run (0.16-0.43 across seeds 0-7).
-- Multi-turn: no store benefit (0-1% hit rate). Expected — no document prefix overlap.
-- 1x model_8 tail hang: 2 requests timeout in both arms (Prism scheduler bug). Scored as misses.
+- Multi-turn: no store benefit (0-1% hit rate vs 27-37% on long-context).
+- 1x model_8 tail hang: benchmark client's idle deactivation; reactivation never completes. 2 requests timeout in both arms, scored as misses.
 
 **Excluded:**
 - Burst/return: 1x only, large variance, baselines borrowed. Not in report.
@@ -122,6 +118,10 @@ no dynamic scheduling.
 ## How to regenerate tables
 
 ```bash
+# Extract raw data from archives
+mkdir -p ~/cs243-runs/final
+for f in experiments/data/*.tar.gz; do tar -xzf "$f" -C ~/cs243-runs/final; done
+
 # Phase 2
 python3 experiments/phase2/generate_results.py \
   --primary ~/cs243-runs/final/phase2_results \
