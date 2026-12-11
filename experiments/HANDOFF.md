@@ -1536,6 +1536,32 @@ sudo systemd-run --unit=night4-queue --uid=ubuntu -p OOMScoreAdjust=-1000 \
 Launched 16:55:12 UTC Dec 10 as `night4-queue.service` (invocation d1eef347).
 Confirmed: active, waiting for phase3-extra-seeds (which is running spart 2x s3).
 
+### Night 4 block e results
+
+**Smoke 1 (2x s3)**: OK. 1508/1508 completed, 0 torch OOM. **Passes.**
+
+**Smoke 2 (4x s3)**: OOM at 1923/3016. Status `OOM` from systemd scope
+kill (host memory), **not** torch `OutOfMemoryError` (grep found 0). The
+queue's `oom=0` check saw no torch OOM but the status string started with
+`OOM`, so `_sm2_pass` was set to 0. Queue bug: gated eval on BOTH smokes
+passing instead of smoke 1 only.
+
+**Fix**: follow-on queue (`queue_followon.sh`) runs kvcv+hr05 2x seeds 0-2
+directly, bypassing the smoke gate. Launched as `followon-queue.service`,
+waiting for night4-queue.
+
+### lc60-prismfix-r3-s5 failure
+
+858/2262 failed with aiohttp `ServerDisconnectedError` — server crash, not
+600s timeout. Added re-run of lc60 3x s5 pair to follow-on queue.
+
+### Follow-on queue (launched 02:36 UTC Dec 11)
+
+`followon-queue.service` (invocation 80c76bf1). Waits for night4-queue.
+1. kvcv+hr05 2x seeds 0-2 (3 PD runs × ~25 min = ~1.3 hr)
+2. lc60 3x s5 paired re-run (~20 min)
+Deadline: Fri 10:00 UTC. ETA: night4 ~03:40, followon ~05:30 Fri.
+
 ### Instance state
 Running: `i-07177935ebf8b3239` in us-east-1d. Shutdown 2026-12-11 18:46 UTC.
-phase3-extra-seeds active. night4-queue active (waiting).
+night4-queue active (block f). followon-queue active (waiting).
