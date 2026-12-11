@@ -253,14 +253,13 @@ serves all but misses half). Any triage policy must also report:
   both systems. The comparison is fair because both systems see the same
   contention.
 
-- **Phase 3 report framing**: four arms — Prism (ours), S-Partition, naive
-  elastic (kvcached-only), and kvcached + cross-model reclaim (kvcv). Core
-  three arms run on 6 seeds (0-5) at 2× and 4×. Ours wins all 24 paired
-  comparisons at 2× (6/6 vs spart, 6/6 vs kvcached); 4× vs kvcached 5/6.
-  All four CIs exclude zero. The kvcv arm uses `PRISM_VALVE=1
-  PRISM_VALVE_ON_STARVE=1 PRISM_VALVE_FACTOR=4` with a 10 GiB decode elastic
-  cap. Config tuned on seed 3 (see variant table in HANDOFF.md), evaluated
-  on seeds 0-2. Seeds 3-5 ran lower for all arms at 4×.
+- **Phase 3 report framing**: three core arms — Prism (ours), S-Partition,
+  naive elastic (kvcached-only) — evaluated on 6 seeds (0-5) at 2× and 4×.
+  Ours wins 23 of 24 seed-matched comparisons: 12/12 at 2× (6/6 vs spart,
+  6/6 vs kvcached), 11/12 at 4× (6/6 vs spart, 5/6 vs kvcached). All four
+  CIs exclude zero; 2× vs kvcached only barely (lower bound +0.004). Seeds
+  3-5 ran lower for all arms at 4×. kvcv (kvcached + cross-model reclaim)
+  is a discussion section, not a fourth evaluated arm.
 
 - **kvcv arm limitations**: 2x evaluation: seed 1 OK (1508/1508), seeds 0
   and 2 DEGRADED (885/1508, 653/1508) due to torch CUDA OOM on decode GPU 0.
