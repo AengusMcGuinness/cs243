@@ -88,8 +88,9 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 
 Paired: s0:-0.011, s1:-0.039, s2:+0.012. Wins 1/3, mean -0.013, 95% CI [-0.075, +0.050].
 
-At 6x, most runs DEGRADED (completion < 100%). spart degrades harder
-(~52% completion vs ~78% for ours). ours maintains advantage.
+Both arms overloaded at 6x. Ours completes more requests (~93% vs ~58%
+finished) but has slightly lower Both-SLO (mean 0.100 vs 0.112, ours
+loses 2/3 seeds). High load causes SLO violations to dominate completion.
 
 ## Cap ablation (4x, AIMD v2)
 
@@ -199,10 +200,13 @@ under all workload patterns. s1 and s2 completed OK with 0 OOM.
   cached prefixes), and kvcached has no cross-model reclaim.
   kvcached+requeue confirms the stall is not the worker-crash bug.
 - **spart**: never stalls at 2x. Lower attainment from throughput (no scheduler).
-- **4x variance**: seeds 3-5 ran lower for all arms (spart, kvcached, ours).
-  Same seed (r4-s2) scored 0.209 and 0.362 on two runs. Large run-to-run
-  variance at 4x. Seeds 6-7 added for wider CI.
-- **6x**: both arms degrade. ours completes ~78%, spart ~52%. Many DEGRADED.
+- **4x variance**: large run-to-run variance. Same seed (r4-s2) scored
+  0.209 (original) and 0.362 (re-run). Range across seeds 0-7: 0.158-0.429
+  for ours (spart tight: 0.158-0.196). Caused by per-run server startup
+  timing and request-ordering interactions, not placement differences.
+  Seeds 6-7 added to widen 4x CI.
+- **6x**: both arms overloaded. ours completes ~93%, spart ~58%, but ours
+  has slightly lower Both-SLO (0.100 vs 0.112, loses 2/3 seeds).
 - **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).
   Same finding as Phase 1: cap gates prefills below the scheduler.
 - **kvcv-hr05 s0**: torch.OutOfMemoryError -- tried to allocate 16 MiB,
