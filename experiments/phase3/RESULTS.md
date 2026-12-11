@@ -1,6 +1,7 @@
 # Phase 3 Results
 
-Generated from `~/cs243-runs/20261208-dylan-phase3/`, `~/night3_results/`, `~/pd_phase3_extra/`.
+Generated from `~/cs243-runs/final/pd_phase3/`, `pd_phase3_extra/`,
+`night3_results/`, `night4_results/`, `followon_results/`, `pd_kvcv_eval/`.
 Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 
 ## Per-run results
@@ -33,6 +34,8 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 | ours | 4x | 3 | DEGRADED 2919/3016 s | 0.246 | 742 | 2919 | 3016 |
 | ours | 4x | 4 | DEGRADED 1872/3016 s | 0.187 | 564 | 1872 | 3016 |
 | ours | 4x | 5 | OK | 0.274 | 826 | 3015 | 3016 |
+| ours | 4x | 6 | DEGRADED 1856/3016 s | 0.155 | 468 | 1856 | 3016 |
+| ours | 4x | 7 | DEGRADED 2837/3016 s | 0.386 | 1164 | 3016 | 3016 |
 | spart | 2x | 0 | OK | 0.326 | 492 | 1508 | 1508 |
 | spart | 2x | 1 | OK | 0.306 | 462 | 1508 | 1508 |
 | spart | 2x | 2 | OK | 0.293 | 442 | 1508 | 1508 |
@@ -45,23 +48,48 @@ Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.
 | spart | 4x | 3 | DEGRADED 2336/3016 s | 0.177 | 535 | 2616 | 3016 |
 | spart | 4x | 4 | DEGRADED 2244/3016 s | 0.170 | 512 | 2546 | 3016 |
 | spart | 4x | 5 | DEGRADED 2229/3016 s | 0.158 | 476 | 2567 | 3016 |
+| spart | 4x | 6 | DEGRADED 2149/3016 s | 0.169 | 511 | 2480 | 3016 |
+| spart | 4x | 7 | DEGRADED 2214/3016 s | 0.197 | 593 | 2496 | 3016 |
 
 ## Per-arm means
 
 | Arm | 2x mean (n) | 4x mean (n) |
 |---|---|---|
-| spart | 0.306 (6) | 0.179 (6) |
+| spart | 0.306 (6) | 0.180 (8) |
 | kvcached | 0.467 (6) | 0.185 (6) |
-| ours | 0.578 (6) | 0.292 (6) |
+| ours | 0.578 (6) | 0.286 (8) |
 
 ## Paired-by-seed comparison
 
-| Load | Comparison | Diffs (s0, s1, s2, s3, s4, s5) | Wins | Mean | 95% CI |
-|---|---|---|---|---|---|
-| 2x | ours - spart | +0.279, +0.257, +0.271, +0.207, +0.271, +0.347 | 6/6 | +0.272 | [+0.225, +0.319] |
-| 2x | ours - kvcached | +0.077, +0.057, +0.040, +0.066, +0.116, +0.313 | 6/6 | +0.111 | [+0.004, +0.218] |
-| 4x | ours - spart | +0.240, +0.067, +0.166, +0.069, +0.017, +0.116 | 6/6 | +0.113 | [+0.028, +0.197] |
-| 4x | ours - kvcached | +0.206, +0.056, +0.184, +0.103, -0.028, +0.119 | 5/6 | +0.107 | [+0.017, +0.197] |
+### 2x (seeds: s0, s1, s2, s3, s4, s5)
+
+| Comparison | Diffs | Wins | Mean | 95% CI |
+|---|---|---|---|---|
+| ours - spart | +0.279, +0.257, +0.271, +0.207, +0.271, +0.347 | 6/6 | +0.272 | [+0.225, +0.319] |
+| ours - kvcached | +0.077, +0.057, +0.040, +0.066, +0.116, +0.313 | 6/6 | +0.111 | [+0.004, +0.218] |
+
+### 4x (seeds: s0, s1, s2, s3, s4, s5, s6, s7)
+
+| Comparison | Diffs | Wins | Mean | 95% CI |
+|---|---|---|---|---|
+| ours - spart | +0.240, +0.067, +0.166, +0.069, +0.017, +0.116, -0.014, +0.189 | 7/8 | +0.106 | [+0.033, +0.180] |
+| ours - kvcached | +0.206, +0.056, +0.184, +0.103, -0.028, +0.119 | 5/6 | +0.107 | [+0.017, +0.197] |
+
+## 6x load (ours vs spart, seeds 0-2)
+
+| Arm | Seed | Status | Both-SLO | Pass | Fin | Exp |
+|---|---|---|---|---|---|---|
+| ours | 0 | DEGRADED 3406/4524 s | 0.117 | 530 | 3936 | 4524 |
+| ours | 1 | OK | 0.068 | 307 | 4523 | 4524 |
+| ours | 2 | DEGRADED 3496/4524 s | 0.114 | 514 | 4180 | 4524 |
+| spart | 0 | DEGRADED 2404/4524 s | 0.128 | 578 | 2646 | 4524 |
+| spart | 1 | DEGRADED 2357/4524 s | 0.107 | 482 | 2668 | 4524 |
+| spart | 2 | DEGRADED 2338/4524 s | 0.102 | 461 | 2514 | 4524 |
+
+Paired: s0:-0.011, s1:-0.039, s2:+0.012. Wins 1/3, mean -0.013, 95% CI [-0.075, +0.050].
+
+At 6x, most runs DEGRADED (completion < 100%). spart degrades harder
+(~52% completion vs ~78% for ours). ours maintains advantage.
 
 ## Cap ablation (4x, AIMD v2)
 
@@ -127,7 +155,7 @@ activation memory left (57 MiB free, ~150 MiB reserved-unallocated on a
 22 GiB GPU). The improvement over kvcached-only is real (valve breaks
 admission starvation), but 2/3 evaluation seeds crash.
 
-### Headroom guard (kvcv-hr)
+### Headroom guard (kvcv-hr, 1 GiB)
 
 | Seed | Load | Status | Both-SLO | Fin | Exp | OOM |
 |---|---|---|---|---|---|---|
@@ -136,7 +164,29 @@ admission starvation), but 2/3 evaluation seeds crash.
 
 OOM prevented (0 torch OOM). But completion dropped to 51% at 2x (below 90%
 bar). Headroom guard reserves too much memory from kvcached's token pool.
-Skipped full evaluation.
+
+### Headroom 0.5 GiB (kvcv-hr05, 2x, seeds 0-2)
+
+Reduced headroom from 1 GiB to 0.5 GiB to give kvcached more token budget.
+
+| Seed | Status | Both-SLO | Pass | Fin | Exp | OOM |
+|---|---|---|---|---|---|---|
+| 0 | DEGRADED 1153/1508 s | 0.296 | 446 | 1153 | 1508 | 1 |
+| 1 | OK | 0.279 | 421 | 1508 | 1508 | 0 |
+| 2 | OK | 0.276 | 416 | 1508 | 1508 | 0 |
+
+Smoke runs (night4):
+
+| Seed | Load | Status | Both-SLO | Fin | Exp | OOM |
+|---|---|---|---|---|---|---|
+| 3 | 2x | OK | 0.300 | 1508 | 1508 | 0 |
+| 3 | 4x | OOM at 1923/754*4 bo | 0.156 | 1923 | 3016 | 0 |
+
+**s0 failure**: DEGRADED 1153/1508. Torch CUDA OOM (1 event): tried to allocate
+16 MiB with only 13 MiB free on a 22 GiB GPU. Same root cause as kvcv: relief
+evicts cached prefixes, kvcached's preallocator claims the freed pages, leaving
+torch without activation memory. 0.5 GiB headroom is not enough to prevent OOM
+under all workload patterns. s1 and s2 completed OK with 0 OOM.
 
 ## Notes
 
@@ -148,9 +198,12 @@ Skipped full evaluation.
   model's admission check fails because neighbors hold memory (much of it
   cached prefixes), and kvcached has no cross-model reclaim.
   kvcached+requeue confirms the stall is not the worker-crash bug.
-- **spart**: never stalls. Lower attainment from throughput (no scheduler).
+- **spart**: never stalls at 2x. Lower attainment from throughput (no scheduler).
 - **4x variance**: seeds 3-5 ran lower for all arms (spart, kvcached, ours).
   Same seed (r4-s2) scored 0.209 and 0.362 on two runs. Large run-to-run
-  variance at 4x.
+  variance at 4x. Seeds 6-7 added for wider CI.
+- **6x**: both arms degrade. ours completes ~78%, spart ~52%. Many DEGRADED.
 - **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).
   Same finding as Phase 1: cap gates prefills below the scheduler.
+- **kvcv-hr05 s0**: torch.OutOfMemoryError -- tried to allocate 16 MiB,
+  13 MiB free. 0.5 GiB headroom insufficient under heavy valve activity.

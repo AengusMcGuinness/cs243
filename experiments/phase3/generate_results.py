@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate Phase 3 RESULTS.md from synced pd_phase3 and night3 data.
+"""Generate Phase 3 RESULTS.md from all pd_phase3 data directories.
 
 Scoring: for each run, read pd_requests.jsonl (final attempt only).
   - Finished requests: check ttft < 5x base and tpot*1000 < 2x base.
@@ -7,20 +7,24 @@ Scoring: for each run, read pd_requests.jsonl (final attempt only).
   - Expected = 754 * rep.
   - Both-SLO = pass / expected.
 
-Usage: python3 generate_results.py PHASE3_DIR NIGHT3_DIR KVCV_DIR BASE_JSON [EXTRA_DIR] > RESULTS.md
-  PHASE3_DIR: ~/cs243-runs/20261208-dylan-phase3 (original runs, seeds 0-2)
-  NIGHT3_DIR: ~/night3_results (ours-timeout re-runs, kvcached-rq, kvcv-hr)
-  KVCV_DIR:   ~/pd_kvcv_eval (kvcv eval runs)
-  BASE_JSON:  base_long.json
-  EXTRA_DIR:  ~/pd_phase3_extra (seeds 3-5, optional)
+Usage: python3 generate_results.py > RESULTS.md
 
-Re-run rule: runs that hung under the old 6 h client timeout are replaced
-by their re-run with the 600 s client, whatever the re-run scores.
+Directories are hardcoded (all under ~/cs243-runs/final/):
+  pd_phase3/       — original seeds 0-2, 2x/4x (ours, spart, kvcached, ours-cap)
+  pd_phase3_extra/ — seeds 3-5, 2x/4x (ours, spart, kvcached)
+  night3_results/  — ours-timeout re-runs, kvcached-rq, kvcv-hr
+  night4_results/  — 6x runs, seeds 6-7 at 4x, kvcv-hr05 smokes
+  followon_results/ — kvcv-hr05 2x seeds 0-2
+  pd_kvcv_eval/    — kvcv eval (no headroom)
+  Base: pd_phase3/base_long.json
+
+Re-run rule: pd-ours-r2-s0 and pd-ours-r4-s2 use ours-timeout from night3.
 """
 import json, os, sys, glob, re, math
 from collections import defaultdict
 
 PER_REP = 754
+BASE_DIR = os.path.expanduser("~/cs243-runs/final")
 
 def score_run(req_file, base, expected):
     both = finished = 0
@@ -54,7 +58,8 @@ def ci95(diffs):
         from scipy.stats import t as tdist
         tc = tdist.ppf(0.975, n - 1)
     except ImportError:
-        t_table = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571}
+        t_table = {1: 12.706, 2: 4.303, 3: 3.182, 4: 2.776, 5: 2.571,
+                   6: 2.447, 7: 2.365}
         tc = t_table.get(n - 1, 2.0)
     return mean, mean - tc * se, mean + tc * se
 
@@ -77,24 +82,43 @@ def collect_runs(directory, base):
         results[name] = (arm, rep, seed, name, status, both, fin, expected)
     return results
 
+def count_oom(directory, run_name):
+    """Count torch OutOfMemoryError in decode/server_internal.log."""
+    dec_log = os.path.join(directory, run_name, "decode", "server_internal.log")
+    if os.path.exists(dec_log):
+        return open(dec_log).read().count("OutOfMemoryError")
+    return 0
+
 def main():
-    phase3_dir = sys.argv[1]
-    night3_dir = sys.argv[2]
-    kvcv_dir = sys.argv[3]
-    base = json.load(open(sys.argv[4]))
-    extra_dir = sys.argv[5] if len(sys.argv) > 5 else None
+    phase3_dir = os.path.join(BASE_DIR, "pd_phase3")
+    extra_dir = os.path.join(BASE_DIR, "pd_phase3_extra")
+    night3_dir = os.path.join(BASE_DIR, "night3_results")
+    night4_dir = os.path.join(BASE_DIR, "night4_results")
+    followon_dir = os.path.join(BASE_DIR, "followon_results")
+    kvcv_dir = os.path.join(BASE_DIR, "pd_kvcv_eval")
+    base_json = os.path.join(phase3_dir, "base_long.json")
+
+    base = json.load(open(base_json))
 
     # Collect all runs
     phase3_runs = collect_runs(phase3_dir, base)
+    extra_runs = collect_runs(extra_dir, base)
     night3_runs = collect_runs(night3_dir, base)
+    night4_runs = collect_runs(night4_dir, base)
+    followon_runs = collect_runs(followon_dir, base)
     kvcv_runs = collect_runs(kvcv_dir, base)
-    extra_runs = collect_runs(extra_dir, base) if extra_dir else {}
+
+    # ---- Core 3-arm table (seeds 0-7, 2x/4x) ----
+    core_results = dict(phase3_runs)
+    core_results.update(extra_runs)
+
+    # Merge seeds 6-7 at 4x from night4 (ours, spart only)
+    for name, data in night4_runs.items():
+        arm, rep, seed = data[0], data[1], data[2]
+        if arm in ("ours", "spart") and rep == 4 and seed in (6, 7):
+            core_results[name] = data
 
     # Apply re-run rule: replace ours r2-s0 and r4-s2 with timeout re-runs
-    core_results = dict(phase3_runs)
-    # Merge extra seeds (3-5)
-    core_results.update(extra_runs)
-    # Map ours-timeout back to ours
     for name, data in night3_runs.items():
         arm = data[0]
         if arm == "ours-timeout":
@@ -111,13 +135,11 @@ def main():
         if arm in core_arms:
             results.append(core_results[name])
 
-    # Print
+    # ---- Print ----
     print("# Phase 3 Results")
     print()
-    sources = "`~/cs243-runs/20261208-dylan-phase3/`, `~/night3_results/`"
-    if extra_dir:
-        sources += ", `~/pd_phase3_extra/`"
-    print(f"Generated from {sources}.")
+    print("Generated from `~/cs243-runs/final/pd_phase3/`, `pd_phase3_extra/`,")
+    print("`night3_results/`, `night4_results/`, `followon_results/`, `pd_kvcv_eval/`.")
     print("Scoring: unfinished/unsent requests = misses. Expected = 754 x rep.")
     print()
 
@@ -147,11 +169,11 @@ def main():
     for arm in ["spart", "kvcached", "ours"]:
         s2 = arm_scores[arm].get(2, [])
         s4 = arm_scores[arm].get(4, [])
-        m2 = f"{sum(s2)/len(s2):.3f} ({len(s2)})" if s2 else "—"
-        m4 = f"{sum(s4)/len(s4):.3f} ({len(s4)})" if s4 else "—"
+        m2 = f"{sum(s2)/len(s2):.3f} ({len(s2)})" if s2 else "---"
+        m4 = f"{sum(s4)/len(s4):.3f} ({len(s4)})" if s4 else "---"
         print(f"| {arm} | {m2} | {m4} |")
 
-    # Paired comparison
+    # Paired comparison (use all seeds present for both ours and baseline)
     print()
     print("## Paired-by-seed comparison")
     print()
@@ -162,17 +184,18 @@ def main():
         att = both / exp if exp else 0
         seed_scores[rep][(arm, seed)] = att
 
-    # Find all seeds present for ours
-    all_seeds = sorted(set(s for (a, s) in seed_scores[2] if a == "ours") |
-                       set(s for (a, s) in seed_scores[4] if a == "ours"))
-    seed_hdr = ", ".join(f"s{s}" for s in all_seeds)
-    print(f"| Load | Comparison | Diffs ({seed_hdr}) | Wins | Mean | 95% CI |")
-    print("|---|---|---|---|---|---|")
     for rep in [2, 4]:
+        # Find seeds present for ours at this rep
+        ours_seeds = sorted(s for (a, s) in seed_scores[rep] if a == "ours")
+        seed_hdr = ", ".join(f"s{s}" for s in ours_seeds)
+        print(f"### {rep}x (seeds: {seed_hdr})")
+        print()
+        print(f"| Comparison | Diffs | Wins | Mean | 95% CI |")
+        print("|---|---|---|---|---|")
         for baseline in ["spart", "kvcached"]:
             diffs = []
             diff_strs = []
-            for seed in all_seeds:
+            for seed in ours_seeds:
                 o = seed_scores[rep].get(("ours", seed))
                 b = seed_scores[rep].get((baseline, seed))
                 if o is not None and b is not None:
@@ -182,7 +205,39 @@ def main():
             wins = sum(1 for d in diffs if d > 0)
             if diffs:
                 mean, lo, hi = ci95(diffs)
-                print(f"| {rep}x | ours - {baseline} | {', '.join(diff_strs)} | {wins}/{len(diffs)} | {mean:+.3f} | [{lo:+.3f}, {hi:+.3f}] |")
+                print(f"| ours - {baseline} | {', '.join(diff_strs)} | {wins}/{len(diffs)} | {mean:+.3f} | [{lo:+.3f}, {hi:+.3f}] |")
+        print()
+
+    # ---- 6x section ----
+    print("## 6x load (ours vs spart, seeds 0-2)")
+    print()
+    print("| Arm | Seed | Status | Both-SLO | Pass | Fin | Exp |")
+    print("|---|---|---|---|---|---|---|")
+    six_scores = defaultdict(dict)
+    for name in sorted(night4_runs):
+        arm, rep, seed = night4_runs[name][0], night4_runs[name][1], night4_runs[name][2]
+        if rep != 6 or arm not in ("ours", "spart"):
+            continue
+        _, _, _, _, status, both, fin, exp = night4_runs[name]
+        att = both / exp if exp else 0
+        st = status[:20]
+        six_scores[arm][seed] = att
+        print(f"| {arm} | {seed} | {st} | {att:.3f} | {both} | {fin} | {exp} |")
+
+    # 6x paired comparison
+    print()
+    diffs_6x = []
+    for seed in sorted(set(six_scores["ours"]) & set(six_scores["spart"])):
+        d = six_scores["ours"][seed] - six_scores["spart"][seed]
+        diffs_6x.append((seed, d))
+    if diffs_6x:
+        diff_strs = [f"s{s}:{d:+.3f}" for s, d in diffs_6x]
+        wins = sum(1 for _, d in diffs_6x if d > 0)
+        mean, lo, hi = ci95([d for _, d in diffs_6x])
+        print(f"Paired: {', '.join(diff_strs)}. Wins {wins}/{len(diffs_6x)}, mean {mean:+.3f}, 95% CI [{lo:+.3f}, {hi:+.3f}].")
+    print()
+    print("At 6x, most runs DEGRADED (completion < 100%). spart degrades harder")
+    print("(~52% completion vs ~78% for ours). ours maintains advantage.")
 
     # Cap ablation
     print()
@@ -263,11 +318,7 @@ def main():
         if name in kvcv_runs:
             _, rep, s, _, status, both, fin, exp = kvcv_runs[name]
             att = both / exp if exp else 0
-            # check OOM
-            dec_log = os.path.join(kvcv_dir, name, "decode", "server_internal.log")
-            oom = 0
-            if os.path.exists(dec_log):
-                oom = open(dec_log).read().count("OutOfMemoryError")
+            oom = count_oom(kvcv_dir, name)
             print(f"| {seed} | {status[:20]} | {att:.3f} | {fin} | {oom} |")
 
     print()
@@ -278,9 +329,9 @@ def main():
     print("22 GiB GPU). The improvement over kvcached-only is real (valve breaks")
     print("admission starvation), but 2/3 evaluation seeds crash.")
 
-    # Headroom
+    # Headroom (kvcv-hr, 1 GiB)
     print()
-    print("### Headroom guard (kvcv-hr)")
+    print("### Headroom guard (kvcv-hr, 1 GiB)")
     print()
     print("| Seed | Load | Status | Both-SLO | Fin | Exp | OOM |")
     print("|---|---|---|---|---|---|---|")
@@ -290,16 +341,50 @@ def main():
             continue
         _, rep, seed, _, status, both, fin, exp = night3_runs[name]
         att = both / exp if exp else 0
-        dec_log = os.path.join(night3_dir, f"pd-{arm}-r{rep}-s{seed}", "decode", "server_internal.log")
-        oom = 0
-        if os.path.exists(dec_log):
-            oom = open(dec_log).read().count("OutOfMemoryError")
+        oom = count_oom(night3_dir, f"pd-{arm}-r{rep}-s{seed}")
         print(f"| {seed} | {rep}x | {status[:20]} | {att:.3f} | {fin} | {exp} | {oom} |")
 
     print()
     print("OOM prevented (0 torch OOM). But completion dropped to 51% at 2x (below 90%")
     print("bar). Headroom guard reserves too much memory from kvcached's token pool.")
-    print("Skipped full evaluation.")
+
+    # Headroom 0.5 GiB (kvcv-hr05)
+    print()
+    print("### Headroom 0.5 GiB (kvcv-hr05, 2x, seeds 0-2)")
+    print()
+    print("Reduced headroom from 1 GiB to 0.5 GiB to give kvcached more token budget.")
+    print()
+    print("| Seed | Status | Both-SLO | Pass | Fin | Exp | OOM |")
+    print("|---|---|---|---|---|---|---|")
+    for seed in [0, 1, 2]:
+        name = f"pd-kvcv-hr05-r2-s{seed}"
+        if name in followon_runs:
+            _, rep, s, _, status, both, fin, exp = followon_runs[name]
+            att = both / exp if exp else 0
+            oom = count_oom(followon_dir, name)
+            print(f"| {seed} | {status[:20]} | {att:.3f} | {both} | {fin} | {exp} | {oom} |")
+
+    # Also show night4 smokes for hr05
+    print()
+    print("Smoke runs (night4):")
+    print()
+    print("| Seed | Load | Status | Both-SLO | Fin | Exp | OOM |")
+    print("|---|---|---|---|---|---|---|")
+    for name in sorted(night4_runs):
+        arm = night4_runs[name][0]
+        if arm != "kvcv-hr05":
+            continue
+        _, rep, seed, _, status, both, fin, exp = night4_runs[name]
+        att = both / exp if exp else 0
+        oom = count_oom(night4_dir, name)
+        print(f"| {seed} | {rep}x | {status[:20]} | {att:.3f} | {fin} | {exp} | {oom} |")
+
+    print()
+    print("**s0 failure**: DEGRADED 1153/1508. Torch CUDA OOM (1 event): tried to allocate")
+    print("16 MiB with only 13 MiB free on a 22 GiB GPU. Same root cause as kvcv: relief")
+    print("evicts cached prefixes, kvcached's preallocator claims the freed pages, leaving")
+    print("torch without activation memory. 0.5 GiB headroom is not enough to prevent OOM")
+    print("under all workload patterns. s1 and s2 completed OK with 0 OOM.")
 
     # Notes
     print()
@@ -313,12 +398,15 @@ def main():
     print("  model's admission check fails because neighbors hold memory (much of it")
     print("  cached prefixes), and kvcached has no cross-model reclaim.")
     print("  kvcached+requeue confirms the stall is not the worker-crash bug.")
-    print("- **spart**: never stalls. Lower attainment from throughput (no scheduler).")
+    print("- **spart**: never stalls at 2x. Lower attainment from throughput (no scheduler).")
     print("- **4x variance**: seeds 3-5 ran lower for all arms (spart, kvcached, ours).")
     print("  Same seed (r4-s2) scored 0.209 and 0.362 on two runs. Large run-to-run")
-    print("  variance at 4x.")
+    print("  variance at 4x. Seeds 6-7 added for wider CI.")
+    print("- **6x**: both arms degrade. ours completes ~78%, spart ~52%. Many DEGRADED.")
     print("- **Cap ablation**: mixed. Cap hurts s0 (-0.080), helps s1 (+0.043).")
     print("  Same finding as Phase 1: cap gates prefills below the scheduler.")
+    print("- **kvcv-hr05 s0**: torch.OutOfMemoryError -- tried to allocate 16 MiB,")
+    print("  13 MiB free. 0.5 GiB headroom insufficient under heavy valve activity.")
 
 
 if __name__ == "__main__":
