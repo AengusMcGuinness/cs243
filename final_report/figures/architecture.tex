@@ -1,0 +1,48 @@
+% Figure 1: system architecture. Included from report.tex with \input.
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, fill=white},
+  pool/.style={draw, rounded corners=2pt, align=center, inner sep=4pt, fill=gray!8},
+  arr/.style={-{Stealth[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize, fill=white, inner sep=1.5pt},
+]
+% ---------------- (a) Colocated mode ----------------
+\node[font=\small\bfseries] at (2.9,5.6) {(a) Colocated: Prism + KV retention};
+\node[box, text width=5.6cm] (clientsA) at (2.9,4.9) {Clients (Arena-Chat trace replay)};
+\node[pool, text width=5.6cm] (prismA) at (2.9,2.75) {%
+  \textbf{Prism} on 2 GPUs\\
+  controller + per-GPU schedulers\\[2pt]
+  GPU~0: models 1--4\\
+  GPU~1: models 5--8\\
+  kvcached lends memory between models\\[3pt]
+  {\itshape Ours: save on eviction, restore on miss;}\\
+  {\itshape memory valve between models on a GPU}};
+\draw[arr] (clientsA) -- (prismA);
+
+% ---------------- (b) Disaggregated mode ----------------
+\node[font=\small\bfseries] at (11.9,5.6) {(b) Disaggregated: Mooncake's structure};
+\node[box, text width=8.8cm] (proxy) at (11.9,4.9) {%
+  \textbf{Proxy}: prefill first (one output token), then decode; merge timings};
+\node[pool, text width=4.1cm] (prefill) at (9.65,2.75) {%
+  \textbf{Prefill pool}\\GPUs 0--1, all 8 models\\[3pt]
+  Memory sharing inside the pool:\\
+  S-Partition,\\ kvcached only, or\\
+  {\itshape Prism + our store}};
+\node[pool, text width=4.1cm] (decode) at (14.15,2.75) {%
+  \textbf{Decode pool}\\GPUs 2--3, all 8 models\\[3pt]
+  Memory sharing inside the pool:\\
+  S-Partition,\\ kvcached only, or\\
+  {\itshape Prism + our store}};
+\draw[arr] (proxy.south -| prefill.north) -- node[lbl] {1. prefill} (prefill.north);
+\draw[arr] (proxy.south -| decode.north) -- node[lbl] {2. decode} (decode.north);
+
+% ---------------- Shared Mooncake Store ----------------
+\node[box, fill=gray!20, text width=16.6cm] (store) at (8.45,0.0) {%
+  \textbf{Mooncake Store}: one KV pool in host memory, built from 4~GiB of CPU memory per worker
+  and accessed over TCP; a master records which worker holds each chunk.
+  Chunks of 64 tokens, keyed by run, model and the full token prefix.};
+
+\draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (prismA.south) -- node[lbl] {save / restore} (prismA.south |- store.north);
+\draw[arr] (prefill.south) -- node[lbl] {write KV} (prefill.south |- store.north);
+\draw[arr] (decode.south |- store.north) -- node[lbl] {read KV} (decode.south);
+\end{tikzpicture}
