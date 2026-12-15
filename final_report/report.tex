@@ -139,60 +139,25 @@ system. We compare systems only within a mode, never across modes.
 
 \subsection{Fixes to Prism}
 \label{sec:fixes}
-\begin{itemize}
-  \item Released code hung/lost requests in every long-context run at 2$\times$--3$\times$:
-  \begin{itemize}
-    \item weights counted as 0~GB in the activation memory check $\rightarrow$ include them;
-    \item several activations pass the check at once and overflow $\rightarrow$ one activation per GPU;
-    \item weights staged through a second GPU (assumes NVLink) $\rightarrow$ load directly;
-    \item SGLang exits the worker on a KV-slot shortfall, never restarted $\rightarrow$ requeue the batch.
-  \end{itemize}
-  \item Prism + fixes = \emph{prismfix}, the baseline everywhere.
-  \item Implemented as numbered patches applied to the authors' pinned fork (\texttt{patch\_kvstore.py}), each behind an environment flag, so prismfix and ours run from the same build.
-\end{itemize}
+We first had to make a few patches to the publicly available Prism code for issues that showed up under memory pressure from long-context runs at 2$\times$ and 3$\times$
+load. First, before loading a model, Prism's worker waits until the GPU has enough free memory for the model's weights plus a fixed amount of headroom for running it. 
+In the worker-pool mode Prism uses to swap models in and out, however, the weight size is never set and stays at zero, so the worker waits only for the headroom and 
+then loads the weights into memory it never checked. This was likely an oversight that was not caught by the authors due to their more sophisticated hardware where the memory 
+usually far exceeds what a model needs. 
+
+Second, there was race when loading models onto the same GPU. At any moment, it's possible that two models see enough free memory for 
+themself, but not enough for both. We encountered this in an experiment where three models tried to load onto the same GPU at the same time, causing an OOM error. We fix this 
+with a file lock that can be acquired by the worker processes. This is again likely a symptom of our differing hardware setups. 
+
+Finally, Prism splits its weights into slices and stages 
+each slice on another GPU before copying it to the target GPU. This is enabled by the specific hardware setup the authors had because it uses NVLink to connect its H100s. However, 
+we only had access to L4s that are connected via a much slower PCIe bus. We thus disabled this function and just copied each slice directly from GPU memory to the target GPU. 
 
 \subsection{KV retention}
-\begin{itemize}
-  \item Hooks in SGLang's scheduler, in each Prism worker.
-  \item Save points: prefix-cache eviction, and model deactivation/migration (pool release); write-through also saves finished prompts.
-  \item Complete 64-token chunks only; key = hash(run, model, all tokens to chunk end) $\Rightarrow$ exact-prefix matching, no cross-model sharing; 0 mismatches in tests.
-  \item Async saves: scheduler copies to pinned CPU memory; background thread writes the store.
-  \item Restore before prefix matching: parallel reads for all waiting requests, longest stored run copied back and inserted into the prefix cache (looks like an ordinary hit).
-\end{itemize}
-
-\subsection{Mooncake Store}
-\begin{itemize}
-  \item Non-CUDA build over TCP; each worker contributes 4~GiB CPU memory; master tracks chunk locations.
-  \item Shared across processes because Prism reloads models in any free worker: per-process cache restored 0 tokens after reload vs up to 3,072 with Mooncake (smoke test).
-\end{itemize}
-
-\subsection{Memory valve}
-\begin{itemize}
-  \item A model waiting to load posts its shortfall to shared memory; other models \emph{on the same GPU} evict cached prefixes (saved first) and release unused pages.
-\end{itemize}
 
 \subsection{Disaggregated mode}
-\begin{itemize}
-  \item Proxy sends each request to prefill for 1 token (KV written to store), then to decode with prompt + that token (decode reads KV from store, waiting up to 2~s for chunks still being written); proxy merges timings so TTFT/TPOT are end to end.
-  \item Three memory-sharing variants inside the pools: S-Partition (fixed slices), kvcached-only (elastic, no controller), Prism + our store.
-\end{itemize}
+\label{sec:pd}
 
-\subsection{Admission control}
-\begin{itemize}
-  \item Engine-level decode-KV cap (static or AIMD) inside \texttt{get\_new\_batch\_prefill}; proxy conductor that rejects requests over an adaptive load cap. Evaluated as ablations. [Decide where these go.]
-\end{itemize}
-
-\subsection{Design choices and alternatives}
-\begin{itemize}
-  \item \textbf{Shared store vs per-process cache}: per-process is simpler but unreachable after Prism reloads a model elsewhere (0 vs 3,072 tokens restored).
-  \item \textbf{Patching vs forking Prism}: numbered, flag-gated patches keep changes reviewable and let the baseline and our system share one build.
-  \item \textbf{64-token chunks with whole-prefix keys vs per-block copies}: batching chunks into one copy avoids per-block transfer overhead (the small-block swap cost noted for vLLM~\citep{vllm}); whole-prefix keys make correctness independent of the store.
-  \item \textbf{Async vs sync saves}: synchronous saves blocked the scheduler $\sim$11~ms per eviction and lowered attainment.
-  \item \textbf{Restore into the prefix cache vs a custom attention path}: no kernel changes; restored KV is an ordinary hit.
-  \item \textbf{Save what Prism discards (+ write-through) vs Mooncake's save-everything}: [state the trade-off].
-  \item \textbf{Admission inside the engine vs in the GPU scheduler}: engine-level caps are easy to add but sit below the deadline-ordered queue, so blocked requests lose deadline order (Section~\ref{sec:eval-decode}).
-  \item \textbf{Two Prism instances + proxy vs Mooncake's Conductor}: reuses Prism unchanged in each pool; but the 2 + 2 GPU split is fixed rather than sized to load.
-\end{itemize}
 
 \section{Evaluation}
 \label{sec:eval}
@@ -224,12 +189,14 @@ system. We compare systems only within a mode, never across modes.
   \item 2 L4s, authors' code, trace as shipped (``hello'' prompts, caching off), vs S-Partition and kvcached-only.
   \item TTFT attainment at 8$\times$: Prism 0.879 vs S-Partition 0.666; repeats keep the ordering; gap grows with load; no point reaches 99\%.
 \end{itemize}
-\begin{figure}[t]
+\begin{figure*}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering [Figure: Prism Figure~5 reproduction on 2 L4s (\texttt{fig5\_l4.png}).]}}
-\caption{[Figure: Prism Figure~5 reproduction on 2 L4s (\texttt{fig5\_l4.png}).]}
+\includegraphics[width=\textwidth]{repro.pdf}
+\caption{Reproduction of Prism's Figure~5 on two L4s with the authors' code and the Arena-Chat trace as shipped (eight models). SLOs
+are $5\times$ (TTFT) and $2\times$ (TPOT) the solo P95 latency. (a, b) Attainment as load increases. (c) TTFT attainment at
+8$\times$ load as the TTFT SLO is relaxed. One run per point.}
 \label{fig:repro}
-\end{figure}
+\end{figure*}
 
 \subsection{H2: Retention helps when prefill dominates}
 \label{sec:eval-prefill}
@@ -241,9 +208,11 @@ system. We compare systems only within a mode, never across modes.
 \end{itemize}
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering [Figure: short-answer both-SLO vs load, prismfix vs ours, with CIs.]}}
-\caption{[Figure: short-answer both-SLO vs load, prismfix vs ours, with CIs.]}
-\label{fig:prefill}
+\includegraphics[width=\linewidth]{colocated.pdf}
+\caption{Colocated mode: SLO attainment of our system minus prismfix, with 95\% confidence intervals over paired workload seeds
+(4--6 per load). (a) Both SLOs: retention helps short answers at 2$\times$--4$\times$ but not long context. (b) Long context: TTFT
+improves while TPOT gets worse.}
+\label{fig:colocated}
 \end{figure}
 
 \subsection{H3: When decode dominates, retention moves the bottleneck}
@@ -255,12 +224,6 @@ system. We compare systems only within a mode, never across modes.
   \item Engine-level caps (AIMD, static) hurt TTFT more than they help TPOT: they gate below the deadline-ordered scheduler, so blocked requests wait in FIFO order.
   \item Ablations (long context 2$\times$, n=2, indicative), drop in both-SLO when removing: store $-0.092$, async save $-0.053$, prefetch $-0.024$.
 \end{itemize}
-\begin{figure}[t]
-\centering
-\fbox{\parbox{0.9\linewidth}{\centering [Figure: long-context TTFT and TPOT differences vs load, with CIs.]}}
-\caption{[Figure: long-context TTFT and TPOT differences vs load, with CIs.]}
-\label{fig:decode}
-\end{figure}
 
 \subsection{H4: Inside disaggregated pools, Prism's sharing with our store beats static and naive elastic sharing}
 \label{sec:eval-pd}
@@ -274,8 +237,9 @@ system. We compare systems only within a mode, never across modes.
 \end{itemize}
 \begin{figure}[t]
 \centering
-\fbox{\parbox{0.9\linewidth}{\centering [Figure: three arms $\times$ two loads, error bars over seeds.]}}
-\caption{[Figure: three arms $\times$ two loads, error bars over seeds.]}
+\includegraphics[width=\linewidth]{pd.pdf}
+\caption{Disaggregated mode: both-SLO attainment for the three ways of sharing memory inside the prefill and decode pools. Bars
+are means; dots are individual workload seeds (6--8 per bar).}
 \label{fig:pd}
 \end{figure}
 
