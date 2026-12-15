@@ -67,7 +67,7 @@ both of which are ignored in the model-parallel GPU group setup. Colocating mode
 varying traffic patterns. 
 
 \noindent Prism is a memory-centric GPU sharing system for multi-LLM serving that addresses this issue through two main axes: model-sharing and time-sharing. 
-Model-sharing allows models to be colocated on the same GPU at once, with each model's designated GPU memory being dynamically adjusted as traffice rises and 
+Model-sharing allows models to be colocated on the same GPU at once, with each model's designated GPU memory being dynamically adjusted as traffic rises and 
 falls. This allows for more flexibility around bursty traffic compared to static memory allocations where each model only has a fixed amount of memory to work with. 
 This is accomplished through kvcached, a memory driver that reserves virtual addresses for each model's KV cache and lazily maps GPU memory to it.
 Time-sharing describes the offloading of entire model weights to make room for ones that are on the CPU. This is most applicable to cases where a model remains 
@@ -84,11 +84,11 @@ for cache reuse and minimizing TTFT and TBOT. Requests can be rejected early if 
 However, Mooncake is designed to serve a single large model across a cluster, where every GPU runs the same model and there is no competition between models for memory. 
 
 \noindent These two systems leave complementary gaps. While the Prism paper demonstrates an effective method of 
-supporting multiple models under different traffic conditions, it seems to disregard the importance of the KV cache all together
+supporting multiple models under different traffic conditions, it seems to disregard the importance of the KV cache altogether
 when offloading models. It then follows that if a later request comes in that, for example, requires information about a long document, or system prompts, 
 the prefix will have to be recomputed from scratch. However, Mooncake's architecture is centered around the importance of preserving the KV cache for single models. 
 This project thus seeks to combine ideas from both systems to form a hybrid system that is capable of effectively serving multiple models 
-with KV cahce retention. We integrate a Mooncake Store into Prism so that KV prefixes that would otherwise be discarded are restored 
+with KV cache retention. We integrate a Mooncake Store into Prism so that KV prefixes that would otherwise be discarded are restored 
 when a later request needs them, even if Prism reloads the model in a different worker process. We run Mooncake's disaggregated structure with 
 three different ways of sharing memory inside its prefill and decode pools to test whether Prism's effectiveness still holds once prefill and decode are separate.  
 
@@ -105,37 +105,30 @@ three different ways of sharing memory inside its prefill and decode pools to te
 \label{fig:arch}
 \end{figure*}
 We build on top of Prism and introduce two components of Mooncake to the system: the shared KV store that will hold offloaded KV caches and separate prefill and decode 
-pools (Figure 1). We test both the colocated and disaggregated regimes. In the colocated mode, a single Prism instance serves all models, and each worker 
+pools (Figure~\ref{fig:arch}). We test both the colocated and disaggregated regimes. In the colocated mode, a single Prism instance serves all models, and each worker 
 saves the KV cache that the original Prism would have otherwise discarded. As mentioned previously, this is restored when a later request needs it. In the disaggregated mode, 
-we split the GPUs into a prefill pool and a decode pool, each running its own instance that serves all the models. The KV cache is handed from one pool to the either 
+we split the GPUs into a prefill pool and a decode pool, each running its own instance that serves all the models. The KV cache is handed from one pool to the other 
 via the Mooncake store. 
 
 Disaggregation changes the nature of the traffic each pool sees. The prefill pool only processes prompts until the first token, at which point it is handed 
 off to the decode pool for all remaining tokens to be generated. Every model needs to be loaded into both pools, so it is not obvious that Prism's memory ballooning, 
-designed for GPUs that serve both stages and highly variable traffic, remains effecive one the stages are separated. The central question of our evaluation is thus
+designed for GPUs that serve both stages and highly variable traffic, remains effective once the stages are separated. The central question of our evaluation is thus
 whether Prism's memory ballooning mechanism remains effective with this new disaggregated structure. We compare three methods of partitioning the memory: (1) static 
 partitioning, where every model is given a fixed slice of memory; (2) elastic memory without a controller, where kvcached lets models grow and shrink but does not evict 
-idle models or relcaim memory between them; (3) Prism with our store, which uses Prism's full memory sharing together with our Mooncake store. All of our changes are applied as 
+idle models or reclaim memory between them; (3) Prism with our store, which uses Prism's full memory sharing together with our Mooncake store. All of our changes are applied as 
 numbered patches to the authors' released code, each turned on by its own flag, so the baseline and every variant run from the same build and differ only in the features we enable.
 
 \subsection{Hardware setup}
 \label{sec:hardware}
-All experiments run on a single AWS \texttt{g6.12xlarge} instance with four NVIDIA L4 GPUs (24~GB each, 22.49~GiB usable), 48 vCPUs and about 181~GiB of usable CPU
-memory. This is far smaller than the hardware either paper used. Prism was evaluated on four nodes of eight H100-80GB GPUs connected by NVLink, and Mooncake on GPU
-clusters connected by RDMA. Our GPUs have neither and communicate only over PCIe.
+All experiments run on a single AWS \texttt{g6.12xlarge} instance with four NVIDIA L4 GPUs (22.49~GiB usable each) and about 181~GiB of CPU memory. This is far
+smaller than what either paper used: Prism was evaluated on H100-80GB GPUs connected by NVLink, and Mooncake on GPU clusters connected by RDMA, while our GPUs
+communicate only over PCIe. We therefore serve smaller models, three Qwen2.5-1.5B and five Qwen2.5-0.5B instances in place of Prism's Llama 8B, 3B and 1B mix, and
+run Mooncake Store over loopback TCP. TCP makes saves and restores slower than RDMA would, but restoring is still about five times faster than recomputing (146~ms
+versus 743~ms for a 9.8k-token prefix), and in the disaggregated experiments all three variants pay the same cost.
 
-The smaller hardware changes the setup in four ways. First, we scale down the models. In place of Prism's mix of Llama 8B, 3B and 1B models, we serve three
-Qwen2.5-1.5B and five Qwen2.5-0.5B instances, so that all eight models fit on two GPUs with room left for KV cache. Second, each L4 has less than a third of an
-H100's memory, so models compete for memory more often, which makes the way memory is shared between them matter more. Third, the released Prism code moves model
-weights through a second GPU, which assumes NVLink; we load weights directly instead (Section~\ref{sec:fixes}). Fourth, without RDMA, Mooncake Store runs over
-loopback TCP on the same machine. Its pool lives in host memory, with 4~GiB contributed by each worker. TCP makes every save and restore slower than it would be over
-RDMA, but restoring is still about five times faster than recomputing: 146~ms versus 743~ms for a 9.8k-token prefix on one L4. In the disaggregated experiments every
-arm uses the same store, so the slower transport affects all of them equally.
-
-We divide the four GPUs differently in the two modes but always compare systems on equal hardware. In the colocated mode, each system gets two GPUs, with models 1--4
-on GPU~0 and models 5--8 on GPU~1. The baseline and our system run at the same time on GPUs 0--1 and 2--3, so both see the same load on the shared CPU and memory. In
-the disaggregated mode, one system uses all four GPUs at a time: two for the prefill pool and two for the decode pool, so each pool is the same size as one colocated
-system. We compare systems only within a mode, never across modes.
+Each comparison uses equal hardware. In the colocated mode, each system gets two GPUs, and the baseline and our system run at the same time on GPUs 0--1 and 2--3. In
+the disaggregated mode, one system uses all four GPUs at a time, two per pool, so each pool is the same size as one colocated system. We never compare systems across
+modes.
 
 \subsection{Fixes to Prism}
 \label{sec:fixes}
@@ -145,20 +138,41 @@ In the worker-pool mode Prism uses to swap models in and out, however, the weigh
 then loads the weights into memory it never checked. This was likely an oversight that was not caught by the authors due to their more sophisticated hardware where the memory 
 usually far exceeds what a model needs. 
 
-Second, there was race when loading models onto the same GPU. At any moment, it's possible that two models see enough free memory for 
-themself, but not enough for both. We encountered this in an experiment where three models tried to load onto the same GPU at the same time, causing an OOM error. We fix this 
+Second, there was a race when loading models onto the same GPU. At any moment, it's possible that two models see enough free memory for 
+itself, but not enough for both. We encountered this in an experiment where three models tried to load onto the same GPU at the same time, causing an OOM error. We fix this 
 with a file lock that can be acquired by the worker processes. This is again likely a symptom of our differing hardware setups. 
 
 Finally, Prism splits its weights into slices and stages 
 each slice on another GPU before copying it to the target GPU. This is enabled by the specific hardware setup the authors had because it uses NVLink to connect its H100s. However, 
-we only had access to L4s that are connected via a much slower PCIe bus. We thus disabled this function and just copied each slice directly from GPU memory to the target GPU. 
+we only had access to L4s that are connected via a much slower PCIe bus. We thus disabled this function and just copied each slice directly from CPU memory to the target GPU. 
 
 \subsection{KV retention}
+\label{sec:retention}
+\begin{figure}[t]
+\centering
+\input{figures/retention}
+\caption{KV retention inside one Prism worker. When Prism would discard KV, the scheduler copies it to pinned CPU buffers (1) and a
+background thread writes it to Mooncake Store (2). When a request arrives, a background thread fetches its stored chunks (3), and
+before prefix matching the scheduler copies them back to the GPU and inserts them into the prefix cache (4).}
+\label{fig:retention}
+\end{figure}
+
+Prism throws away a model's KV cache when a model is deactivated or a colocated model exhausts its allocated memory and needs to borrow. To avoid the subsequent recomputation 
+that follows, we add hooks to SGLang's scheduler that save the KV cache to the Mooncake Store. Since the store is reached over TCP, writing to it from the scheduler 
+stalled each eviction by about 11~ms. To circumvent this, we split the saving and restoring between the scheduler and a background thread that handles the write asynchronously (Figure~\ref{fig:retention}).
+To restore the KV cache, we copy it back onto the GPU and add it to SGLang's prefix cache. This way, we do not have to change any scheduler logic since it essentially becomes a cache hit.  
+
+Lastly, the only way Prism frees memory for a model waiting to be loaded is to unload a whole model once it has gone idle. If the other models on the GPU are all still receiving 
+requests, none of them is unloaded, and the waiting model can sit for minutes even though much of their memory holds prefixes cached from earlier requests. We add a memory valve 
+that has these busy models give up part of that cache instead: they stay loaded and keep serving, but evict their older cached prefixes, saving them to the store first, 
+until the waiting model has room.
+
 
 \subsection{Disaggregated mode}
 \label{sec:pd}
-
-
+As mentioned previously, the main idea that we borrow from Mooncake is its separation of the prefill and decode GPUs. Since Prism has no notion of separate prefill and 
+decode stages, we run a separate copy of the serving system on each pool, with a proxy in front that sends each request to the prefill pool and then to the decode pool, 
+and KV passes between them through the Mooncake Store.
 \section{Evaluation}
 \label{sec:eval}
 
