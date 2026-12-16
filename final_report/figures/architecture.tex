@@ -38,8 +38,8 @@
 
 % ---------------- Shared Mooncake Store ----------------
 \node[box, fill=gray!20, text width=16.6cm] (store) at (8.45,0.0) {%
-  \textbf{Mooncake Store}: one KV pool in host memory, built from 4~GiB of CPU memory per worker
-  and accessed over TCP; a master records which worker holds each chunk.
+  \textbf{Mooncake Store}: one KV pool in host memory, built from 4~GiB (colocated) or 2~GiB (disaggregated)
+  of CPU memory per worker and accessed over TCP; a master records which worker holds each chunk.
   Chunks of 64 tokens, keyed by run, model and the full token prefix.};
 
 \draw[arr, {Stealth[length=2mm]}-{Stealth[length=2mm]}] (prismA.south) -- node[lbl] {save / restore} (prismA.south |- store.north);
