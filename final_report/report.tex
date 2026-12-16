@@ -32,6 +32,9 @@ Final project report, December 16, 2026.}
 \setlist{nosep, leftmargin=*}
 \setlist[itemize]{before=\raggedright}
 \graphicspath{{figures/}}
+\setlength{\textfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{8pt plus 2pt minus 2pt}
+\setlength{\abovecaptionskip}{5pt}
 
 
 \begin{document}
@@ -50,9 +53,7 @@ Final project report, December 16, 2026.}
 \printAffiliationsAndNotice{}
 
 \begin{abstract}
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
-Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat. Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore eu fugiat nulla pariatur. Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt mollit anim id est laborum.
+Multi-model LLM serving systems such as Prism share GPUs across bursty workloads by dynamically resizing KV caches and offloading idle weights. However, Prism discards a model's KV cache whenever its memory is reclaimed, forcing later requests to recompute shared prefixes. Conversely, Mooncake preserves KV caches in host memory and separates prefill from decode, but assumes a single model per cluster. We combine these designs on commodity hardware: four PCIe-connected NVIDIA L4 GPUs communicating over TCP. First, we extend Prism with asynchronous KV retention via a shared Mooncake Store and a memory valve that offloads unused cached prefixes from active models to unblock waiting ones. Second, we split GPUs into prefill and decode pools and compare static partitioning, unmanaged elastic memory, and Prism inside each pool. In colocated serving, KV retention improves combined TTFT and TPOT SLO attainment by $+12.6$ to $+21.4$ percentage points (pp) at $2\times$--$4\times$ load on prefill-heavy short-answer traffic. On long-output traffic, faster prefills flood decode under Prism's TTFT-only scheduler, lifting TTFT ($+6.0$ to $+12.0$~pp) while lowering TPOT ($-7.4$ to $-20.5$~pp). In disaggregated pools, Prism with our store wins 24 of 26 paired trials across $2\times$ and $4\times$ load. It beats static partitioning by $+27.2$~pp at $2\times$ ($+10.6$~pp at $4\times$) and unmanaged elastic memory by $+11.1$~pp ($+10.7$~pp at $4\times$), avoiding the admission starvation that stalls elastic sharing.
 
 \end{abstract}
 
@@ -92,7 +93,12 @@ with KV cache retention. We integrate a Mooncake Store into Prism so that KV pre
 when a later request needs them, even if Prism reloads the model in a different worker process. We run Mooncake's disaggregated structure with 
 three different ways of sharing memory inside its prefill and decode pools to test whether Prism's effectiveness still holds once prefill and decode are separate.  
 
-\noindent ******Can probably include a short paragraph about how we also show the results carry over to cheaper hardware
+We evaluate both designs on a single four-L4 node using scaled Qwen2.5 models and Mooncake Store over loopback TCP (Section~\ref{sec:eval}). We first confirm that Prism's scheduling advantage reproduces in trend on smaller, PCIe-connected GPUs. Across our paired experiments, we find that KV retention directly improves SLO attainment on prefill-heavy workloads, shifts the bottleneck to decode on long-output workloads under Prism's TTFT-only scheduler, and pairs effectively with Prism's memory sharing inside disaggregated prefill and decode pools—outperforming both static partitioning and unmanaged elastic memory.
+
+
+
+
+% \noindent ******Can probably include a short paragraph about how we also show the results carry over to cheaper hardware
 
 \section{Design}
 \label{sec:design}
@@ -173,36 +179,23 @@ until the waiting model has room.
 As mentioned previously, the main idea that we borrow from Mooncake is its separation of the prefill and decode GPUs. Since Prism has no notion of separate prefill and 
 decode stages, we run a separate copy of the serving system on each pool, with a proxy in front that sends each request to the prefill pool and then to the decode pool, 
 and KV passes between them through the Mooncake Store.
+
+
 \section{Evaluation}
 \label{sec:eval}
 
 \subsection{Experimental setup}
 \label{sec:setup}
-\begin{itemize}
-  \item \textbf{Machines}: \texttt{g6.12xlarge}, us-east-1; 4 $\times$ L4 (22.49~GiB usable each), 48 vCPUs, $\sim$181~GiB usable CPU RAM; authors' Prism fork (SGLang 0.3.4.post2 + kvcached) commit \texttt{46e1de5}; \texttt{mooncake-transfer-engine-non-cuda} 0.3.14. All runs: prefix caching on, Prism budget 16~GiB/GPU, prefill chunk 4,096 tokens.
-  \item \textbf{Models}: 8 instances, scaled from the paper's 3 $\times$ Llama-3.1-8B + 1 $\times$ 3B + 4 $\times$ 1B to 3 $\times$ Qwen2.5-1.5B + 5 $\times$ Qwen2.5-0.5B (BF16). Weights 2.875 / 0.920~GiB; KV 28 / 12~KiB per token. Two-GPU layout: models 1--4 on GPU~0 (7.59~GiB weights), 5--8 on GPU~1 (5.64~GiB). Same weight share $\neq$ same KV pressure (not matched).
-  \item \textbf{Trace}: the 600~s Arena-Chat-derived trace shipped with Prism; keep each request's arrival time, model and output length; replace prompts. Load $N\times$ = each request replicated $N$ times in the same 600~s ($754N$ requests).
-  \item \textbf{Workloads}:
-  \begin{itemize}
-    \item long context: 60 docs/model, 3k--10k tokens (ShareGPT text), Zipf(0.6) popularity, sessions continue on the same doc; median prompt $\sim$7k; trace outputs ($\sim$270 tokens mean). (12 docs fits in GPU cache $\Rightarrow$ nothing to retain; always 60);
-    \item short answer: same prompts, outputs uniform 16--64 tokens;
-    \item multi-turn: ShareGPT conversation turns, median prompt 240 tokens.
-  \end{itemize}
-  Workload seed = assignment of prompts to the same arrivals.
-  \item \textbf{Systems}: prismfix vs ours (colocated, 2 GPUs each, run concurrently on GPU pairs 0--1 / 2--3, pairs swapped by seed). PD + S-Partition (KV 4/5~GiB per GPU prefill, 8/9 decode), PD + kvcached-only (10~GiB cap prefill, 14 decode, no controller), PD + ours (Prism 16~GiB): all 4 GPUs, run alone, store on in every arm.
-  \item \textbf{Trials}: colocated 4--6 workload seeds per load; disaggregated 6--8; ablations 2.
-  \item \textbf{Machine preparation before each trial}: warm the disk (read model weights once, since instances lazy-load from an EBS snapshot) and do one untimed server start; kill stale \texttt{mooncake\_master}/SGLang processes and locks; fresh Redis and store namespace per run; each server in its own run directory (Prism's IPC socket names would otherwise collide); distinct \texttt{MASTER\_PORT} per concurrent server; at most one store-backed stack per host (two exhausted RAM).
-  \item \textbf{Run supervision}: a watchdog marks hung runs and a supervisor restarts the queue; per-request client timeout 600~s; results synced off the instance after every run.
-  \item \textbf{Metric}: Prism's SLO attainment. Solo P95 TTFT/TPOT per model per workload on one L4; targets TTFT $<5\times$, TPOT $<2\times$; report both-SLO, TTFT, TPOT. Failed, timed-out and unsent requests are misses; denominator always $754N$; hung runs scored, never dropped.
-  \item \textbf{Statistics}: paired by workload seed; mean difference with 95\% CI from the $t$ distribution ($n-1$ dof); wins out of $n$.
-\end{itemize}
+\paragraph{Software, models, and workloads.}
+On our four-L4 \texttt{g6.12xlarge} node (48 vCPUs; Section~\ref{sec:hardware}), we build on the authors' Prism fork (SGLang~0.3.4.post2 and \texttt{kvcached}, commit~\texttt{46e1de5}) and \texttt{mooncake-transfer-engine-non-cuda}~0.3.14, with prefix caching on, a 16~GiB/GPU Prism budget, and 4,096-token prefill chunks. In BF16, each Qwen2.5-1.5B model uses 2.875~GiB for weights and 28~KiB/token for KV cache, and each 0.5B model uses 0.920~GiB and 12~KiB/token; on two GPUs, GPU~0 hosts models~1--4 (two 1.5B and two 0.5B; 7.59~GiB) and GPU~1 hosts models~5--8 (one 1.5B and three 0.5B; 5.64~GiB), matching Prism's weight-to-GPU-memory ratio rather than its KV pressure. We replay Prism's 600~s Arena-Chat trace ($754N$ requests at load $N\times$), keeping arrival times and target models while mapping prompts per seed. \textbf{Long context} gives each model 60 ShareGPT documents (3k--10k tokens, median $\sim$7k) sampled by Zipf(0.6) with follow-up session requests staying on one document, and keeps trace outputs (mean $\sim$270 tokens). \textbf{Short answer} uses the same prompts with 16--64 token outputs so prefill dominates, and \textbf{multi-turn} uses ShareGPT conversation turns (median 240 tokens).
 
-\subsection{H1: Prism's advantage reproduces on L4s}
+\paragraph{Systems, preparation, and statistics.}
+In colocated mode, \texttt{prismfix} (patched baseline) and \texttt{ours} (Prism + store + memory valve) run concurrently on GPU pairs 0--1 and 2--3, swapping GPU pairs between seeds over 4--6 trials per load (plus 2 solo trials for ablations). In disaggregated mode, each system runs alone on all 4~GPUs (2 prefill, 2 decode, with Mooncake Store enabled) for 6--8 trials per load. We compare \texttt{PD + S-Partition}, which splits fixed per-GPU KV pools (4 and 5~GiB across the two prefill GPUs; 8 and 9~GiB on decode, since prefill needs more activation memory); \texttt{PD + kvcached-only}, which allows each model to grow elastically up to 10~GiB (prefill) or 14~GiB (decode) without a controller; and \texttt{PD + ours}, which runs Prism with a 16~GiB/GPU budget. Before each trial, we warm model weights into disk cache with an untimed startup and reset stale processes, Redis, and store state so runs stay independent. A watchdog detects hangs and clients enforce a 600~s per-request timeout. Following Prism, we measure each model's solo P95 TTFT and TPOT per workload on one L4 and set SLO targets at $5\times$ TTFT and $2\times$ TPOT. We report the fraction of all $754N$ requests meeting TTFT, TPOT, and both targets (\emph{both-SLO}); failed, timed-out, unsent, and hung requests always count as misses. To compare systems across the same workload seeds, we report paired mean differences, 95\% confidence intervals ($t$-distribution), and win counts.
+
+\subsection{Prism's advantage reproduces on L4s}
 \label{sec:eval-repro}
-\begin{itemize}
-  \item 2 L4s, authors' code, trace as shipped (``hello'' prompts, caching off), vs S-Partition and kvcached-only.
-  \item TTFT attainment at 8$\times$: Prism 0.879 vs S-Partition 0.666; repeats keep the ordering; gap grows with load; no point reaches 99\%.
-\end{itemize}
+We first reproduce Prism's Figure~5 on two L4s using the authors' unmodified code and shipped Arena-Chat trace (short ``hello'' prompts, prefix caching off), comparing Prism against S-Partition and \texttt{kvcached}-only (Figure~\ref{fig:repro}). At $8\times$ load, Prism achieves 0.879 TTFT attainment versus 0.666 for S-Partition and 0.563 for \texttt{kvcached}-only (and 0.678 vs.\ 0.312 and 0.357 on TPOT). The gap widens with load: at $16\times$ load, Prism still achieves 0.714 TTFT attainment while S-Partition and \texttt{kvcached}-only drop to 0.262 and 0.281 (Figure~\ref{fig:repro}a). Holding load fixed at $8\times$ and sweeping the TTFT deadline from $1\times$ to $10\times$ solo P95 preserves the same ranking throughout (Figure~\ref{fig:repro}c). Unlike the H100 paper, no configuration reaches 99\% attainment on L4s.
+
 \begin{figure*}[t]
 \centering
 \includegraphics[width=\textwidth]{repro.pdf}
@@ -212,14 +205,12 @@ are $5\times$ (TTFT) and $2\times$ (TPOT) the solo P95 latency. (a, b) Attainmen
 \label{fig:repro}
 \end{figure*}
 
-\subsection{H2: Retention helps when prefill dominates}
+\subsection{Retention helps when prefill dominates}
 \label{sec:eval-prefill}
-\begin{itemize}
-  \item Short answer, both-SLO (ours $-$ prismfix): 1$\times$ $-0.025$ [$-0.094$, $+0.045$]; 2$\times$ $+0.126$ [$+0.022$, $+0.229$] 5/6; 3$\times$ $+0.160$ [$+0.065$, $+0.256$] 6/6; 4$\times$ $+0.214$ [$+0.111$, $+0.317$] 4/4.
-  \item TTFT and TPOT both improve at 2$\times$--4$\times$: short outputs, so decode never dominates.
-  \item Restore micro-benchmark (synthetic prompts, one request at a time, 1 L4, Qwen 1.5B, 1 output token): 9.8k tokens 743~ms recompute vs 146~ms restore (5.1$\times$); $\approx$30~ms + 0.012~ms/token.
-  \item Multi-turn: no significant difference at any load; store adds 0--1\% hits (vs 27--37\% on long context); short prompts leave little to save.
-\end{itemize}
+On the short-answer workload, where prompts are $\sim$7k tokens but outputs are 16--64 tokens, KV retention yields consistent, growing gains above $1\times$ load (Figure~\ref{fig:colocated}a). Paired both-SLO differences (\texttt{ours} $-$ \texttt{prismfix}) are $-0.025$ (2/4 wins, not significant) at $1\times$, rising to $+0.126$ (5/6 wins) at $2\times$, $+0.160$ (6/6) at $3\times$, and $+0.214$ (4/4) at $4\times$, with all 95\% confidence intervals at $2\times$--$4\times$ excluding zero (Figure~\ref{fig:colocated}a). Because decode phases are brief, faster prefills never saturate decode bandwidth, so both TTFT ($+0.123$ to $+0.245$) and TPOT ($+0.114$ to $+0.213$) improve together across $2\times$--$4\times$.
+
+A single-request L4 micro-benchmark (Qwen2.5-1.5B, 1 output token) explains this speedup: restoring a 9.8k-token prefix over TCP takes 146~ms vs.\ 743~ms to recompute ($5.1\times$ faster), scaling as $\approx 30\text{ ms} + 0.012\text{ ms/token}$. On multi-turn conversations (median 240-token prompts), we see no meaningful gain at any load ($-0.016$ to $-0.002$ both-SLO): short prompts stay on GPU, so the store adds only 0--1\% cache hits (vs.\ 27--37\% on long context), too little to amortize the $\sim$30~ms restore overhead.
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{colocated.pdf}
@@ -229,26 +220,22 @@ improves while TPOT gets worse.}
 \label{fig:colocated}
 \end{figure}
 
-\subsection{H3: When decode dominates, retention moves the bottleneck}
+\subsection{When decode dominates, retention moves the bottleneck}
 \label{sec:eval-decode}
-\begin{itemize}
-  \item Long context, both-SLO: 1$\times$ $+0.083$ [$+0.046$, $+0.119$] 4/4; 2$\times$ $-0.092$ [$-0.116$, $-0.068$] 0/6; 3$\times$ $+0.014$ (n.s.); 4$\times$ $-0.013$ (n.s.).
-  \item TTFT up (2$\times$ $+0.060$, 3$\times$ $+0.120$, 6/6 each); TPOT down (2$\times$ $-0.074$, 3$\times$ $-0.205$, 0/6 each).
-  \item Mechanism: busiest model at 3$\times$, 37 vs 19 concurrent decodes, TPOT $\sim$45 $\rightarrow$ $\sim$75~ms vs $\sim$52~ms target. Released scheduler: priority = arrival + SLO $-$ prefill estimate (TTFT only), memory admission disabled, only backpressure is a $>10$ waiting-to-prefill skip. In prismfix, slow prefills keep that queue full (accidental throttle); ours drains it.
-  \item Engine-level caps (AIMD, static) hurt TTFT more than they help TPOT: they gate below the deadline-ordered scheduler, so blocked requests wait in FIFO order.
-  \item Ablations (long context 2$\times$, n=2, indicative), drop in both-SLO when removing: store $-0.092$, async save $-0.053$, prefetch $-0.024$.
-\end{itemize}
+With full trace outputs ($\sim$270 tokens mean) on long contexts, retention significantly helps at $1\times$ ($+0.083$, 4/4 wins) because fewer cache misses reduce prefill-decode interference, significantly hurts both-SLO at $2\times$ ($-0.092$, 0/6 wins), and shows no significant difference at $3\times$ ($+0.014$, 3/6) or $4\times$ ($-0.013$, 1/4) (Figure~\ref{fig:colocated}a). Separating the two SLOs reveals a sharp tradeoff (Figure~\ref{fig:colocated}b): \texttt{ours} consistently wins TTFT at $2\times$ ($+0.060$, 6/6) and $3\times$ ($+0.120$, 6/6), while losing TPOT on every seed ($-0.074$ at $2\times$, $-0.205$ at $3\times$, 0/6 each).
 
-\subsection{H4: Inside disaggregated pools, Prism's sharing with our store beats static and naive elastic sharing}
+Inspecting Prism's released GPU scheduler explains why retention hurts here. On the busiest model at $3\times$, \texttt{ours} averages 37 concurrent decodes versus 19 in \texttt{prismfix}, pushing per-token latency from $\sim$45~ms to $\sim$75~ms against a $\sim$52~ms target on L4's 300~GB/s memory bandwidth. The scheduler prioritizes requests solely by TTFT slack (how close a request is to missing its TTFT deadline) and leaves memory-based admission disabled, never checking how many decodes are already running. Its only throttle is to pause dispatching to a model once more than 10 requests are waiting to start prefill. In \texttt{prismfix}, slow prefills keep that waiting queue full and accidentally cap decode concurrency; in \texttt{ours}, fast KV restores drain the prefill queue quickly, so the throttle rarely triggers and requests flood decode.
+
+To bound decode concurrency, we tried capping active decode KV inside SGLang's engine using both fixed limits and TCP-style adaptive (AIMD) limits. Both hurt TTFT far more than they helped TPOT: once Prism's GPU scheduler hands a request to an engine, a cap there traps blocked requests in that model's FIFO queue, preventing Prism from reordering them by deadline or scheduling other models instead. Separately, small solo ablations on $2\times$ long context ($n=2$ seeds, full system 0.446 both-SLO) confirm that each part of our retention path helps: disabling the store lowers both-SLO by $0.092$, disabling asynchronous saves by $0.053$, and disabling prefetching by $0.024$.
+
+\subsection{Prism with our store wins in disaggregated pools}
 \label{sec:eval-pd}
-\begin{itemize}
-  \item Means: S-Partition 0.306 / 0.180, kvcached-only 0.467 / 0.185, ours 0.578 / 0.286 at 2$\times$ / 4$\times$.
-  \item Paired: ours $-$ S-Partition $+0.272$ [$+0.225$, $+0.319$] 6/6 (2$\times$), $+0.106$ [$+0.033$, $+0.180$] 7/8 (4$\times$); ours $-$ kvcached $+0.111$ [$+0.004$, $+0.218$] 6/6, $+0.107$ [$+0.017$, $+0.197$] 5/6.
-  \item kvcached-only stalls ($\sim$940/1,508 at 2$\times$): admission starvation, neighbors hold memory (much as cached prefixes), no cross-model reclaim. Requeue fix doesn't help (same stall). Cross-model reclaim (valve + starvation detector) unblocks it (model\_4: 0 $\rightarrow$ 524 completions) but \texttt{empty\_cache} hands activation memory to kvcached $\Rightarrow$ torch OOM on some seeds; proof of concept only.
-  \item 6$\times$: both overloaded; ours finishes $\sim$93\% vs $\sim$58\% of requests but both-SLO 0.100 vs 0.112 (1/3 wins).
-  \item 4$\times$ variance for ours is large (0.16--0.43 across seeds; same seed 0.209 vs 0.362 on re-run), cause unknown; S-Partition tight.
-  \item AIMD cap in PD (4$\times$, 2 seeds): mixed ($-0.080$, $+0.043$).
-\end{itemize}
+In disaggregated mode (Figure~\ref{fig:pd}), \texttt{PD + ours} achieves the highest mean both-SLO attainment at both $2\times$ (0.578 vs.\ 0.467 for \texttt{kvcached}-only and 0.306 for S-Partition) and $4\times$ (0.286 vs.\ 0.185 and 0.180). Across 26 paired seed comparisons at $2\times$--$4\times$, \texttt{ours} wins 24/26 with all four 95\% confidence intervals excluding zero: against S-Partition, $+0.272$ (6/6) at $2\times$ and $+0.106$ (7/8) at $4\times$; against \texttt{kvcached}-only, $+0.111$ (6/6) at $2\times$ and $+0.107$ (5/6) at $4\times$.
+
+The failure mode of \texttt{kvcached}-only highlights why unmanaged elastic memory is insufficient. On every $2\times$ seed, \texttt{kvcached}-only stalls around 940 of 1,508 requests (and $\sim$1,500--1,830 of 3,016 at $4\times$). Re-running with requests re-queued on allocation-failure exits hits the exact same stall point, ruling out crashes; the cause is admission starvation. Because per-model elastic caps sum past physical GPU memory, active neighbors hold memory largely as cached prefixes, and \texttt{kvcached} cannot reclaim another model's cache. As a proof of concept, adding our memory valve with a starvation detector unblocks the starved model (\texttt{model\_4}: $0 \rightarrow 524$ completions), but calling \texttt{torch.cuda.empty\_cache()} lets \texttt{kvcached} immediately claim the freed pages for KV cache, leaving PyTorch without memory for activations and triggering CUDA OOMs on some seeds (still failing on 1/3 seeds even with a 0.5~GiB headroom guard).
+
+At $6\times$ load (3 seeds), both systems saturate: \texttt{ours} finishes far more requests ($\sim$93\% vs.\ $\sim$58\%), but queueing delays leave both-SLO at 0.100 vs.\ 0.112 (1/3 wins). At $4\times$, \texttt{ours} shows wide variance (0.155--0.429 across seeds; 0.209 vs.\ 0.362 on re-run of seed~2) versus S-Partition's tight 0.158--0.197 for reasons not yet isolated, and an engine-level AIMD limit ($n=2$) again gives mixed results ($-0.080$, $+0.043$).
+
 \begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{pd.pdf}
@@ -258,67 +245,181 @@ are means; dots are individual workload seeds (6--8 per bar).}
 \end{figure}
 
 \subsection{Summary of results}
-\begin{itemize}
-  \item H1 supported in trend, not in level.
-  \item H2 supported: retention converts directly into SLO gains when prefill dominates; little effect when prompts are short.
-  \item H3 supported: with long outputs, the saved prefill becomes decode congestion; admission must sit in the deadline-ordered scheduler, not the engine.
-  \item H4 supported at 2$\times$ and 4$\times$; at 6$\times$ every arm is overloaded.
-  \item Implication: retention is worth it for prefill-dominated traffic; decode-heavy traffic needs decode-aware admission; elastic memory needs cross-model reclaim.
-\end{itemize}
+\label{sec:eval-summary}
+Prism's ordering reproduces on L4s, KV retention raises SLO attainment when prefill dominates (with little effect on short prompts), long outputs shift the bottleneck to decode without scheduler-level backpressure, and Prism with our store beats static and naive elastic sharing inside disaggregated pools at $2\times$--$4\times$ load. Retention therefore pays off immediately for prefill-heavy traffic, whereas decode-heavy traffic needs decode-aware admission and elastic memory needs safe cross-model reclaim.
 
+% \section{Evaluation}
+% \label{sec:eval}
+
+% \subsection{Experimental setup}
+% \label{sec:setup}
+% \begin{itemize}
+%   \item \textbf{Machines}: \texttt{g6.12xlarge}, us-east-1; 4 $\times$ L4 (22.49~GiB usable each), 48 vCPUs, $\sim$181~GiB usable CPU RAM; authors' Prism fork (SGLang 0.3.4.post2 + kvcached) commit \texttt{46e1de5}; \texttt{mooncake-transfer-engine-non-cuda} 0.3.14. All runs: prefix caching on, Prism budget 16~GiB/GPU, prefill chunk 4,096 tokens.
+%   \item \textbf{Models}: 8 instances, scaled from the paper's 3 $\times$ Llama-3.1-8B + 1 $\times$ 3B + 4 $\times$ 1B to 3 $\times$ Qwen2.5-1.5B + 5 $\times$ Qwen2.5-0.5B (BF16). Weights 2.875 / 0.920~GiB; KV 28 / 12~KiB per token. Two-GPU layout: models 1--4 on GPU~0 (7.59~GiB weights), 5--8 on GPU~1 (5.64~GiB). Same weight share $\neq$ same KV pressure (not matched).
+%   \item \textbf{Trace}: the 600~s Arena-Chat-derived trace shipped with Prism; keep each request's arrival time, model and output length; replace prompts. Load $N\times$ = each request replicated $N$ times in the same 600~s ($754N$ requests).
+%   \item \textbf{Workloads}:
+%   \begin{itemize}
+%     \item long context: 60 docs/model, 3k--10k tokens (ShareGPT text), Zipf(0.6) popularity, sessions continue on the same doc; median prompt $\sim$7k; trace outputs ($\sim$270 tokens mean). (12 docs fits in GPU cache $\Rightarrow$ nothing to retain; always 60);
+%     \item short answer: same prompts, outputs uniform 16--64 tokens;
+%     \item multi-turn: ShareGPT conversation turns, median prompt 240 tokens.
+%   \end{itemize}
+%   Workload seed = assignment of prompts to the same arrivals.
+%   \item \textbf{Systems}: prismfix vs ours (colocated, 2 GPUs each, run concurrently on GPU pairs 0--1 / 2--3, pairs swapped by seed). PD + S-Partition (KV 4/5~GiB per GPU prefill, 8/9 decode), PD + kvcached-only (10~GiB cap prefill, 14 decode, no controller), PD + ours (Prism 16~GiB): all 4 GPUs, run alone, store on in every arm.
+%   \item \textbf{Trials}: colocated 4--6 workload seeds per load; disaggregated 6--8; ablations 2.
+%   \item \textbf{Machine preparation before each trial}: warm the disk (read model weights once, since instances lazy-load from an EBS snapshot) and do one untimed server start; kill stale \texttt{mooncake\_master}/SGLang processes and locks; fresh Redis and store namespace per run; each server in its own run directory (Prism's IPC socket names would otherwise collide); distinct \texttt{MASTER\_PORT} per concurrent server; at most one store-backed stack per host (two exhausted RAM).
+%   \item \textbf{Run supervision}: a watchdog marks hung runs and a supervisor restarts the queue; per-request client timeout 600~s; results synced off the instance after every run.
+%   \item \textbf{Metric}: Prism's SLO attainment. Solo P95 TTFT/TPOT per model per workload on one L4; targets TTFT $<5\times$, TPOT $<2\times$; report both-SLO, TTFT, TPOT. Failed, timed-out and unsent requests are misses; denominator always $754N$; hung runs scored, never dropped.
+%   \item \textbf{Statistics}: paired by workload seed; mean difference with 95\% CI from the $t$ distribution ($n-1$ dof); wins out of $n$.
+% \end{itemize}
+
+% \subsection{H1: Prism's advantage reproduces on L4s}
+% \label{sec:eval-repro}
+% \begin{itemize}
+%   \item 2 L4s, authors' code, trace as shipped (``hello'' prompts, caching off), vs S-Partition and kvcached-only.
+%   \item TTFT attainment at 8$\times$: Prism 0.879 vs S-Partition 0.666; repeats keep the ordering; gap grows with load; no point reaches 99\%.
+% \end{itemize}
+% \begin{figure*}[t]
+% \centering
+% \includegraphics[width=\textwidth]{repro.pdf}
+% \caption{Reproduction of Prism's Figure~5 on two L4s with the authors' code and the Arena-Chat trace as shipped (eight models). SLOs
+% are $5\times$ (TTFT) and $2\times$ (TPOT) the solo P95 latency. (a, b) Attainment as load increases. (c) TTFT attainment at
+% 8$\times$ load as the TTFT SLO is relaxed. One run per point.}
+% \label{fig:repro}
+% \end{figure*}
+
+% \subsection{H2: Retention helps when prefill dominates}
+% \label{sec:eval-prefill}
+% \begin{itemize}
+%   \item Short answer, both-SLO (ours $-$ prismfix): 1$\times$ $-0.025$ [$-0.094$, $+0.045$]; 2$\times$ $+0.126$ [$+0.022$, $+0.229$] 5/6; 3$\times$ $+0.160$ [$+0.065$, $+0.256$] 6/6; 4$\times$ $+0.214$ [$+0.111$, $+0.317$] 4/4.
+%   \item TTFT and TPOT both improve at 2$\times$--4$\times$: short outputs, so decode never dominates.
+%   \item Restore micro-benchmark (synthetic prompts, one request at a time, 1 L4, Qwen 1.5B, 1 output token): 9.8k tokens 743~ms recompute vs 146~ms restore (5.1$\times$); $\approx$30~ms + 0.012~ms/token.
+%   \item Multi-turn: no significant difference at any load; store adds 0--1\% hits (vs 27--37\% on long context); short prompts leave little to save.
+% \end{itemize}
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{colocated.pdf}
+% \caption{Colocated mode: SLO attainment of our system minus prismfix, with 95\% confidence intervals over paired workload seeds
+% (4--6 per load). (a) Both SLOs: retention helps short answers at 2$\times$--4$\times$ but not long context. (b) Long context: TTFT
+% improves while TPOT gets worse.}
+% \label{fig:colocated}
+% \end{figure}
+
+% \subsection{H3: When decode dominates, retention moves the bottleneck}
+% \label{sec:eval-decode}
+% \begin{itemize}
+%   \item Long context, both-SLO: 1$\times$ $+0.083$ [$+0.046$, $+0.119$] 4/4; 2$\times$ $-0.092$ [$-0.116$, $-0.068$] 0/6; 3$\times$ $+0.014$ (n.s.); 4$\times$ $-0.013$ (n.s.).
+%   \item TTFT up (2$\times$ $+0.060$, 3$\times$ $+0.120$, 6/6 each); TPOT down (2$\times$ $-0.074$, 3$\times$ $-0.205$, 0/6 each).
+%   \item Mechanism: busiest model at 3$\times$, 37 vs 19 concurrent decodes, TPOT $\sim$45 $\rightarrow$ $\sim$75~ms vs $\sim$52~ms target. Released scheduler: priority = arrival + SLO $-$ prefill estimate (TTFT only), memory admission disabled, only backpressure is a $>10$ waiting-to-prefill skip. In prismfix, slow prefills keep that queue full (accidental throttle); ours drains it.
+%   \item Engine-level caps (AIMD, static) hurt TTFT more than they help TPOT: they gate below the deadline-ordered scheduler, so blocked requests wait in FIFO order.
+%   \item Ablations (long context 2$\times$, n=2, indicative), drop in both-SLO when removing: store $-0.092$, async save $-0.053$, prefetch $-0.024$.
+% \end{itemize}
+
+% \subsection{H4: Inside disaggregated pools, Prism's sharing with our store beats static and naive elastic sharing}
+% \label{sec:eval-pd}
+% \begin{itemize}
+%   \item Means: S-Partition 0.306 / 0.180, kvcached-only 0.467 / 0.185, ours 0.578 / 0.286 at 2$\times$ / 4$\times$.
+%   \item Paired: ours $-$ S-Partition $+0.272$ [$+0.225$, $+0.319$] 6/6 (2$\times$), $+0.106$ [$+0.033$, $+0.180$] 7/8 (4$\times$); ours $-$ kvcached $+0.111$ [$+0.004$, $+0.218$] 6/6, $+0.107$ [$+0.017$, $+0.197$] 5/6.
+%   \item kvcached-only stalls ($\sim$940/1,508 at 2$\times$): admission starvation, neighbors hold memory (much as cached prefixes), no cross-model reclaim. Requeue fix doesn't help (same stall). Cross-model reclaim (valve + starvation detector) unblocks it (model\_4: 0 $\rightarrow$ 524 completions) but \texttt{empty\_cache} hands activation memory to kvcached $\Rightarrow$ torch OOM on some seeds; proof of concept only.
+%   \item 6$\times$: both overloaded; ours finishes $\sim$93\% vs $\sim$58\% of requests but both-SLO 0.100 vs 0.112 (1/3 wins).
+%   \item 4$\times$ variance for ours is large (0.16--0.43 across seeds; same seed 0.209 vs 0.362 on re-run), cause unknown; S-Partition tight.
+%   \item AIMD cap in PD (4$\times$, 2 seeds): mixed ($-0.080$, $+0.043$).
+% \end{itemize}
+% \begin{figure}[t]
+% \centering
+% \includegraphics[width=\linewidth]{pd.pdf}
+% \caption{Disaggregated mode: both-SLO attainment for the three ways of sharing memory inside the prefill and decode pools. Bars
+% are means; dots are individual workload seeds (6--8 per bar).}
+% \label{fig:pd}
+% \end{figure}
+
+% \subsection{Summary of results}
+% \begin{itemize}
+%   \item H1 supported in trend, not in level.
+%   \item H2 supported: retention converts directly into SLO gains when prefill dominates; little effect when prompts are short.
+%   \item H3 supported: with long outputs, the saved prefill becomes decode congestion; admission must sit in the deadline-ordered scheduler, not the engine.
+%   \item H4 supported at 2$\times$ and 4$\times$; at 6$\times$ every arm is overloaded.
+%   \item Implication: retention is worth it for prefill-dominated traffic; decode-heavy traffic needs decode-aware admission; elastic memory needs cross-model reclaim.
+% \end{itemize}
 \section{Related work}
 \label{sec:related}
-\begin{itemize}
-  \item \textbf{Multi-model GPU sharing.} Prism~\citep{prism} (ballooning + KVPR placement + slack-aware scheduling), MuxServe~\citep{muxserve} (spatial-temporal multiplexing, fixed placement), Aegaeon~\citep{aegaeon} (GPU pooling for concurrent serving). [Add QLM, ServerlessLLM if cited.]
-  \begin{itemize}
-    \item More advanced: full placement and scheduling policies at cluster scale.
-    \item We advance: none of them keeps KV that is reclaimed; we add retention and test it in Prism.
-  \end{itemize}
-  \item \textbf{KV cache offloading and reuse.} Mooncake Store~\citep{mooncake}, LMCache~\citep{lmcache}; vLLM's paged KV with swap/recompute~\citep{vllm}. [Add CachedAttention, Cake if cited.]
-  \begin{itemize}
-    \item Complementary: storage and transfer layers we build on.
-    \item More advanced: tiering, RDMA transfer, load-vs-recompute decisions.
-    \item We advance: retention for evictions forced by \emph{another model's} memory demand, measured in a multi-model system.
-  \end{itemize}
-  \item \textbf{Prefill/decode disaggregation.} Mooncake~\citep{mooncake}. [Add DistServe, Splitwise if cited.]
-  \begin{itemize}
-    \item More advanced: pool sizing and instance selection at cluster scale.
-    \item We advance: disaggregation with several models competing for memory inside each pool.
-  \end{itemize}
-\end{itemize}
 
+\paragraph{Multi-model GPU sharing.}
+Prism~\citep{prism} uses GPU memory ballooning (\texttt{kvcached}), KV-pressure placement, and slack-aware scheduling to colocate LLMs dynamically, improving over MuxServe~\citep{muxserve} and Aegaeon~\citep{aegaeon}. These systems offer more advanced cluster-scale placement and migration, but none keeps KV caches evicted under cross-model pressure or offloading; we add KV retention to Prism and measure when it pays off.
+
+\paragraph{KV cache offloading and reuse.}
+Mooncake Store~\citep{mooncake} and LMCache~\citep{lmcache} pool host memory and storage to reuse KV prefixes across requests, building on paged KV swap/recompute in vLLM~\citep{vllm}. They are complementary transfer layers with more advanced tiering, RDMA, and load-vs-recompute policies; we apply off-GPU retention specifically to evictions forced by \emph{another model's} memory demand.
+
+% \section{Related work}
+% \label{sec:related}
+% \begin{itemize}
+%   \item \textbf{Multi-model GPU sharing.} Prism~\citep{prism} (ballooning + KVPR placement + slack-aware scheduling), MuxServe~\citep{muxserve} (spatial-temporal multiplexing, fixed placement), Aegaeon~\citep{aegaeon} (GPU pooling for concurrent serving). [Add QLM, ServerlessLLM if cited.]
+%   \begin{itemize}
+%     \item More advanced: full placement and scheduling policies at cluster scale.
+%     \item We advance: none of them keeps KV that is reclaimed; we add retention and test it in Prism.
+%   \end{itemize}
+%   \item \textbf{KV cache offloading and reuse.} Mooncake Store~\citep{mooncake}, LMCache~\citep{lmcache}; vLLM's paged KV with swap/recompute~\citep{vllm}. [Add CachedAttention, Cake if cited.]
+%   \begin{itemize}
+%     \item Complementary: storage and transfer layers we build on.
+%     \item More advanced: tiering, RDMA transfer, load-vs-recompute decisions.
+%     \item We advance: retention for evictions forced by \emph{another model's} memory demand, measured in a multi-model system.
+%   \end{itemize}
+%   \item \textbf{Prefill/decode disaggregation.} Mooncake~\citep{mooncake}. [Add DistServe, Splitwise if cited.]
+%   \begin{itemize}
+%     \item More advanced: pool sizing and instance selection at cluster scale.
+%     \item We advance: disaggregation with several models competing for memory inside each pool.
+%   \end{itemize}
+% \end{itemize}
 \section{Limitations and future work}
 \label{sec:limitations}
-\begin{itemize}
-  \item \textbf{Limitations}:
-  \begin{itemize}
-    \item L4 vs H100; scaled models; KV pressure not matched.
-    \item Released Prism differs from the paper (placement, admission); MuxServe++ approximated.
-    \item TCP, not RDMA; one host.
-    \item 4--8 seeds per cell; ablations n=2; 4$\times$ PD variance unexplained.
-    \item Colocated pairs share the host (fair, but absolute numbers likely lower than solo).
-    \item 1$\times$ runs: 2 model\_8 requests hang in both arms (benchmark idle-deactivation bug), scored as misses.
-  \end{itemize}
-  \item \textbf{Future work}:
-  \begin{itemize}
-    \item Decode-aware admission in the GPU scheduler (keep deadline order, count running decode KV).
-    \item SLO-aware triage: aging or early rejection for requests that can no longer meet TTFT; report rejection rate and tail latency alongside attainment.
-    \item Offload-or-recompute decision per prefix (fixed $\sim$30~ms restore cost).
-    \item Cross-model reclaim for elastic memory without surrendering activation memory.
-    \item Size prefill and decode pools to the load instead of a fixed 2 + 2 split.
-  \end{itemize}
-\end{itemize}
+
+\paragraph{Limitations.}
+Our setup is smaller than the original papers': four PCIe L4s, loopback TCP, and smaller Qwen2.5 models (matching Prism's weight share, not KV pressure) instead of H100s, NVLink, and RDMA. Prism's released code also omits features from the paper, including memory-based admission and full placement. In colocated tests, both systems share one host, which keeps comparisons fair but lowers absolute attainment. Most settings use 4--8 seeds (2 for ablations), and our high $4\times$ disaggregated variance remains unexplained. Finally, at $1\times$ colocated load, an idle-deactivation bug hangs two \texttt{model\_8} requests in both systems; we score them as misses.
+% Our tests use four PCIe L4s, scaled Qwen2.5 models (matching weight share, not KV pressure), and loopback TCP rather than H100s, NVLink, and RDMA. Released Prism omits paper components such as memory-based admission and full placement, and concurrent colocated pairs share one host (fair between systems, though lowering absolute attainment). Most configurations use 4--8 seeds (2 for ablations), our $4\times$ disaggregated variance is unexplained, and $1\times$ colocated runs hit an idle-deactivation bug hanging two \texttt{model\_8} requests identically in both systems (scored as misses).
+
+\paragraph{Future work.}
+Several improvements follow from our results. First, moving decode-KV admission into Prism's GPU scheduler (rather than SGLang's FIFO queue) would curb decode flooding without breaking deadline ordering. Second, deprioritizing or rejecting requests that will miss TTFT would protect on-time requests, evaluated alongside rejection rate and tail latency. Third, choosing per prefix whether to restore or recompute would skip the $\sim$30~ms restore overhead on short prompts. Finally, elastic memory needs cross-model reclamation that leaves PyTorch's activation memory intact, and disaggregated pools should resize dynamically instead of using a fixed $2{+}2$ split.
+% Five directions follow directly: (1)~\emph{decode-aware admission} in Prism's deadline-ordered GPU scheduler (tracking active decode KV rather than gating in the engine FIFO); (2)~deprioritizing or early-rejecting requests that cannot meet TTFT, reported with rejection rate and tail latency; (3)~per-prefix offload-vs-recompute policies avoiding the $\sim$30~ms restore cost on short prefixes; (4)~safe cross-model cache reclamation that keeps PyTorch activations from being claimed by \texttt{kvcached}; and (5)~dynamically sizing prefill and decode pools beyond a fixed $2{+}2$ split.
+% \section{Limitations and future work}
+% \label{sec:limitations}
+% \begin{itemize}
+%   \item \textbf{Limitations}:
+%   \begin{itemize}
+%     \item L4 vs H100; scaled models; KV pressure not matched.
+%     \item Released Prism differs from the paper (placement, admission); MuxServe++ approximated.
+%     \item TCP, not RDMA; one host.
+%     \item 4--8 seeds per cell; ablations n=2; 4$\times$ PD variance unexplained.
+%     \item Colocated pairs share the host (fair, but absolute numbers likely lower than solo).
+%     \item 1$\times$ runs: 2 model\_8 requests hang in both arms (benchmark idle-deactivation bug), scored as misses.
+%   \end{itemize}
+%   \item \textbf{Future work}:
+%   \begin{itemize}
+%     \item Decode-aware admission in the GPU scheduler (keep deadline order, count running decode KV).
+%     \item SLO-aware triage: aging or early rejection for requests that can no longer meet TTFT; report rejection rate and tail latency alongside attainment.
+%     \item Offload-or-recompute decision per prefix (fixed $\sim$30~ms restore cost).
+%     \item Cross-model reclaim for elastic memory without surrendering activation memory.
+%     \item Size prefill and decode pools to the load instead of a fixed 2 + 2 split.
+%   \end{itemize}
+% \end{itemize}
 
 \section{Conclusion}
 \label{sec:conclusion}
-\begin{itemize}
-  \item We adapted Mooncake's KV retention and disaggregation to Prism's multi-model setting on commodity GPUs.
-  \item Retention pays off when prefill dominates and shifts the bottleneck to decode when it doesn't.
-  \item Prism's memory sharing with a shared KV store outperforms static and naive elastic sharing inside disaggregated pools.
-  \item {[One sentence on what this means for multi-model serving.]}
-\end{itemize}
+We adapted Mooncake's KV retention and prefill/decode disaggregation to Prism and evaluated both regimes on commodity L4 GPUs. Preserving evicted KV caches yields large SLO gains when prefill dominates, but shifts the bottleneck to decode on long outputs unless admission is decode-aware. Inside disaggregated pools, Prism with a shared KV store beats static partitioning and unmanaged elastic memory, which stalls from cross-model admission starvation. Keeping the KV cache alive is only half the battle: realizing its gains requires pairing retention with safe cross-model reclamation and decode-aware scheduling.
+
+% \section{Conclusion}
+% \label{sec:conclusion}
+% \begin{itemize}
+%   \item We adapted Mooncake's KV retention and disaggregation to Prism's multi-model setting on commodity GPUs.
+%   \item Retention pays off when prefill dominates and shifts the bottleneck to decode when it doesn't.
+%   \item Prism's memory sharing with a shared KV store outperforms static and naive elastic sharing inside disaggregated pools.
+%   \item {[One sentence on what this means for multi-model serving.]}
+% \end{itemize}
 
 \bibliography{references}
 \bibliographystyle{icml2025}
 
 \end{document}
+
+%%% Local Variables:
+%%% mode: LaTeX
+%%% TeX-master: t
+%%% End:
