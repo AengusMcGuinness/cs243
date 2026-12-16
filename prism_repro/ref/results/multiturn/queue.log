@@ -1,0 +1,66 @@
+[19:09:34] queue start: REPS=1 4 8 12 16 NOCACHE_REPS=4 8 12 prompts=/home/ubuntu/ref/prompts.json
+[19:20:11] solo-model_1 OK | 0 controller actions
+[19:20:48] solo-model_5 OK | 0 controller actions
+[19:21:55] elastic-r1 OK | 0 controller actions
+[19:23:47] solo-model_6 OK | 0 controller actions
+[19:25:09] solo-model_2 OK | 0 controller actions
+[19:25:39] solo-model_7 OK | 0 controller actions
+[19:35:30] solo-model_3 OK | 0 controller actions
+[19:36:03] solo-model_8 OK | 0 controller actions
+[19:46:09] solo-model_4 OK | 0 controller actions
+model_1: P95 TTFT 62.7 ms, P95 TPOT 16.1 ms (n=296)
+model_2: P95 TTFT 27.8 ms, P95 TPOT 10.2 ms (n=22)
+model_3: P95 TTFT 26.3 ms, P95 TPOT 10.6 ms (n=22)
+model_4: P95 TTFT 51.6 ms, P95 TPOT 16.0 ms (n=262)
+model_5: P95 TTFT 45.9 ms, P95 TPOT 15.4 ms (n=120)
+model_6: P95 TTFT 38.9 ms, P95 TPOT 14.1 ms (n=19)
+model_7: P95 TTFT 36.7 ms, P95 TPOT 10.4 ms (n=11)
+model_8: P95 TTFT 53.0 ms, P95 TPOT 9.8 ms (n=2)
+[19:46:16] elastic-r4 OK | 0 controller actions
+[19:57:02] static-r1 OK | 0 controller actions
+[20:07:57] static-r4 OK | 0 controller actions
+[20:18:34] static-r8 OK | 0 controller actions
+[20:29:12] static-r12 OK | 0 controller actions
+[20:30:34] elastic-r8 OK | 0 controller actions
+[20:39:50] static-r16 OK | 0 controller actions
+[21:31:31] resume start
+[21:42:47] prism-r1 OK | 9 controller actions
+[21:54:02] prism-r4 OK | 9 controller actions
+[22:05:58] prism-r8 OK | 12 controller actions
+[22:33:37] elastic-r12 BENCH_FAILED rc=124 | 0 controller actions (retrying)
+[23:07:02] prism-r12 BENCH_FAILED rc=124 | 14 controller actions (retrying)
+[23:13:09] prism16 start
+[23:24:23] prism-m16-r1 OK | 9 controller actions
+[23:34:30] elastic-r12 BENCH_FAILED rc=124 | 0 controller actions
+[23:35:37] prism-m16-r4 OK | 9 controller actions
+[23:45:08] elastic-r16 OK | 0 controller actions
+[23:47:30] prism-m16-r8 OK | 10 controller actions
+[23:56:26] prism-nocache-r4 OK | 10 controller actions
+[00:07:44] prism-nocache-r8 OK | 9 controller actions
+[00:19:08] prism-nocache-r12 OK | 12 controller actions
+[00:19:08] REF_QUEUE_DONE
+[00:19:35] static fix start
+[00:30:32] static-kv67-r8 OK | 0 controller actions
+[00:41:08] static-kv67-r12 DEGRADED 7373/9048 succeeded | 0 controller actions
+[00:54:26] static-kv67-r16 OK | 0 controller actions
+[01:05:22] static-kv67-r8-seed1 OK | 0 controller actions
+[01:11:19] static fix (4/5 GiB) start
+[01:12:33] static fix (4/5 GiB) start
+[01:23:39] static-kv45-r8 OK | 0 controller actions
+[01:36:30] static-kv45-r12 OK | 0 controller actions
+[01:51:50] static-kv45-r16 OK | 0 controller actions
+[01:54:56] prism-m16-r12 HUNG at 5904/9048 (cuMemCreate OOM on activation, MAX_MEM=16); stopped, r16 skipped
+[01:54:56] PRISM16_DONE (stopped early)
+[01:55:49] elastic rerun start
+[02:02:57] static-kv45-r8-seed1 OK | 0 controller actions
+[02:06:25] elastic-r12 DEGRADED 4721/9048 succeeded | 0 controller actions
+[02:14:06] static-kv45-r8-seed2 OK | 0 controller actions
+[02:17:03] elastic-r16 DEGRADED 5419/12064 succeeded | 0 controller actions
+[02:17:03] ELASTIC_RERUN_DONE
+[02:27:19] static-kv45-r8 OK | 0 controller actions
+[02:33:03] static-kv45-r1 OK | 0 controller actions
+[02:43:54] static-kv45-r4 OK | 0 controller actions
+[02:43:54] STATIC_LOW_DONE
+[02:44:51] static-kv45-r12 OK | 0 controller actions
+[03:07:11] static-kv45-r16 OK | 0 controller actions
+[03:07:11] STATIC_FIX_DONE

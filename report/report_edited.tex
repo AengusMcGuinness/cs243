@@ -1,0 +1,249 @@
+\documentclass{article}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{hyperref}
+\usepackage[accepted]{icml2025}
+\makeatletter
+\renewcommand{\Notice@String}{CS2430: Advanced Computer Networks. Fall 2026.
+Midterm project report.}
+\makeatother
+\hypersetup{hidelinks}
+\icmltitlerunning{When Should Co-located Models Lend KV Memory?}
+\icmlkeywords{LLM serving, KV cache, GPU memory sharing, host-memory offload}
+
+\begin{document}
+\twocolumn[
+\icmltitle{When Should Co-located Models Lend KV Memory?}
+\begin{icmlauthorlist}
+\icmlauthor{Aengus McGuinness}{harvard}
+\icmlauthor{Christine Tian}{harvard}
+\icmlauthor{Dylan Bruckner}{harvard}
+\end{icmlauthorlist}
+\icmlaffiliation{harvard}{CS2430, Harvard University, Cambridge, MA, USA}
+\icmlcorrespondingauthor{Aengus McGuinness}{amcguinness@college.harvard.edu}
+\vskip 0.3in
+]
+\printAffiliationsAndNotice{}
+
+\begin{abstract}
+When several language models are hosted on a single GPU, they must share its memory. 
+Instead of using a fixed split, elastic KV-cache memory lets an overloaded
+model borrow pages from an idle one. Lending, however, evicts the idle model's prefix
+cache, so its returning requests must be recomputed. We present a controller that
+lends a page only when the borrower's expected prefill gain exceeds the lender's
+expected reuse loss, and that offloads lent pages to a CPU-memory KV store so they can
+be reloaded instead of recomputed. We co-locate Llama-3.2-3B and Qwen2.5-3B on one
+NVIDIA L4 with a 4\,GiB shared KV budget and compare against the best of four fixed
+splits. When the two models alternate bursts, lending halves
+the mean time to first token (TTFT) of burst requests, from 22.4\,s to 11.1\,s. When
+only one model bursts, lending reduces mean TTFT by 14--19\% on three of four
+workloads and matches the best split on the fourth. Offloading the lender's cache
+cuts the mean TTFT of its returning requests from 2.0\,s to about 1\,s. With 12 distinct 
+prompts, 10 of 12 requests start within 1\,s using our controller, against none under any fixed
+split. The offload is currently synchronous, however, and adds 1.5--2.5\,s to the
+borrower's mean TTFT, so the overall mean ranges from 7\% below to 30\% above the best
+fixed split. We describe how asynchronous or proactive offloading would remove this
+cost, and also present our intended future directions over the next month.
+\end{abstract}
+
+\section{Problem}
+Language models utilize a KV cache to store intermediate states of processed prompts, 
+which allows for efficient reuse of computations when the same prompt prefix is 
+encountered again, or a conversation is continued. However, the KV cache also requires
+significant GPU memory.
+
+When several models share one GPU, its resources, including memory, must be divided 
+among them. However, a fixed split wastes memory: one model can be overloaded while 
+another does not use its full memory allocation. Systems such as Prism~\citep{prism} 
+therefore let memory move between models. Prism, however, does not account for the 
+prefix cache: when it reclaims memory from an idle model, the KV blocks stored 
+there are discarded, so prompts from that model's returning users must be recomputed.
+This leads to the following questions:
+
+\begin{enumerate}
+\item When several models share one GPU and one of them receives a burst of
+requests, should an idle model lend the burst model the GPU memory that holds its
+KV cache?
+\item If it lends the memory, should the cached KV blocks be discarded, or moved to
+CPU memory so they can be reloaded when the idle model's users return?
+\end{enumerate}
+
+Elastic memory~\citep{prism} and caching prompts in CPU memory~\citep{mooncake,lmcache}
+each exist on their own. Our system decides the two together: whether to lend, and
+what to keep, based on what the lender would lose.
+
+\section{Design}
+Each model is served by its own vLLM engine~\citep{vllm} on the same GPU. kvcached, the
+open-source memory layer behind Prism, lets GPU memory pages move between the engines
+under a shared budget. A Mooncake store~\citep{mooncake} in CPU memory holds KV blocks
+taken off the GPU. Our controller sits within each vLLM engine, and communicate with 
+each other through a shared catalog (Figure~\ref{fig:arch}). When one
+model needs memory, it checks the catalog, and decides whether to take pages from the 
+other model, and if it does, whether to save that lending model's cache to CPU memory 
+or drop it. The decision is guided by three primary principles:
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/architecture_plugin.pdf}
+\caption{System overview. Each model runs in its own vLLM engine; kvcached shares
+one GPU KV pool between them, and Mooncake provides a CPU-memory store. Our
+controller is a plugin inside each engine that intercepts its allocations and
+evictions; the two plugins coordinate through a shared catalog of memory. 
+(1)~When Llama needs memory, its plugin decides whether to
+borrow and queues reclaim commands. (2)~Qwen's plugin reads them and (3)~saves
+the affected blocks to the CPU store or drops them, then frees the pages.
+(4)~Llama allocates the freed pages. (5)~When Qwen's users return, its saved
+cache is reloaded instead of recomputed.}
+\label{fig:arch}
+\end{figure}
+
+
+\begin{figure*}[!t]
+\centering
+\includegraphics[width=\textwidth]{figures/diagnosis_results.pdf}
+\caption{Mean time to first token for Llama's burst requests and Qwen's returning
+requests. (a)--(c) differ only in Llama's burst: 4 requests at a time with 16 output tokens,
+6 with 128, and 8 with 256. In (d), Qwen caches 12 prompts instead of 6. Fixed splits partition 
+memory statically. ``Lend, drop cache'' always lends and discards the lender's cache (similar to Prism), 
+``lend, save cache'' uses gain factor
+$g{=}4$, so it usually lends when Llama needs memory, and a long return horizon (600\,s),
+so it saves most lent blocks to CPU memory. ``decline''
+is the same policy but with $g{=}1$, so it usually declines to lend.}
+\label{fig:results}
+\end{figure*}
+
+\paragraph{Lend only when it pays.} When a model needs memory, the controller
+estimates, for each page it could take from another model, how much the owner would
+lose: the chance its prompts return (higher for recently used pages) times the cost of
+reloading or recomputing them. It compares this with what the requester gains, which
+we estimate as the prefill work the page enables, weighted by a factor $g$. A page is
+lent only if the gain is larger. Otherwise the requester waits for its own memory, as
+it would with a fixed split. A larger $g$ makes the system lend more readily.
+
+\paragraph{Keep what is likely to return.} When a page is lent, its blocks are saved
+to the CPU store if the expected saving outweighs the copying cost, and dropped
+otherwise. Only pages taken by \emph{another} model are saved. Blocks a model evicts
+to make room for its own new requests are dropped.
+
+\paragraph{Take memory back from others first.} When a model whose cache was lent
+gets busy again, it first asks the now-idle model to return memory, waiting briefly if
+needed, before reusing its own cached space. Otherwise it would evict its own KV cache
+entries to make room. 
+
+\section{Evaluation}
+\paragraph{Setup.} We co-locate Llama-3.2-3B and Qwen2.5-3B on one NVIDIA L4 (24\,GB) with a 4\,GiB shared KV budget and a 6\,GiB CPU
+store. In the first experiment, Qwen first caches six prompts of 8K tokens followed by
+Llama receiving a burst of 16 new 8K-token prompts before Qwen's prompts return. 
+Llama needs three times as much memory per token as Qwen, so an even split leaves 
+Llama room for only two of its requests at a time, while Qwen's six prompts fit comfortably in its half. To avoid
+comparing against an arbitrary split, we tried four (Llama's share of 2, 2.25, 2.5
+and 3\,GiB). Giving Llama 3\,GiB was best on every workload, and we call it the
+\emph{best split}. We vary how hard Llama's burst is, and in a fourth workload Qwen
+caches 12 prompts (3.4\,GiB), more than any split can give it. We compare:
+\begin{itemize}
+\item the \emph{50/50} and \emph{best} fixed splits;
+\item \emph{lend, drop cache}: memory moves freely and the lender's cache is
+discarded, as in Prism-style elastic memory;
+\item \emph{lend, save cache}: our system when it lends ($g{=}4$);
+\item \emph{decline}: our system when it refuses to lend ($g{=}1$).
+\end{itemize}
+In our second experiment, we run an \emph{alternating} workload, described below, in which both
+models take turns being busy. For each request we measure the time to its first token, the wait a user sees, and
+report each model's mean and the mean over all requests.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/alternating_results.pdf}
+\caption{Alternating bursts. Mean time to first token of each model's burst
+requests; ``avg'' is over both models' burst requests. Fixed splits are one run each
+(they vary by under 1\%); lending is the median of three runs with min/max whiskers.
+Giving Llama less than 2\,GiB is infeasible: one full-length Llama request needs
+1.75\,GiB.}
+\label{fig:alternating}
+\end{figure}
+
+\paragraph{When both models take turns, lending halves the wait.} In this workload
+the models alternate, twice: Llama receives 16 prompts of 8K tokens (6 at a time)
+while Qwen serves a light stream of short 1K-token requests, then Qwen receives 16
+prompts of 16K tokens while Llama serves the light stream. Each burst on its own wants more than half of the
+4\,GiB budget (about 5\,GiB for Llama, 3.4\,GiB for Qwen). A fixed split must size
+both models for their peaks at once. Shifting memory toward Llama only moves the wait
+onto Qwen, so the even split is the best fixed split here. Lending gives each burst
+most of the memory while it runs and cuts the mean wait of burst requests from 22.4
+to 11.1\,s for both models (Figure~\ref{fig:alternating}), and the mean over all
+requests from 6.4 to 3.8\,s. Bursts also finish sooner: Llama's two bursts take
+160\,s instead of 200\,s, and Qwen's 218\,s instead of 240\,s. The cost falls on
+the light streams, whose requests sometimes wait for memory to be handed back: 0.42
+instead of 0.28\,s for Llama and 0.29 instead of 0.25\,s for Qwen. The three
+repeats agree within 2\%.
+
+\paragraph{When one model bursts, lending still beats the best fixed split.} Moving memory to whichever model needs
+it lowers the average wait below the best fixed split on three of the four workloads,
+by 19\%, 17\% and 14\% (Figure~\ref{fig:results}b--d), and ties on the light burst
+(2.47\,s each). Against the 50/50 split the gains are larger (13--42\%), but most of
+that gap can be closed just by choosing a better split. The remaining gain comes from
+memory following demand as it shifts between the models.
+
+\paragraph{Saving the cache helps the lender's users.} When Qwen's cache is discarded,
+its returning requests take 2.0\,s on average. Saving it to CPU memory cuts this to
+about 1\,s, and in the 12-prompt workload to 0.64\,s, with 10 of 12 requests starting
+within a second. No fixed split achieves that here: the best split gives Qwen only
+1\,GiB, and its requests take 1.3\,s with none under a second.
+
+\paragraph{But saving currently costs the borrower.} The copy to CPU memory finishes
+before Llama gets the memory, adding 1.5--2.5\,s to Llama's mean wait. Because Llama
+has more requests, the average over all requests ends up 6--7\% below the best split
+on the two heavier bursts, 3\% above it with the 12-prompt cache, and 30\% above it
+on the light burst. Saving still pays off if Qwen accesses uses the entries again, 
+but if they're not reused, the copy cost is wasted. 
+
+\paragraph{Declining is not safe yet.} When our system declines to lend, Qwen's
+requests stay as fast as on the GPU, but Llama can be left with less memory than any
+fixed split gives it. On the heavy burst its average wait rises to 23\,s, against
+14\,s for the best split. With the 12-prompt cache, Qwen kept so much memory that
+Llama could not fit a single request, and its burst did not complete. This highlights
+the importance of adjusting $g$ high enough to lend when the borrower needs it, and of 
+guaranteeing a minimum share for each model.
+
+\section{Limitations and next steps}
+There are still several limitations to our design and evaluation, and several things we plan
+to focus on over the next month. The most important are the first three paragraphs below. 
+
+\paragraph{Save without delaying the borrower.} The main cost of keeping the cache is
+that the copy to CPU memory finishes before the borrower gets the memory. Copying in
+the background, or copying the cache ahead of time while the model is idle, would
+remove most of Llama's added wait and make saving close to free. One of our most important
+explorations over the next month will be to implement asynchronous predictive offloading. 
+
+\paragraph{Decide from what each model actually needs.} Our rule estimates the
+borrower's gain from the prefill work a page enables. That estimate ignores how much
+the borrower is actually queueing, so one setting of $g$ cannot be right for every
+workload. Here, by average wait, lending was the better choice every time. A rule
+that sees each model's queue, latency target and true reuse rate would decide better
+than a fixed $g$. We plan to explore a more sophisticated gain factor that adapts 
+to the workload over time. 
+
+\paragraph{Small experiments.} Since we spent most of our time thus far getting 
+our project working and showing some convincing result, we haven't diversified our experiments much; 
+we use one model pair, synthetic prompts, and six returning requests per run. We want to
+extend the number of models, burst patterns, returning request frequency/distribution, and 
+prompt/output length. We also want to stress test our controller for thrashing and 
+evaluate the overhead of our controller and offload path.
+
+\paragraph{Reload faster.} A reloaded prompt still takes about 1\,s against 0.08\,s
+for one left on the GPU. The reload path copies data several times and does not
+overlap with computation.
+
+\paragraph{Guarantee a minimum share.} Declining should never leave a model worse off
+than a fixed split, let alone unable to run. A guaranteed minimum share per model
+would ensure that.
+
+\paragraph{AI assistance.} Claude and OpenAI Codex helped write code, run experiments
+and draft this report. All numbers come from recorded runs in the project repository
+(branch \texttt{hybrid-diagnosis}).
+
+\bibliography{midterm_references}
+\bibliographystyle{icml2025}
+\end{document}

@@ -37,7 +37,7 @@ def percentile(values, p):
     return values[lo] + (values[hi] - values[lo]) * (rank - lo)
 
 
-def make_prompts(tokenizer, count, input_tokens, phase):
+def make_prompts(tokenizer, count, input_tokens, phase, tag="", start=0):
     corpus = CORPUS * (input_tokens // 12 + 4)
     if phase == "reuse":
         # Distinct long prompts, sent twice: round 2 can only skip prefill if the
@@ -50,8 +50,8 @@ def make_prompts(tokenizer, count, input_tokens, phase):
         )
         return [f"{prefix}\nTask number {i:05d}: give a short explanation." for i in range(count)]
     prompts = []
-    for i in range(count):
-        marker = f"Unique benchmark request {i:05d}. " * 8
+    for i in range(start, start + count):
+        marker = f"Unique benchmark {tag}request {i:05d}. " * 8
         text = marker + corpus
         prompts.append(
             tokenizer.decode(
@@ -133,12 +133,24 @@ def main():
     parser.add_argument("--output-tokens", type=int, default=32)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--hybrid-failure", choices=["missing", "corrupt"])
+    parser.add_argument("--tag", default="",
+                        help="Prompt marker, so different phases never share a prefix")
+    parser.add_argument("--stop-file", type=Path,
+                        help="Background traffic: keep sending requests (--requests is "
+                             "ignored) until this file exists")
+    parser.add_argument("--gap-s", type=float, default=0.0,
+                        help="With --stop-file: pause between a worker's requests")
     args = parser.parse_args()
+    if args.tag:
+        args.tag = args.tag + " "
     if args.hybrid_failure and args.phase != "reuse":
         parser.error("hybrid failure injection requires the two-pass reuse phase")
 
     tokenizer = AutoTokenizer.from_pretrained(args.model)
-    prompts = make_prompts(tokenizer, args.requests, args.input_tokens, args.phase)
+    if args.stop_file:
+        run_until_stop(args, tokenizer)
+        return
+    prompts = make_prompts(tokenizer, args.requests, args.input_tokens, args.phase, args.tag)
     if args.phase == "shared":
         warm = request(args.host, args.port, args.model, prompts[0], args.output_tokens, -1)
         if not warm["ok"]:
@@ -173,6 +185,61 @@ def main():
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(result, indent=2) + "\n")
     if failed:
+        raise SystemExit(1)
+
+
+def summarize(rows, duration):
+    good = [r for r in rows if r["ok"]]
+    return {
+        "requested": len(rows),
+        "succeeded": len(good),
+        "failed": len(rows) - len(good),
+        "wall_s": duration,
+        "requests_per_s": len(good) / duration,
+        "output_tokens_per_s": sum(r["output_tokens"] or 0 for r in good) / duration,
+        "mean_input_tokens": statistics.mean(r["input_tokens"] or 0 for r in good) if good else None,
+        "mean_output_tokens": statistics.mean(r["output_tokens"] or 0 for r in good) if good else None,
+        "ttft_p50_ms": 1000 * percentile([r["ttft_s"] for r in good], 50) if good else None,
+        "ttft_p95_ms": 1000 * percentile([r["ttft_s"] for r in good], 95) if good else None,
+        "e2e_p50_ms": 1000 * percentile([r["e2e_s"] for r in good], 50) if good else None,
+        "e2e_p95_ms": 1000 * percentile([r["e2e_s"] for r in good], 95) if good else None,
+    }
+
+
+def run_until_stop(args, tokenizer):
+    """Light background traffic that lasts exactly as long as another phase."""
+    import itertools
+    import threading
+    counter = itertools.count()
+    lock = threading.Lock()
+    rows = []
+
+    def worker():
+        while not args.stop_file.exists():
+            with lock:
+                i = next(counter)
+            prompt = make_prompts(tokenizer, 1, args.input_tokens, "unique", args.tag, i)[0]
+            row = request(args.host, args.port, args.model, prompt, args.output_tokens, i)
+            row.pop("output_text", None)
+            with lock:
+                rows.append(row)
+            if args.gap_s:
+                time.sleep(args.gap_s)
+
+    started = time.perf_counter()
+    threads = [threading.Thread(target=worker) for _ in range(args.concurrency)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    rows.sort(key=lambda r: r["index"])
+    summary = summarize(rows, time.perf_counter() - started)
+    result = {"config": {k: str(v) for k, v in vars(args).items()},
+              "summary": summary, "requests": rows}
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    args.output.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({"summary": summary}, indent=2))
+    if summary["failed"]:
         raise SystemExit(1)
 
 

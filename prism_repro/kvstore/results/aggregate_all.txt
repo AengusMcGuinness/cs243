@@ -1,0 +1,41 @@
+load | variant | valid runs | TTFT attainment mean (range) | P50 TTFT | mean TTFT | P95 TTFT | stalled req | cached | restored tok/run | sched-thread save s | restore s
+4x | fix + valve, no store (prefixes dropped), direct load | 1 | 0.952 (0.952-0.952) | 0.087 | 0.259 | 0.252 | 8 | 42.0% | 0 | 0.0 | 0.0
+4x | local CPU store (sync) | 1 | 0.941 (0.941-0.941) | 0.092 | 4.123 | 0.315 | 96 | 42.1% | 24512 | 24.2 | 0.9
+4x | Mooncake (async save) | 2 | 0.971 (0.969-0.973) | 0.091 | 0.149 | 0.219 | 0 | 45.3% | 23680 | 5.2 | 1.7
+4x | Mooncake (sync save) | 1 | 0.965 (0.965-0.965) | 0.097 | 0.136 | 0.239 | 0 | 45.3% | 22656 | 15.3 | 1.6
+4x | no store | 2 | 0.963 (0.957-0.969) | 0.088 | 0.147 | 0.225 | 0 | 43.3% | 0 | 0.0 | 0.0
+4x | fix + valve + Mooncake async (prefixes offloaded), direct load | 1 | 0.973 (0.973-0.973) | 0.090 | 0.145 | 0.216 | 0 | 45.3% | 22848 | 4.9 | 1.6
+8x | fix + valve, no store (prefixes dropped), direct load | 2 | 0.653 (0.646-0.659) | 0.208 | 0.740 | 3.613 | 17 | 33.2% | 0 | 0.0 | 0.0
+8x | fix + valve, no store (prefixes dropped), direct load, activation lock, alloc retry | 1 | 0.647 (0.647-0.647) | 0.206 | 0.631 | 3.551 | 0 | 33.3% | 0 | 0.0 | 0.0
+8x | activation fix, direct load | 1 | 0.653 (0.653-0.653) | 0.202 | 0.660 | 2.388 | 16 | 33.5% | 0 | 0.0 | 0.0
+8x | fix + valve, no store (prefixes dropped), direct load, activation lock, alloc retry (idle 20 s) | 2 | 0.645 (0.592-0.699) | 0.200 | 8.553 | 68.804 | 365 | 30.6% | 0 | 0.0 | 0.0
+8x | fix + valve + Mooncake async (prefixes offloaded), direct load (idle 20 s) | 1 | 0.660 (0.660-0.660) | 0.198 | 3.984 | 11.181 | 205 | 43.3% | 395328 | 21.0 | 12.9
+8x | fix + valve + Mooncake async (prefixes offloaded), direct load, activation lock (idle 20 s) | 1 | 0.639 (0.639-0.639) | 0.202 | 7.897 | 61.553 | 541 | 42.8% | 415872 | 22.6 | 12.8
+8x | fix + valve + Mooncake async (prefixes offloaded), direct load, activation lock, alloc retry (idle 20 s) | 2 | 0.640 (0.630-0.649) | 0.201 | 8.681 | 68.536 | 605 | 43.1% | 418656 | 23.2 | 13.0
+8x | fix + valve + Mooncake async + prefetch, direct load, activation lock (idle 20 s) | 1 | 0.656 (0.656-0.656) | 0.203 | 7.512 | 52.992 | 434 | 43.1% | 408768 | 22.6 | 10.6
+8x | fix + valve + Mooncake async + prefetch, direct load, activation lock, alloc retry (idle 20 s) | 2 | 0.639 (0.633-0.645) | 0.205 | 8.167 | 61.505 | 606 | 42.6% | 417856 | 23.2 | 11.4
+8x | local CPU store (sync) | 1 | 0.691 (0.691-0.691) | 0.198 | 0.434 | 1.374 | 0 | 43.0% | 265472 | 24.8 | 6.4
+8x | Mooncake (async save) | 2 | 0.703 (0.691-0.714) | 0.194 | 0.491 | 1.436 | 8 | 46.0% | 355296 | 13.8 | 12.6
+8x | Mooncake, deactivation only | 2 | 0.664 (0.653-0.675) | 0.201 | 0.672 | 2.382 | 16 | 33.4% | 0 | 2.7 | 1.4
+8x | Mooncake (sync save) | 2 | 0.650 (0.631-0.669) | 0.211 | 0.511 | 2.025 | 0 | 46.0% | 353664 | 43.5 | 13.5
+8x | no store | 3 | 0.684 (0.658-0.725) | 0.195 | 2.007 | 3.087 | 88 | 34.1% | 0 | 0.0 | 0.0
+8x | fix + valve + Mooncake async (prefixes offloaded) | 2 | 0.701 (0.693-0.709) | 0.192 | 0.537 | 1.981 | 8 | 46.1% | 358560 | 16.7 | 12.6
+8x | fix + valve + Mooncake async (prefixes offloaded), direct load | 2 | 0.693 (0.690-0.696) | 0.194 | 0.961 | 5.695 | 65 | 45.9% | 337632 | 16.8 | 11.7
+8x | fix + valve + Mooncake async (prefixes offloaded), direct load, activation lock, alloc retry | 1 | 0.698 (0.698-0.698) | 0.194 | 0.546 | 2.484 | 0 | 45.8% | 364096 | 13.9 | 12.5
+8x | fix + valve + Mooncake async + prefetch, direct load | 2 | 0.723 (0.700-0.746) | 0.187 | 0.450 | 1.228 | 8 | 46.1% | 333760 | 18.5 | 10.5
+8x | fix + valve + Mooncake async + prefetch, direct load, activation lock, alloc retry | 2 | 0.733 (0.712-0.754) | 0.185 | 0.448 | 0.652 | 16 | 46.2% | 332032 | 18.2 | 9.9
+8x | fix + valve + Mooncake async + prefetch (waits for first 4 only) | 1 | 0.698 (0.698-0.698) | 0.189 | 0.455 | 2.000 | 0 | 44.6% | 308416 | 13.4 | 8.7
+
+not valid (excluded):
+  prism-drop-idle20-r8-L: BENCH_FAILED rc=143
+  prism-drop-idle20-r8-d: BENCH_FAILED rc=143
+  prism-drop-r8: DEGRADED 4209/6032 succeeded
+  prism-local-idle20-r8: DEGRADED 5432/6032 succeeded
+  prism-local-r4-b: BENCH_FAILED rc=143
+  prism-local-r8-b: DEGRADED 5416/6032 succeeded
+  prism-local-r8-c: BENCH_FAILED rc=143
+  prism-mcasync-idle20-r8: BENCH_FAILED rc=143
+  prism-mcasync-r8-c: DEGRADED 5848/6032 succeeded
+  prism-mooncake-idle20-r8: BENCH_FAILED rc=143
+  prism-none-idle20-r8: DEGRADED 5432/6032 succeeded
+  prism-none-r4: DEGRADED 2928/3016 succeeded

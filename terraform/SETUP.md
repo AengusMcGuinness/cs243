@@ -49,6 +49,19 @@ aws service-quotas get-service-quota \
 To see request status and support case numbers, use the [Service Quotas request
 history](https://console.aws.amazon.com/servicequotas/home) in `us-east-1`.
 
+## Dylan's account
+
+Dylan's AWS account (separate IAM user, us-east-1). Quota requests filed
+December 6, 2026:
+
+| Quota | Code | Requested | Applied before request |
+| --- | --- | ---: | ---: |
+| Running On-Demand G and VT instances | `L-DB2E81BA` | 48 | 0 |
+| All G and VT Spot Instance Requests | `L-3819A6DF` | 48 | 8 |
+
+Scripts in `dylan/` use AWS CLI directly (no Terraform). Budget cap is $400
+with alerts at 50/80/100%. See `dylan/check-quota.sh` for current status.
+
 ## After approval
 
 1. Run `./spot-prices.sh` and choose an available, affordable AZ for the GPU
