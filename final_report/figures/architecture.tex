@@ -26,13 +26,13 @@
 \node[pool, text width=4.1cm] (prefill) at (9.65,2.75) {%
   \textbf{Prefill pool}\\GPUs 0--1, all 8 models\\[3pt]
   Memory sharing inside the pool:\\
-  S-Partition,\\ kvcached only, or\\
-  {\itshape Prism + our store}};
+  S-Partition,\\ kvcached-only, or\\
+  {\itshape Prism + retention}};
 \node[pool, text width=4.1cm] (decode) at (14.15,2.75) {%
   \textbf{Decode pool}\\GPUs 2--3, all 8 models\\[3pt]
   Memory sharing inside the pool:\\
-  S-Partition,\\ kvcached only, or\\
-  {\itshape Prism + our store}};
+  S-Partition,\\ kvcached-only, or\\
+  {\itshape Prism + retention}};
 \draw[arr] (proxy.south -| prefill.north) -- node[lbl] {1. prefill} (prefill.north);
 \draw[arr] (proxy.south -| decode.north) -- node[lbl] {2. decode} (decode.north);
 
