@@ -67,7 +67,7 @@ dedicated set of GPUs, cloud hosts are naturally bounded by the amount of availa
 both of which are ignored in the model-parallel GPU group setup. Colocating models addresses these concerns but still faces challenges due to the 
 varying traffic patterns. 
 
-\noindent Prism is a memory-centric GPU sharing system for multi-LLM serving that addresses this issue through two main axes: model-sharing and time-sharing. 
+\noindent Prism~\citep{prism} is a memory-centric GPU sharing system for multi-LLM serving that addresses this issue through two main axes: model-sharing and time-sharing. 
 Model-sharing allows models to be colocated on the same GPU at once, with each model's designated GPU memory being dynamically adjusted as traffic rises and 
 falls. This allows for more flexibility around bursty traffic compared to static memory allocations where each model only has a fixed amount of memory to work with. 
 This is accomplished through kvcached, a memory driver that reserves virtual addresses for each model's KV cache and lazily maps GPU memory to it.
@@ -77,7 +77,7 @@ which weighs each model's token rate and latency target against the KV memory av
 Evaluated on clusters of H100 GPUs, Prism reports up to $3.3\times$ higher time-to-first-token SLO attainment and over $2\times$ lower cost
 than prior multi-model serving systems. 
 
-\noindent Mooncake is another system that approaches LLM serving through a disaggregated structure that emphasizes the importance of keeping the KV cache alive. GPUs are split
+\noindent Mooncake~\citep{mooncake} is another system that approaches LLM serving through a disaggregated structure that emphasizes the importance of keeping the KV cache alive. GPUs are split
 into two pools: a prefill pool that impacts the TTFT (time-to-first-token) when a request first comes in, and a decode pool that impacts the TBOT (time-between-output-tokens).
 Between the two sits a distributed KV cache pool built from the otherwise underused CPU memory and SSDs of the cluster, which stores computed KV so that it can be reused by 
 later requests or handed from prefill to decode over RDMA. A global scheduler called the Conductor is responsible for routing requests between prefill pools and decode pools, optimizing
@@ -164,7 +164,7 @@ before prefix matching the scheduler copies them back to the GPU and inserts the
 \end{figure}
 
 Prism throws away a model's KV cache when a model is deactivated or a colocated model exhausts its allocated memory and needs to borrow. To avoid the subsequent recomputation 
-that follows, we add hooks to SGLang's scheduler that save the KV cache to the Mooncake Store. Since the store is reached over TCP, writing to it from the scheduler 
+that follows, we add hooks to SGLang's~\citep{sglang} scheduler that save the KV cache to the Mooncake Store. Since the store is reached over TCP, writing to it from the scheduler 
 stalled each eviction by about 11~ms. To circumvent this, we split the saving and restoring between the scheduler and a background thread that handles the write asynchronously (Figure~\ref{fig:retention}).
 To restore the KV cache, we copy it back onto the GPU and add it to SGLang's prefix cache. This way, we do not have to change any scheduler logic since it essentially becomes a cache hit.  
 
@@ -344,10 +344,13 @@ Prism's ordering reproduces on L4s, KV retention raises SLO attainment when pref
 \label{sec:related}
 
 \paragraph{Multi-model GPU sharing.}
-Prism~\citep{prism} uses GPU memory ballooning (\texttt{kvcached}), KV-pressure placement, and slack-aware scheduling to colocate LLMs dynamically, improving over MuxServe~\citep{muxserve} and Aegaeon~\citep{aegaeon}. These systems offer more advanced cluster-scale placement and migration, but none keeps KV caches evicted under cross-model pressure or offloading; we add KV retention to Prism and measure when it pays off.
+Prism~\citep{prism} uses GPU memory ballooning (\texttt{kvcached}), KV-pressure placement, and slack-aware scheduling, improving over MuxServe~\citep{muxserve} and Aegaeon~\citep{aegaeon}. They offer more advanced cluster-scale placement, but none keeps KV evicted under cross-model pressure; we add retention to Prism and measure when it pays off.
 
 \paragraph{KV cache offloading and reuse.}
-Mooncake Store~\citep{mooncake} and LMCache~\citep{lmcache} pool host memory and storage to reuse KV prefixes across requests, building on paged KV swap/recompute in vLLM~\citep{vllm}. They are complementary transfer layers with more advanced tiering, RDMA, and load-vs-recompute policies; we apply off-GPU retention specifically to evictions forced by \emph{another model's} memory demand.
+Mooncake Store~\citep{mooncake} and LMCache~\citep{lmcache} pool host memory to reuse KV prefixes, building on paged KV in vLLM~\citep{vllm} and radix caching in SGLang~\citep{sglang}. They are complementary layers with advanced tiering and RDMA; we apply retention to evictions forced by \emph{another model's} demand.
+
+\paragraph{Prefill/decode disaggregation.}
+DistServe~\citep{distserve}, Splitwise~\citep{splitwise}, and Mooncake~\citep{mooncake} separate prefill and decode pools to isolate TTFT from per-token latency, with cluster-scale sizing and routing beyond our proxy. We extend disaggregation to multiple models sharing each pool.
 
 % \section{Related work}
 % \label{sec:related}
@@ -373,7 +376,7 @@ Mooncake Store~\citep{mooncake} and LMCache~\citep{lmcache} pool host memory and
 \label{sec:limitations}
 
 \paragraph{Limitations.}
-Our setup is smaller than the original papers': four PCIe L4s, loopback TCP, and smaller Qwen2.5 models (matching Prism's weight share, not KV pressure) instead of H100s, NVLink, and RDMA. Prism's released code also omits features from the paper, including memory-based admission and full placement. In colocated tests, both systems share one host, which keeps comparisons fair but lowers absolute attainment. Most settings use 4--8 seeds (2 for ablations), and our high $4\times$ disaggregated variance remains unexplained. Finally, at $1\times$ colocated load, an idle-deactivation bug hangs two \texttt{model\_8} requests in both systems; we score them as misses.
+Our setup is smaller than the original papers': four PCIe L4s, loopback TCP, and smaller Qwen2.5 models (matching Prism's weight share, not KV pressure) instead of H100s, NVLink, and RDMA. Prism's released code omits paper features like memory-based admission and full placement. Colocated pairs share one host, keeping comparisons fair but lowering absolute attainment. Most settings use 4--8 seeds (2 for ablations), our $4\times$ disaggregated variance remains unexplained, and at $1\times$ colocated load an idle-deactivation bug hangs two \texttt{model\_8} requests in both systems (scored as misses).
 % Our tests use four PCIe L4s, scaled Qwen2.5 models (matching weight share, not KV pressure), and loopback TCP rather than H100s, NVLink, and RDMA. Released Prism omits paper components such as memory-based admission and full placement, and concurrent colocated pairs share one host (fair between systems, though lowering absolute attainment). Most configurations use 4--8 seeds (2 for ablations), our $4\times$ disaggregated variance is unexplained, and $1\times$ colocated runs hit an idle-deactivation bug hanging two \texttt{model\_8} requests identically in both systems (scored as misses).
 
 \paragraph{Future work.}
@@ -403,7 +406,7 @@ Several improvements follow from our results. First, moving decode-KV admission 
 
 \section{Conclusion}
 \label{sec:conclusion}
-We adapted Mooncake's KV retention and prefill/decode disaggregation to Prism and evaluated both regimes on commodity L4 GPUs. Preserving evicted KV caches yields large SLO gains when prefill dominates, but shifts the bottleneck to decode on long outputs unless admission is decode-aware. Inside disaggregated pools, Prism with a shared KV store beats static partitioning and unmanaged elastic memory, which stalls from cross-model admission starvation. Keeping the KV cache alive is only half the battle: realizing its gains requires pairing retention with safe cross-model reclamation and decode-aware scheduling.
+We adapted Mooncake's KV retention and disaggregation to Prism on commodity L4 GPUs. Preserving evicted KV yields large SLO gains when prefill dominates, but shifts the bottleneck to decode on long outputs without decode-aware admission. In disaggregated pools, Prism with a shared KV store beats static partitioning and unmanaged elastic memory, which stalls from cross-model starvation. Keeping KV alive is only half the battle: realizing its gains requires safe cross-model reclamation and decode-aware scheduling.
 
 % \section{Conclusion}
 % \label{sec:conclusion}
